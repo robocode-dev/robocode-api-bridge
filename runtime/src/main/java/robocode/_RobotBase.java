@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2001-2026 Mathew A. Nelson and Robocode contributors
+ * All rights reserved. This program and the accompanying materials
+ * are made available under the terms of the Eclipse Public License v1.0
+ * which accompanies this distribution, and is available at
+ * https://robocode.sourceforge.io/license/epl-v10.html
+ */
 package robocode;
 
 import robocode.exception.RobotException;
@@ -47,6 +54,16 @@ public abstract class _RobotBase implements IBasicRobot, Runnable {
      * </pre>
      */
     public PrintStream out = System.out;
+
+    /**
+     * Called by the system to 'clean up' after your robot.
+     * You may not override this method.
+     */
+    @Override
+    @SuppressWarnings("deprecation") // Classic declares it final so robots cannot override it
+    protected final void finalize() throws Throwable { // This method must be final so it cannot be overridden!
+        super.finalize();
+    }
 
     /**
      * {@inheritDoc}

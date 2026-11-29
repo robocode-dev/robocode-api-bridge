@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2001-2026 Mathew A. Nelson and Robocode contributors
+ * All rights reserved. This program and the accompanying materials
+ * are made available under the terms of the Eclipse Public License v1.0
+ * which accompanies this distribution, and is available at
+ * https://robocode.sourceforge.io/license/epl-v10.html
+ */
 package robocode;
 
 import java.io.Serializable;
@@ -160,5 +167,12 @@ public class Bullet implements Serializable {
      */
     public boolean isActive() {
         return isActive;
+    }
+
+    @Override
+    public String toString() {
+        return ownerName + "-" + bulletId + " (" + (int) power + ") X" + (int) x + " Y" + (int) y
+                + " ~" + robocode.util.Utils.angleToApproximateDirection(headingRadians)
+                + " " + victimName;
     }
 }
