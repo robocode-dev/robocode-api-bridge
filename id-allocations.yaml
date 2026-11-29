@@ -4550,6 +4550,11 @@ claims:
       state: reserved
       prefix: PDR
       component: "6"
+    - id: PDR-007
+      kind: numeric
+      state: reserved
+      prefix: PDR
+      component: "7"
     - id: PHY-001
       kind: numeric
       state: reserved
@@ -4791,11 +4796,11 @@ claims:
       prefix: TEAM
       component: "3"
 high-water:
-    - id: ADR-002
+    - id: ADR-003
       kind: numeric
       state: reserved
       prefix: ADR
-      component: "2"
+      component: "3"
     - id: AN-717
       kind: numeric
       state: reserved
