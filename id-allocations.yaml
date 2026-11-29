@@ -4625,6 +4625,21 @@ claims:
       state: reserved
       prefix: PKG
       component: "5"
+    - id: PKG-006
+      kind: numeric
+      state: reserved
+      prefix: PKG
+      component: "6"
+    - id: PKG-007
+      kind: numeric
+      state: reserved
+      prefix: PKG
+      component: "7"
+    - id: PKG-008
+      kind: numeric
+      state: reserved
+      prefix: PKG
+      component: "8"
     - id: REH-001
       kind: numeric
       state: reserved
@@ -4831,11 +4846,11 @@ high-water:
       state: reserved
       prefix: CAP
       component: "9"
-    - id: CH-027
+    - id: CH-028
       kind: numeric
       state: reserved
       prefix: CH
-      component: "27"
+      component: "28"
     - id: CRIT-009
       kind: numeric
       state: reserved
