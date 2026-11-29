@@ -1,18 +1,26 @@
 [versions]
+
 bcel = "6.13.0"
-ben-manes-versions = "0.61.0"
-# JUnit 6 requires Java 17; this project supports Java 11.
-junit = "5.11.4"
 kotlin = "2.4.20"
+nexus-publish = "2.0.0"
 tank-royale-bot-api = "1.4.0"
 
+# Classic's published robot API, used only as the reference the runtime's API is compared with (API-009).
+# Raise it when Classic releases a new version; dependencyUpdates reports one.
+robocode-classic-api = "1.12.0"
+
+benmanes-versions = "0.61.0"  # ./gradlew dependencyUpdates
+
 [libraries]
+
 bcel = { module = "org.apache.bcel:bcel", version.ref = "bcel" }
-junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
-junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
-junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 tank-royale-bot-api = { module = "dev.robocode.tankroyale:robocode-tankroyale-bot-api", version.ref = "tank-royale-bot-api" }
+robocode-classic-api = { module = "net.sf.robocode:robocode.api", version.ref = "robocode-classic-api" }
 
 [plugins]
-ben-manes-versions = { id = "io.github.ben-manes.versions", version.ref = "ben-manes-versions" }
+
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+nexus-publish = { id = "io.github.gradle-nexus.publish-plugin", version.ref = "nexus-publish" }
+
+# ./gradlew dependencyUpdates -Drevision=release --no-parallel
+benmanes-versions = { id = "com.github.ben-manes.versions", version.ref = "benmanes-versions" }
