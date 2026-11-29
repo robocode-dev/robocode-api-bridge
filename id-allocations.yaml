@@ -10,6 +10,11 @@ claims:
       state: reserved
       prefix: ADR
       component: "2"
+    - id: ADR-003
+      kind: numeric
+      state: reserved
+      prefix: ADR
+      component: "3"
     - id: AN-001
       kind: numeric
       state: reserved
@@ -4856,11 +4861,11 @@ high-water:
       state: reserved
       prefix: IDR
       component: "10"
-    - id: M-150
+    - id: M-153
       kind: numeric
       state: reserved
       prefix: M
-      component: "150"
+      component: "153"
     - id: OQ-009
       kind: numeric
       state: reserved
