@@ -3600,6 +3600,11 @@ claims:
       state: reserved
       prefix: AN
       component: "717"
+    - id: AN-718
+      kind: numeric
+      state: reserved
+      prefix: AN
+      component: "718"
     - id: API-001
       kind: numeric
       state: reserved
@@ -4831,11 +4836,11 @@ high-water:
       state: reserved
       prefix: AN
       component: "717"
-    - id: API-008
+    - id: API-009
       kind: numeric
       state: reserved
       prefix: API
-      component: "8"
+      component: "9"
     - id: ARCH-003
       kind: numeric
       state: reserved
