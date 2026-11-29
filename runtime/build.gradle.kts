@@ -42,7 +42,11 @@ tasks {
         }
         inputs.files(classicApiReference)
         systemProperty("classic.api.jar", classicApiReference.singleFile.absolutePath)
-        systemProperty("runtime.classes", sourceSets.main.get().output.classesDirs.asPath)
+        // Robot data directories resolve against the working directory, as they do in a generated bot directory.
+        // Keep the ones tests create inside the build directory rather than in the module's source tree.
+        val workDir = layout.buildDirectory.dir("test-work").get().asFile
+        workingDir = workDir
+        doFirst { workDir.mkdirs() }
     }
 
     jar {
