@@ -43,21 +43,26 @@ For a tracked change, read [`docs/README.md`](docs/README.md) only when the requ
 
 ## Repo-local conventions
 
-Start with [`docs/architecture/README.md`](docs/architecture/README.md). It has the whole system on one page and says where every capability sits in it. Then read [`ARCH-002`](docs/architecture/ARCH-002-frozen-robocode-api-surface.md) before changing anything under `robocode-api/src/main/java/robocode/`.
+Start with [`docs/architecture/README.md`](docs/architecture/README.md). It has the whole system on one page and says where every capability sits in it. Then read [`ARCH-002`](docs/architecture/ARCH-002-frozen-robocode-api-surface.md) before changing anything under `runtime/src/main/java/robocode/`.
 
 **What this repository is.** A bridge that runs compiled legacy Robocode robots on Tank Royale. Classic Robocode is the specification: where the two engines disagree, classic is right by definition, because the robots were written against it and can never be recompiled.
 
 **Build and test.**
 
 ```bash
-./gradlew :robocode-api:test                                  # tier 1: unit, no engine, seconds
+./gradlew :runtime:test :cli:test                             # tier 1: unit and package, no engine
 ./gradlew :conformance-test:test                              # tier 2: both engines, minutes
-./gradlew :robocode-api:jar :robots-wrapper:jar               # what the harness needs
+./gradlew :runtime:jar :cli:fatJar                            # what the harness needs
+./gradlew build-release smokeTestRelease                      # the release jars, smoke-tested
 cd compat-test && python compat_test.py --regression          # tier 3: the watch list
 cd compat-test && python compat_test.py --trace               # per-turn behavioural diff
 ```
 
 Tier 2 **skips** rather than fails when the environment is absent, so a clean checkout still builds. It needs a classic Robocode installation, the classic source repository's compiled test robots, and the Tank Royale runner jar; point it with `-Probocode.home=` and `-Probocode.source=`.
+
+**Modules.** `runtime/` is the library generated bots load: the frozen Classic `robocode.*` API and the adapter behind it, published as `dev.robocode.tankroyale:robocode-api-bridge-runtime`. `cli/` is the command, published as the executable `robocode-api-bridge-<version>.jar`, which carries the runtime and the Tank Royale Bot API it installs. The version is in `VERSION`. The build follows Tank Royale's conventions (`ADR-003`): bridge code targets Java 11, tests run on Java 17 with JUnit 6, and a JDK 17-21 builds it.
+
+**Classic's robot API is the reference.** `ClassicApiCoverageTest` compares the runtime with Classic's published `robocode.api` at the version in `gradle/libs.versions.toml`. When `./gradlew dependencyUpdates` reports a newer Classic release, raise that version and run `:runtime:test`: a failure names each robot-facing member the runtime lacks.
 
 **Tank Royale conformance artifacts are local builds.** When a conformance check needs an unreleased upstream repair, build the Bot API and runner from the same Tank Royale revision, then rebuild this bridge with `-PtankRoyaleBotApiVersion=<that-local-version>` before running tier 2. Do not wait for, request, or create a Tank Royale release merely to run bridge evidence; `PDR-002` records the policy and `C-002` still requires a compatible pair.
 

@@ -23,15 +23,18 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          # Bridge code compiles for Java 11; tests and Gradle run on 17, which is listed last to become JAVA_HOME.
+          java-version: |
+            11
+            17
 
-      - name: Run the adapter's unit tests
-        run: ./gradlew :robocode-api:test --no-daemon
+      - name: Run the runtime's unit tests
+        run: ./gradlew :runtime:test -Porg.gradle.java.installations.fromEnv=JAVA_HOME_11_X64,JAVA_HOME_17_X64 --no-daemon
 
       - name: Publish the test report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: unit-test-results
-          path: robocode-api/build/reports/tests/test/
+          path: runtime/build/reports/tests/test/
           if-no-files-found: ignore

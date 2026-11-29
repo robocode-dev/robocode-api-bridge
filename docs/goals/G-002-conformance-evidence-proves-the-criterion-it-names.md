@@ -43,6 +43,6 @@ It also costs evidence in the other direction: the round-outcome behaviour these
 
 ## What remains
 
-Only `InterruptibleEventConformanceTest`, `RoundOutcomeEventsConformanceTest`, and the unit tier's thirteen test classes under `robocode-api/src/test/java/.../bridge/` have been read against their criteria. Nothing else in the corpus has been — the conformance classes that will be added for `CAP-002`'s physics criteria (`M-111`–`M-118`) carry the same risk this goal exists to catch, and each should be checked as it lands rather than assumed clean by analogy.
+Only `InterruptibleEventConformanceTest`, `RoundOutcomeEventsConformanceTest`, and the unit tier's thirteen test classes under `runtime/src/test/java/.../bridge/` (then `robocode-api/`) have been read against their criteria. Nothing else in the corpus has been — the conformance classes that will be added for `CAP-002`'s physics criteria (`M-111`–`M-118`) carry the same risk this goal exists to catch, and each should be checked as it lands rather than assumed clean by analogy.
 
 `M-001` should not close while any capability's criteria have not been checked this way, because its fourth clause is about criteria being active rather than `@draft`, and a mistag is the one thing that makes that clause easy to satisfy dishonestly.

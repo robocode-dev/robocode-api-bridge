@@ -23,7 +23,7 @@ A compatibility layer that lets a compiled Robocode robot — written years ago 
 flowchart TB
   subgraph build["Before the battle"]
     Jar["Legacy robot jar<br/>(read-only, C-007)"]
-    Wrapper["robots-wrapper"]
+    Wrapper["Bridge command<br/>robocode-api-bridge.jar"]
     BotDir["Generated bot directory<br/>script + Wrapper.java + JSON"]
     Jar -.analysed by.-> Wrapper
     Wrapper -.generates.-> BotDir
@@ -31,7 +31,7 @@ flowchart TB
 
   subgraph battle["During the battle"]
     Robot["The robot<br/>unmodified bytecode"]
-    Adapter["robocode-api adapter<br/>frozen robocode.* surface"]
+    Adapter["Bridge runtime adapter<br/>frozen robocode.* surface"]
     BotAPI["Tank Royale Bot API"]
     Server["Tank Royale server"]
     Robot --calls--> Adapter
@@ -59,8 +59,8 @@ flowchart TB
 
 | Part | What it is | Owned by |
 |---|---|---|
-| The wrapper | Turns a robot jar into a bootable Tank Royale bot directory, ahead of any battle | `ARCH-001` |
-| The adapter | Presents the classic `robocode.*` API to the robot and translates underneath | `ARCH-001`, with the surface rule in `ARCH-002` |
+| The command | Turns a robot jar into a bootable Tank Royale bot directory, ahead of any battle; released as the executable `robocode-api-bridge` jar | `ARCH-001`, with the distribution in `ADR-003` |
+| The runtime | Presents the classic `robocode.*` API to the robot and translates underneath; published as `robocode-api-bridge-runtime` | `ARCH-001`, with the surface rule in `ARCH-002` |
 | The apparatus | Runs both engines and compares them; not shipped, but the reason any claim here is believable | `ARCH-003` |
 
 ### The one rule that constrains everything
@@ -83,7 +83,7 @@ The corpus splits the goal into promises. They are not arbitrary; each sits at a
 | `CAP-006` team robot support | Inside the wrapper and harness: one team jar becomes grouped per-member processes; wrapper, peer, and team-battle-staging are implemented. |
 | `CAP-005` score parity | The whole picture, end to end. Detects; does not localise. |
 | `CAP-007` the harness | The apparatus itself, which has been wrong in ways mistaken for the bridge being wrong. |
-| `CAP-009` installable preview | Before the battle: the packaged command locates an existing collection and stages unchanged jars into a separate, managed Tank Royale bot root. |
+| `CAP-009` installable bridge | Before the battle: the executable jar locates an existing collection and stages unchanged jars into a separate, managed Tank Royale bot root. |
 
 `CAP-003` and `CAP-008` are the two halves of one boundary and are worth holding apart: a value can convert correctly and arrive at the wrong call, which is `AN-005`, and a call can route correctly while the value it carries has the wrong handedness, which is `AN-007`.
 
