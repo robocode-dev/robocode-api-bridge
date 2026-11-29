@@ -1746,6 +1746,9 @@ events:
     - {id: API-009, kind: numeric, state: live, prefix: API, component: "9"}
     - {id: PKG-001, kind: numeric, state: retired, prefix: PKG, component: "1"}
     - {id: PKG-005, kind: numeric, state: retired, prefix: PKG, component: "5"}
+    - {id: AN-718, kind: numeric, state: reserved, prefix: AN, component: "718"}
+    - {id: AN-718, kind: numeric, state: live, prefix: AN, component: "718"}
+    - {id: M-151, kind: numeric, state: retired, prefix: M, component: "151"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}

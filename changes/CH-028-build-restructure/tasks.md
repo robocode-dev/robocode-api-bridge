@@ -16,4 +16,4 @@ title: Restructure the build for the 1.0.0 artifacts
 - [x] Add the Classic signature check and the missing `robocodeGL` and `Bullet.toString()` members (serves the new API criterion).
 - [x] Move the compatibility harness and the conformance tests to the new command, and revise the managed-bot-root decision (IDR-010) for the harness mode.
 - [x] Update the guide, READMEs, architecture overview, CI workflows (package tests on JDK 11 and 25) and contributor notes for the jar.
-- [ ] Run tier 1 and tier 2 evidence and a headless walkthrough of the jar from a path containing spaces.
+- [x] Run tier 1 and tier 2 evidence and a headless walkthrough of the jar from a path containing spaces.
