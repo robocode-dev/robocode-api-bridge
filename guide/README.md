@@ -7,7 +7,7 @@ Classic Robocode does not need to be installed or running. A Classic installatio
 ## What you need
 
 - A full Java Development Kit (JDK), version 11 or newer. Generated bots start `Wrapper.java` directly as Java source, which needs the compiler supplied by a JDK. A Java Runtime Environment (JRE) alone is insufficient. [Eclipse Temurin](https://adoptium.net/temurin/releases/) is one available JDK distribution.
-- The bridge itself: one file, `robocode-api-bridge-<version>.jar`, from the [bridge releases page](https://github.com/robocode-dev/robocode-api-bridge/releases). The same jar is published on Maven Central as `dev.robocode.tankroyale:robocode-api-bridge`. In this guide, `<version>` means the version in that filename.
+- The bridge itself: one file, `robocode-api-bridge-<version>.jar`, from the [bridge releases page](https://github.com/robocode-dev/robocode-api-bridge/releases). Its Maven Central coordinates are `dev.robocode.tankroyale:robocode-api-bridge`. In this guide, `<version>` means the version in that filename.
 - [Robocode Tank Royale](https://github.com/robocode-dev/tank-royale/releases), minimum 1.4.0. Newer stable 1.x versions are expected compatible; a new major version needs a fresh compatibility assessment. Use the GUI for the first battle. The [1.4.0 release](https://github.com/robocode-dev/tank-royale/releases/tag/v1.4.0) provides a reproducible starting point.
 - Existing Java robot jars, such as your LiteRumble collection. The bridge does not download or redistribute other authors' robots.
 
@@ -124,7 +124,7 @@ The bridge implements the Classic file APIs reached through `getDataFile` and `g
 
 ## Building the bridge (maintainers)
 
-End users can use the released jar directly. Maintainers need Git and a JDK 17 to 21 for the build; Gradle provisions the Java 11 and 17 toolchains the build uses. From a checkout:
+End users can use the released jar directly. Maintainers need Git, a JDK 17 to 21 to run Gradle, and installed JDK 11 and JDK 17, which the build uses as toolchains for the bridge's Java 11 code and its Java 17 tests. Gradle finds installed JDKs itself; it does not download them. From a checkout:
 
 ```powershell
 .\gradlew.bat :runtime:test :cli:test

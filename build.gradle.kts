@@ -22,6 +22,18 @@ val tankRoyaleBotApiVersion: String = botApiOverride.orElse(libs.versions.tank.r
 extra["tankRoyaleBotApiVersion"] = tankRoyaleBotApiVersion
 extra["tankRoyaleBotApiOverridden"] = botApiOverride.isPresent
 
+// The source revision every release jar records, and whether the checkout had uncommitted changes when it was built.
+val gitRevision = providers.exec {
+    commandLine("git", "rev-parse", "HEAD")
+    isIgnoreExitValue = true
+}.standardOutput.asText.map { it.trim().ifEmpty { "unrecorded" } }
+val gitDirty = providers.exec {
+    commandLine("git", "status", "--porcelain", "--untracked-files=normal")
+    isIgnoreExitValue = true
+}.standardOutput.asText.map { it.isNotBlank() }
+extra["gitRevision"] = gitRevision
+extra["gitDirty"] = gitDirty
+
 // Validate JDK version for building
 val javaVersion = JavaVersion.current()
 val minJdkVersion = JavaVersion.VERSION_17
@@ -136,10 +148,17 @@ subprojects {
         isReproducibleFileOrder = true
     }
 
-    // Every published jar carries the bridge's Apache-2.0 license and the EPL-1.0 that covers the Classic-derived API.
+    // Every published jar carries the bridge's Apache-2.0 license and the EPL-1.0 that covers the Classic-derived API,
+    // and records the source revision it was built from.
     tasks.withType<Jar>().configureEach {
         from(rootProject.file("LICENSE")) { into("META-INF") }
         from(rootProject.file("runtime/LICENSE-EPL-1.0.txt")) { into("META-INF") }
+        inputs.property("sourceRevision", gitRevision)
+        inputs.property("sourceDirty", gitDirty)
+        manifest {
+            attributes["Source-Revision"] = gitRevision.get()
+            attributes["Source-Uncommitted-Changes"] = gitDirty.get().toString()
+        }
     }
 
     // Common publishing configuration for all subprojects with maven-publish plugin
@@ -254,11 +273,13 @@ subprojects {
 }
 
 // A release must embed the published Bot API, never a locally built one selected for conformance runs (PKG-006).
-// Publishing to the repository inside the build directory stays allowed, because it is only inspected by tests.
+// Building the release and publishing are refused; publishing to the repository inside the build directory stays
+// allowed, because only tests inspect it, and so do the ordinary jar tasks that conformance runs need.
 gradle.taskGraph.whenReady {
     if (botApiOverride.isPresent) {
         val releaseTasks = allTasks.filter {
-            it is PublishToMavenLocal ||
+            it.path == ":build-release" ||
+                it is PublishToMavenLocal ||
                 (it is PublishToMavenRepository && it.repository.name != "build") ||
                 it.name.contains("Sonatype")
         }

@@ -20,7 +20,7 @@ The output is flat because Tank Royale lists direct children of configured bot r
 
 The staging mode (`--staging`) serves the compatibility harness and the two-engine conformance tests. It wraps the jars of a caller-owned directory in place with the same strict generator and replaces that directory's `lib` with the embedded libraries, or with `--runtime-jar` and `--bot-api-jar` when a matched local Tank Royale build is under test. It keeps no ownership state, because the caller owns the directory.
 
-The build follows Tank Royale's conventions, as the distribution decision (ADR-003) sets out. A `FatJar` task from `buildSrc` combines the command with BCEL; each bundled library's own LICENSE and NOTICE files are kept under `META-INF/licenses/<library>/`. Every published jar carries the bridge's Apache-2.0 license and the EPL-1.0 that covers the Classic-derived API. Publishing a build that uses a locally overridden Bot API is refused at task-graph time. Publication to Maven Central and the GitHub release are separate, human-authorized actions.
+The build follows Tank Royale's conventions, as the distribution decision (ADR-003) sets out. A `FatJar` task from `buildSrc` combines the command with BCEL; each bundled library's own LICENSE and NOTICE files are kept under `META-INF/licenses/<library>/`. Every published jar carries the bridge's Apache-2.0 license and the EPL-1.0 that covers the Classic-derived API. Every jar's manifest records its source revision and whether the checkout had uncommitted changes. Building the release or publishing with a locally overridden Bot API is refused at task-graph time. Publication to Maven Central and the GitHub release are separate, human-authorized actions.
 
 ## Observed package checks
 

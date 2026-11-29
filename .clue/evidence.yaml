@@ -38,7 +38,7 @@
         },
         {
           "path": "build.gradle.kts",
-          "sha256": "0585c863d5273f73a96c29fdd0b5c89dc2717cea87ea58a083d711a8a5203bca"
+          "sha256": "f2947b7dba00deb34c927299412637f6ba356ebc05c1804854ff681a52605d95"
         },
         {
           "path": "buildSrc/build.gradle.kts",
@@ -46,7 +46,7 @@
         },
         {
           "path": "cli/build.gradle.kts",
-          "sha256": "de8a9a152000a564eedf73112d3176fc27015becbe291be8a60c63cfcdaab39c"
+          "sha256": "8777b7322de62d5e00d747b5558c51bf7c6248ced40d80d90cea0b62b064e3ff"
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/BotRootImporterTest.java",
@@ -54,15 +54,15 @@
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/CliTestSupport.java",
-          "sha256": "334033feac35229fbadefb2ffd809d51f83d8edb6fba39297ef63a0115f8e8ee"
+          "sha256": "46ef2056735ca537b978960eb6073c64bc55a06fb9aca9d5ed0daa110a821d9b"
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/CommandTest.java",
-          "sha256": "4e0459f1fb45e37760d1743b37df140e3cbcee737e70e6647087d9abc319bcdf"
+          "sha256": "35935c6803095868b89cd79b0461184d27f55e3851dec6c0c166771781da4433"
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/ReleaseArtifactTest.java",
-          "sha256": "d269c9e7257e722afa2e3b2be92ce121d1d5253e674858045f578c1c2bd16b76"
+          "sha256": "860f7f2d5df5fe63ffe101600b3ddc4ea8031b25c88061966669c74ef3e3d372"
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/SourceDiscoveryTest.java",

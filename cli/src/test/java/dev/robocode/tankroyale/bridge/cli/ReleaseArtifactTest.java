@@ -19,6 +19,7 @@ class ReleaseArtifactTest {
     @Test
     void testPKG006_IntegrationPositive_BuildsVersionedJarsWithLibrariesLicensesAndPublications() throws Exception {
         String version = CliTestSupport.VERSION;
+        String revision;
         assertEquals("robocode-api-bridge-" + version + ".jar", CliTestSupport.JAR.getFileName().toString());
 
         try (JarFile jar = new JarFile(CliTestSupport.JAR.toFile())) {
@@ -33,6 +34,9 @@ class ReleaseArtifactTest {
             assertEquals(version, metadata.getProperty("version"));
             assertTrue(metadata.getProperty("revision").matches("[0-9a-f]{40}|unrecorded"), metadata.getProperty("revision"));
             assertEquals("false", metadata.getProperty("botApi.overridden"));
+            assertEquals(metadata.getProperty("revision"), jar.getManifest().getMainAttributes().getValue("Source-Revision"));
+            assertEquals(metadata.getProperty("revision.dirty"), jar.getManifest().getMainAttributes().getValue("Source-Uncommitted-Changes"));
+            revision = metadata.getProperty("revision");
             for (Path library : List.of(CliTestSupport.RUNTIME_JAR, CliTestSupport.BOT_API_JAR)) {
                 String name = library.getFileName().toString();
                 var entry = jar.getEntry(RESOURCES + "runtime/" + name);
@@ -47,6 +51,8 @@ class ReleaseArtifactTest {
 
         try (JarFile runtime = new JarFile(CliTestSupport.RUNTIME_JAR.toFile())) {
             assertEquals(version, runtime.getManifest().getMainAttributes().getValue("Implementation-Version"));
+            assertEquals(revision, runtime.getManifest().getMainAttributes().getValue("Source-Revision"),
+                    "the runtime library identifies the same source revision as the command");
             assertNotNull(runtime.getEntry("META-INF/LICENSE"));
             assertNotNull(runtime.getEntry("META-INF/LICENSE-EPL-1.0.txt"));
             assertNotNull(runtime.getEntry("robocode/Robot.class"));
@@ -85,19 +91,21 @@ class ReleaseArtifactTest {
 
     @Test
     void testPKG006_IntegrationNegative_RefusesReleaseWithLocallyOverriddenBotApi() throws Exception {
-        boolean windows = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win");
-        String gradlew = CliTestSupport.ROOT.resolve(windows ? "gradlew.bat" : "gradlew").toString();
-        List<String> command = new ArrayList<>(windows ? List.of("cmd.exe", "/d", "/c", gradlew) : List.of("sh", gradlew));
-        command.addAll(List.of("--quiet", "--dry-run", "--project-cache-dir", temp.resolve("project cache").toString(),
-                "-PtankRoyaleBotApiVersion=0.0.0-local", "publishToMavenLocal"));
-        Path cwd = Files.createDirectories(temp.resolve("cwd"));
-        ProcessBuilder builder = new ProcessBuilder(command).directory(CliTestSupport.ROOT.toFile()).redirectErrorStream(true)
-                .redirectOutput(cwd.resolve("gradle.log").toFile());
-        Process process = builder.start();
-        assertTrue(process.waitFor(5, java.util.concurrent.TimeUnit.MINUTES), "nested Gradle timed out");
-        String output = Files.readString(cwd.resolve("gradle.log"));
-        assertNotEquals(0, process.exitValue(), output);
-        assertTrue(output.contains("Release artifacts cannot be built with a locally overridden Bot API"), output);
+        for (String releaseTask : List.of("build-release", "publishToMavenLocal")) {
+            boolean windows = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win");
+            String gradlew = CliTestSupport.ROOT.resolve(windows ? "gradlew.bat" : "gradlew").toString();
+            List<String> command = new ArrayList<>(windows ? List.of("cmd.exe", "/d", "/c", gradlew) : List.of("sh", gradlew));
+            command.addAll(List.of("--quiet", "--dry-run", "--project-cache-dir", temp.resolve("project cache").toString(),
+                    "-PtankRoyaleBotApiVersion=0.0.0-local", releaseTask));
+            Path log = temp.resolve(releaseTask + ".log");
+            ProcessBuilder builder = new ProcessBuilder(command).directory(CliTestSupport.ROOT.toFile()).redirectErrorStream(true)
+                    .redirectOutput(log.toFile());
+            Process process = builder.start();
+            assertTrue(process.waitFor(5, java.util.concurrent.TimeUnit.MINUTES), "nested Gradle timed out for " + releaseTask);
+            String output = Files.readString(log);
+            assertNotEquals(0, process.exitValue(), releaseTask + ": " + output);
+            assertTrue(output.contains("Release artifacts cannot be built with a locally overridden Bot API"), releaseTask + ": " + output);
+        }
     }
 
     private static String bcelVersion(JarFile jar) {

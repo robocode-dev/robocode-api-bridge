@@ -33,7 +33,12 @@ final class CliTestSupport {
 
     /** Runs the released jar as a user would: {@code java -jar robocode-api-bridge-<version>.jar ...}. */
     static Result bridge(Path cwd, String... args) throws Exception {
-        List<String> command = new ArrayList<>(List.of(productJava(), "-jar", JAR.toString()));
+        return bridgeJar(JAR, cwd, args);
+    }
+
+    /** Runs a given copy of the released jar, for example one placed in a directory whose path contains spaces. */
+    static Result bridgeJar(Path jar, Path cwd, String... args) throws Exception {
+        List<String> command = new ArrayList<>(List.of(productJava(), "-jar", jar.toString()));
         command.addAll(Arrays.asList(args));
         return command(cwd, Map.of("JAVA_HOME", PRODUCT_JAVA_HOME.toString()), command.toArray(new String[0]));
     }

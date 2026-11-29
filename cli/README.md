@@ -1,6 +1,6 @@
 # Robocode API bridge command line
 
-The command reads Classic robot jars and generates Tank Royale JSON metadata, boot scripts and Java-source entry points. Team jars produce a grouped entry plus the member directories it references. It is released as the executable `robocode-api-bridge-<version>.jar` and published to Maven Central as `dev.robocode.tankroyale:robocode-api-bridge`.
+The command reads Classic robot jars and generates Tank Royale JSON metadata, boot scripts and Java-source entry points. Team jars produce a grouped entry plus the member directories it references. It is released as the executable `robocode-api-bridge-<version>.jar`, with the Maven Central coordinates `dev.robocode.tankroyale:robocode-api-bridge`.
 
 For normal use, follow the [installation and first-battle guide](../guide/README.md). The command discovers existing robot collections, stages unchanged jars into a separate managed bot root and installs the runtime and Tank Royale Bot API it carries. It requires a JDK; Classic is not a runtime prerequisite.
 

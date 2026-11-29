@@ -46,15 +46,10 @@ dependencies {
 
 val compatibility = Properties().apply { file("compatibility.properties").inputStream().use { load(it) } }
 
-val gitRevision = providers.exec {
-    commandLine("git", "rev-parse", "HEAD")
-    isIgnoreExitValue = true
-}.standardOutput.asText.map { it.trim().ifEmpty { "unrecorded" } }
-
-val gitDirty = providers.exec {
-    commandLine("git", "status", "--porcelain", "--untracked-files=normal")
-    isIgnoreExitValue = true
-}.standardOutput.asText.map { it.isNotBlank() }
+@Suppress("UNCHECKED_CAST")
+val gitRevision = rootProject.extra["gitRevision"] as Provider<String>
+@Suppress("UNCHECKED_CAST")
+val gitDirty = rootProject.extra["gitDirty"] as Provider<Boolean>
 
 fun sha256(file: File): String =
     MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(it) }

@@ -7,7 +7,7 @@ Start with the [installation, first battle and troubleshooting guide](guide/READ
 ## The two parts
 
 - [Command line](cli/README.md): `java -jar robocode-api-bridge-<version>.jar` analyses existing robot jars and generates Tank Royale bot directories. It finds robot sources and installs the runtime and the Tank Royale Bot API it carries.
-- [Runtime](runtime/README.md): runs inside each generated bot process. It presents the Classic `robocode.*` API to the robot and translates it to Tank Royale. Published as `dev.robocode.tankroyale:robocode-api-bridge-runtime`.
+- [Runtime](runtime/README.md): runs inside each generated bot process. It presents the Classic `robocode.*` API to the robot and translates it to Tank Royale. Its Maven Central coordinates are `dev.robocode.tankroyale:robocode-api-bridge-runtime`.
 
 Behavioral fidelity is measured against Classic Robocode. Compatibility work is ongoing: completing a battle does not prove identical behavior or scores. Opponent names may be anonymous, and legacy strategies depending on real identities can behave differently. The user guide describes these and the sandbox limitations.
 
@@ -15,7 +15,7 @@ Behavioral fidelity is measured against Classic Robocode. Compatibility work is 
 
 The [architecture overview](docs/architecture/README.md) maps the runtime and evidence tiers. Follow the repository's agent instructions before changing code. The reproduced `robocode.*` API is a frozen binary contract.
 
-Building needs a JDK 17 to 21. The bridge itself runs on JDK 11 or newer.
+Building needs a JDK 17 to 21 to run Gradle, with JDK 11 and JDK 17 installed for the build's toolchains. The bridge itself runs on JDK 11 or newer.
 
 ```powershell
 .\gradlew.bat :runtime:test :cli:test

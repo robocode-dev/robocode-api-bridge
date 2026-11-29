@@ -84,6 +84,6 @@ Feature: Install and prepare existing robots with the bridge's executable jar
     Given a caller-owned staging directory of robot jars and, optionally, a locally built runtime or Bot API jar
     When the command wraps the directory in its documented staging mode
     Then bot directories are generated beside the jars and use the supplied libraries instead of the embedded ones
-    And the same metadata, team and failure rules apply as for a managed bot root
+    And each jar gets the same strict robot metadata and team validation as an import into a managed bot root, with a failing jar reported and the result nonzero
     And a supplied library that is missing or not a jar is reported as an error with a nonzero result
 ```

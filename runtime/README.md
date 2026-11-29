@@ -1,6 +1,6 @@
 # Robocode API bridge runtime
 
-The runtime reproduces the Classic Robocode API used by compiled Java robots and translates calls, state and events to Tank Royale. The `robocode-api-bridge-runtime` jar and a compatible Tank Royale Bot API run inside each generated bot's JVM. It is published to Maven Central as `dev.robocode.tankroyale:robocode-api-bridge-runtime`.
+The runtime reproduces the Classic Robocode API used by compiled Java robots and translates calls, state and events to Tank Royale. The `robocode-api-bridge-runtime` jar and a compatible Tank Royale Bot API run inside each generated bot's JVM. Its Maven Central coordinates are `dev.robocode.tankroyale:robocode-api-bridge-runtime`.
 
 Use the [installation, first battle and troubleshooting guide](../guide/README.md) to run existing robots. The bridge's command installs this runtime into every bot root it generates. A JDK is required because generated bots start `Wrapper.java` as source; Classic Robocode itself is not required.
 

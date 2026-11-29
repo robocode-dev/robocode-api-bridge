@@ -18,22 +18,22 @@ class CommandTest {
         Path output = temp.resolve("generated bots with spaces");
         CliTestSupport.robotJar(source, "original.jar", "initial", null);
 
-        CliTestSupport.Result version = CliTestSupport.bridge(workDir, "--version");
+        CliTestSupport.Result version = CliTestSupport.bridgeJar(jar, workDir, "--version");
         assertEquals(0, version.code, version.text);
         assertTrue(version.text.contains("Robocode API bridge " + CliTestSupport.VERSION), version.text);
         assertTrue(version.text.matches("(?s).*Source revision: ([0-9a-f]{40}|unrecorded).*"), version.text);
         assertTrue(version.text.contains("Tank Royale minimum: 1.4.0"), version.text);
 
-        CliTestSupport.Result help = CliTestSupport.bridge(workDir, "--help");
+        CliTestSupport.Result help = CliTestSupport.bridgeJar(jar, workDir, "--help");
         assertEquals(0, help.code, help.text);
         assertTrue(help.text.contains("JDK 11"), help.text);
         assertTrue(help.text.contains(Main.GUIDE), help.text);
 
-        CliTestSupport.Result imported = CliTestSupport.bridge(workDir, source.toString(), "--output", output.toString());
+        CliTestSupport.Result imported = CliTestSupport.bridgeJar(jar, workDir, source.toString(), "--output", output.toString());
         assertEquals(0, imported.code, imported.text);
         assertTrue(imported.text.contains("Imported 1"), imported.text);
         assertTrue(imported.text.contains("Bot Root Directories"), imported.text);
-        CliTestSupport.Result repeated = CliTestSupport.bridge(workDir, "--output", output.toString());
+        CliTestSupport.Result repeated = CliTestSupport.bridgeJar(jar, workDir, "--output", output.toString());
         assertEquals(0, repeated.code, repeated.text);
         assertTrue(repeated.text.contains("reused 1"), repeated.text);
 
