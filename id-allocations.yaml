@@ -4445,6 +4445,21 @@ claims:
       state: reserved
       prefix: M
       component: "150"
+    - id: M-151
+      kind: numeric
+      state: reserved
+      prefix: M
+      component: "151"
+    - id: M-152
+      kind: numeric
+      state: reserved
+      prefix: M
+      component: "152"
+    - id: M-153
+      kind: numeric
+      state: reserved
+      prefix: M
+      component: "153"
     - id: OQ-001
       kind: numeric
       state: reserved
@@ -4801,11 +4816,11 @@ high-water:
       state: reserved
       prefix: CAP
       component: "9"
-    - id: CH-026
+    - id: CH-027
       kind: numeric
       state: reserved
       prefix: CH
-      component: "26"
+      component: "27"
     - id: CRIT-009
       kind: numeric
       state: reserved
