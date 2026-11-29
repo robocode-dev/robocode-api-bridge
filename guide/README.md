@@ -11,7 +11,7 @@ Classic Robocode does not need to be installed or running. A Classic installatio
 - [Robocode Tank Royale](https://github.com/robocode-dev/tank-royale/releases), minimum 1.4.0 for this package. Newer stable 1.x versions are expected compatible; a new major version needs a fresh compatibility assessment. Use the GUI for the first battle. The [1.4.0 release](https://github.com/robocode-dev/tank-royale/releases/tag/v1.4.0) provides a reproducible starting point.
 - Existing Java robot jars, such as your LiteRumble collection. This package does not download or redistribute other authors' robots.
 
-This candidate documents Windows installation. Package setup and Java-source launching have been exercised with Oracle JDK 11.0.27 and Eclipse Temurin JDK 25.0.1 on Windows, using the published Tank Royale 1.4.0 runtime for focused battles. The package includes a shell launcher for Linux and macOS, but those platforms need their own installation evidence before preview support is advertised. Compatibility within 1.x is an expectation, not a claim that every future release has been tested.
+This candidate documents Windows installation. Package setup and Java-source launching have been exercised with Oracle JDK 11.0.27 and Eclipse Temurin JDK 25.0.1 on Windows, using the published Tank Royale 1.4.0 runner and GUI for focused solo and team battles. The package includes a shell launcher for Linux and macOS, but those platforms need their own installation evidence before preview support is advertised. Compatibility within 1.x is an expectation, not a claim that every future release has been tested.
 
 Open PowerShell and check:
 
@@ -76,9 +76,9 @@ The final summary reports imported, reused and failed jars. A failure produces a
 ## First battle in Tank Royale
 
 1. Start the Tank Royale GUI using the [upstream installation instructions](https://robocode.dev/articles/installing-robocode.html).
-2. Open **Config > Bot Root Directories** and add the exact bot root printed by `wrap-robots`. Add the generated output directory, not your original collection or the bridge package. Generated bot directories are immediate children of this root.
+2. Open **Config > Bot Root Directories** and add the exact bot root printed by `wrap-robots`. Add the generated output directory, not your original collection or the bridge package. Generated bot directories are immediate children of this root. The GUI translates its menus, so a Danish GUI, for example, shows **Indstillinger > Bot-rodmapper** for this dialog and **Kamp > Start kamp** for a new battle.
 3. Create a battle, select two imported solo robots, boot them and start the battle. Confirm that both join and act. Start with a small battle before trying a large collection.
-4. For a team battle, select complete team entries. A team entry refers to its generated member directories, including independent copies when a member appears repeatedly. Selecting individual members as solo bots does not create a team.
+4. For a team battle, select complete team entries. A team entry refers to its generated member directories, including independent copies when a member appears repeatedly. Selecting individual members as solo bots does not create a team. The GUI lists each team directory once per bot root. To run a team against itself, wrap its jar into a second output root as well, add both roots, and boot the team entry from each.
 
 Leave the generated member directories, JSON configuration, scripts, copied jars and `lib` directory together. Renaming or moving only part of this tree can break classpaths and team references.
 
@@ -115,7 +115,7 @@ For a [bridge issue](https://github.com/robocode-dev/robocode-api-bridge/issues)
 
 A completed battle does not establish identical Classic behavior or scores. Compatibility is still being improved. Tank Royale hides opponents' real identities; a robot that depends on an opponent's real class, package or version can behave differently even when anonymous tracking names work correctly. Teammate identities and messaging are supported separately.
 
-Focused Windows checks with the public Tank Royale 1.4.0 runner booted every member of two five-member MyFirstTeam entries, but some completed runs returned zero-valued team results and rank zero. Other runs returned ranked results. The cause remains under investigation; do not use those zero rows as a compatibility or ranking verdict. The full preview-readiness assessment remains open.
+A team leader that moves with blocking calls such as `ahead()` still sends its queued team messages every turn, so droids that wait for orders receive them. Two MyFirstTeam entries fire and score in Windows battles with the Tank Royale 1.4.0 runner and GUI. How Tank Royale ranks a battle in which every participant scores zero has not been examined.
 
 The bridge implements the Classic file APIs reached through `getDataFile` and `getDataDirectory`. It does not reproduce the entire Classic sandbox for raw Java file access, threads, reflection or sockets. Run jars you trust. Legacy internal-JDK dependencies and .NET robots from the old Classic plugin are outside the supported Java-jar path.
 
