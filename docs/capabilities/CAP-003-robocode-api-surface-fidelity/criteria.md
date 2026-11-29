@@ -86,4 +86,13 @@ Feature: Robocode API surface fidelity
     And the unavailable name has the form `tankroyale.anonymous.Bot<id> 1.0`
     And repeated uses of the same unmapped ID produce the same alias
     And different unmapped IDs produce different aliases
+
+  @API-009
+  Scenario: The runtime offers every robot-facing member of the pinned Classic API
+    Test-type: Unit
+    Given Classic's published robocode.api jar at the version pinned as the reference
+    When the robot-facing public and protected members of its robocode packages are compared with the bridge runtime's
+    Then every class, constructor, method and field a robot can reference is present in the runtime with the same signature
+    And Classic's battle-control and robot-loading internals, which a compiled robot never references, are excluded by name rather than by pattern
+    And a member missing from the runtime is reported by its full signature
 ```
