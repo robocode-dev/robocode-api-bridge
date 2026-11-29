@@ -3640,6 +3640,11 @@ claims:
       state: reserved
       prefix: API
       component: "8"
+    - id: API-009
+      kind: numeric
+      state: reserved
+      prefix: API
+      component: "9"
     - id: ARCH-001
       kind: numeric
       state: reserved
@@ -4911,11 +4916,11 @@ high-water:
       state: reserved
       prefix: PHY
       component: "8"
-    - id: PKG-005
+    - id: PKG-008
       kind: numeric
       state: reserved
       prefix: PKG
-      component: "5"
+      component: "8"
     - id: REH-001
       kind: numeric
       state: reserved
