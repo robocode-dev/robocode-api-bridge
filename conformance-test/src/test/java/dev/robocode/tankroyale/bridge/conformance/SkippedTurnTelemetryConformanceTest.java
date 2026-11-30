@@ -33,10 +33,11 @@ class SkippedTurnTelemetryConformanceTest extends ConformanceTestBase {
     private static final Pattern READY = Pattern.compile(
             "BRIDGE_SKIPPED_TURN_TELEMETRY_READY botId=(\\d+)");
     private static final Pattern CALLBACK_EVENT = Pattern.compile("SkippedTurnReported:(\\d+):(\\d+)");
-    private static final Pattern TELEMETRY_EVENT = Pattern.compile(
-            "\\{\\s*\"bot_id\"\\s*:\\s*(\\d+)\\s*,\\s*"
-                    + "\"round\"\\s*:\\s*(\\d+)\\s*,\\s*"
-                    + "\"turn\"\\s*:\\s*(\\d+)\\s*}");
+    /** One telemetry event object; the fields are read separately because events may carry attribution fields. */
+    private static final Pattern TELEMETRY_EVENT = Pattern.compile("\\{[^{}]*\"bot_id\"[^{}]*}");
+    private static final Pattern BOT_ID = Pattern.compile("\"bot_id\"\\s*:\\s*(\\d+)");
+    private static final Pattern ROUND = Pattern.compile("\"round\"\\s*:\\s*(\\d+)");
+    private static final Pattern TURN = Pattern.compile("\"turn\"\\s*:\\s*(\\d+)");
     private static final Pattern EMPTY_EVENTS = Pattern.compile("\"events\"\\s*:\\s*\\[\\s*]");
     private static final Pattern NULL_EVENTS = Pattern.compile("\"events\"\\s*:\\s*null");
 
@@ -212,10 +213,17 @@ class SkippedTurnTelemetryConformanceTest extends ConformanceTestBase {
         Set<String> events = new HashSet<>();
         Matcher matcher = TELEMETRY_EVENT.matcher(telemetry);
         while (matcher.find()) {
-            String event = matcher.group(1) + ":" + matcher.group(2) + ":" + matcher.group(3);
+            String object = matcher.group();
+            String event = field(BOT_ID, object) + ":" + field(ROUND, object) + ":" + field(TURN, object);
             assertTrue(events.add(event), "duplicate telemetry tuple: " + event);
         }
         return events;
+    }
+
+    private static String field(Pattern pattern, String object) {
+        Matcher matcher = pattern.matcher(object);
+        assertTrue(matcher.find(), "telemetry event lacks " + pattern.pattern() + ": " + object);
+        return matcher.group(1);
     }
 
     private static Set<String> callbackEventsByBot(List<String> consoles) {

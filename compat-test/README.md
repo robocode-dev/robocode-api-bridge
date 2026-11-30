@@ -35,8 +35,8 @@ the failure.
   1.10.3, 1.11.0, and 1.11.1, and the harness records and validates the installed version.
 - Built artifacts (all present after building the respective repos):
   - Tank Royale runner fat jar: `C:\Code\tank-royale\runner\examples\lib\robocode-tankroyale-runner.jar`
-  - Bridge adapter: `robocode-api\build\libs\robocode-api-0.5.0.jar` (this repo, `gradlew :robocode-api:build`)
-  - Robots wrapper: `robots-wrapper\build\libs\robots-wrapper-0.3.1.jar` (this repo, `gradlew :robots-wrapper:build`)
+  - Bridge runtime: `runtime\build\libs\robocode-api-bridge-runtime-<version>.jar` (this repo, `gradlew :runtime:jar`)
+  - Bridge command: `cli\build\libs\robocode-api-bridge-<version>.jar` (this repo, `gradlew :cli:fatJar`). `<version>` comes from the repository's `VERSION` file, which the harness reads.
   - Tank Royale Bot API **1.4.0**. The bridge's default Gradle build resolves the published jar from Maven Central; the harness defaults to a locally built jar under `C:\Code\tank-royale\bot-api\java\build\libs`. For a published pair, pass the 1.4.0 runner and Bot API jars with `--runner-jar` and `--bot-api-jar` (or `COMPAT_RUNNER_JAR` and `COMPAT_BOT_API_JAR`). For an unreleased pair, publish the Bot API with `gradlew :bot-api:java:publishToMavenLocal`, build the runner from the same revision, and build the bridge with `-PtankRoyaleBotApiVersion=<local-version>`.
 
   > ⚠️ The bot-api version matters: it must be protocol-compatible with the server embedded
@@ -186,8 +186,8 @@ untested robot. Completed robots are never re-run unless `--force` (everything) 
    `RcBattleWorker` runs a battle of the robot against itself (10 rounds default,
    800×600) via the Control API and records scores, battle errors, and each robot's
    console output (where classic Robocode prints robot exceptions).
-2. **Tank Royale** — the jar is staged with `lib\` (bridge + bot-api + wrapper jars) and
-   processed by the robots-wrapper; the generated boot script is patched to redirect the
+2. **Tank Royale** — the jar is staged and wrapped by the bridge command's staging mode, which
+   installs the bridge runtime and the selected Bot API into `lib\`; the generated boot script is patched to redirect the
    bot process's stdout/stderr into log files; the bot dir is duplicated so the two
    instances don't share log files; `TrBattleWorker` runs the identical setup via the
    Battle Runner API (embedded server, max TPS).

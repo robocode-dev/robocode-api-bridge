@@ -37,11 +37,11 @@ flowchart TD;
 
 The repository is two modules that never run at the same time.
 
-**`robots-wrapper` runs before any battle.** It reads a directory of robot jars, inspects each one to find its robot class and metadata, and generates a Tank Royale bot directory beside it: a boot script, a small `Wrapper.java`, and a JSON configuration file describing the bot to the Tank Royale booter. Nothing of the robot is altered — `C-007` — and the wrapper's output is entirely new files.
+**The bridge's command (`cli/`) runs before any battle.** It reads a directory of robot jars, inspects each one to find its robot class and metadata, and generates a Tank Royale bot directory beside it: a boot script, a small `Wrapper.java`, and a JSON configuration file describing the bot to the Tank Royale booter. Nothing of the robot is altered — `C-007` — and the wrapper's output is entirely new files.
 
-**`robocode-api` runs inside the battle.** It is the adapter: a library presenting the classic `robocode.*` API to the robot while translating underneath to the Tank Royale Bot API. `ARCH-002` covers why that surface is frozen.
+**The runtime (`runtime/`) runs inside the battle.** It is the adapter: a library presenting the classic `robocode.*` API to the robot while translating underneath to the Tank Royale Bot API. `ARCH-002` covers why that surface is frozen.
 
-The preview's `wrap-robots` entry point finds an existing collection and copies unchanged jars to a separate managed bot root before invoking that generation step. It installs the packaged libraries and preserves learned data on reimport. The original developer entry point still generates beside caller-staged input jars. [The package design](../capabilities/CAP-009-installable-preview/design.md) describes source discovery, ownership and runtime provenance; the [user guide](../../guide/README.md) is the installation path.
+The command is released as one executable jar (`robocode-api-bridge-<version>.jar`) that carries the runtime and the Tank Royale Bot API. By default it finds an existing collection and copies unchanged jars to a separate managed bot root before invoking that generation step, installs the libraries it carries and preserves learned data on reimport. Its staging mode generates beside caller-staged jars for the compatibility harness and conformance tests. [The package design](../capabilities/CAP-009-installable-preview/design.md) describes source discovery, ownership and runtime provenance; the [user guide](../../guide/README.md) is the installation path.
 
 ## The process boundaries, and why they matter
 

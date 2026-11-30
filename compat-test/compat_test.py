@@ -6,7 +6,7 @@ For every legacy robot jar in the LiteRumble collection, this script:
 
   1. Runs a classic Robocode battle (robot vs. itself) via the Robocode Control API
      (driven by RcBattleWorker.java in a separate JVM).
-  2. Wraps the same jar with the bridge's robots-wrapper and runs the identical setup
+  2. Wraps the same jar with the bridge's command and runs the identical setup
      on Tank Royale via the Battle Runner API (driven by TrBattleWorker.java).
   3. Records scores and errors on both sides, writes per-robot error logs to
      errors/robocode/<robot>.log and errors/tank-royale/<robot>.log, and maintains
@@ -66,6 +66,10 @@ SKIPPED_TURN_COMPLETE_RE = re.compile(
     r"^BRIDGE_SKIPPED_TURN_TELEMETRY_COMPLETE botId=(\d+) eventCount=(\d+)\s*$")
 
 
+BRIDGE_ROOT = BASE_DIR.parent
+BRIDGE_VERSION = (BRIDGE_ROOT / "VERSION").read_text(encoding="utf-8").strip()
+
+
 def local_bot_api_jar():
     """Returns the locally built Bot API jar, or the expected path when it has not been built."""
     libs = TANK_ROYALE_HOME / "bot-api" / "java" / "build" / "libs"
@@ -81,12 +85,13 @@ DEFAULTS = {
     "runner_jar": os.environ.get(
         "COMPAT_RUNNER_JAR",
         str(TANK_ROYALE_HOME / "runner" / "examples" / "lib" / "robocode-tankroyale-runner.jar")),
+    # The bridge's runtime library and its released command (`gradlew :runtime:jar :cli:fatJar`).
     "bridge_api_jar": os.environ.get(
         "COMPAT_BRIDGE_API_JAR",
-        r"C:\Code\robocode-api-bridge\robocode-api\build\libs\robocode-api-0.5.0.jar"),
+        str(BRIDGE_ROOT / "runtime" / "build" / "libs" / f"robocode-api-bridge-runtime-{BRIDGE_VERSION}.jar")),
     "wrapper_jar": os.environ.get(
         "COMPAT_WRAPPER_JAR",
-        r"C:\Code\robocode-api-bridge\robots-wrapper\build\libs\robots-wrapper-0.3.1.jar"),
+        str(BRIDGE_ROOT / "cli" / "build" / "libs" / f"robocode-api-bridge-{BRIDGE_VERSION}.jar")),
     # The bridge uses a locally built Bot API and runner from the same Tank Royale revision;
     # override only with another matched local pair. Build the API with
     # `gradlew :bot-api:java:publishToMavenLocal` and runner with `:runner:copyRunnerJar`.
@@ -817,23 +822,6 @@ def summarize_worker_result(out_file, returncode, output, timed_out, elapsed, en
 # Tank Royale side
 # ----------------------------------------------------------------------------------
 
-def ensure_tr_lib(opts, staging):
-    lib_dir = staging / "lib"
-    lib_dir.mkdir(parents=True, exist_ok=True)
-    # A previous run may have staged a different Bot API version. The generated boot scripts
-    # use a wildcard classpath, so retaining both versions silently selects the wrong one.
-    for entry in list(lib_dir.iterdir()):
-        if entry.is_dir():
-            shutil.rmtree(entry, ignore_errors=True)
-        else:
-            entry.unlink(missing_ok=True)
-    for jar in (opts.bridge_api_jar, opts.bot_api_jar, opts.wrapper_jar):
-        src = Path(jar)
-        dst = lib_dir / src.name
-        if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
-            shutil.copyfile(src, dst)
-
-
 def patch_boot_scripts(bot_dir: Path):
     """Redirects the wrapped bot's stdout/stderr into files inside the bot dir."""
     for script in list(bot_dir.glob("*.cmd")) + list(bot_dir.glob("*.sh")):
@@ -1047,15 +1035,17 @@ def stage_bot_dirs(bot_dir: Path, participants):
 
 
 def wrap_jar_for_tr(jar_path: Path, classname, version, opts, staging_name="tr-bots", team=False):
-    """Stages the jar, runs the robots-wrapper, returns (bot_dir, error_message)."""
+    """Stages the jar and wraps it with the bridge's released command in its staging mode.
+
+    The command replaces the staging directory's lib/ with the bridge runtime and Bot API given here, so a
+    locally built Bot API matched to the runner (PDR-002) is used instead of the embedded one, and a library
+    from an earlier run can never shadow it on the generated wildcard classpath.
+    Returns (bot_dir, error_message)."""
     staging = WORK_DIR / staging_name
     staging.mkdir(parents=True, exist_ok=True)
-    ensure_tr_lib(opts, staging)
 
-    # Remove artifacts from the previous robot (keep lib/)
+    # Remove artifacts from the previous robot
     for entry in staging.iterdir():
-        if entry.name == "lib":
-            continue
         if entry.is_dir():
             shutil.rmtree(entry, ignore_errors=True)
         else:
@@ -1064,14 +1054,15 @@ def wrap_jar_for_tr(jar_path: Path, classname, version, opts, staging_name="tr-b
     shutil.copyfile(jar_path, staging / jar_path.name)
 
     returncode, output, timed_out = run_java(
-        ["java", "-jar", opts.wrapper_jar, str(staging)], cwd=staging, timeout=120,
-        env=java_env_for_skipped_turn_telemetry(False))
+        ["java", "-jar", opts.wrapper_jar, "--staging", str(staging),
+         "--runtime-jar", opts.bridge_api_jar, "--bot-api-jar", opts.bot_api_jar],
+        cwd=staging, timeout=120, env=java_env_for_skipped_turn_telemetry(False))
     if returncode != 0:
-        return None, f"robots-wrapper failed (exit {returncode}):\n{output}"
+        return None, f"bridge command failed (exit {returncode}):\n{output}"
 
     bot_dirs = [d for d in staging.iterdir() if d.is_dir() and d.name != "lib"]
     if not bot_dirs:
-        return None, ("robots-wrapper produced no bot directory "
+        return None, ("bridge command produced no bot directory "
                       "(no robot .properties in jar?):\n" + output)
 
     if team:
@@ -1089,7 +1080,7 @@ def wrap_jar_for_tr(jar_path: Path, classname, version, opts, staging_name="tr-b
             if isinstance(data.get("teamMembers"), list) and data["teamMembers"]:
                 team_dirs.append(candidate)
         if len(team_dirs) != 1:
-            return None, f"robots-wrapper produced {len(team_dirs)} team entries, expected one"
+            return None, f"bridge command produced {len(team_dirs)} team entries, expected one"
         team_dir = team_dirs[0]
         for member_dir in team_member_dirs(team_dir):
             patch_boot_scripts(member_dir)
@@ -1419,8 +1410,8 @@ def check_prerequisites(opts):
         ("robot collection", opts.collection_dir),
         ("classic Robocode home", opts.robocode_home),
         ("Tank Royale runner jar", opts.runner_jar),
-        ("bridge robocode-api jar", opts.bridge_api_jar),
-        ("robots-wrapper jar", opts.wrapper_jar),
+        ("bridge runtime jar", opts.bridge_api_jar),
+        ("bridge command jar", opts.wrapper_jar),
         ("Tank Royale bot-api jar", opts.bot_api_jar),
     ]:
         if not Path(path).exists():
@@ -1849,7 +1840,7 @@ def package_test_robot_jar(class_dir: Path, robot_class, out_dir: Path):
     """Packages one robot from a directory of compiled classes into a valid Robocode
     robot jar.
 
-    Classic reads a directory of classes directly, but the robots-wrapper needs a real
+    Classic reads a directory of classes directly, but the bridge command needs a real
     robot jar: it locates robots by their `.properties` descriptor, and a plain classes
     jar has none. Classic's test robots ship as compiled classes without descriptors, so
     the descriptor is generated here rather than expected in the source tree -- which

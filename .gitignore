@@ -1,4 +1,7 @@
 .idea/
 .gradle/
 build/
+!buildSrc/src/main/kotlin/build
+!buildSrc/src/test/kotlin/build
+.kotlin/
 .codegraph/

@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * back.
  *
  * The beds deliberately do not stage battles themselves. Staging the bridge side means
- * running the robots-wrapper, patching the generated boot script so the bot's output
+ * running the bridge command's staging mode, patching the generated boot script so the bot's output
  * reaches a file, and duplicating the bot directory per participant so two instances
  * cannot interleave into one log. That already exists in the harness, and a second
  * implementation of it here is the duplication most likely to drift out of agreement --

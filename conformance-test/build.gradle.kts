@@ -4,23 +4,9 @@ plugins {
     java
 }
 
-group = "dev.robocode"
-version = "0.5.0"
-
-repositories {
-    mavenCentral()
-}
-
 dependencies {
-    testImplementation(platform(libs.junit.bom))
-    testImplementation(libs.junit.jupiter)
-    testRuntimeOnly(libs.junit.platform.launcher)
-}
-
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(11))
-    }
+    testImplementation(platform(testLibs.junit.bom))
+    testImplementation(testLibs.bundles.junit)
 }
 
 // Tier 2 of the evidence strategy (PDR-001). These tests drive both engines through the
@@ -35,10 +21,10 @@ java {
 tasks {
     test {
         // The harness consumes these files directly rather than resolving them as Gradle dependencies.
-        dependsOn(":robocode-api:jar", ":robots-wrapper:fatJar")
-        val bridgeApiJar = project(":robocode-api").tasks.named<Jar>("jar")
+        dependsOn(":runtime:jar", ":cli:fatJar")
+        val bridgeApiJar = project(":runtime").tasks.named<Jar>("jar")
             .flatMap { it.archiveFile }
-        val wrapperJar = project(":robots-wrapper").tasks.named<Jar>("fatJar")
+        val wrapperJar = project(":cli").tasks.named<Jar>("fatJar")
             .flatMap { it.archiveFile }
         systemProperty("conformance.bridgeApiJar", bridgeApiJar.get().asFile.absolutePath)
         systemProperty("conformance.wrapperJar", wrapperJar.get().asFile.absolutePath)
@@ -48,7 +34,6 @@ tasks {
         // behind a stale UP-TO-DATE result.
         outputs.upToDateWhen { false }
 
-        useJUnitPlatform()
         testLogging {
             events("failed", "skipped")
         }

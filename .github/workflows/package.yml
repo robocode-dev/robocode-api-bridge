@@ -1,0 +1,49 @@
+name: package
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The released command must work on the bridge's minimum Java and on a current one. JUnit runs on Java 17; the
+# command under test and the bots it generates run on the matrix JDK.
+jobs:
+  package:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        runtime: ['11', '25']
+    env:
+      GRADLE_JDKS: -Porg.gradle.java.installations.fromEnv=JAVA_HOME_11_X64,JAVA_HOME_17_X64,JAVA_HOME_25_X64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          # The last version becomes JAVA_HOME and runs Gradle, which needs JDK 17-21.
+          java-version: |
+            11
+            25
+            17
+      - name: Exercise the executable jar and generated source launchers
+        run: ./gradlew :cli:test -PcliTestJavaVersion=${{ matrix.runtime }} ${{ env.GRADLE_JDKS }} --no-daemon
+      - name: Build and smoke-test the release jars
+        run: ./gradlew build-release smokeTestRelease ${{ env.GRADLE_JDKS }} --no-daemon
+      - name: Retain the release jars
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-jars-java-${{ matrix.runtime }}
+          path: |
+            cli/build/libs/
+            runtime/build/libs/
+          if-no-files-found: error
+      - name: Retain test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-tests-java-${{ matrix.runtime }}
+          path: cli/build/reports/tests/test/
