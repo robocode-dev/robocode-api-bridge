@@ -323,9 +323,12 @@ tasks {
         doLast {
             val token = findProperty("tankRoyaleGitHubToken") as String?
             check(!token.isNullOrBlank()) { "Set -PtankRoyaleGitHubToken to a GitHub token that can create releases" }
+            // Both are required: only the jar published to Maven Central, identified by its SHA-256, may be attached.
             val jar = (findProperty("releaseJar") as String?)?.let { file(it) }
-                ?: file("cli/build/libs/robocode-api-bridge-${project.version}.jar")
-            createRelease(projectDir, project.version.toString(), token, jar, findProperty("releaseSha256") as String?)
+                ?: throw GradleException("Set -PreleaseJar to the robocode-api-bridge jar downloaded from Maven Central")
+            val sha256 = findProperty("releaseSha256") as String?
+            if (sha256.isNullOrBlank()) throw GradleException("Set -PreleaseSha256 to the SHA-256 recorded when publishing")
+            createRelease(projectDir, project.version.toString(), token, jar, sha256)
         }
     }
 }

@@ -53,11 +53,11 @@ Run `./gradlew build-release --dry-run`. Gradle plans the whole build before it 
 
 ### 1.8: Test, build and smoke-test the release jars
 
-Run `./gradlew :runtime:test :cli:test build-release smokeTestRelease`. The smoke test runs `java -jar robocode-api-bridge-X.Y.Z.jar --version`. Then check that `--version` reports the HEAD revision without "(with uncommitted changes)". If anything fails, print `"❌ ERROR: The release jars are not verified."` and **STOP**.
+Run `./gradlew :runtime:test :cli:test build-release smokeTestRelease`. The smoke test runs `java -jar robocode-api-bridge-X.Y.Z.jar --version`. Then check that `--version` reports the HEAD revision without "(with uncommitted changes)". Compute the SHA-256 of `cli/build/libs/robocode-api-bridge-X.Y.Z.jar` and print it as `📋 Verified jar SHA-256: <sha256>`. If anything fails, print `"❌ ERROR: The release jars are not verified."` and **STOP**.
 
 ## Phase 2: Validate credentials
 
-Read the user Gradle properties (`%USERPROFILE%\.gradle\gradle.properties` on Windows, `~/.gradle/gradle.properties` elsewhere). Check all of these and report them together, never printing a value:
+Check the user Gradle properties (`%USERPROFILE%\.gradle\gradle.properties` on Windows, `~/.gradle/gradle.properties` elsewhere) without reading their values into the conversation: run a command that prints only whether each property has a non-empty value, for example `grep -cE '^ossrhPassword=.+' <file>` or PowerShell `(Select-String -Path <file> -Pattern '^ossrhPassword=.+' -Quiet)`. Check all of these and report them together:
 
 - `ossrhUsername` and `ossrhPassword`: present and not empty.
 - `signingKey` and `signingPassword`: present and not empty. Publication to Maven Central requires signed artifacts.
@@ -75,7 +75,7 @@ Confirm once more that the maintainer authorized publishing version X.Y.Z. Then 
 
 If it fails, print `"❌ ERROR: Step 1/3 failed: Maven Central publish failed"` and **STOP**. Judge it by the command's own exit code, not by a pipe's.
 
-Then compute the SHA-256 of `cli/build/libs/robocode-api-bridge-X.Y.Z.jar` and print it as `📋 Published jar SHA-256: <sha256>`. This is the jar the build just signed and uploaded. Later steps check every copy against this value.
+Then compute the SHA-256 of `cli/build/libs/robocode-api-bridge-X.Y.Z.jar` and print it as `📋 Published jar SHA-256: <sha256>`. This is the jar the build just signed and uploaded. If it differs from the verified SHA-256 of 1.8, print `"❌ ERROR: The published jar is not the verified jar."` and **STOP** before creating any GitHub release. Later steps check every copy against this value.
 
 ## Phase 4: Verify Maven Central availability
 
@@ -85,7 +85,7 @@ Print `"🔍 Step 2/3: Waiting for both artifacts on Maven Central..."` and run:
 gh workflow run verify-publish.yml --ref main -R robocode-dev/robocode-api-bridge -f version=X.Y.Z
 ```
 
-Find the run (`gh run list --workflow=verify-publish.yml -R robocode-dev/robocode-api-bridge --limit 1 --json databaseId --jq ".[0].databaseId"`) and wait for it with `gh run watch <id> -R robocode-dev/robocode-api-bridge --exit-status`. Maven Central can take up to two hours. If it fails, print `"❌ ERROR: Step 2/3 failed: the artifacts did not appear on Maven Central"` and **STOP**; nothing needs to be undone, and the step can be repeated later.
+Find the run this dispatch started: note the time before dispatching, then list `gh run list --workflow=verify-publish.yml -R robocode-dev/robocode-api-bridge --event workflow_dispatch --limit 5 --json databaseId,createdAt`, and take the newest run created after that time, retrying for up to a minute until it appears. Wait for it with `gh run watch <id> -R robocode-dev/robocode-api-bridge --exit-status`. Maven Central can take up to two hours. If it fails, print `"❌ ERROR: Step 2/3 failed: the artifacts did not appear on Maven Central"` and **STOP**; nothing needs to be undone, and the step can be repeated later.
 
 ## Phase 5: Create the GitHub release
 
@@ -95,7 +95,7 @@ Print `"🚀 Step 3/3: Creating the draft GitHub release with the published jar.
 gh workflow run create-release.yml --ref main -R robocode-dev/robocode-api-bridge -f version=X.Y.Z -f sha256=<sha256 from Phase 3>
 ```
 
-Follow the run until it completes (`gh run watch <id> --exit-status`). The workflow downloads `robocode-api-bridge-X.Y.Z.jar` from Maven Central, refuses it unless its SHA-256 equals the published one, and attaches it with a `.sha256` file to the draft release `vX.Y.Z`, whose notes come from the changelog entry. If it fails, read `gh run view <id> --log-failed`, fix the cause, and dispatch it again; the Maven Central release stays as it is.
+Find the run the same way as in Phase 4, for `create-release.yml`, and follow it until it completes (`gh run watch <id> -R robocode-dev/robocode-api-bridge --exit-status`). The workflow downloads `robocode-api-bridge-X.Y.Z.jar` from Maven Central, refuses it unless its SHA-256 equals the published one, and attaches it with a `.sha256` file to the draft release `vX.Y.Z`, whose notes come from the changelog entry. The draft targets the source revision recorded in the jar, so the tag points at the commit that was published. If the run fails, read `gh run view <id> --log-failed`, fix the cause, and dispatch it again: it reuses an existing draft for the tag and refuses to change a release that is already published. The Maven Central release stays as it is.
 
 ## Phase 6: Release summary
 

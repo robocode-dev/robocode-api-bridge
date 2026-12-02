@@ -22,9 +22,10 @@ jobs:
         artifact: [robocode-api-bridge, robocode-api-bridge-runtime]
     steps:
       - name: Wait for Maven Central availability
+        env:
+          VERSION: ${{ inputs.version }}
+          ARTIFACT: ${{ matrix.artifact }}
         run: |
-          VERSION="${{ inputs.version }}"
-          ARTIFACT="${{ matrix.artifact }}"
           # HEAD request against the central repository; returns 200 once the artifact is synced.
           URL="https://repo1.maven.org/maven2/dev/robocode/tankroyale/${ARTIFACT}/${VERSION}/${ARTIFACT}-${VERSION}.jar"
           MAX=24  # 24 x 5 min = 120 min

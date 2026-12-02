@@ -63,7 +63,7 @@ The workflow waits until both `robocode-api-bridge` and `robocode-api-bridge-run
 gh workflow run create-release.yml --ref main -R robocode-dev/robocode-api-bridge -f version=<version> -f sha256=<sha256>
 ```
 
-The workflow checks that `VERSION` and the dated top entry of `CHANGELOG.md` match the version. It then downloads the jar from Maven Central and refuses it unless its SHA-256 equals the recorded one. Finally it creates the draft release `v<version>` with notes from the changelog, attaching `robocode-api-bridge-<version>.jar` and its `.sha256`. Because the asset is the Maven Central jar itself, both distributions are the same bytes. Run `./gradlew releaseNotes` to preview the notes.
+The workflow checks that `VERSION` and the dated top entry of `CHANGELOG.md` match the version. It then downloads the jar from Maven Central and refuses it unless its SHA-256 equals the recorded one. Finally it creates the draft release `v<version>`, targeting the source revision recorded in the jar, with notes from the changelog, and attaches `robocode-api-bridge-<version>.jar` and its `.sha256`. Because the asset is the Maven Central jar itself, both distributions are the same bytes. Run `./gradlew releaseNotes` to preview the notes.
 
 The release stays a draft until you review it on GitHub and click **Publish release**.
 
@@ -73,4 +73,4 @@ The release stays a draft until you review it on GitHub and click **Publish rele
 
 - `releaseNotes` or the workflow says the changelog must start with a dated entry: replace `Unreleased` with `## [<version>] - YYYY-MM-DD - Short release title`.
 - `create-release.yml` reports a different SHA-256: the jar on Maven Central is not the one recorded. Do not attach another build; find out which jar was published first.
-- A failed `create-release.yml` run creates no draft and can be dispatched again; the Maven Central release is unaffected.
+- A failed `create-release.yml` run can be dispatched again. It reuses the draft release for the tag if one was created, and it refuses to change a release that is already published. The Maven Central release is unaffected.

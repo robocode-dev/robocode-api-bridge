@@ -1,7 +1,7 @@
 name: Bridge problem
 description: A Classic Robocode robot does not import, start or behave as in Classic Robocode when run through the bridge.
 labels:
-  - potential bug
+  - bug
 assignees:
   - flemming-n-larsen
 body:

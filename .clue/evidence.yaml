@@ -38,7 +38,7 @@
         },
         {
           "path": "build.gradle.kts",
-          "sha256": "ebc2afd373004ecbee4ce23e0b9656aa174936ab5d29d642425286377cc4daa1"
+          "sha256": "306d738d300311e454fe84767d9a2c2649c852bdacf22a8c22a1033be799b94c"
         },
         {
           "path": "buildSrc/build.gradle.kts",

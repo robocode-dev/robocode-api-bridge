@@ -96,9 +96,9 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
           SHA256: ${{ inputs.sha256 }}
+          ORG_GRADLE_PROJECT_tankRoyaleGitHubToken: ${{ secrets.GITHUB_TOKEN }}
         run: |
           ./gradlew --no-daemon create-release \
             -Porg.gradle.java.installations.fromEnv=JAVA_HOME_11_X64,JAVA_HOME_17_X64 \
-            -PtankRoyaleGitHubToken=${{ secrets.GITHUB_TOKEN }} \
             -PreleaseJar="release/robocode-api-bridge-${VERSION}.jar" \
             -PreleaseSha256="$SHA256"
