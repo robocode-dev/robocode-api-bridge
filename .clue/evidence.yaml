@@ -38,11 +38,11 @@
         },
         {
           "path": "build.gradle.kts",
-          "sha256": "f2947b7dba00deb34c927299412637f6ba356ebc05c1804854ff681a52605d95"
+          "sha256": "ebc2afd373004ecbee4ce23e0b9656aa174936ab5d29d642425286377cc4daa1"
         },
         {
           "path": "buildSrc/build.gradle.kts",
-          "sha256": "1f3e98f0ffc7da65ac58837f1c8f2279186856ad6f27e98987c9b642ea3eb64d"
+          "sha256": "b5f4dfbba35aabf9cbe746ac7a99f282a76f798b3a1cc04b6371928299a83218"
         },
         {
           "path": "cli/build.gradle.kts",
