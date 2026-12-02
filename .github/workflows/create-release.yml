@@ -1,0 +1,104 @@
+name: Create Release
+
+# Creates the draft GitHub release v<version> after both artifacts are on Maven Central. The executable jar is
+# downloaded from Maven Central and attached unchanged, so the GitHub asset and the Maven artifact are the same bytes
+# as the build the maintainer verified and published (ADR-003). The maintainer reviews and publishes the draft.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, as in VERSION (e.g. 1.0.0)"
+        required: true
+        type: string
+      sha256:
+        description: "SHA-256 of robocode-api-bridge-<version>.jar as published (printed by the release skill)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  create-release:
+    name: Gradle create-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java (Temurin 11 and 17)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          # The last version becomes JAVA_HOME and runs Gradle, which needs JDK 17-21.
+          java-version: |
+            11
+            17
+          cache: 'gradle'
+
+      - name: Validate Gradle Wrapper
+        uses: gradle/wrapper-validation-action@v2
+        continue-on-error: true
+        timeout-minutes: 3
+        with:
+          min-wrapper-count: 1
+          allow-snapshots: false
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Ensure gradlew is executable
+        run: chmod +x gradlew
+
+      - name: Check the version matches the repository
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          REPO_VERSION=$(tr -d '[:space:]' < VERSION)
+          if [ "$REPO_VERSION" != "$VERSION" ]; then
+            echo "::error::VERSION on main is $REPO_VERSION, but the release version is $VERSION"
+            exit 1
+          fi
+
+      - name: Validate dated changelog entry
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          TOP_ENTRY=$(grep -m 1 '^## ' CHANGELOG.md || true)
+          if [[ ! "$TOP_ENTRY" =~ ^##\ \[$VERSION\]\ -\ ([0-9]{4}-[0-9]{2}-[0-9]{2})\ -\ .+$ ]]; then
+            echo "::error::CHANGELOG.md must start with a dated release entry for $VERSION: ## [$VERSION] - YYYY-MM-DD - Short release title."
+            exit 1
+          fi
+          RELEASE_DATE="${BASH_REMATCH[1]}"
+          if [[ "$(date -u -d "$RELEASE_DATE" '+%F' 2>/dev/null)" != "$RELEASE_DATE" ]]; then
+            echo "::error::CHANGELOG.md release date must be a valid calendar date: $RELEASE_DATE"
+            exit 1
+          fi
+          echo "Validated changelog entry: $TOP_ENTRY"
+
+      - name: Download the published jar from Maven Central
+        env:
+          VERSION: ${{ inputs.version }}
+          SHA256: ${{ inputs.sha256 }}
+        run: |
+          mkdir -p release
+          JAR="robocode-api-bridge-${VERSION}.jar"
+          URL="https://repo1.maven.org/maven2/dev/robocode/tankroyale/robocode-api-bridge/${VERSION}/${JAR}"
+          curl -sSfL -o "release/${JAR}" "$URL"
+          ACTUAL=$(sha256sum "release/${JAR}" | cut -d' ' -f1)
+          if [ "$ACTUAL" != "$(echo "$SHA256" | tr 'A-F' 'a-f' | tr -d '[:space:]')" ]; then
+            echo "::error::The jar on Maven Central has SHA-256 $ACTUAL, not the published $SHA256"
+            exit 1
+          fi
+          echo "Maven Central jar matches SHA-256 $ACTUAL"
+
+      - name: Run Gradle create-release (create draft release)
+        env:
+          VERSION: ${{ inputs.version }}
+          SHA256: ${{ inputs.sha256 }}
+        run: |
+          ./gradlew --no-daemon create-release \
+            -Porg.gradle.java.installations.fromEnv=JAVA_HOME_11_X64,JAVA_HOME_17_X64 \
+            -PtankRoyaleGitHubToken=${{ secrets.GITHUB_TOKEN }} \
+            -PreleaseJar="release/robocode-api-bridge-${VERSION}.jar" \
+            -PreleaseSha256="$SHA256"

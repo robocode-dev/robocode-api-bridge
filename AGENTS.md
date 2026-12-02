@@ -40,6 +40,7 @@ For a tracked change, read [`docs/README.md`](docs/README.md) only when the requ
 | [`clue-delta`](.agents/skills/clue-delta/skill.md) | The change loop: branch → implement → digest → merge |
 | [`clue-verify`](.agents/skills/clue-verify/skill.md) | Pre-merge verification and automatic agentic review before any Cliewen PR |
 | [`clue-extract`](.agents/skills/clue-extract/skill.md) | Brownfield adoption: transform an existing corpus into `/docs` |
+| [`release`](.agents/skills/release/SKILL.md) | Publishing a version to Maven Central and creating its GitHub release, only on the maintainer's explicit authorization; [`release.md`](release.md) has the credentials and manual steps |
 
 ## Repo-local conventions
 

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Installation and troubleshooting guide
+    url: https://github.com/robocode-dev/robocode-api-bridge/blob/main/guide/README.md
+    about: How to install the bridge, wrap robots, and what to check when something goes wrong.
+  - name: Problems with Tank Royale itself
+    url: https://github.com/robocode-dev/tank-royale/issues/new/choose
+    about: For problems with Tank Royale that also happen without the bridge.
