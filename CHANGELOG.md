@@ -1,6 +1,23 @@
 # Changelog
 
-## Unreleased
+## [1.0.0] - 2026-12-02 - First public release
+
+The first public release of the Robocode API bridge. It runs compiled Java robots written for Classic Robocode on Robocode Tank Royale without changing them. Download `robocode-api-bridge-1.0.0.jar`, run it with `java -jar` on your existing robot jars or Robocode installation, and add the bot directory it prints to Tank Royale.
+
+### What 1.0.0 promises
+
+Within version 1, these stay compatible: the Classic `robocode.*` API that robots were compiled against, the command's arguments, exit codes and generated bot-directory layout, and the Maven Central coordinates `dev.robocode.tankroyale:robocode-api-bridge` and `dev.robocode.tankroyale:robocode-api-bridge-runtime` with the release file name `robocode-api-bridge-<version>.jar`. The version does not promise that every legacy robot behaves exactly as in Classic Robocode; fixes ship in later 1.x releases.
+
+### Known limitations
+
+- A completed battle does not mean identical Classic behavior or scores. Compatibility is still being improved.
+- Tank Royale hides opponents' real identities. A robot whose strategy depends on an opponent's real class, package or version can behave differently, even though anonymous tracking names work.
+- The bridge implements the Classic file APIs reached through `getDataFile` and `getDataDirectory`, but not the rest of Classic's sandbox for raw file access, threads, reflection or sockets. Run robots you trust.
+- Robots that depend on internal JDK classes, and .NET robots from the old Classic plugin, are not supported.
+- If every participant in a battle scores zero, Tank Royale 1.4.0 ranks every row zero. That comes from Tank Royale's ranking, not from the bridge.
+- A full JDK 11 or newer is required, because generated bots start as Java source. Installation and battles are documented and tested on Windows; Linux and macOS need their own installation evidence before they are supported.
+
+### Changes
 
 - The bridge is now one executable jar, `robocode-api-bridge-<version>.jar`, run with `java -jar`. It replaces the ZIP package and its `wrap-robots` launch scripts. Download the jar and run it against your existing bot output to upgrade: learned data is kept. The runtime it installs has its own Maven Central coordinates, `dev.robocode.tankroyale:robocode-api-bridge-runtime`.
 - The command checks that it runs on a full JDK and explains how to fix it when the Java has no compiler, instead of failing later when a generated bot starts.
