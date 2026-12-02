@@ -12,16 +12,25 @@ repositories {
 
 dependencies {
     implementation(gradleApi())
+    implementation(libs.json)
+
+    testImplementation(platform(testLibs.junit.bom))
+    testImplementation(testLibs.bundles.junit)
 }
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(11)
+        // The build helpers run inside Gradle, which needs JDK 17-21; JUnit 6 needs Java 17 for the tests.
+        languageVersion = JavaLanguageVersion.of(17)
     }
 }
 
 kotlin {
     compilerOptions {
-        jvmTarget = JvmTarget.JVM_11
+        jvmTarget = JvmTarget.JVM_17
     }
+}
+
+tasks.test {
+    useJUnitPlatform()
 }

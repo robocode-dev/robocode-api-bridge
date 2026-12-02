@@ -1,0 +1,75 @@
+name: Bridge problem
+description: A Classic Robocode robot does not import, start or behave as in Classic Robocode when run through the bridge.
+labels:
+  - bug
+assignees:
+  - flemming-n-larsen
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem with the Robocode API bridge. Remove secrets and private paths from anything you paste. Attach long logs as files instead of pasting them.
+  - type: textarea
+    id: description
+    attributes:
+      label: What went wrong
+      description: What you did, what you expected from Classic Robocode, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: robot
+    attributes:
+      label: Robot jar
+      description: The original robot or team jar, its version, and its SHA-256 if you can (PowerShell `Get-FileHash`, or `sha256sum`).
+      placeholder: e.g. sample.Walls_1.0.jar, 1.0, c6c534b9...
+    validations:
+      required: true
+  - type: textarea
+    id: bridge-version
+    attributes:
+      label: Bridge version
+      description: The output of `java -jar robocode-api-bridge-<version>.jar --version`.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and import summary
+      description: The exact command you ran and the summary it printed (imported, reused, failed, and any FAILED lines).
+      render: text
+  - type: input
+    id: tank-royale
+    attributes:
+      label: Tank Royale version
+      description: Shown in the Tank Royale GUI under Help > About.
+      placeholder: e.g. 1.4.0
+    validations:
+      required: true
+  - type: input
+    id: java
+    attributes:
+      label: Java version and vendor
+      description: The output of `java -version`.
+      placeholder: e.g. 25.0.1, Eclipse Adoptium
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: e.g. Windows 11, macOS 15, Ubuntu 24.04
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Bot console and booter or server messages
+      description: The relevant part of the robot's console output and the Tank Royale booter or server log.
+      render: text
+  - type: checkboxes
+    id: classic
+    attributes:
+      label: Classic Robocode
+      options:
+        - label: The robot behaves differently in Classic Robocode than through the bridge (if you could compare).

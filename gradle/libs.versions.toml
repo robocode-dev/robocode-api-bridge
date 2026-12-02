@@ -1,6 +1,7 @@
 [versions]
 
 bcel = "6.13.0"
+json = "20240303"
 kotlin = "2.4.20"
 nexus-publish = "2.0.0"
 tank-royale-bot-api = "1.4.0"
@@ -14,6 +15,7 @@ benmanes-versions = "0.61.0"  # ./gradlew dependencyUpdates
 [libraries]
 
 bcel = { module = "org.apache.bcel:bcel", version.ref = "bcel" }
+json = { module = "org.json:json", version.ref = "json" }
 tank-royale-bot-api = { module = "dev.robocode.tankroyale:robocode-tankroyale-bot-api", version.ref = "tank-royale-bot-api" }
 robocode-classic-api = { module = "net.sf.robocode:robocode.api", version.ref = "robocode-classic-api" }
 

@@ -108,7 +108,7 @@ Capture the command's output in PowerShell:
 java -jar '.\robocode-api-bridge-<version>.jar' 'C:\My LiteRumble robots' 2>&1 | Tee-Object -FilePath '.\robocode-api-bridge.log'
 ```
 
-For a [bridge issue](https://github.com/robocode-dev/robocode-api-bridge/issues), include the output of `--version`, `java -version`, the Tank Royale version, your OS, the exact command and import summary, and the relevant bot console and booter/server messages. Identify the original robot jar and version; include its SHA-256 hash when possible. Redact secrets and private paths before sharing logs. You do not need to install Classic or run the development harness to report a failure.
+To report a problem with the bridge, use the [bridge problem form](https://github.com/robocode-dev/robocode-api-bridge/issues/new?template=bridge_problem.yml). It asks for the output of `--version`, `java -version`, the Tank Royale version, your OS, the exact command and import summary, and the relevant bot console and booter/server messages. Identify the original robot jar and version; include its SHA-256 hash when possible. Redact secrets and private paths before sharing logs. You do not need to install Classic or run the development harness to report a failure.
 
 ## What a version promises
 

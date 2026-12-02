@@ -1,3 +1,5 @@
+import build.release.createRelease
+import build.release.generateReleaseNotes
 import org.gradle.api.attributes.java.TargetJvmVersion
 import org.gradle.api.publish.maven.tasks.PublishToMavenLocal
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
@@ -305,6 +307,29 @@ tasks {
     register("smokeTestRelease") {
         description = "Smoke tests the executable release jar with --version"
         dependsOn("cli:smokeTest")
+    }
+
+    register("releaseNotes") {
+        description = "Prints the GitHub release notes generated from the changelog's dated entry for this version"
+        doLast {
+            println(generateReleaseNotes(projectDir, project.version.toString()))
+        }
+    }
+
+    // Creates the draft GitHub release and attaches the jar published to Maven Central, unchanged (ADR-003).
+    // -PreleaseJar names that jar; -PreleaseSha256 is the SHA-256 the maintainer recorded when publishing.
+    register("create-release") {
+        description = "Creates the draft GitHub release v<version> with the given published jar and its SHA-256"
+        doLast {
+            val token = findProperty("tankRoyaleGitHubToken") as String?
+            check(!token.isNullOrBlank()) { "Set -PtankRoyaleGitHubToken to a GitHub token that can create releases" }
+            // Both are required: only the jar published to Maven Central, identified by its SHA-256, may be attached.
+            val jar = (findProperty("releaseJar") as String?)?.let { file(it) }
+                ?: throw GradleException("Set -PreleaseJar to the robocode-api-bridge jar downloaded from Maven Central")
+            val sha256 = findProperty("releaseSha256") as String?
+            if (sha256.isNullOrBlank()) throw GradleException("Set -PreleaseSha256 to the SHA-256 recorded when publishing")
+            createRelease(projectDir, project.version.toString(), token, jar, sha256)
+        }
     }
 }
 
