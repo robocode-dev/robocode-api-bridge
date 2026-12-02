@@ -8,10 +8,10 @@ Classic Robocode does not need to be installed or running. A Classic installatio
 
 - A full Java Development Kit (JDK), version 11 or newer. Generated bots start `Wrapper.java` directly as Java source, which needs the compiler supplied by a JDK. A Java Runtime Environment (JRE) alone is insufficient. [Eclipse Temurin](https://adoptium.net/temurin/releases/) is one available JDK distribution.
 - The bridge itself: one file, `robocode-api-bridge-<version>.jar`, from the [bridge releases page](https://github.com/robocode-dev/robocode-api-bridge/releases). Its Maven Central coordinates are `dev.robocode.tankroyale:robocode-api-bridge`. In this guide, `<version>` means the version in that filename.
-- [Robocode Tank Royale](https://github.com/robocode-dev/tank-royale/releases), minimum 1.4.0. Newer stable 1.x versions are expected compatible; a new major version needs a fresh compatibility assessment. Use the GUI for the first battle. The [1.4.0 release](https://github.com/robocode-dev/tank-royale/releases/tag/v1.4.0) provides a reproducible starting point.
+- [Robocode Tank Royale](https://github.com/robocode-dev/tank-royale/releases), minimum 1.5.0. Newer stable 1.x versions are expected compatible; a new major version needs a fresh compatibility assessment. Use the GUI for the first battle. The [1.5.0 release](https://github.com/robocode-dev/tank-royale/releases/tag/v1.5.0) provides a reproducible starting point. Tank Royale 1.4.0 and older are not supported by this version of the bridge.
 - Existing Java robot jars, such as your LiteRumble collection. The bridge does not download or redistribute other authors' robots.
 
-This guide documents Windows. Installation, wrapping and solo and team battles have been exercised on Windows with Eclipse Temurin JDK 25, using the published Tank Royale 1.4.0 runner and GUI. The command and the startup of generated bots are also tested on JDK 11, the minimum. The jar also runs on Linux and macOS, but those platforms need their own installation evidence before they are supported. Compatibility within 1.x is an expectation, not a claim that every future release has been tested.
+This guide documents Windows. Installation, wrapping and solo and team battles have been exercised on Windows with Eclipse Temurin JDK 25, using the published Tank Royale 1.5.0 runner and GUI. The command and the startup of generated bots are also tested on JDK 11, the minimum. The jar also runs on Linux and macOS, but those platforms need their own installation evidence before they are supported. Compatibility within 1.x is an expectation, not a claim that every future release has been tested.
 
 Open PowerShell and check:
 
@@ -118,7 +118,7 @@ Versions follow semantic versioning. Within a major version, these stay compatib
 
 A completed battle does not establish identical Classic behavior or scores. Compatibility is still being improved. Tank Royale hides opponents' real identities; a robot that depends on an opponent's real class, package or version can behave differently even when anonymous tracking names work correctly. Teammate identities and messaging are supported separately.
 
-A team leader that moves with blocking calls such as `ahead()` still sends its queued team messages every turn, so droids that wait for orders receive them. Two MyFirstTeam entries fire and score in Windows battles with the Tank Royale 1.4.0 runner and GUI. If every participant in a battle scores zero, Tank Royale 1.4.0 gives every row rank zero; that comes from Tank Royale's ranking, not from the bridge.
+A team leader that moves with blocking calls such as `ahead()` still sends its queued team messages every turn, so droids that wait for orders receive them. Two MyFirstTeam entries fire and score in Windows battles with the Tank Royale 1.5.0 runner and GUI. If every participant in a battle scores zero, Tank Royale gives every row rank zero; that comes from Tank Royale's ranking, not from the bridge.
 
 The bridge implements the Classic file APIs reached through `getDataFile` and `getDataDirectory`. It does not reproduce the entire Classic sandbox for raw Java file access, threads, reflection or sockets. Run jars you trust. Legacy internal-JDK dependencies and .NET robots from the old Classic plugin are outside the supported Java-jar path.
 

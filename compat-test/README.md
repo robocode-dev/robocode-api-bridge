@@ -37,7 +37,7 @@ the failure.
   - Tank Royale runner fat jar: `C:\Code\tank-royale\runner\examples\lib\robocode-tankroyale-runner.jar`
   - Bridge runtime: `runtime\build\libs\robocode-api-bridge-runtime-<version>.jar` (this repo, `gradlew :runtime:jar`)
   - Bridge command: `cli\build\libs\robocode-api-bridge-<version>.jar` (this repo, `gradlew :cli:fatJar`). `<version>` comes from the repository's `VERSION` file, which the harness reads.
-  - Tank Royale Bot API **1.4.0**. The bridge's default Gradle build resolves the published jar from Maven Central; the harness defaults to a locally built jar under `C:\Code\tank-royale\bot-api\java\build\libs`. For a published pair, pass the 1.4.0 runner and Bot API jars with `--runner-jar` and `--bot-api-jar` (or `COMPAT_RUNNER_JAR` and `COMPAT_BOT_API_JAR`). For an unreleased pair, publish the Bot API with `gradlew :bot-api:java:publishToMavenLocal`, build the runner from the same revision, and build the bridge with `-PtankRoyaleBotApiVersion=<local-version>`.
+  - Tank Royale Bot API **1.5.0**. The bridge's default Gradle build resolves the published jar from Maven Central; the harness defaults to a locally built jar under `C:\Code\tank-royale\bot-api\java\build\libs`. For a published pair, pass the 1.5.0 runner and Bot API jars with `--runner-jar` and `--bot-api-jar` (or `COMPAT_RUNNER_JAR` and `COMPAT_BOT_API_JAR`). For an unreleased pair, publish the Bot API with `gradlew :bot-api:java:publishToMavenLocal`, build the runner from the same revision, and build the bridge with `-PtankRoyaleBotApiVersion=<local-version>`.
 
   > ⚠️ The bot-api version matters: it must be protocol-compatible with the server embedded
   > in the runner jar (an incompatible pairing leaves the robots idle, scoring 0 — newer

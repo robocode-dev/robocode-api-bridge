@@ -22,7 +22,7 @@ class CommandTest {
         assertEquals(0, version.code, version.text);
         assertTrue(version.text.contains("Robocode API bridge " + CliTestSupport.VERSION), version.text);
         assertTrue(version.text.matches("(?s).*Source revision: ([0-9a-f]{40}|unrecorded).*"), version.text);
-        assertTrue(version.text.contains("Tank Royale minimum: 1.4.0"), version.text);
+        assertTrue(version.text.contains("Tank Royale minimum: 1.5.0"), version.text);
 
         CliTestSupport.Result help = CliTestSupport.bridgeJar(jar, workDir, "--help");
         assertEquals(0, help.code, help.text);

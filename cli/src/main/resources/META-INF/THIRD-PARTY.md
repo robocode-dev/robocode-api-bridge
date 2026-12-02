@@ -4,7 +4,7 @@ The Robocode API bridge is distributed under the Apache License 2.0 in `META-INF
 
 The command includes Apache BCEL and its Commons Lang and Commons IO dependencies. Their original `META-INF/LICENSE` and `META-INF/NOTICE` files are kept under `META-INF/licenses/<library jar>/`.
 
-The command carries the bridge runtime and the Tank Royale Bot API, unmodified, as jar resources that it installs into generated bot roots. Tank Royale Bot API 1.4.0 is Apache-2.0, copyright Flemming N. Larsen and Tank Royale contributors. It incorporates the following Apache-2.0 components. The inventory comes from the [published 1.4.0 build](https://github.com/robocode-dev/tank-royale/blob/v1.4.0/bot-api/java/build.gradle.kts) and its [version catalog](https://github.com/robocode-dev/tank-royale/blob/v1.4.0/gradle/libs.versions.toml), and must be refreshed when that artifact changes.
+The command carries the bridge runtime and the Tank Royale Bot API, unmodified, as jar resources that it installs into generated bot roots. Tank Royale Bot API 1.5.0 is Apache-2.0, copyright Flemming N. Larsen and Tank Royale contributors. It incorporates the following Apache-2.0 components. The inventory comes from the [published 1.5.0 build](https://github.com/robocode-dev/tank-royale/blob/v1.5.0/bot-api/java/build.gradle.kts) and its [version catalog](https://github.com/robocode-dev/tank-royale/blob/v1.5.0/gradle/libs.versions.toml), and must be refreshed when that artifact changes.
 
 | Component | Version | Source |
 |---|---|---|
