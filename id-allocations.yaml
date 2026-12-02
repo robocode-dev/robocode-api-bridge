@@ -3610,6 +3610,11 @@ claims:
       state: reserved
       prefix: AN
       component: "719"
+    - id: AN-720
+      kind: numeric
+      state: reserved
+      prefix: AN
+      component: "720"
     - id: API-001
       kind: numeric
       state: reserved
@@ -4876,11 +4881,11 @@ high-water:
       state: reserved
       prefix: CAP
       component: "9"
-    - id: CH-030
+    - id: CH-031
       kind: numeric
       state: reserved
       prefix: CH
-      component: "30"
+      component: "31"
     - id: CRIT-009
       kind: numeric
       state: reserved
