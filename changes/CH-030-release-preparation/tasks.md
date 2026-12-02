@@ -13,4 +13,4 @@ title: Prepare the 1.0.0 release
 - [x] Write `release.md` and the `release` skill, mirrored for Claude Code, following Tank Royale's procedure.
 - [x] Add the bridge problem issue form and its configuration, and link it from the guide.
 - [x] Turn the changelog's unreleased section into a dated 1.0.0 entry with known limitations.
-- [ ] Repeat the Windows walkthrough with the 1.0.0 jar in the Tank Royale GUI and runner, and record it.
+- [x] Repeat the Windows walkthrough with the 1.0.0 jar in the Tank Royale GUI and runner, and record it.
