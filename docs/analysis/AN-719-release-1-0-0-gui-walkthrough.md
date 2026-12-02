@@ -3,16 +3,16 @@ id: AN-719
 type: analysis
 status: active
 links: [P-002, M-152, M-153, CAP-009, AN-717, AN-718, ADR-003, C-007]
-title: The 1.0.0 jar installs, wraps and battles in the Tank Royale 1.4.0 GUI on Windows
+title: The 1.0.0 jar installs, wraps and battles in the Tank Royale 1.4.0 GUI and runner on Windows
 provenance: inferred
 reversal-cost: low
 ---
 
-# 1.0.0 GUI walkthrough
+# 1.0.0 walkthrough in the GUI and runner
 
 ## Finding and consumer
 
-The release-preparation milestone of [the distribution plan](../plans/P-002-build-distribution-and-bot-acquisition.md) required the installation walkthrough to be repeated with the 1.0.0 jar in the Tank Royale GUI. It was. The walkthrough used `robocode-api-bridge-1.0.0.jar` from a path containing spaces, wrapped unchanged sample jars into two bot roots, added those roots in the GUI, and completed a solo battle and a grouped-team battle. No package, wrapper or runtime failure appeared. This record is the GUI evidence for the publication decision. It does not authorize publication, and a completed battle is not evidence of Classic parity.
+The release-preparation milestone of [the distribution plan](../plans/P-002-build-distribution-and-bot-acquisition.md) required the installation walkthrough to be repeated with the 1.0.0 jar in the Tank Royale GUI and runner. It was. The walkthrough used `robocode-api-bridge-1.0.0.jar` from a path containing spaces, wrapped unchanged sample jars into two bot roots, added those roots in the GUI, and completed a solo battle and a grouped-team battle in the GUI and again with the published runner. No package, wrapper or runtime failure appeared. This record is the walkthrough evidence for the publication decision. It does not authorize publication, and a completed battle is not evidence of Classic parity.
 
 ## Conditions
 
@@ -29,10 +29,11 @@ A Claude Code agent operated and observed the GUI at the maintainer's direction,
 3. **Solo battle.** Walls and SpinBot connected with their original jar metadata. After 10 rounds Walls had 1164 points with 481 bullet damage, and SpinBot had 65 points with 64 bullet damage.
 4. **Team battle.** Two complete five-member MyFirstTeam entries, one from each root, booted and connected as MyFirstTeam members. After 10 rounds the two team rows had 15521 points with 6423 bullet damage and 11999 points with 6307 bullet damage, so the droids received orders and fired.
 5. After the GUI closed, no bot process was left running.
+6. **Runner battles.** The same bot roots then ran with the published Tank Royale 1.4.0 runner, whose SHA-256 `02f6d1d8e9346a4aeae1b91e7abb278c98ac1f1d30c605f867758566f5f327cf` matches the release's `SHA256SUMS`. After 10 rounds Walls had 1171 points with 493 bullet damage and SpinBot 50 with 48. The two MyFirstTeam entries had 14750 points with 6441 bullet damage and 12279 with 5910.
 
 The GUI placed the team result window behind its main window. The agent raised it to capture it; this is a Tank Royale GUI window-ordering detail, not a bridge behavior.
 
-[The evidence archive](AN-719-release-1-0-0-gui-walkthrough.zip) holds the jar hash, version output, wrap logs and GUI screenshots. Its SHA-256 is `947ffb3b4441bcedd9509e0c068be445567ddca31481a1a9701c7f160946fd19`.
+[The evidence archive](AN-719-release-1-0-0-gui-walkthrough.zip) holds the jar hash, version output, the commands run (the jar was run from its own path containing spaces), wrap logs, GUI screenshots and the runner battle results. Its SHA-256 is `8c1a601b605311e44bf4c91978b662c3e318b5f2b95dad871464222ae97ca1df`.
 
 ## Limits
 
