@@ -4,7 +4,7 @@ bcel = "6.13.0"
 json = "20240303"
 kotlin = "2.4.20"
 nexus-publish = "2.0.0"
-tank-royale-bot-api = "1.4.0"
+tank-royale-bot-api = "1.5.0"
 
 # Classic's published robot API, used only as the reference the runtime's API is compared with (API-009).
 # Raise it when Classic releases a new version; dependencyUpdates reports one.

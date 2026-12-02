@@ -43,7 +43,7 @@ body:
     attributes:
       label: Tank Royale version
       description: Shown in the Tank Royale GUI under Help > About.
-      placeholder: e.g. 1.4.0
+      placeholder: e.g. 1.5.0
     validations:
       required: true
   - type: input
