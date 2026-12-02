@@ -11,7 +11,7 @@ reversal-cost: high
 
 # CAP-006 — acceptance criteria
 
-`TEAM-001`, `TEAM-002`, and `TEAM-003` are active against `M-005` with two-engine integration evidence. Name-map conformance uses the matched local Tank Royale 1.4.0 Bot API and runner.
+`TEAM-001`, `TEAM-002`, and `TEAM-003` are active against `M-005` with two-engine integration evidence. Name-map conformance was first verified with the matched local Tank Royale 1.4.0 Bot API and runner, and the full two-engine suite passes with the published Tank Royale 1.5.0 Bot API and runner.
 
 ```gherkin
 Feature: Team robot support

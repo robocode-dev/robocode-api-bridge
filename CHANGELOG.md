@@ -14,7 +14,8 @@ Within version 1, these stay compatible: the Classic `robocode.*` API that robot
 - Tank Royale hides opponents' real identities. A robot whose strategy depends on an opponent's real class, package or version can behave differently, even though anonymous tracking names work.
 - The bridge implements the Classic file APIs reached through `getDataFile` and `getDataDirectory`, but not the rest of Classic's sandbox for raw file access, threads, reflection or sockets. Run robots you trust.
 - Robots that depend on internal JDK classes, and .NET robots from the old Classic plugin, are not supported.
-- If every participant in a battle scores zero, Tank Royale ranks every row zero. That comes from Tank Royale's ranking, not from the bridge.
+- If every participant in a battle scores zero, Tank Royale (observed through 1.5.0) ranks every row zero. That comes from Tank Royale's ranking, not from the bridge.
+- Tank Royale 1.5.0 or a newer 1.x release is required; Tank Royale 1.4.0 and older are not supported.
 - A full JDK 11 or newer is required, because generated bots start as Java source. Installation and battles are documented and tested on Windows; Linux and macOS need their own installation evidence before they are supported.
 
 ### Changes

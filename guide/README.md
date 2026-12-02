@@ -118,7 +118,7 @@ Versions follow semantic versioning. Within a major version, these stay compatib
 
 A completed battle does not establish identical Classic behavior or scores. Compatibility is still being improved. Tank Royale hides opponents' real identities; a robot that depends on an opponent's real class, package or version can behave differently even when anonymous tracking names work correctly. Teammate identities and messaging are supported separately.
 
-A team leader that moves with blocking calls such as `ahead()` still sends its queued team messages every turn, so droids that wait for orders receive them. Two MyFirstTeam entries fire and score in Windows battles with the Tank Royale 1.5.0 runner and GUI. If every participant in a battle scores zero, Tank Royale gives every row rank zero; that comes from Tank Royale's ranking, not from the bridge.
+A team leader that moves with blocking calls such as `ahead()` still sends its queued team messages every turn, so droids that wait for orders receive them. Two MyFirstTeam entries fire and score in Windows battles with the Tank Royale 1.5.0 runner and GUI. If every participant in a battle scores zero, Tank Royale (observed through 1.5.0) gives every row rank zero; that comes from Tank Royale's ranking, not from the bridge.
 
 The bridge implements the Classic file APIs reached through `getDataFile` and `getDataDirectory`. It does not reproduce the entire Classic sandbox for raw Java file access, threads, reflection or sockets. Run jars you trust. Legacy internal-JDK dependencies and .NET robots from the old Classic plugin are outside the supported Java-jar path.
 
