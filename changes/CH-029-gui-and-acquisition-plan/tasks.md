@@ -8,7 +8,7 @@ title: Revise P-002 for GUI import, LiteRumble acquisition and bridge problem re
 
 # Tasks
 
-- [ ] Add the bridge problem issue form to M-152's exit criterion.
-- [ ] Revise M-147 so the bridge's command fetches LiteRumble participants' jars into a local collection where the investigation finds that feasible and permitted, with a documented manual path otherwise.
-- [ ] Extend M-150 with the GUI flow: local folder or LiteRumble source, import, battle selection, and a prefilled bridge problem report.
-- [ ] Update P-002's campaign text, execution order, challenge and change conditions for these revisions.
+- [x] Add the bridge problem issue form to M-152's exit criterion.
+- [x] Revise M-147 so the bridge's command fetches LiteRumble participants' jars into a local collection where the investigation finds that feasible and permitted, with a documented manual path otherwise.
+- [x] Extend M-150 with the GUI flow: local folder or LiteRumble source, import, battle selection, and a prefilled bridge problem report.
+- [x] Update P-002's campaign text, execution order, challenge and change conditions for these revisions.
