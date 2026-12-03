@@ -2,7 +2,7 @@
 id: AN-721
 type: analysis
 status: active
-links: [P-002, M-153, CAP-009, CAP-006, IDR-010, C-002, AN-720, C-007, CH-032]
+links: [P-002, M-153, CAP-009, CAP-006, IDR-010, C-002, AN-720, C-007]
 title: The 1.0.0 jar on the Tank Royale 1.5.0 Bot API passes conformance and runner battles with Tank Royale 1.4.0
 provenance: inferred
 reversal-cost: low
