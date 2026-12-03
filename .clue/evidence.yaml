@@ -78,7 +78,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/blockingteams/BlockingSender.java",
-          "sha256": "a5795d02a8f40858d91363a18271e1cf3ab2ab10482648fd031dd321f91b9763"
+          "sha256": "0834e23c7bcbfc33fbe5c8470e8a70ffd39a078822097c99e00ba57d2284ecb4"
         },
         {
           "path": "compat-test/conformance-robots/conformance/blockingteams/BlockingTeam.team",
@@ -170,7 +170,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/BlockingTeamMessageConformanceTest.java",
-          "sha256": "f88f36753e9b3588b0a48ad47d06d26edcdbb5ee1aa6da74688f1c5fb159b41d"
+          "sha256": "84677440afa19de011dc78394e17942a491038bf5cc7db545b49160154fedb7b"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ConformanceHarness.java",
