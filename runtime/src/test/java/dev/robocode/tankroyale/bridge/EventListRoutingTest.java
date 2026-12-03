@@ -130,6 +130,22 @@ class EventListRoutingTest {
     }
 
     @Test
+    @DisplayName("EVT-005 negative: ticks the robot was too slow for deliver no status of their own")
+    void testEVT005_UnitNegative_DeliversOnlyTheNewestQueuedTick() {
+        // Turns 4 and 5 were both queued while the robot was busy. Classic creates one status per
+        // execute, for the turn the robot executes into, so only turn 5 reaches onStatus.
+        StubRobot robot = new StubRobot();
+        BotPeer slowPeer = new BotPeer(robot, bot.asBot());
+        bot.returning("getTurnNumber", 5);
+
+        slowPeer.dispatchStatusEvent(new TickEvent(4, 1, null, List.of(), List.of()));
+        assertEquals(List.of(), robot.handlerCalls());
+
+        slowPeer.dispatchStatusEvent(new TickEvent(5, 1, null, List.of(), List.of()));
+        assertEquals(List.of("onStatus"), robot.handlerCalls());
+    }
+
+    @Test
     @DisplayName("ROUTE-008 positive: stale callback tick errors are contained after round shutdown")
     void testROUTE008_UnitPositive_ContainsOnlyLateCallbackTickErrors() {
         bot.returning("isRunning", false);

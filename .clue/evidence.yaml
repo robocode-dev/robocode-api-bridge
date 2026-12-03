@@ -286,7 +286,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventListRoutingTest.java",
-          "sha256": "afd7d3a7a029b65f81dbbbdfe4e44aae2f1866c7cf69396bc19f05a75dd602ba"
+          "sha256": "6e85063a7e029ba731231ea67405d4421dc535b246cd694945e934572cd181f2"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventTimeMappingTest.java",
@@ -1154,6 +1154,13 @@
           "id": "EVT-005",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventListRoutingTest.java",
           "subject": "EventListRoutingTest.testEVT005_UnitNegative_ConsumesTicksUpToALateStartStatus",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventListRoutingTest.java",
+          "subject": "EventListRoutingTest.testEVT005_UnitNegative_DeliversOnlyTheNewestQueuedTick",
           "type": "Unit",
           "direction": "negative"
         },

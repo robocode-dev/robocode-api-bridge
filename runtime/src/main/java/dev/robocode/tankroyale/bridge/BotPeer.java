@@ -436,6 +436,13 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             return;
         }
 
+        // Classic creates one StatusEvent per execute, for the turn the robot executes into. A newer
+        // tick already received means this one is from turns the robot was too slow for; its
+        // newest tick will deliver the status instead.
+        if (tickEvent.getTurnNumber() < bot.getTurnNumber()) {
+            return;
+        }
+
         deliveredTurn = tickEvent.getTurnNumber();
         dispatchStatusCallback(robotStatus, false);
     }

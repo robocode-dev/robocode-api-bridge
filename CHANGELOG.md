@@ -49,7 +49,7 @@ Within version 1, these stay compatible: the Classic `robocode.*` API that robot
 - Keep oversized legacy team-message queues within Tank Royale's per-turn logical-payload limit and carry remaining messages into later turns instead of failing the robot turn.
 - Build on the published Tank Royale Bot API 1.5.0 from Maven Central. The bridge requires Tank Royale 1.4.0 or a newer 1.x release; Tank Royale 1.3.x and older are not supported.
 - Deliver each round's initial status callback before the legacy robot's `run()` method, matching Classic Robocode and preventing robots from reading uninitialized callback state.
-- Deliver the start status exactly once before `run()` and show no pending status event before a robot's first `execute()` in a round, as in Classic, even when the robot started slowly and Tank Royale had already moved on to the next turn.
+- Deliver the start status exactly once before `run()` and show no pending status event before a robot's first `execute()` in a round, as in Classic, even when the robot started slowly and Tank Royale had already moved on to the next turn. A robot that falls behind receives one status per `execute()`, for its newest turn, as in Classic.
 - Preserve Classic's five-open-stream limit across rounds when legacy robots leave streams open, so the bridge reports the same stream-limit failures.
 - Preserve classic scan target names and stable string identity so legacy robots continue to recognize repeated scans of the same bot.
 - Match classic data-quota accounting when a robot replaces an existing file, so repeated rewrites do not consume quota cumulatively.
