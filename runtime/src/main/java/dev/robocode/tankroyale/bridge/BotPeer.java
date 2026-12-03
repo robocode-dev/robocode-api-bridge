@@ -438,14 +438,16 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         dispatchStatusCallback(robotStatus, false);
     }
 
-    private void dispatchInitialStatusEvent() {
-        if (initialStatusDispatched || bot.getTurnNumber() != 1) {
+    void dispatchInitialStatusEvent() {
+        if (initialStatusDispatched) {
             return;
         }
 
         // The first Tank Royale tick supplies the complete state needed for Classic's start
         // StatusEvent. Deliver it before the robot's run() and mark it consumed before invoking
-        // user code, which may inspect the pending event list or block on execute().
+        // user code, which may inspect the pending event list or block on execute(). Classic
+        // always delivers it, so it is delivered even when the robot's first turn ran out
+        // before run() started and a later tick is already current.
         initialStatusDispatched = true;
         deliveredTurn = bot.getTurnNumber();
         deliveredEnemyCount = bot.getEnemyCount();

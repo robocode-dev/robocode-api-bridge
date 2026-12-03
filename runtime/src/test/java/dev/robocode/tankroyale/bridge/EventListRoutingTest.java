@@ -97,6 +97,21 @@ class EventListRoutingTest {
     }
 
     @Test
+    @DisplayName("EVT-005 positive: the start status is delivered before run() even when a later tick is current")
+    void testEVT005_UnitPositive_DeliversStartStatusAfterALateFirstTurn() {
+        // The robot's first turn ran out before run() started, so the Bot API is already on turn 2.
+        // Classic delivers the start status before run() regardless, at time zero.
+        StubRobot robot = new StubRobot();
+        BotPeer latePeer = new BotPeer(robot, bot.asBot());
+        bot.returning("getTurnNumber", 2);
+
+        latePeer.dispatchInitialStatusEvent();
+        latePeer.dispatchInitialStatusEvent();
+
+        assertEquals(List.of("onStatus"), robot.handlerCalls());
+    }
+
+    @Test
     @DisplayName("ROUTE-008 positive: stale callback tick errors are contained after round shutdown")
     void testROUTE008_UnitPositive_ContainsOnlyLateCallbackTickErrors() {
         bot.returning("isRunning", false);

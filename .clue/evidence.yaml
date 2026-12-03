@@ -286,7 +286,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventListRoutingTest.java",
-          "sha256": "999c757b4b297852310a43816c3ce2cc636b39a0b8ace727a09ed15fdbf508c3"
+          "sha256": "5ddf8358029255148eef91ac7e08306c356b0457661c21d612b00e584bed7de9"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventTimeMappingTest.java",
@@ -1156,6 +1156,13 @@
           "subject": "EventListRoutingTest.testEVT005_UnitNegative_HidesLateTickUntilFirstExecute",
           "type": "Unit",
           "direction": "negative"
+        },
+        {
+          "id": "EVT-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventListRoutingTest.java",
+          "subject": "EventListRoutingTest.testEVT005_UnitPositive_DeliversStartStatusAfterALateFirstTurn",
+          "type": "Unit",
+          "direction": "positive"
         },
         {
           "id": "ROUTE-002",
