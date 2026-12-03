@@ -15,7 +15,7 @@ Within version 1, these stay compatible: the Classic `robocode.*` API that robot
 - The bridge implements the Classic file APIs reached through `getDataFile` and `getDataDirectory`, but not the rest of Classic's sandbox for raw file access, threads, reflection or sockets. Run robots you trust.
 - Robots that depend on internal JDK classes, and .NET robots from the old Classic plugin, are not supported.
 - If every participant in a battle scores zero, Tank Royale (observed through 1.5.0) ranks every row zero. That comes from Tank Royale's ranking, not from the bridge.
-- Tank Royale 1.5.0 or a newer 1.x release is required; Tank Royale 1.4.0 and older are not supported.
+- Tank Royale 1.4.0 or a newer 1.x release is required, and 1.5.0 is the tested default; Tank Royale 1.3.x and older are not supported.
 - A full JDK 11 or newer is required, because generated bots start as Java source. Installation and battles are documented and tested on Windows; Linux and macOS need their own installation evidence before they are supported.
 
 ### Changes
@@ -47,7 +47,7 @@ Within version 1, these stay compatible: the Classic `robocode.*` API that robot
 - Batch multiple team messages sent in one turn while preserving their order and directed recipients, and retain the existing transport for a single message.
 - Split batches that exceed Tank Royale's per-message byte limit while preserving message order and recipients, so a large same-turn queue does not terminate the robot turn.
 - Keep oversized legacy team-message queues within Tank Royale's per-turn logical-payload limit and carry remaining messages into later turns instead of failing the robot turn.
-- Build on the published Tank Royale Bot API 1.5.0 from Maven Central. The bridge requires Tank Royale 1.5.0 or a newer 1.x release; Tank Royale 1.4.0 and older are not supported.
+- Build on the published Tank Royale Bot API 1.5.0 from Maven Central. The bridge requires Tank Royale 1.4.0 or a newer 1.x release; Tank Royale 1.3.x and older are not supported.
 - Deliver each round's initial status callback before the legacy robot's `run()` method, matching Classic Robocode and preventing robots from reading uninitialized callback state.
 - Deliver the start status exactly once before `run()` and show no pending status event before a robot's first `execute()` in a round, as in Classic, even when the robot started slowly and Tank Royale had already moved on to the next turn.
 - Preserve Classic's five-open-stream limit across rounds when legacy robots leave streams open, so the bridge reports the same stream-limit failures.

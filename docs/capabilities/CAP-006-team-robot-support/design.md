@@ -31,7 +31,7 @@ Classic team methods address robots by name, while Tank Royale routes by numeric
 
 Droids are the sharpest fidelity requirement here. A droid has no radar and receives no scan events, and getting that wrong makes the robot *better*: it gains information it should not have, wins more, and produces a battle in which nothing looks wrong. `TEAM-003` checks the negative scan case and the positive teammate-information case on both engines.
 
-The bridge discovers `getBotName(int)` reflectively so an explicitly selected older Bot API retains the numeric-ID fallback. The default published Bot API and its matched runner supply the authoritative name map; `TEAM-002` was verified against a matched local pair and the published 1.4.0 pair, and the two-engine suite passed again with the published 1.5.0 pair.
+The bridge discovers `getBotName(int)` reflectively so an explicitly selected older Bot API retains the numeric-ID fallback. The default published Bot API and its matched runner supply the authoritative name map; `TEAM-002` was verified against a matched local pair and the published 1.4.0 pair, and the two-engine suite passed again with the published 1.5.0 pair and with the published 1.4.0 runner and 1.5.0 Bot API, the minimum the bridge supports.
 
 ## Evidence plan
 
