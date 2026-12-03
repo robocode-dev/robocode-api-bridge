@@ -112,6 +112,24 @@ class EventListRoutingTest {
     }
 
     @Test
+    @DisplayName("EVT-005 negative: ticks up to a late start status are not delivered again")
+    void testEVT005_UnitNegative_ConsumesTicksUpToALateStartStatus() {
+        // run() started on turn 3, so the start status already reflects turns 1 to 3. Classic
+        // delivers one status per execute, so only the next turn's tick may reach onStatus.
+        StubRobot robot = new StubRobot();
+        BotPeer latePeer = new BotPeer(robot, bot.asBot());
+        bot.returning("getTurnNumber", 3);
+        latePeer.dispatchInitialStatusEvent();
+
+        latePeer.dispatchStatusEvent(new TickEvent(2, 1, null, List.of(), List.of()));
+        latePeer.dispatchStatusEvent(new TickEvent(3, 1, null, List.of(), List.of()));
+        assertEquals(List.of("onStatus"), robot.handlerCalls());
+
+        latePeer.dispatchStatusEvent(new TickEvent(4, 1, null, List.of(), List.of()));
+        assertEquals(List.of("onStatus", "onStatus"), robot.handlerCalls());
+    }
+
+    @Test
     @DisplayName("ROUTE-008 positive: stale callback tick errors are contained after round shutdown")
     void testROUTE008_UnitPositive_ContainsOnlyLateCallbackTickErrors() {
         bot.returning("isRunning", false);

@@ -71,6 +71,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     private volatile boolean initialStatusDispatched;
     private volatile boolean initialStatusCallbackActive;
+    // The Tank Royale turn whose state the round's start status was taken from.
+    private volatile int initialStatusTurn = 1;
     // Whether the robot has executed in this round; until then Classic has no pending status.
     // True outside a started round so event lists outside run() are unfiltered.
     private volatile boolean roundExecuted = true;
@@ -429,8 +431,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         });
 
         // Classic has already delivered the start status before run(). Tank Royale retains the
-        // corresponding first TickEvent until execute(), so consume its duplicate callback here.
-        if (initialStatusDispatched && tickEvent.getTurnNumber() == 1) {
+        // ticks up to the one it was taken from until execute(), so consume their callbacks here.
+        if (initialStatusDispatched && tickEvent.getTurnNumber() <= initialStatusTurn) {
             return;
         }
 
@@ -449,7 +451,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         // always delivers it, so it is delivered even when the robot's first turn ran out
         // before run() started and a later tick is already current.
         initialStatusDispatched = true;
-        deliveredTurn = bot.getTurnNumber();
+        initialStatusTurn = bot.getTurnNumber();
+        deliveredTurn = initialStatusTurn;
         deliveredEnemyCount = bot.getEnemyCount();
         RobotStatus robotStatus = IBotToRobotStatusMapper.map(bot, 0);
         currentRobotStatus.set(robotStatus);
@@ -1101,7 +1104,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             // The start status is already delivered before run(), so it is no longer pending to
             // the legacy robot even though Tank Royale keeps its first TickEvent queued.
             botEvents = botEvents.stream()
-                    .filter(event -> !(event instanceof TickEvent && event.getTurnNumber() == 1))
+                    .filter(event -> !(event instanceof TickEvent && event.getTurnNumber() <= initialStatusTurn))
                     .collect(Collectors.toList());
         }
         var events = AllEventsMapper.map(botEvents, bot, currentRobotStatus.get());

@@ -286,7 +286,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventListRoutingTest.java",
-          "sha256": "5ddf8358029255148eef91ac7e08306c356b0457661c21d612b00e584bed7de9"
+          "sha256": "afd7d3a7a029b65f81dbbbdfe4e44aae2f1866c7cf69396bc19f05a75dd602ba"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventTimeMappingTest.java",
@@ -1149,6 +1149,13 @@
           "subject": "EventClassMapperTest.testAPI006_UnitPositive_MapsDivergentlyNamedEventsByMeaning",
           "type": "Unit",
           "direction": "positive"
+        },
+        {
+          "id": "EVT-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventListRoutingTest.java",
+          "subject": "EventListRoutingTest.testEVT005_UnitNegative_ConsumesTicksUpToALateStartStatus",
+          "type": "Unit",
+          "direction": "negative"
         },
         {
           "id": "EVT-005",
