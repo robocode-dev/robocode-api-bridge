@@ -140,9 +140,30 @@ class EventListRoutingTest {
 
         slowPeer.dispatchStatusEvent(new TickEvent(4, 1, null, List.of(), List.of()));
         assertEquals(List.of(), robot.handlerCalls());
+        assertEquals(3L, slowPeer.getTime(), "events of the skipped tick carry its time");
 
         slowPeer.dispatchStatusEvent(new TickEvent(5, 1, null, List.of(), List.of()));
         assertEquals(List.of("onStatus"), robot.handlerCalls());
+    }
+
+    @Test
+    @DisplayName("EVT-005 negative: a tick arriving during the same turn advance reaches no second onStatus")
+    void testEVT005_UnitNegative_DeliversOneStatusPerTurnAdvance() {
+        StubRobot robot = new StubRobot();
+        BotPeer slowPeer = new BotPeer(robot, bot.asBot());
+        slowPeer.beginTurnAdvance();
+        bot.returning("getTurnNumber", 4);
+        slowPeer.dispatchStatusEvent(new TickEvent(4, 1, null, List.of(), List.of()));
+        bot.returning("getTurnNumber", 5);
+        slowPeer.dispatchStatusEvent(new TickEvent(5, 1, null, List.of(), List.of()));
+
+        assertEquals(List.of("onStatus"), robot.handlerCalls());
+        assertEquals(4L, slowPeer.getTime(), "robot time follows the delivered tick");
+
+        slowPeer.beginTurnAdvance();
+        bot.returning("getTurnNumber", 6);
+        slowPeer.dispatchStatusEvent(new TickEvent(6, 1, null, List.of(), List.of()));
+        assertEquals(List.of("onStatus", "onStatus"), robot.handlerCalls());
     }
 
     @Test

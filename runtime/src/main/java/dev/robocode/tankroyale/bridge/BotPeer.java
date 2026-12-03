@@ -76,6 +76,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     // Whether the robot has executed in this round; until then Classic has no pending status.
     // True outside a started round so event lists outside run() are unfiltered.
     private volatile boolean roundExecuted = true;
+    // Whether onStatus was already called since the robot last advanced the turn (Bot API go()).
+    private volatile boolean statusDeliveredThisAdvance;
     // The Bot API receives ticks on its WebSocket thread. Classic robot time advances only
     // when the robot thread receives the next status during execute(), not on network receipt.
     private volatile long deliveredTurn = -1;
@@ -338,6 +340,11 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         executeRobotTurn();
     }
 
+    /** Marks a turn advance, after which one status may be delivered; package access for unit tests. */
+    void beginTurnAdvance() {
+        statusDeliveredThisAdvance = false;
+    }
+
     /** Marks the start of the robot's run() in a round; package access lets unit tests drive it. */
     void beginRoundRun() {
         roundExecuted = false;
@@ -436,14 +443,14 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             return;
         }
 
-        // Classic creates one StatusEvent per execute, for the turn the robot executes into. A newer
-        // tick already received means this one is from turns the robot was too slow for; its
-        // newest tick will deliver the status instead.
-        if (tickEvent.getTurnNumber() < bot.getTurnNumber()) {
+        // Robot time follows every delivered tick, so events from it carry a consistent time. Classic
+        // creates one StatusEvent per execute, for the turn the robot executes into, so a tick older
+        // than one already received, or a second tick in the same turn advance, reaches no onStatus.
+        deliveredTurn = tickEvent.getTurnNumber();
+        if (tickEvent.getTurnNumber() < bot.getTurnNumber() || statusDeliveredThisAdvance) {
             return;
         }
-
-        deliveredTurn = tickEvent.getTurnNumber();
+        statusDeliveredThisAdvance = true;
         dispatchStatusCallback(robotStatus, false);
     }
 
@@ -1437,6 +1444,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             // queued by the robot or an event handler reach the very next turn too.
             flushTeamMessages();
             roundExecuted = true;
+            beginTurnAdvance();
             super.go();
         }
 
