@@ -16,6 +16,7 @@ Within version 1, these stay compatible: the Classic `robocode.*` API that robot
 - Robots that depend on internal JDK classes, and .NET robots from the old Classic plugin, are not supported.
 - If every participant in a battle scores zero, Tank Royale (observed through 1.5.0) ranks every row zero. That comes from Tank Royale's ranking, not from the bridge.
 - Tank Royale 1.4.0 or a newer 1.x release is required, and 1.5.0 is the tested default; Tank Royale 1.3.x and older are not supported.
+- With Tank Royale 1.5.0 and older, a team message can be lost when the sending robot is too slow for a turn and its next turn's orders reach the server first. Classic never loses a team message. The cause is in the Tank Royale server and is corrected for its next release.
 - A full JDK 11 or newer is required, because generated bots start as Java source. Installation and battles are documented and tested on Windows; Linux and macOS need their own installation evidence before they are supported.
 
 ### Changes
