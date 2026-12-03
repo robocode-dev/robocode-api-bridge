@@ -4525,6 +4525,11 @@ claims:
       state: reserved
       prefix: M
       component: "155"
+    - id: M-156
+      kind: numeric
+      state: reserved
+      prefix: M
+      component: "156"
     - id: OQ-001
       kind: numeric
       state: reserved
@@ -4941,11 +4946,11 @@ high-water:
       state: reserved
       prefix: IDR
       component: "10"
-    - id: M-154
+    - id: M-155
       kind: numeric
       state: reserved
       prefix: M
-      component: "154"
+      component: "155"
     - id: OQ-009
       kind: numeric
       state: reserved
