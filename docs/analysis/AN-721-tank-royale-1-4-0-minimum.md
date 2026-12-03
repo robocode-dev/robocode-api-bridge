@@ -36,9 +36,9 @@ The jar was built from revision `6fd323c` with no uncommitted changes. Its SHA-2
 
 ## Observations
 
-**Unit and package tests.** The runtime and command tests pass, including the command test that expects minimum 1.4.0 and the two new EVT-005 unit tests.
+**Unit and package tests.** The runtime and command tests passed on the candidate, including the command test that expects minimum 1.4.0 and the two new EVT-005 unit tests. Their output is not in the archive.
 
-**Two-engine conformance.** The suite ran three times in sequence. Both runs with the 1.4.0 runner passed all 47 tests with none skipped. The control run with the 1.5.0 runner failed one test: in one round of the blocking team-message battle on Tank Royale, the two messages the sender sends from its status handler never reached the receiver, and every later message was reported out of order. This failure involves the already accepted 1.5.0 pair, so it does not bear on 1.4.0. It may be a bridge defect in team messages sent from an event handler during blocking movement, and it is investigated separately.
+**Two-engine conformance.** The suite ran three times in sequence. Both runs with the 1.4.0 runner passed all 47 tests with none skipped. The control run with the 1.5.0 runner failed one test: in one round of the blocking team-message battle on Tank Royale, the two messages the sender sends from its status handler never reached the receiver, and every later message was reported out of order. This failure is not attributable to the 1.4.0 server, since it occurred with 1.5.0. It may be a bridge defect in team messages sent from an event handler during blocking movement, and a bridge race would affect either server; it is investigated before the publication milestone.
 
 **Runner battles.** The jar wrapped the four sample jars into each of two bot roots, with four imports and no failures each. With the published 1.4.0 runner, whose server reported version 1.4.0:
 
