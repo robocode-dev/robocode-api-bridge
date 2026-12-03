@@ -1,6 +1,7 @@
 package conformance.blockingteams;
 
 import robocode.Condition;
+import robocode.SkippedTurnEvent;
 import robocode.StatusEvent;
 import robocode.TeamRobot;
 import java.io.IOException;
@@ -49,6 +50,11 @@ public class BlockingSender extends TeamRobot {
             ahead(100);
             back(100);
         }
+    }
+
+    @Override
+    public void onSkippedTurn(SkippedTurnEvent event) {
+        out.println("BlockingSkipped:sender:" + event.getSkippedTurn());
     }
 
     @Override

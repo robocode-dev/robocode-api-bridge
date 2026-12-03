@@ -81,6 +81,22 @@ class EventListRoutingTest {
     }
 
     @Test
+    @DisplayName("EVT-005 negative: a tick that arrives before the round's first execute is not a pending status")
+    void testEVT005_UnitNegative_HidesLateTickUntilFirstExecute() {
+        // The robot's first turn ran out before run() looked at its queue, so Tank Royale has
+        // already queued turn 2. Classic creates a StatusEvent only when the robot executes.
+        bot.returning("getEvents", List.of(new TickEvent(2, 1, null, List.of(), List.of())))
+                .returning("getTurnNumber", 2);
+        peer.beginRoundRun();
+
+        assertTrue(peer.getStatusEvents().isEmpty(), peer.getAllEvents().toString());
+
+        peer.execute();
+
+        assertEquals(1, peer.getStatusEvents().size());
+    }
+
+    @Test
     @DisplayName("ROUTE-008 positive: stale callback tick errors are contained after round shutdown")
     void testROUTE008_UnitPositive_ContainsOnlyLateCallbackTickErrors() {
         bot.returning("isRunning", false);

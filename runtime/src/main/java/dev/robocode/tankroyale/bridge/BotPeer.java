@@ -71,6 +71,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     private volatile boolean initialStatusDispatched;
     private volatile boolean initialStatusCallbackActive;
+    // Whether the robot has executed in this round; until then Classic has no pending status.
+    // True outside a started round so event lists outside run() are unfiltered.
+    private volatile boolean roundExecuted = true;
     // The Bot API receives ticks on its WebSocket thread. Classic robot time advances only
     // when the robot thread receives the next status during execute(), not on network receipt.
     private volatile long deliveredTurn = -1;
@@ -333,8 +336,14 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         executeRobotTurn();
     }
 
+    /** Marks the start of the robot's run() in a round; package access lets unit tests drive it. */
+    void beginRoundRun() {
+        roundExecuted = false;
+    }
+
     private void executeRobotTurn() {
         log("execute()");
+        roundExecuted = true;
         bot.go();
         dispatchPendingSelfTeamMessages(deliveredTurn);
     }
@@ -1079,7 +1088,14 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     public List<robocode.Event> getAllEvents() {
         log("getAllEvents()");
         var botEvents = bot.getEvents();
-        if (initialStatusDispatched) {
+        if (!roundExecuted) {
+            // Classic creates a StatusEvent only when the robot executes, so none is pending
+            // before the round's first execute(). Tank Royale queues a later tick on arrival,
+            // which happens when the robot's first turn ran out before run() looked.
+            botEvents = botEvents.stream()
+                    .filter(event -> !(event instanceof TickEvent))
+                    .collect(Collectors.toList());
+        } else if (initialStatusDispatched) {
             // The start status is already delivered before run(), so it is no longer pending to
             // the legacy robot even though Tank Royale keeps its first TickEvent queued.
             botEvents = botEvents.stream()
@@ -1408,6 +1424,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             // Blocking Bot API calls advance turns internally. Flush here so messages
             // queued by the robot or an event handler reach the very next turn too.
             flushTeamMessages();
+            roundExecuted = true;
             super.go();
         }
 
@@ -1416,6 +1433,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             log("Bot.run()");
 
             stopThread = false;
+            beginRoundRun();
 
             prepareRobotForRound();
             dispatchInitialStatusEvent();
