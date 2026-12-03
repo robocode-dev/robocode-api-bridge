@@ -138,7 +138,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/teams/TeamDroid.java",
-          "sha256": "d351583bda600777e31796002f46b3881f58f08b13ac116632b08e8a74ffb461"
+          "sha256": "712fe71058580839373f064b3d0081dc8f554de7acb97ad14170a7e28e829a8c"
         },
         {
           "path": "compat-test/conformance-robots/conformance/teams/TeamFixture.team",
@@ -154,7 +154,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/teams/TeamRecipient.java",
-          "sha256": "415cbf5b0c74af676d2ba6aaf9079a5776454da9cb41a2346a1135563eae2bf9"
+          "sha256": "46ff9382e19277ac966b078f8fa00459339f2d2b882ca3bc4cc3d71d03642952"
         },
         {
           "path": "conformance-test/build.gradle.kts",
@@ -238,7 +238,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/TeamSupportConformanceTest.java",
-          "sha256": "59942f7547105a3983bcee604dabb5ddf6b720e9a246ef58de85064bc6abe585"
+          "sha256": "35c76c4088bf47350a9d363dfd9665d606ce1d05be08dcf0d7ad83b76ee6e9f7"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ThrowingConformanceTest.java",

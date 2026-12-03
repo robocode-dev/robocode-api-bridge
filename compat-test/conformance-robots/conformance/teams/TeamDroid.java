@@ -30,7 +30,8 @@ public class TeamDroid extends TeamRobot implements Droid {
 
     @Override
     public void onMessageReceived(MessageEvent event) {
-        out.println("TeamDroidMessage:" + event.getMessage() + " from " + event.getSender());
+        out.println("TeamDroidMessage:" + event.getMessage() + " from " + event.getSender()
+                + " round=" + getRoundNum() + " time=" + event.getTime());
     }
 
     @Override
