@@ -93,7 +93,7 @@ final class BundledRuntime {
                 + ("true".equals(property("revision.dirty", "false")) ? " (with uncommitted changes)" : "") + "\n"
                 + "Tank Royale Bot API: " + property("botApi.version", "unknown")
                 + ("true".equals(property("botApi.overridden", "false")) ? " (locally built)" : "") + "\n"
-                + "Tank Royale minimum: " + property("tankRoyale.minimum", "1.5.0")
+                + "Tank Royale minimum: " + property("tankRoyale.minimum", "1.4.0")
                 + "; compatible major: " + property("tankRoyale.major", "1") + "\n"
                 + "Java minimum: JDK " + property("java.minimum", "11");
     }
