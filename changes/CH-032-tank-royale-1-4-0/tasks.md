@@ -1,7 +1,7 @@
 ---
 id: CH-032-tasks
 type: change-tasks
-status: open
+status: active
 links: [CH-032]
 title: Lower the Tank Royale minimum to 1.4.0
 ---
