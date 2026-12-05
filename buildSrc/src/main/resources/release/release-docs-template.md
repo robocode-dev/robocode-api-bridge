@@ -1,7 +1,7 @@
 
 ## Install
 
-**Requirements:** a full JDK 11 or newer, and Robocode Tank Royale 1.4.0 or a newer 1.x release; 1.5.0 is the tested default. Tank Royale 1.3.x and older are not supported.
+**Requirements:** a full JDK 11 or newer, and Robocode Tank Royale 1.4.0 or a newer 1.x release, with 1.5.1 or newer recommended. Tank Royale 1.3.x and older are not supported.
 
 1. Download `robocode-api-bridge-{VERSION}.jar` below, and check it against `robocode-api-bridge-{VERSION}.jar.sha256`.
 2. Run it on your existing Classic robot jars or Robocode installation:
