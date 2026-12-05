@@ -71,9 +71,13 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     private volatile boolean initialStatusDispatched;
     private volatile boolean initialStatusCallbackActive;
+    // The Tank Royale turn whose state the round's start status was taken from.
+    private volatile int initialStatusTurn = 1;
     // Whether the robot has executed in this round; until then Classic has no pending status.
     // True outside a started round so event lists outside run() are unfiltered.
     private volatile boolean roundExecuted = true;
+    // Whether onStatus was already called since the robot last advanced the turn (Bot API go()).
+    private volatile boolean statusDeliveredThisAdvance;
     // The Bot API receives ticks on its WebSocket thread. Classic robot time advances only
     // when the robot thread receives the next status during execute(), not on network receipt.
     private volatile long deliveredTurn = -1;
@@ -336,6 +340,11 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         executeRobotTurn();
     }
 
+    /** Marks a turn advance, after which one status may be delivered; package access for unit tests. */
+    void beginTurnAdvance() {
+        statusDeliveredThisAdvance = false;
+    }
+
     /** Marks the start of the robot's run() in a round; package access lets unit tests drive it. */
     void beginRoundRun() {
         roundExecuted = false;
@@ -429,25 +438,35 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         });
 
         // Classic has already delivered the start status before run(). Tank Royale retains the
-        // corresponding first TickEvent until execute(), so consume its duplicate callback here.
-        if (initialStatusDispatched && tickEvent.getTurnNumber() == 1) {
+        // ticks up to the one it was taken from until execute(), so consume their callbacks here.
+        if (initialStatusDispatched && tickEvent.getTurnNumber() <= initialStatusTurn) {
             return;
         }
 
+        // Robot time follows every delivered tick, so events from it carry a consistent time. Classic
+        // creates one StatusEvent per execute, for the turn the robot executes into, so a tick older
+        // than one already received, or a second tick in the same turn advance, reaches no onStatus.
         deliveredTurn = tickEvent.getTurnNumber();
+        if (tickEvent.getTurnNumber() < bot.getTurnNumber() || statusDeliveredThisAdvance) {
+            return;
+        }
+        statusDeliveredThisAdvance = true;
         dispatchStatusCallback(robotStatus, false);
     }
 
-    private void dispatchInitialStatusEvent() {
-        if (initialStatusDispatched || bot.getTurnNumber() != 1) {
+    void dispatchInitialStatusEvent() {
+        if (initialStatusDispatched) {
             return;
         }
 
         // The first Tank Royale tick supplies the complete state needed for Classic's start
         // StatusEvent. Deliver it before the robot's run() and mark it consumed before invoking
-        // user code, which may inspect the pending event list or block on execute().
+        // user code, which may inspect the pending event list or block on execute(). Classic
+        // always delivers it, so it is delivered even when the robot's first turn ran out
+        // before run() started and a later tick is already current.
         initialStatusDispatched = true;
-        deliveredTurn = bot.getTurnNumber();
+        initialStatusTurn = bot.getTurnNumber();
+        deliveredTurn = initialStatusTurn;
         deliveredEnemyCount = bot.getEnemyCount();
         RobotStatus robotStatus = IBotToRobotStatusMapper.map(bot, 0);
         currentRobotStatus.set(robotStatus);
@@ -1099,7 +1118,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             // The start status is already delivered before run(), so it is no longer pending to
             // the legacy robot even though Tank Royale keeps its first TickEvent queued.
             botEvents = botEvents.stream()
-                    .filter(event -> !(event instanceof TickEvent && event.getTurnNumber() == 1))
+                    .filter(event -> !(event instanceof TickEvent && event.getTurnNumber() <= initialStatusTurn))
                     .collect(Collectors.toList());
         }
         var events = AllEventsMapper.map(botEvents, bot, currentRobotStatus.get());
@@ -1425,6 +1444,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             // queued by the robot or an event handler reach the very next turn too.
             flushTeamMessages();
             roundExecuted = true;
+            beginTurnAdvance();
             super.go();
         }
 

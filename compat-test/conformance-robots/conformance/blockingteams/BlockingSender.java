@@ -33,6 +33,7 @@ public class BlockingSender extends TeamRobot {
             back(100);
         }
         moving = false;
+        out.println("BlockingMoveEnd:" + movementStart + ":" + getTime() + ":handlerSent=" + handlerSent);
         broadcast("body");
         turnRight(90);
         broadcast("gun");
@@ -61,6 +62,7 @@ public class BlockingSender extends TeamRobot {
     public void onStatus(StatusEvent event) {
         if (moving && !handlerSent && getTime() >= movementStart + 5) {
             handlerSent = true;
+            out.println("BlockingHandlerSend:" + getTime());
             broadcast("handler-a");
             try {
                 sendMessage(getTeammates()[0], "handler-b@" + getTime());

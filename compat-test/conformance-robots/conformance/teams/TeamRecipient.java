@@ -48,7 +48,8 @@ public class TeamRecipient extends TeamRobot {
         } else if (message instanceof List<?> batch && batch.size() == 2) {
             out.println("TeamRecipientBatch:" + batch.get(0) + "," + batch.get(1));
         } else {
-            out.println("TeamRecipientMessage:" + message + " from " + event.getSender());
+            out.println("TeamRecipientMessage:" + message + " from " + event.getSender()
+                    + " round=" + getRoundNum() + " time=" + event.getTime());
         }
     }
 }

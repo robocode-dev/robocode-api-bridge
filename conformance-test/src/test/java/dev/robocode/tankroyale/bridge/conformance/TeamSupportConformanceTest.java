@@ -104,7 +104,8 @@ class TeamSupportConformanceTest extends ConformanceTestBase {
             assertEquals(TEAM_INSTANCES * (TEAM_MEMBERS - 1) * rounds,
                     outcome.countOf("Message:BROADCAST from conformance.teams.TeamLeader 1.0 ("),
                     () -> "broadcast events did not expose classic sender names on " + engine
-                            + " (" + outcome.summary() + ")");
+                            + " (" + outcome.summary() + "): "
+                            + linesContaining(outcome, "Message:BROADCAST from"));
             assertEquals(TEAM_INSTANCES * rounds,
                     outcome.countOf("Message:DIRECT from conformance.teams.TeamLeader 1.0 ("),
                     () -> "direct events did not expose classic sender names on " + engine
@@ -141,5 +142,18 @@ class TeamSupportConformanceTest extends ConformanceTestBase {
                 assertFalse(outcome.anyConsoleContains("TeamDroidScanned"),
                         () -> "the droid received an own scan event on " + engine
                                 + " (" + outcome.summary() + ")"));
+    }
+
+    /** The consoles' lines that contain [marker], so a count failure shows which receipts differ. */
+    private static java.util.List<String> linesContaining(BattleOutcome outcome, String marker) {
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        for (String console : outcome.consoles()) {
+            for (String line : console.split("\\R")) {
+                if (line.contains(marker)) {
+                    lines.add(line.trim());
+                }
+            }
+        }
+        return lines;
     }
 }

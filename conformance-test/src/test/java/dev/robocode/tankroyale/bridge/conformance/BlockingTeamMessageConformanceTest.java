@@ -15,7 +15,10 @@ class BlockingTeamMessageConformanceTest extends ConformanceTestBase {
         assertOnBothEnginesTeam("conformance.blockingteams.BlockingTeam", source, (outcome, engine) -> {
             assertFalse(outcome.anyConsoleContains("BlockingMessageError:"),
                     () -> "message order, sender or next-turn delivery differed on " + engine
-                            + " (" + outcome.summary() + "): " + linesContaining(outcome, "BlockingMessageError:"));
+                            + " (" + outcome.summary() + "): " + linesContaining(outcome, "BlockingMessageError:")
+                            + " sender: " + linesContaining(outcome, "BlockingMoveEnd:")
+                            + linesContaining(outcome, "BlockingHandlerSend:")
+                            + " skipped: " + linesContaining(outcome, "BlockingSkipped:"));
             // A skipped turn delays a message on either engine, so a late delivery is accepted
             // only when the battle recorded one; otherwise lateness is a bridge fault.
             assertFalse(outcome.anyConsoleContains("BlockingMessageLate:")

@@ -58,7 +58,7 @@
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/CommandTest.java",
-          "sha256": "e7f43c655544574ab912f74cb4bb0d7ad4debd19335c1324a05fa95d814f162e"
+          "sha256": "35935c6803095868b89cd79b0461184d27f55e3851dec6c0c166771781da4433"
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/ReleaseArtifactTest.java",
@@ -78,7 +78,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/blockingteams/BlockingSender.java",
-          "sha256": "a5795d02a8f40858d91363a18271e1cf3ab2ab10482648fd031dd321f91b9763"
+          "sha256": "0834e23c7bcbfc33fbe5c8470e8a70ffd39a078822097c99e00ba57d2284ecb4"
         },
         {
           "path": "compat-test/conformance-robots/conformance/blockingteams/BlockingTeam.team",
@@ -138,7 +138,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/teams/TeamDroid.java",
-          "sha256": "d351583bda600777e31796002f46b3881f58f08b13ac116632b08e8a74ffb461"
+          "sha256": "712fe71058580839373f064b3d0081dc8f554de7acb97ad14170a7e28e829a8c"
         },
         {
           "path": "compat-test/conformance-robots/conformance/teams/TeamFixture.team",
@@ -154,7 +154,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/teams/TeamRecipient.java",
-          "sha256": "415cbf5b0c74af676d2ba6aaf9079a5776454da9cb41a2346a1135563eae2bf9"
+          "sha256": "46ff9382e19277ac966b078f8fa00459339f2d2b882ca3bc4cc3d71d03642952"
         },
         {
           "path": "conformance-test/build.gradle.kts",
@@ -170,7 +170,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/BlockingTeamMessageConformanceTest.java",
-          "sha256": "f88f36753e9b3588b0a48ad47d06d26edcdbb5ee1aa6da74688f1c5fb159b41d"
+          "sha256": "84677440afa19de011dc78394e17942a491038bf5cc7db545b49160154fedb7b"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ConformanceHarness.java",
@@ -238,7 +238,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/TeamSupportConformanceTest.java",
-          "sha256": "59942f7547105a3983bcee604dabb5ddf6b720e9a246ef58de85064bc6abe585"
+          "sha256": "35c76c4088bf47350a9d363dfd9665d606ce1d05be08dcf0d7ad83b76ee6e9f7"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ThrowingConformanceTest.java",
@@ -286,7 +286,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventListRoutingTest.java",
-          "sha256": "999c757b4b297852310a43816c3ce2cc636b39a0b8ace727a09ed15fdbf508c3"
+          "sha256": "101b1242455fd0d7a30d11bd3ddf95c62fffa8118f60016832e24adfb65a49f8"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventTimeMappingTest.java",
@@ -1153,9 +1153,37 @@
         {
           "id": "EVT-005",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventListRoutingTest.java",
+          "subject": "EventListRoutingTest.testEVT005_UnitNegative_ConsumesTicksUpToALateStartStatus",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventListRoutingTest.java",
+          "subject": "EventListRoutingTest.testEVT005_UnitNegative_DeliversOneStatusPerTurnAdvance",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventListRoutingTest.java",
+          "subject": "EventListRoutingTest.testEVT005_UnitNegative_DeliversOnlyTheNewestQueuedTick",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventListRoutingTest.java",
           "subject": "EventListRoutingTest.testEVT005_UnitNegative_HidesLateTickUntilFirstExecute",
           "type": "Unit",
           "direction": "negative"
+        },
+        {
+          "id": "EVT-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventListRoutingTest.java",
+          "subject": "EventListRoutingTest.testEVT005_UnitPositive_DeliversStartStatusAfterALateFirstTurn",
+          "type": "Unit",
+          "direction": "positive"
         },
         {
           "id": "ROUTE-002",

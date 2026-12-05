@@ -97,6 +97,76 @@ class EventListRoutingTest {
     }
 
     @Test
+    @DisplayName("EVT-005 positive: the start status is delivered before run() even when a later tick is current")
+    void testEVT005_UnitPositive_DeliversStartStatusAfterALateFirstTurn() {
+        // The robot's first turn ran out before run() started, so the Bot API is already on turn 2.
+        // Classic delivers the start status before run() regardless, at time zero.
+        StubRobot robot = new StubRobot();
+        BotPeer latePeer = new BotPeer(robot, bot.asBot());
+        bot.returning("getTurnNumber", 2);
+
+        latePeer.dispatchInitialStatusEvent();
+        latePeer.dispatchInitialStatusEvent();
+
+        assertEquals(List.of("onStatus"), robot.handlerCalls());
+    }
+
+    @Test
+    @DisplayName("EVT-005 negative: ticks up to a late start status are not delivered again")
+    void testEVT005_UnitNegative_ConsumesTicksUpToALateStartStatus() {
+        // run() started on turn 3, so the start status already reflects turns 1 to 3. Classic
+        // delivers one status per execute, so only the next turn's tick may reach onStatus.
+        StubRobot robot = new StubRobot();
+        BotPeer latePeer = new BotPeer(robot, bot.asBot());
+        bot.returning("getTurnNumber", 3);
+        latePeer.dispatchInitialStatusEvent();
+
+        latePeer.dispatchStatusEvent(new TickEvent(2, 1, null, List.of(), List.of()));
+        latePeer.dispatchStatusEvent(new TickEvent(3, 1, null, List.of(), List.of()));
+        assertEquals(List.of("onStatus"), robot.handlerCalls());
+
+        latePeer.dispatchStatusEvent(new TickEvent(4, 1, null, List.of(), List.of()));
+        assertEquals(List.of("onStatus", "onStatus"), robot.handlerCalls());
+    }
+
+    @Test
+    @DisplayName("EVT-005 negative: ticks the robot was too slow for deliver no status of their own")
+    void testEVT005_UnitNegative_DeliversOnlyTheNewestQueuedTick() {
+        // Turns 4 and 5 were both queued while the robot was busy. Classic creates one status per
+        // execute, for the turn the robot executes into, so only turn 5 reaches onStatus.
+        StubRobot robot = new StubRobot();
+        BotPeer slowPeer = new BotPeer(robot, bot.asBot());
+        bot.returning("getTurnNumber", 5);
+
+        slowPeer.dispatchStatusEvent(new TickEvent(4, 1, null, List.of(), List.of()));
+        assertEquals(List.of(), robot.handlerCalls());
+        assertEquals(3L, slowPeer.getTime(), "events of the skipped tick carry its time");
+
+        slowPeer.dispatchStatusEvent(new TickEvent(5, 1, null, List.of(), List.of()));
+        assertEquals(List.of("onStatus"), robot.handlerCalls());
+    }
+
+    @Test
+    @DisplayName("EVT-005 negative: a tick arriving during the same turn advance reaches no second onStatus")
+    void testEVT005_UnitNegative_DeliversOneStatusPerTurnAdvance() {
+        StubRobot robot = new StubRobot();
+        BotPeer slowPeer = new BotPeer(robot, bot.asBot());
+        slowPeer.beginTurnAdvance();
+        bot.returning("getTurnNumber", 4);
+        slowPeer.dispatchStatusEvent(new TickEvent(4, 1, null, List.of(), List.of()));
+        bot.returning("getTurnNumber", 5);
+        slowPeer.dispatchStatusEvent(new TickEvent(5, 1, null, List.of(), List.of()));
+
+        assertEquals(List.of("onStatus"), robot.handlerCalls());
+        assertEquals(4L, slowPeer.getTime(), "robot time follows the delivered tick");
+
+        slowPeer.beginTurnAdvance();
+        bot.returning("getTurnNumber", 6);
+        slowPeer.dispatchStatusEvent(new TickEvent(6, 1, null, List.of(), List.of()));
+        assertEquals(List.of("onStatus", "onStatus"), robot.handlerCalls());
+    }
+
+    @Test
     @DisplayName("ROUTE-008 positive: stale callback tick errors are contained after round shutdown")
     void testROUTE008_UnitPositive_ContainsOnlyLateCallbackTickErrors() {
         bot.returning("isRunning", false);
