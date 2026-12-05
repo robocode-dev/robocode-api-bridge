@@ -6,7 +6,7 @@ This is the first release of the Robocode API bridge.
 
 The bridge lets robots written for Classic Robocode fight in Robocode Tank Royale, without changing or recompiling them. You point it at your existing robot jars, such as a LiteRumble collection or a Classic Robocode installation. It turns each robot into a Tank Royale bot, and the robot then runs on Tank Royale through a reproduction of the Classic robot API.
 
-Use it with Robocode Tank Royale 1.5.1 or newer. It also runs on Tank Royale 1.4.0 and 1.5.0, but there a team message can be lost when the sending robot is too slow for a turn. You need a full JDK 11 or newer.
+Use it with Robocode Tank Royale 1.4.0 or newer and a full JDK 11 or newer.
 
 To get started, download `robocode-api-bridge-1.0.0.jar`, run it with `java -jar` on your robot jars, and add the bot directory it prints to Tank Royale. The [guide](https://github.com/robocode-dev/robocode-api-bridge/blob/main/guide/README.md) explains each step, teams, upgrades and troubleshooting.
 
