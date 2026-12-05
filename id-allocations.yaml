@@ -4730,6 +4730,11 @@ claims:
       state: reserved
       prefix: PKG
       component: "10"
+    - id: PKG-011
+      kind: numeric
+      state: reserved
+      prefix: PKG
+      component: "11"
     - id: REH-001
       kind: numeric
       state: reserved
@@ -5001,11 +5006,11 @@ high-water:
       state: reserved
       prefix: PHY
       component: "8"
-    - id: PKG-009
+    - id: PKG-010
       kind: numeric
       state: reserved
       prefix: PKG
-      component: "9"
+      component: "10"
     - id: REH-001
       kind: numeric
       state: reserved
