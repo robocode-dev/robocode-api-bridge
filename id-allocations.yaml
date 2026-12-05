@@ -3620,6 +3620,11 @@ claims:
       state: reserved
       prefix: AN
       component: "721"
+    - id: AN-722
+      kind: numeric
+      state: reserved
+      prefix: AN
+      component: "722"
     - id: API-001
       kind: numeric
       state: reserved
@@ -5006,11 +5011,11 @@ high-water:
       state: reserved
       prefix: PHY
       component: "8"
-    - id: PKG-010
+    - id: PKG-011
       kind: numeric
       state: reserved
       prefix: PKG
-      component: "10"
+      component: "11"
     - id: REH-001
       kind: numeric
       state: reserved
