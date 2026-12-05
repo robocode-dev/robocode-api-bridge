@@ -19,7 +19,7 @@ public final class Main {
     }
 
     static int run(String[] args, PrintStream out, PrintStream err) {
-        boolean json = java.util.Arrays.asList(args).contains("--json");
+        boolean json = jsonRequested(args);
         // With --json, standard output carries exactly one JSON document and people's text goes to standard error.
         PrintStream human = json ? err : out;
         // The robot wrapper prints its transformations to System.out; keep them off the JSON channel too.
@@ -35,6 +35,7 @@ public final class Main {
             for (int i = 0; i < args.length; i++) {
                 switch (args[i]) {
                     case "--help":
+                        if (json) throw new IllegalArgumentException("--help is not part of the --json interface");
                         human.println(usage());
                         return 0;
                     case "--json":
@@ -67,31 +68,56 @@ public final class Main {
             if (staging == null && (runtimeJar != null || botApiJar != null)) {
                 throw new IllegalArgumentException("--runtime-jar and --bot-api-jar are only used with --staging");
             }
+            if (staging != null && json) throw new IllegalArgumentException("--json is not supported with --staging");
             requireJdk();
             BundledRuntime runtime = BundledRuntime.load();
-            if (staging != null) {
-                if (json) throw new IllegalArgumentException("--json is not supported with --staging");
-                return StagingMode.wrap(staging, runtime, runtimeJar, botApiJar, out, err);
-            }
+            if (staging != null) return StagingMode.wrap(staging, runtime, runtimeJar, botApiJar, out, err);
             return importToBotRoot(source, output, runtime, json, out, human, err);
         } catch (IllegalArgumentException invalid) {
-            err.println("robocode-api-bridge: " + invalid.getMessage() + ". Use --help for usage.");
-            if (json) out.println(Json.write(error(invalid instanceof SourceRequiredException ? "source-required" : "invalid-arguments", invalid.getMessage())));
+            err.println("robocode-api-bridge: " + describe(invalid) + ". Use --help for usage.");
+            if (json) out.println(Json.write(error(invalid instanceof SourceRequiredException ? "source-required" : "invalid-arguments", describe(invalid))));
             return 2;
         } catch (Exception failure) {
-            err.println("robocode-api-bridge: " + failure.getMessage());
-            if (json) out.println(Json.write(error(failure instanceof BridgeException ? ((BridgeException) failure).code : "failed", failure.getMessage())));
+            err.println("robocode-api-bridge: " + describe(failure));
+            if (json) out.println(Json.write(error(failure instanceof BridgeException ? ((BridgeException) failure).code : "failed", describe(failure))));
+            return 1;
+        } catch (Error fatal) {
+            // A program still gets its one document when the JVM reports an error, such as a robot jar whose
+            // transformation overflows the stack; without --json the error propagates as before.
+            if (!json) throw fatal;
+            fatal.printStackTrace(err);
+            out.println(Json.write(error("failed", describe(fatal))));
             return 1;
         } finally {
             if (json) System.setOut(systemOut);
         }
     }
 
+    /** A failure's message, or its type when it has none, so no report says only "null". */
+    private static String describe(Throwable failure) {
+        return failure.getMessage() != null ? failure.getMessage() : failure.getClass().getSimpleName();
+    }
+
+    /**
+     * Whether {@code --json} is given as a flag, not as the value of an option such as {@code --output}.
+     * The machine interface redirects System.out for the whole process, so {@link #run} serves one call at a time.
+     */
+    static boolean jsonRequested(String[] args) {
+        for (int i = 0; i < args.length; i++) {
+            switch (args[i]) {
+                case "--json": return true;
+                case "--output": case "--staging": case "--runtime-jar": case "--bot-api-jar": i++; break;
+                default: break;
+            }
+        }
+        return false;
+    }
+
     /** A failure document of the machine interface (PKG-010). */
     private static java.util.Map<String, Object> error(String code, String message) {
         java.util.Map<String, Object> error = new java.util.LinkedHashMap<>();
         error.put("code", code);
-        error.put("message", String.valueOf(message));
+        error.put("message", message);
         java.util.Map<String, Object> document = new java.util.LinkedHashMap<>();
         document.put("format", Json.FORMAT);
         document.put("kind", "error");
@@ -165,7 +191,7 @@ public final class Main {
     }
 
     private static String value(String[] args, int index, String message) {
-        if (index >= args.length) throw new IllegalArgumentException(message);
+        if (index >= args.length || args[index].startsWith("--")) throw new IllegalArgumentException(message);
         return args[index];
     }
 

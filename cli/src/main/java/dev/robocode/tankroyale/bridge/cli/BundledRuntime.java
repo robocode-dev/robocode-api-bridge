@@ -26,7 +26,7 @@ final class BundledRuntime {
         metadata.load(new java.io.ByteArrayInputStream(metadataBytes));
         int count;
         try { count = Integer.parseInt(metadata.getProperty("runtime.count", "0")); }
-        catch (NumberFormatException invalid) { throw new BridgeException("damaged-package", "Invalid bridge metadata. " + REINSTALL); }
+        catch (NumberFormatException invalid) { throw new BridgeException("damaged-package", "Invalid bridge metadata. " + REINSTALL, invalid); }
         if (count != 2) throw new BridgeException("damaged-package", "The bridge metadata does not list its runtime libraries. " + REINSTALL);
         List<String> names = new ArrayList<>();
         for (int i = 0; i < count; i++) {

@@ -10,4 +10,9 @@ final class BridgeException extends IOException {
         super(message);
         this.code = code;
     }
+
+    BridgeException(String code, String message, Throwable cause) {
+        super(message, cause);
+        this.code = code;
+    }
 }

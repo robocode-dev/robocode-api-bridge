@@ -111,6 +111,16 @@ class MachineInterfaceTest {
         CliTestSupport.Split invalid = CliTestSupport.bridgeSplit(temp, "--json", "--unexpected");
         assertEquals(2, invalid.code, invalid.toString());
         assertEquals("invalid-arguments", JsonReader.object(invalid.document().get("error")).get("code"));
+        // Combinations outside the interface are refused as invalid arguments, with one document and no import.
+        for (String[] args : List.of(new String[]{"--help", "--json"}, new String[]{"--json", "--staging", source.toString()})) {
+            CliTestSupport.Split refused = CliTestSupport.bridgeSplit(temp, args);
+            assertEquals(2, refused.code, Arrays.toString(args) + ": " + refused);
+            assertEquals("invalid-arguments", JsonReader.object(refused.document().get("error")).get("code"), refused.toString());
+        }
+        // A flag is never taken as an option's value, so "--output --json" is refused instead of importing into "./--json".
+        CliTestSupport.Split flagAsValue = CliTestSupport.bridgeSplit(temp, source.toString(), "--output", "--json");
+        assertEquals(2, flagAsValue.code, flagAsValue.toString());
+        assertFalse(Files.exists(temp.resolve("--json")), flagAsValue.toString());
 
         // Discovery that would have to ask: no remembered source, no source argument, no candidate in an empty home.
         Path home = Files.createDirectories(temp.resolve("empty home"));

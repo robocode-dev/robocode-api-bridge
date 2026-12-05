@@ -66,7 +66,7 @@
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/MachineInterfaceTest.java",
-          "sha256": "3d8d7993af0f026c03df8d0f3702db546079d6bdca82316bb98db1a7ad17424a"
+          "sha256": "d407527d0e1abc740f11a42ab99732f4da1e9daa37f571f8ad007df3a09c52b2"
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/PromptDecisionTest.java",
