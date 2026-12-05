@@ -109,6 +109,9 @@ final class CliTestSupport {
         builder.environment().remove("CLASSPATH");
         builder.environment().remove("JAVA_TOOL_OPTIONS");
         builder.environment().remove("JDK_JAVA_OPTIONS");
+        // Windows variable names are case-insensitive, but a POSIX shell can hand them on in another case;
+        // remove every spelling so the value given here is the one the command sees.
+        builder.environment().keySet().removeIf(key -> environment.keySet().stream().anyMatch(key::equalsIgnoreCase));
         builder.environment().putAll(environment);
         Process process = builder.start();
         if (!process.waitFor(120, TimeUnit.SECONDS)) {
@@ -130,6 +133,9 @@ final class CliTestSupport {
         builder.environment().remove("CLASSPATH");
         builder.environment().remove("JAVA_TOOL_OPTIONS");
         builder.environment().remove("JDK_JAVA_OPTIONS");
+        // Windows variable names are case-insensitive, but a POSIX shell can hand them on in another case;
+        // remove every spelling so the value given here is the one the command sees.
+        builder.environment().keySet().removeIf(key -> environment.keySet().stream().anyMatch(key::equalsIgnoreCase));
         builder.environment().putAll(environment);
         Process process = builder.start();
         process.getOutputStream().close();
@@ -138,7 +144,8 @@ final class CliTestSupport {
             process.destroyForcibly();
             throw new IOException("Command timed out: " + Arrays.toString(command));
         }
-        Split result = new Split(process.exitValue(), Files.readString(stdout), Files.readString(stderr));
+        // Standard output must be strict UTF-8 (the document is ASCII); progress for people is in the console's own encoding.
+        Split result = new Split(process.exitValue(), Files.readString(stdout), new String(Files.readAllBytes(stderr), java.nio.charset.Charset.defaultCharset()));
         Files.delete(stdout);
         Files.delete(stderr);
         return result;

@@ -82,7 +82,7 @@ Leave the generated member directories, JSON configuration, scripts, copied jars
 
 ## Use the bridge from a program
 
-A program, such as the Tank Royale GUI, can drive the bridge with `--json`. The command then writes exactly one JSON document to standard output and its progress to standard error, and it never prompts. The exit codes are the same as without `--json`.
+A program, such as the Tank Royale GUI, can drive the bridge with `--json`. For `--version` and for an import, the command then writes exactly one JSON document to standard output and its progress to standard error, and it never prompts. The exit codes are the same as without `--json`. `--help` and `--staging` are for people and testing and are not part of this interface.
 
 ```powershell
 java -jar '.\robocode-api-bridge-<version>.jar' --version --json

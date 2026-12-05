@@ -110,8 +110,7 @@ public final class Main {
             roots = SourceDiscovery.remembered(state);
             if (roots.isEmpty()) {
                 List<Path> candidates = SourceDiscovery.candidates(Path.of(""), Path.of(System.getProperty("user.home")), System.getenv("SystemDrive"));
-                // The machine interface never prompts: an ambiguous discovery reports that a source is required.
-                Console console = json ? null : System.console();
+                Console console = consoleSource(json, System::console).get();
                 Path chosen = SourceDiscovery.selectCandidate(candidates, console == null ? null : () -> {
                     for (int i = 0; i < candidates.size(); i++) human.println((i + 1) + ": " + candidates.get(i));
                     return console.readLine("Robot directory or Classic installation%s: ", candidates.isEmpty() ? "" : " (or candidate number)");
@@ -149,6 +148,14 @@ public final class Main {
                     + "This Java has no compiler (jdk.compiler): " + System.getProperty("java.home")
                     + ". Install a JDK and run the bridge with it, or set JAVA_HOME and PATH to it.");
         }
+    }
+
+    /**
+     * Where discovery may get a console to ask the person from. The machine interface never prompts, so with
+     * {@code --json} the system console is not even asked for: an ambiguous discovery reports that a source is required.
+     */
+    static java.util.function.Supplier<Console> consoleSource(boolean json, java.util.function.Supplier<Console> system) {
+        return json ? () -> null : system;
     }
 
     /** The command's own jar, which must stay outside the bot root it generates. Absent when run from classes. */

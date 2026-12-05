@@ -58,7 +58,8 @@ class MachineInterfaceTest {
     @Test
     void testPKG010_IntegrationPositive_ReportsEachJarOfAnImportAndItsReuse() throws Exception {
         Path source = Files.createDirectories(temp.resolve("collection"));
-        Path output = temp.resolve("bots");
+        // A non-ASCII bot root must reach the program exactly, whatever the console's encoding.
+        Path output = temp.resolve("bots J\u00fcrgen \u00e9");
         Path jar = CliTestSupport.robotJar(source, "robot.jar", "data", null);
 
         CliTestSupport.Split first = CliTestSupport.bridgeSplit(temp, source.toString(), "--output", output.toString(), "--json");
@@ -77,6 +78,7 @@ class MachineInterfaceTest {
         assertEquals(BridgeFiles.sha256(jar), entry.get("sha256"));
         assertEquals(List.of("sample.Bot_1.0"), entry.get("bots"));
         assertTrue(first.stderr.contains("IMPORTED"), "progress goes to standard error: " + first);
+        assertTrue(first.stdout.chars().allMatch(c -> c < 0x80), "the document is plain ASCII: " + first);
 
         CliTestSupport.Split again = CliTestSupport.bridgeSplit(temp, source.toString(), "--output", output.toString(), "--json");
         assertEquals(0, again.code, again.toString());

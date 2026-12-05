@@ -58,7 +58,9 @@ final class Json {
                 case '\r': text.append("\\r"); break;
                 case '\t': text.append("\\t"); break;
                 default:
-                    if (c < 0x20) text.append(String.format("\\u%04x", (int) c));
+                    // Every character outside printable ASCII is escaped, so the document is the same bytes
+                    // whatever the console's encoding and a program reading it as UTF-8 gets the exact paths.
+                    if (c < 0x20 || c > 0x7e) text.append(String.format("\\u%04x", (int) c));
                     else text.append(c);
             }
         }

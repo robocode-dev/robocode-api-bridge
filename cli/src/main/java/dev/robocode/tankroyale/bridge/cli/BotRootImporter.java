@@ -84,7 +84,7 @@ final class BotRootImporter {
                     err.println("FAILED " + jar.getValue() + ": " + failure.getMessage());
                     result.put("status", "failed");
                     result.put("bots", List.of());
-                    result.put("error", String.valueOf(failure.getMessage()));
+                    result.put("error", failure.getMessage() != null ? failure.getMessage() : failure.getClass().getSimpleName());
                 }
                 results.add(result);
             }

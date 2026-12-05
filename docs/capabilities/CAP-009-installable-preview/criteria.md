@@ -102,5 +102,12 @@ Feature: Install and prepare existing robots with the bridge's executable jar
     When a program runs an import with `--json`
     Then standard output is exactly one JSON document with format 1 that states the outcome, the bot root to add, the robot sources and, for each unique jar, its path, SHA-256, whether it was imported, reused or failed, its bot directories and any error, while human-readable progress goes to standard error
     And a failure before the import, such as invalid arguments, a Java without the compiler module or a source the command would have to ask for, gives a JSON document with a stable error code and a message, and the same nonzero exit code as without `--json`
-    And the command never prompts when `--json` is given
+
+  @PKG-011
+  Scenario: Never ask a program for input
+    Test-type: Unit
+    Given the command runs with `--json`
+    When discovery would otherwise ask the person to choose or enter a robot source
+    Then the command does not ask for the system console at all, so it cannot prompt whatever Java runs it
+    And without `--json` the command still uses the system console to ask the person
 ```
