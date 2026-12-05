@@ -719,4 +719,5 @@ An incident where the corpus was green but later evidence contradicted it carrie
 - [AN-720 — The 1.0.0 jar on the Tank Royale 1.5.0 Bot API passes conformance and the GUI and runner walkthrough with Tank Royale 1.5.0](AN-720-tank-royale-1-5-0-walkthrough.md) · `active` — Tank Royale 1.5.0 was released on 2026-12-01.
 - [AN-721 — The 1.0.0 jar on the Tank Royale 1.5.0 Bot API passes conformance and runner battles with Tank Royale 1.4.0](AN-721-tank-royale-1-4-0-minimum.md) · `active` — The maintainer asked whether 1.0.0, built on the Tank Royale 1.5.0 Bot API, can also support Tank Royale 1.4.0.
 - [AN-722 — Bridge 1.0.0 is published on Maven Central and GitHub with the verified jar](AN-722-release-1-0-0-publication.md) · `active` — Bridge 1.0.0 is published.
+- [AN-723 — The Tank Royale 1.5.1 candidate keeps every team message when robots skip turns, where 1.5.0 loses some](AN-723-tank-royale-1-5-1-keeps-team-messages.md) · `active` — A team message sent through the bridge could be lost with Tank Royale 1.5.0 and older when the sending robot was too slow for a turn and its next intent reached the server first: the server replaced…
 <!-- clue:index:end -->
