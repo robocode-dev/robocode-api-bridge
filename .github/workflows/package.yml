@@ -30,8 +30,12 @@ jobs:
             25
             17
       - name: Exercise the executable jar and generated source launchers
+        # PowerShell, the Windows default, splits -Porg.gradle... at its dots into a task name.
+        shell: bash
         run: ./gradlew :cli:test -PcliTestJavaVersion=${{ matrix.runtime }} ${{ env.GRADLE_JDKS }} --no-daemon
       - name: Build and smoke-test the release jars
+        # PowerShell, the Windows default, splits -Porg.gradle... at its dots into a task name.
+        shell: bash
         run: ./gradlew build-release smokeTestRelease ${{ env.GRADLE_JDKS }} --no-daemon
       - name: Retain the release jars
         uses: actions/upload-artifact@v4

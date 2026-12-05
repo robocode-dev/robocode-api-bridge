@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.0.0] - 2026-12-02 - First public release
+## [1.0.0] - 2026-12-05 - First public release
 
 The first public release of the Robocode API bridge. It runs compiled Java robots written for Classic Robocode on Robocode Tank Royale without changing them. Download `robocode-api-bridge-1.0.0.jar`, run it with `java -jar` on your existing robot jars or Robocode installation, and add the bot directory it prints to Tank Royale.
 
