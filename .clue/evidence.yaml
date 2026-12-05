@@ -74,7 +74,7 @@
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/ReleaseArtifactTest.java",
-          "sha256": "860f7f2d5df5fe63ffe101600b3ddc4ea8031b25c88061966669c74ef3e3d372"
+          "sha256": "de6ee1ac4d36c32f1946cde65096c54f189a93f395f18fe45622d1c3e8d3ccbe"
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/SourceDiscoveryTest.java",
