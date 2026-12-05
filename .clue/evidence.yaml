@@ -50,7 +50,7 @@
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/BotRootImporterTest.java",
-          "sha256": "564e0fe9fb1acb8566e3b340f69f1c601ba45b01aceffea6379ba1818c721e1a"
+          "sha256": "bfff6cd94ae013c481916ada9ed4d99d1dc5cce91ccbc4d405fd07caa6d12942"
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/CliTestSupport.java",
@@ -66,7 +66,7 @@
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/MachineInterfaceTest.java",
-          "sha256": "d407527d0e1abc740f11a42ab99732f4da1e9daa37f571f8ad007df3a09c52b2"
+          "sha256": "a1d11d337408d1b9d1ff6fa7f288d29f9bb3c399aab0ced1c6b3950864cc8c14"
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/PromptDecisionTest.java",
@@ -363,6 +363,13 @@
           "subject": "BotRootImporterTest.testPKG003_IntegrationNegative_RejectsSymbolicLinkDestinations",
           "type": "Integration",
           "direction": "negative"
+        },
+        {
+          "id": "PKG-003",
+          "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/BotRootImporterTest.java",
+          "subject": "BotRootImporterTest.testPKG003_IntegrationPositive_AcceptsAWindowsShortNameForTheBotRoot",
+          "type": "Integration",
+          "direction": "positive"
         },
         {
           "id": "PKG-003",

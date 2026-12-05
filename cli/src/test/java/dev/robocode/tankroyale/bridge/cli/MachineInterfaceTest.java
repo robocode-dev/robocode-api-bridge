@@ -105,7 +105,7 @@ class MachineInterfaceTest {
             byStatus.put(String.valueOf(jar.get("status")), jar);
         }
         assertEquals(Set.of("imported", "failed"), byStatus.keySet(), partly.toString());
-        assertEquals(broken.toString(), byStatus.get("failed").get("path"));
+        assertEquals(BridgeFiles.canonical(broken).toString(), byStatus.get("failed").get("path"));
         assertFalse(String.valueOf(byStatus.get("failed").get("error")).isBlank(), partly.toString());
 
         CliTestSupport.Split invalid = CliTestSupport.bridgeSplit(temp, "--json", "--unexpected");

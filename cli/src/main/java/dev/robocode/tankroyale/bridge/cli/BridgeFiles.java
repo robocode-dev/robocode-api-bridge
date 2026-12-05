@@ -73,8 +73,10 @@ final class BridgeFiles {
     static void rejectLinks(Path path) throws IOException {
         Path current = path.toAbsolutePath().normalize();
         while (current != null) {
+            // Compare with the real path without following links, not with the path as written: Windows 8.3 short
+            // names (C:\\Users\\RUNNER~1) and letter case then match, while a link or junction still differs.
             if (Files.isSymbolicLink(current) || (Files.exists(current, LinkOption.NOFOLLOW_LINKS)
-                    && !current.toRealPath().equals(current))) {
+                    && !current.toRealPath().equals(current.toRealPath(LinkOption.NOFOLLOW_LINKS)))) {
                 throw new IOException("Symbolic-link or redirected destination is not supported: " + path);
             }
             current = current.getParent();

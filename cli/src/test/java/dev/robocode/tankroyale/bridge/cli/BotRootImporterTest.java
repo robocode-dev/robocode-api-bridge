@@ -67,6 +67,21 @@ class BotRootImporterTest {
     }
 
     @Test
+    void testPKG003_IntegrationPositive_AcceptsAWindowsShortNameForTheBotRoot() throws Exception {
+        Assumptions.assumeTrue(System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).contains("win"), "Windows short names only");
+        Path longName = Files.createDirectories(temp.resolve("a bot root with a long directory name"));
+        CliTestSupport.Result shortName = CliTestSupport.command(temp, Map.of(), "cmd.exe", "/d", "/c", "for %I in (\"" + longName + "\") do @echo %~sI");
+        Path shortPath = Path.of(shortName.text.trim());
+        Assumptions.assumeTrue(shortName.code == 0 && !shortPath.equals(longName), "8.3 short names are disabled on this volume: " + shortName.text);
+        Path source = Files.createDirectories(temp.resolve("source"));
+        CliTestSupport.robotJar(source, "bot.jar", "data", null);
+
+        // A short name such as C:\\Users\\RUNNER~1 is the same directory, not a redirection.
+        assertEquals(0, CliTestSupport.importer(shortPath.resolve("bots")).importSources(List.of(source)));
+        assertTrue(Files.isDirectory(longName.resolve("bots/sample.Bot_1.0")));
+    }
+
+    @Test
     void testPKG004_IntegrationNegative_RejectsClassNamesThatCouldEscapeStaging() throws Exception {
         Path source = Files.createDirectories(temp.resolve("source"));
         try (var jar = new java.util.jar.JarOutputStream(Files.newOutputStream(source.resolve("unsafe.jar")))) {
