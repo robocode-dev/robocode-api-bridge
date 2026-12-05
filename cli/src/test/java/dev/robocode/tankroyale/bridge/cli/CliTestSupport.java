@@ -121,6 +121,50 @@ final class CliTestSupport {
         return new Result(process.exitValue(), output);
     }
 
+    /** Runs a command with standard output and standard error kept apart, as a program driving the bridge reads them. */
+    static Split split(Path cwd, Map<String, String> environment, String... command) throws Exception {
+        Path stdout = Files.createTempFile(cwd, "stdout-", ".log");
+        Path stderr = Files.createTempFile(cwd, "stderr-", ".log");
+        ProcessBuilder builder = new ProcessBuilder(command).directory(cwd.toFile())
+                .redirectOutput(stdout.toFile()).redirectError(stderr.toFile()).redirectInput(ProcessBuilder.Redirect.PIPE);
+        builder.environment().remove("CLASSPATH");
+        builder.environment().remove("JAVA_TOOL_OPTIONS");
+        builder.environment().remove("JDK_JAVA_OPTIONS");
+        builder.environment().putAll(environment);
+        Process process = builder.start();
+        process.getOutputStream().close();
+        if (!process.waitFor(120, TimeUnit.SECONDS)) {
+            process.descendants().forEach(ProcessHandle::destroyForcibly);
+            process.destroyForcibly();
+            throw new IOException("Command timed out: " + Arrays.toString(command));
+        }
+        Split result = new Split(process.exitValue(), Files.readString(stdout), Files.readString(stderr));
+        Files.delete(stdout);
+        Files.delete(stderr);
+        return result;
+    }
+
+    /** Runs the released jar with standard output and standard error kept apart. */
+    static Split bridgeSplit(Path cwd, String... args) throws Exception {
+        List<String> command = new ArrayList<>(List.of(productJava(), "-jar", JAR.toString()));
+        command.addAll(Arrays.asList(args));
+        return split(cwd, Map.of("JAVA_HOME", PRODUCT_JAVA_HOME.toString()), command.toArray(new String[0]));
+    }
+
+    static final class Split {
+        final int code;
+        final String stdout;
+        final String stderr;
+        Split(int code, String stdout, String stderr) { this.code = code; this.stdout = stdout; this.stderr = stderr; }
+
+        /** Standard output as exactly one JSON object; anything else fails the test. */
+        Map<String, Object> document() {
+            return JsonReader.object(JsonReader.read(stdout));
+        }
+
+        @Override public String toString() { return "exit " + code + "\nstdout:\n" + stdout + "\nstderr:\n" + stderr; }
+    }
+
     static final class Result {
         final int code;
         final String text;

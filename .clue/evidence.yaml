@@ -54,11 +54,19 @@
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/CliTestSupport.java",
-          "sha256": "46ef2056735ca537b978960eb6073c64bc55a06fb9aca9d5ed0daa110a821d9b"
+          "sha256": "03aaacb64253cff1c2fd8716a16f70dfa649488277574003c2a3c4c28f0c6801"
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/CommandTest.java",
           "sha256": "35935c6803095868b89cd79b0461184d27f55e3851dec6c0c166771781da4433"
+        },
+        {
+          "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/JsonReader.java",
+          "sha256": "ab8424be4b772038d9b92fb04077bbc06b78352194cb26bb8fa670814c9fcf26"
+        },
+        {
+          "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/MachineInterfaceTest.java",
+          "sha256": "3590e6ca3aab8538ae0220c7a97da9eb21631222cfc147fe22f34483940c21dd"
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/ReleaseArtifactTest.java",
@@ -412,6 +420,34 @@
           "id": "PKG-007",
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/CommandTest.java",
           "subject": "CommandTest.testPKG007_IntegrationPositive_RunsTheJarAndLaunchesGeneratedBotsFromPathsWithSpaces",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "PKG-009",
+          "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/MachineInterfaceTest.java",
+          "subject": "MachineInterfaceTest.testPKG009_IntegrationNegative_ReportsADamagedPackageInsteadOfAVersion",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "PKG-009",
+          "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/MachineInterfaceTest.java",
+          "subject": "MachineInterfaceTest.testPKG009_IntegrationPositive_ReportsVersionAndCompatibilityAsOneDocument",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "PKG-010",
+          "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/MachineInterfaceTest.java",
+          "subject": "MachineInterfaceTest.testPKG010_IntegrationNegative_ReportsFailedJarsAndCodedFailuresWithoutPrompting",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "PKG-010",
+          "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/MachineInterfaceTest.java",
+          "subject": "MachineInterfaceTest.testPKG010_IntegrationPositive_ReportsEachJarOfAnImportAndItsReuse",
           "type": "Integration",
           "direction": "positive"
         },

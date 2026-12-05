@@ -80,6 +80,23 @@ The final summary reports imported, reused and failed jars. A failure produces a
 
 Leave the generated member directories, JSON configuration, scripts, copied jars and `lib` directory together. Renaming or moving only part of this tree can break classpaths and team references.
 
+## Use the bridge from a program
+
+A program, such as the Tank Royale GUI, can drive the bridge with `--json`. The command then writes exactly one JSON document to standard output and its progress to standard error, and it never prompts. The exit codes are the same as without `--json`.
+
+```powershell
+java -jar '.\robocode-api-bridge-<version>.jar' --version --json
+java -jar '.\robocode-api-bridge-<version>.jar' 'C:\My LiteRumble robots' --output 'D:\Tank Royale bots' --json
+```
+
+Every document has `"format": 1`. Within format 1, fields may be added but are never removed or given another meaning, so a program should ignore fields it does not know. `kind` says which document it is:
+
+- `version`: `bridge` (`version`, `revision`, `uncommittedChanges`), `botApi` (`version`, `locallyBuilt`), `tankRoyale` (`minimum`, `compatibleMajor`) and `java` (`minimum`, `requiresCompiler`). A program can compare its Tank Royale version with `minimum` and `compatibleMajor` before it imports anything.
+- `import`: `outcome` (`success` or `failed-jars`), the `botRoot` to add to Tank Royale, the `sources`, and `jars`, with each unique jar's `path`, `sha256`, `status` (`imported`, `reused` or `failed`), its `bots` directories and, when it failed, an `error`.
+- `error`: an `error` with a stable `code` and a `message`. The codes are `invalid-arguments`, `source-required` (no source was given or remembered and the command would have had to ask), `missing-jdk`, `damaged-package`, `no-robot-jars`, `output-busy` and `failed` for anything else.
+
+A Java older than 11 cannot start the command at all, so a program should check the Java version itself before running it.
+
 ## Upgrade and repeat an import
 
 Download the newer jar and run it against the same bot output. The command remembers the source for that output. Reimport updates the managed runtime libraries and preserves existing learned data and unrelated files. Do not delete the output's `.bridge-state.properties`: it records ownership and the remembered source. Back up the entire output before moving or manually editing it.

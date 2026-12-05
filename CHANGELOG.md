@@ -22,6 +22,7 @@ Within version 1, these stay compatible: the Classic `robocode.*` API that robot
 ### Changes
 
 - The bridge is now one executable jar, `robocode-api-bridge-<version>.jar`, run with `java -jar`. It replaces the ZIP package and its `wrap-robots` launch scripts. Download the jar and run it against your existing bot output to upgrade: learned data is kept. The runtime it installs has its own Maven Central coordinates, `dev.robocode.tankroyale:robocode-api-bridge-runtime`.
+- Programs, such as the Tank Royale GUI, can drive the command with `--json`: it writes one versioned JSON document with the version and compatibility, each jar's import result, or a coded error, and never prompts. The guide describes the documents.
 - The command checks that it runs on a full JDK and explains how to fix it when the Java has no compiler, instead of failing later when a generated bot starts.
 - Robots that call `getStringX()` or `getStringY()` on RobocodeGL shapes, or print a `Bullet`, now behave as in Classic instead of failing or printing a different text.
 - The reproduced Classic API sources carry Classic's copyright and Eclipse Public License notices again, and every jar includes both the Apache-2.0 and EPL-1.0 license texts.

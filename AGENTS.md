@@ -65,6 +65,8 @@ Tier 2 **skips** rather than fails when the environment is absent, so a clean ch
 
 **Classic's robot API is the reference.** `ClassicApiCoverageTest` compares the runtime with Classic's published `robocode.api` at the version in `gradle/libs.versions.toml`. When `./gradlew dependencyUpdates` reports a newer Classic release, raise that version and run `:runtime:test`: a failure names each robot-facing member the runtime lacks.
 
+**A new Tank Royale 1.x release is checked against the bridge.** The bridge promises to work with Tank Royale 1.4.0 and every later 1.x release, relying on Tank Royale's own rule that bots written against released Bot APIs keep working. When Tank Royale publishes a new 1.x release, run tier 2 with that release's runner and the bridge's embedded Bot API (`COMPAT_RUNNER_JAR`, `COMPAT_BOT_API_JAR`) and record the result in an analysis. A failure the published 1.5.0 pair does not show is a break of that promise: report it to the maintainer and, where the cause is in Tank Royale, fix it there.
+
 **Tank Royale conformance artifacts are local builds.** When a conformance check needs an unreleased upstream repair, build the Bot API and runner from the same Tank Royale revision, then rebuild this bridge with `-PtankRoyaleBotApiVersion=<that-local-version>` before running tier 2. Do not wait for, request, or create a Tank Royale release merely to run bridge evidence; `PDR-002` records the policy and `C-002` still requires a compatible pair.
 
 **The classic side needs its own JDK.** Classic installs a `SecurityManager`, which JDK 24 removed outright, so `-Djava.security.manager=allow` is a fatal VM error there and classic cannot start at all. The harness auto-detects a JDK 23 or older; override with `COMPAT_RC_JAVA`.

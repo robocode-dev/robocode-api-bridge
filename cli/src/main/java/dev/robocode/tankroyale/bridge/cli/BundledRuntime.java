@@ -26,13 +26,13 @@ final class BundledRuntime {
         metadata.load(new java.io.ByteArrayInputStream(metadataBytes));
         int count;
         try { count = Integer.parseInt(metadata.getProperty("runtime.count", "0")); }
-        catch (NumberFormatException invalid) { throw new IOException("Invalid bridge metadata. " + REINSTALL, invalid); }
-        if (count != 2) throw new IOException("The bridge metadata does not list its runtime libraries. " + REINSTALL);
+        catch (NumberFormatException invalid) { throw new BridgeException("damaged-package", "Invalid bridge metadata. " + REINSTALL); }
+        if (count != 2) throw new BridgeException("damaged-package", "The bridge metadata does not list its runtime libraries. " + REINSTALL);
         List<String> names = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             String name = metadata.getProperty("runtime." + i);
             if (name == null || !name.endsWith(".jar") || name.contains("/") || name.contains("\\")) {
-                throw new IOException("Invalid runtime library name in the bridge metadata. " + REINSTALL);
+                throw new BridgeException("damaged-package", "Invalid runtime library name in the bridge metadata. " + REINSTALL);
             }
             names.add(name);
         }
@@ -43,7 +43,7 @@ final class BundledRuntime {
 
     static BundledRuntime load() throws IOException {
         try (InputStream input = BundledRuntime.class.getResourceAsStream(RESOURCES + "bridge.properties")) {
-            if (input == null) throw new IOException("The bridge metadata is missing from the command's jar. " + REINSTALL);
+            if (input == null) throw new BridgeException("damaged-package", "The bridge metadata is missing from the command's jar. " + REINSTALL);
             return new BundledRuntime(input.readAllBytes());
         }
     }
@@ -78,13 +78,38 @@ final class BundledRuntime {
     /** Writes one embedded library to a file, refusing it if its bytes differ from what the release recorded. */
     void extract(String jarName, Path target) throws IOException {
         try (InputStream input = BundledRuntime.class.getResourceAsStream(RESOURCES + "runtime/" + jarName)) {
-            if (input == null) throw new IOException("Embedded library is missing: " + jarName + ". " + REINSTALL);
+            if (input == null) throw new BridgeException("damaged-package", "Embedded library is missing: " + jarName + ". " + REINSTALL);
             byte[] bytes = input.readAllBytes();
             if (!BridgeFiles.sha256(bytes).equals(sha256(jarName))) {
-                throw new IOException("Embedded library is changed: " + jarName + ". " + REINSTALL);
+                throw new BridgeException("damaged-package", "Embedded library is changed: " + jarName + ". " + REINSTALL);
             }
             Files.write(target, bytes);
         }
+    }
+
+    /** The version and compatibility document of the machine interface (PKG-009). */
+    java.util.Map<String, Object> versionDocument() {
+        java.util.Map<String, Object> bridge = new java.util.LinkedHashMap<>();
+        bridge.put("version", property("version", "development"));
+        bridge.put("revision", property("revision", "unrecorded"));
+        bridge.put("uncommittedChanges", "true".equals(property("revision.dirty", "false")));
+        java.util.Map<String, Object> botApi = new java.util.LinkedHashMap<>();
+        botApi.put("version", property("botApi.version", "unknown"));
+        botApi.put("locallyBuilt", "true".equals(property("botApi.overridden", "false")));
+        java.util.Map<String, Object> tankRoyale = new java.util.LinkedHashMap<>();
+        tankRoyale.put("minimum", property("tankRoyale.minimum", "unknown"));
+        tankRoyale.put("compatibleMajor", property("tankRoyale.major", "1"));
+        java.util.Map<String, Object> java = new java.util.LinkedHashMap<>();
+        java.put("minimum", property("java.minimum", "11"));
+        java.put("requiresCompiler", true);
+        java.util.Map<String, Object> document = new java.util.LinkedHashMap<>();
+        document.put("format", Json.FORMAT);
+        document.put("kind", "version");
+        document.put("bridge", bridge);
+        document.put("botApi", botApi);
+        document.put("tankRoyale", tankRoyale);
+        document.put("java", java);
+        return document;
     }
 
     String versionText() {
