@@ -15,6 +15,12 @@ final class BotRootImporter {
     private final PrintStream out;
     private final PrintStream err;
     private Properties state;
+    private final List<Map<String, Object>> results = new ArrayList<>();
+
+    /** Each unique jar's result of the last import, for the machine interface. */
+    List<Map<String, Object>> results() {
+        return results;
+    }
 
     BotRootImporter(BundledRuntime runtime, Path ownJar, Path output, PrintStream out, PrintStream err) throws IOException {
         this.runtime = runtime;
@@ -47,12 +53,12 @@ final class BotRootImporter {
             }
         }
         Map<String, Path> jars = findJars(sources);
-        if (jars.isEmpty()) throw new IOException("No robot jars found in " + sources);
+        if (jars.isEmpty()) throw new BridgeException("no-robot-jars", "No robot jars found in " + sources);
         Files.createDirectories(output);
         Path lockPath = BridgeFiles.child(output, ".bridge.lock");
         try (FileChannel channel = FileChannel.open(lockPath, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
              var lock = channel.tryLock()) {
-            if (lock == null) throw new IOException("Another bridge process is updating " + output);
+            if (lock == null) throw new BridgeException("output-busy", "Another bridge process is updating " + output);
             state = loadState(output);
             // Validate all persisted managed paths before any mutation.
             for (String key : state.stringPropertyNames()) {
@@ -64,13 +70,23 @@ final class BotRootImporter {
             int reused = 0;
             int failures = 0;
             for (Map.Entry<String, Path> jar : jars.entrySet()) {
+                Map<String, Object> result = new LinkedHashMap<>();
+                result.put("path", jar.getValue());
+                result.put("sha256", jar.getKey());
                 try {
-                    if (importJar(jar.getValue(), jar.getKey(), fingerprint)) imported++;
+                    boolean fresh = importJar(jar.getValue(), jar.getKey(), fingerprint);
+                    if (fresh) imported++;
                     else reused++;
+                    result.put("status", fresh ? "imported" : "reused");
+                    result.put("bots", botDirectories(lines(state.getProperty("jar." + jar.getKey() + ".files", ""))));
                 } catch (IOException | RuntimeException failure) {
                     failures++;
                     err.println("FAILED " + jar.getValue() + ": " + failure.getMessage());
+                    result.put("status", "failed");
+                    result.put("bots", List.of());
+                    result.put("error", failure.getMessage() != null ? failure.getMessage() : failure.getClass().getSimpleName());
                 }
+                results.add(result);
             }
             state.setProperty("source.count", Integer.toString(sources.size()));
             for (int i = 0; i < sources.size(); i++) state.setProperty("source." + i, sources.get(i).toString());
@@ -235,6 +251,16 @@ final class BotRootImporter {
         }
         Files.deleteIfExists(target);
         state.remove("owner." + relative);
+    }
+
+    /** The bot directories, the first path segments of a jar's owned files, in order. */
+    private static List<String> botDirectories(List<String> files) {
+        Set<String> directories = new TreeSet<>();
+        for (String file : files) {
+            int slash = file.indexOf('/');
+            if (slash > 0) directories.add(file.substring(0, slash));
+        }
+        return new ArrayList<>(directories);
     }
 
     private static List<String> lines(String value) {

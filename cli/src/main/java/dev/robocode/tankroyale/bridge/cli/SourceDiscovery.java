@@ -16,7 +16,7 @@ final class SourceDiscovery {
 
     static Path selectCandidate(List<Path> candidates, java.util.function.Supplier<String> prompt) {
         if (candidates.size() == 1) return candidates.get(0);
-        if (prompt == null) throw new IllegalArgumentException("No unambiguous robot source. Supply a robot directory or Classic installation as the first argument");
+        if (prompt == null) throw new SourceRequiredException("No unambiguous robot source. Supply a robot directory or Classic installation as the first argument");
         String selected = prompt.get();
         if (selected == null || selected.isBlank()) throw new IllegalArgumentException("No robot source selected");
         selected = selected.trim();

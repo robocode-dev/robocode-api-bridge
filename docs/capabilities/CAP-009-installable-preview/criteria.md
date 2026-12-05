@@ -86,4 +86,28 @@ Feature: Install and prepare existing robots with the bridge's executable jar
     Then bot directories are generated beside the jars and use the supplied libraries instead of the embedded ones
     And each jar gets the same strict robot metadata and team validation as an import into a managed bot root, with a failing jar reported and the result nonzero
     And a supplied library that is missing or not a jar is reported as an error with a nonzero result
+
+  @PKG-009
+  Scenario: Report the bridge's version and compatibility to a program
+    Test-type: Integration
+    Given the executable jar
+    When a program runs it with `--version --json`
+    Then standard output is exactly one JSON document with format 1 that states the bridge version and source revision, the embedded Bot API version, the minimum Tank Royale version and its compatible major version, and the minimum Java version
+    And the exit code is zero, as without `--json`
+
+  @PKG-010
+  Scenario: Report an import's result and failures to a program
+    Test-type: Integration
+    Given the executable jar and a robot collection
+    When a program runs an import with `--json`
+    Then standard output is exactly one JSON document with format 1 that states the outcome, the bot root to add, the robot sources and, for each unique jar, its path, SHA-256, whether it was imported, reused or failed, its bot directories and any error, while human-readable progress goes to standard error
+    And a failure before the import, such as invalid arguments, a Java without the compiler module or a source the command would have to ask for, gives a JSON document with a stable error code and a message, and the same nonzero exit code as without `--json`
+
+  @PKG-011
+  Scenario: Never ask a program for input
+    Test-type: Unit
+    Given the command runs with `--json`
+    When discovery would otherwise ask the person to choose or enter a robot source
+    Then the command does not ask for the system console at all, so it cannot prompt whatever Java runs it
+    And without `--json` the command still uses the system console to ask the person
 ```
