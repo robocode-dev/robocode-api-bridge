@@ -1,0 +1,42 @@
+name: Feature request
+description: Suggest something the Robocode API bridge should do, or do better, for Classic Robocode robots on Tank Royale.
+labels:
+  - enhancement
+assignees:
+  - flemming-n-larsen
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an improvement to the Robocode API bridge. If a robot does not import, start or behave as in Classic Robocode, use the bridge problem form instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: What is it about?
+      options:
+        - Classic Robocode behavior of robots
+        - Importing robots or the command
+        - Using the bridge from Tank Royale
+        - Documentation
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to be able to do?
+      description: Describe what you want and how it would work.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why does it matter?
+      description: What it would make possible or easier, and for which robots or players.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today instead?
+      description: Optional. A workaround you use, or another way you considered.
