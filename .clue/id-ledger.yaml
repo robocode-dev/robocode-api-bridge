@@ -1781,6 +1781,10 @@ events:
     - {id: PKG-010, kind: numeric, state: live, prefix: PKG, component: "10"}
     - {id: PKG-011, kind: numeric, state: reserved, prefix: PKG, component: "11"}
     - {id: PKG-011, kind: numeric, state: live, prefix: PKG, component: "11"}
+    - {id: AN-722, kind: numeric, state: reserved, prefix: AN, component: "722"}
+    - {id: AN-722, kind: numeric, state: live, prefix: AN, component: "722"}
+    - {id: M-153, kind: numeric, state: retired, prefix: M, component: "153"}
+    - {id: M-158, kind: numeric, state: retired, prefix: M, component: "158"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}

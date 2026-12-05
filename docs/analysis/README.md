@@ -718,4 +718,5 @@ An incident where the corpus was green but later evidence contradicted it carrie
 - [AN-719 — The 1.0.0 jar installs, wraps and battles in the Tank Royale 1.4.0 GUI on Windows](AN-719-release-1-0-0-gui-walkthrough.md) · `active` — The release-preparation milestone of the distribution plan required the installation walkthrough to be repeated with the 1.0.0 jar in the Tank Royale GUI.
 - [AN-720 — The 1.0.0 jar on the Tank Royale 1.5.0 Bot API passes conformance and the GUI and runner walkthrough with Tank Royale 1.5.0](AN-720-tank-royale-1-5-0-walkthrough.md) · `active` — Tank Royale 1.5.0 was released on 2026-12-01.
 - [AN-721 — The 1.0.0 jar on the Tank Royale 1.5.0 Bot API passes conformance and runner battles with Tank Royale 1.4.0](AN-721-tank-royale-1-4-0-minimum.md) · `active` — The maintainer asked whether 1.0.0, built on the Tank Royale 1.5.0 Bot API, can also support Tank Royale 1.4.0.
+- [AN-722 — Bridge 1.0.0 is published on Maven Central and GitHub with the verified jar](AN-722-release-1-0-0-publication.md) · `active` — Bridge 1.0.0 is published.
 <!-- clue:index:end -->
