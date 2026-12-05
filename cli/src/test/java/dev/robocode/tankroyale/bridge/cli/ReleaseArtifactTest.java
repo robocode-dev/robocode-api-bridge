@@ -95,8 +95,9 @@ class ReleaseArtifactTest {
             boolean windows = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win");
             String gradlew = CliTestSupport.ROOT.resolve(windows ? "gradlew.bat" : "gradlew").toString();
             List<String> command = new ArrayList<>(windows ? List.of("cmd.exe", "/d", "/c", gradlew) : List.of("sh", gradlew));
-            // A cache directory of its own per task and no daemon, so no lingering Gradle process holds a lock in it.
-            command.addAll(List.of("--quiet", "--dry-run", "--no-daemon", "--project-cache-dir", temp.resolve("project cache " + releaseTask).toString(),
+            // A cache directory of its own per task and no daemon. Gradle cannot delete its lock in a directory written
+            // with a Windows 8.3 short name (C:\\Users\\RUNNER~1 on GitHub's runner), so the long name is used.
+            command.addAll(List.of("--quiet", "--dry-run", "--no-daemon", "--project-cache-dir", temp.toRealPath().resolve("project cache " + releaseTask).toString(),
                     "-PtankRoyaleBotApiVersion=0.0.0-local", releaseTask));
             Path log = temp.resolve(releaseTask + ".log");
             ProcessBuilder builder = new ProcessBuilder(command).directory(CliTestSupport.ROOT.toFile()).redirectErrorStream(true)
