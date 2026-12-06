@@ -150,11 +150,11 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/stallteams/StallReceiver.java",
-          "sha256": "c9731a9092471937caafed35b3028cee9f1c2bb7316a03a5ae886a27b6f773c9"
+          "sha256": "81f73d41301607c37dacef6889ab9e0f14c1617d1ba7a0f7703f57c7764eca38"
         },
         {
           "path": "compat-test/conformance-robots/conformance/stallteams/StallSender.java",
-          "sha256": "e18d187148468a18dca699c6c2d5aba953929bce797befa016f0aea5d33cb13a"
+          "sha256": "1f75c4cc5e3bf37344152c454998a024fc1a983b47af622f8b8f7ab7f54fc815"
         },
         {
           "path": "compat-test/conformance-robots/conformance/stallteams/StallTeam.team",
@@ -262,7 +262,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/StalledReceiverTeamMessageConformanceTest.java",
-          "sha256": "73e642d9c9a06185fb80fd9c64e069a7d71f190d276e0d47eaa4a5bdc7134d43"
+          "sha256": "4662c29828234356d9f8a20f5029a82d5157d12282a8afe7915935b236b401c4"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/TeamSupportConformanceTest.java",
@@ -322,7 +322,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
-          "sha256": "7cfe872fa2990cdac95ad2afe34ceb99de34e0ecedb730bf5b07466035ab3176"
+          "sha256": "effd4611c853bc38ad3e2c117d914eeee530f7f9545019a3998f6ae3c99eded3"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/IBotToRobotStatusMapperTest.java",

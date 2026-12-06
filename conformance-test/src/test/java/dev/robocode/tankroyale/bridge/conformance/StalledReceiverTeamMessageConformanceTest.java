@@ -17,6 +17,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * meanwhile, as Classic Robocode delivers them (AN-725). Tank Royale's Bot API discards events
  * more than two turns old, so without the bridge holding its team messages the receiver misses
  * the messages of the first stalled turns.
+ *
+ * <p>Classic itself can lose or repeat a message when the sender is late for a turn (AN-726). The receiver
+ * reports such a round as StallSenderLate, which is accepted on Classic only, as long as Classic still
+ * delivers every message in at least one round; on the bridge every round must be complete.
  */
 class StalledReceiverTeamMessageConformanceTest extends ConformanceTestBase {
 
@@ -30,11 +34,21 @@ class StalledReceiverTeamMessageConformanceTest extends ConformanceTestBase {
                 "compat-test", "conformance-robots", "conformance", "stallteams"));
         assertOnBothEnginesTeam("conformance.stallteams.StallTeam", source, TANK_ROYALE_TURN_TIMEOUT_MICROS,
                 (outcome, engine) -> {
-                    assertFalse(outcome.anyConsoleContains("StallLost:") || outcome.anyConsoleContains("StallGap:"),
+                    assertFalse(outcome.anyConsoleContains("StallLost:"),
                             () -> "a stalled receiver missed team messages on " + engine + " ("
                                     + outcome.summary() + "): " + markers(outcome, "Stall"));
+                    int complete = outcome.countOf("StallOk:");
+                    int senderLate = outcome.countOf("StallSenderLate:");
+                    if (engine == Engine.BRIDGE) {
+                        assertEquals(0, senderLate,
+                                () -> "Tank Royale lost or repeated a late sender's message: " + markers(outcome, "Stall"));
+                    } else {
+                        assertTrue(complete > 0,
+                                () -> "Classic was never complete, so the reference proved nothing: "
+                                        + markers(outcome, "Stall"));
+                    }
                     // Both teams hold a receiver, and each reports once per round.
-                    assertEquals(2 * configuredRounds(), outcome.countOf("StallOk:"),
+                    assertEquals(2 * configuredRounds(), complete + senderLate,
                             () -> "a receiver did not report on " + engine + ": " + markers(outcome, "Stall"));
                     // On Tank Royale the probe proves nothing unless the receiver fell further behind than the
                     // Bot API's two turns. Classic, the reference, skips a varying number of turns for the same stall.

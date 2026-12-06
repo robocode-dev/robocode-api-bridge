@@ -100,12 +100,10 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     /** Reads the Bot API's queued events without removing old ones; see {@link BotApiTickHook}. */
     private volatile Supplier<? extends Collection<? extends BotEvent>> queuedEvents;
     /**
-     * How many robot event handlers are running on the current thread. Dropped team messages are
-     * delivered after a blocking call only outside every handler, because Classic never delivers
-     * a message inside a handler of equal or higher priority, and inside a lower one the next
-     * message the Bot API dispatches brings them first.
+     * The Bot API's dispatch priority context, so that a message the bridge delivers itself runs as
+     * one the queue dispatched; see {@link BotApiTickHook}.
      */
-    private final ThreadLocal<int[]> robotCallbackDepth = ThreadLocal.withInitial(() -> new int[1]);
+    private volatile BotApiTickHook.DispatchContext dispatchContext;
 
     @SuppressWarnings("unused")
     public BotPeer(IBasicRobot robot, BotInfo botInfo) {
@@ -149,10 +147,19 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      */
     private void holdTeamMessages() {
         if (robot instanceof ITeamEvents && bot instanceof BaseBot) {
-            queuedEvents = BotApiTickHook.subscribe(
+            var access = BotApiTickHook.subscribe(
                     (BaseBot) bot, tick -> heldTeamMessages.recordArrived(tick.getEvents(), queuedEvents));
-            teamMessagesHeld = queuedEvents != null;
+            if (access != null) {
+                queuedEvents = access.queuedEvents;
+                dispatchContext = access.dispatchContext;
+                teamMessagesHeld = true;
+            }
         }
+    }
+
+    /** Test seam: the dispatch context the peer delivers its own messages in. */
+    BotApiTickHook.DispatchContext dispatchContext() {
+        return dispatchContext;
     }
 
     /**
@@ -161,6 +168,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      */
     void recordArrivedTick(TickEvent tickEvent) {
         if (queuedEvents == null) queuedEvents = bot::getEvents;
+        if (dispatchContext == null) dispatchContext = new BotApiTickHook.LocalDispatchContext();
         teamMessagesHeld = true;
         heldTeamMessages.recordArrived(tickEvent.getEvents(), queuedEvents);
     }
@@ -390,11 +398,39 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         log("execute()");
         roundExecuted = true;
         bot.go();
-        dispatchPendingSelfTeamMessages(deliveredTurn, isOutsideRobotHandlers());
+        dispatchPendingSelfTeamMessages(deliveredTurn, isBelowMessagePriority());
     }
 
-    private boolean isOutsideRobotHandlers() {
-        return robotCallbackDepth.get()[0] == 0;
+    /**
+     * Whether a message may be delivered after a blocking call: Classic delivers none inside a
+     * handler of the same or higher priority, while one of lower priority lets it through.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private boolean isBelowMessagePriority() {
+        var context = dispatchContext;
+        return context == null
+                || context.currentPriority() < bot.getEventPriority((Class) TeamMessageEvent.class);
+    }
+
+    /**
+     * Runs the handler of a message the bridge delivers itself as the queue runs the handler of one
+     * it dispatches, so that a blocking call inside it lets through no event of the same or lower
+     * priority. Without the Bot API's dispatch context it runs the handler as before.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private void dispatchAsQueuedMessage(TeamMessageEvent message, robocode.MessageEvent event) {
+        activeSelfTeamMessageEvents.add(event);
+        try {
+            Runnable handler = () -> dispatchRobotCallback(() -> ((ITeamEvents) robot).onMessageReceived(event));
+            var context = dispatchContext;
+            if (context == null) {
+                handler.run();
+            } else {
+                context.runAs(message, bot.getEventPriority((Class) TeamMessageEvent.class), handler);
+            }
+        } finally {
+            activeSelfTeamMessageEvents.remove(event);
+        }
     }
 
     /** Turn-boundary transport; package access lets unit tests drive it without a server. */
@@ -756,8 +792,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * exceptions, so this boundary restores the observable classic behavior for the bridge.
      */
     private void dispatchRobotCallback(Runnable callback) {
-        int[] depth = robotCallbackDepth.get();
-        depth[0]++;
         try {
             callback.run();
         } catch (Exception exception) {
@@ -766,8 +800,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                 return;
             }
             exception.printStackTrace();
-        } finally {
-            depth[0]--;
         }
     }
 
@@ -806,8 +838,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     }
 
     /**
-     * @param deliverDropped false after a blocking call made inside a robot event handler, where
-     *                       Classic delivers no message of the handler's priority or lower
+     * @param deliverDropped false after a blocking call made inside a handler of message priority or
+     *                       higher, where Classic delivers no message
      */
     private void dispatchPendingSelfTeamMessages(long nextTurn, boolean deliverDropped) {
         if (!(robot instanceof ITeamEvents)) return;
@@ -828,12 +860,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         for (var message : ready) {
             var event = new MessageEvent(message.senderName, message.message);
             event.setTime(IBotToRobotStatusMapper.toRobocodeTime(nextTurn));
-            activeSelfTeamMessageEvents.add(event);
-            try {
-                dispatchRobotCallback(() -> ((ITeamEvents) robot).onMessageReceived(event));
-            } finally {
-                activeSelfTeamMessageEvents.remove(event);
-            }
+            dispatchAsQueuedMessage(new TeamMessageEvent((int) nextTurn, message.message, 0), event);
         }
     }
 
@@ -842,11 +869,11 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * which Classic still lists as pending, at the robot's current time; reading them leaves them
      * held for delivery.
      */
-    private List<robocode.Event> droppedTeamMessageEvents() {
+    private List<robocode.Event> droppedTeamMessageEvents(List<BotEvent> queueSnapshot) {
         if (!teamMessagesHeld || !(robot instanceof ITeamEvents)) return List.of();
         long time = getTime();
         List<robocode.Event> events = new ArrayList<>();
-        for (var dropped : heldTeamMessages.peekDropped(queuedEvents)) {
+        for (var dropped : heldTeamMessages.peekDropped(() -> queueSnapshot)) {
             events.addAll(MessageEventMapper.map(dropped, bot, time));
         }
         return events;
@@ -857,7 +884,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * team messages the Bot API's event queue discarded before dispatching them. They are older than
      * any message still queued, so this runs before the next message the Bot API dispatches. They
      * are taken one at a time, so a message handler that makes a blocking call cannot have a later
-     * dropped message overtaken by one taken in the same batch.
+     * dropped message overtaken by one taken in the same batch, and each runs as a message the queue
+     * dispatched, so its handler is never entered again by a later message or a lower event.
      */
     private void dispatchDroppedTeamMessages() {
         if (!teamMessagesHeld || !(robot instanceof ITeamEvents)) return;
@@ -871,12 +899,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             TeamMessageEvent dropped = heldTeamMessages.takeNextDropped(queuedEvents);
             if (dropped == null) return;
             for (var event : MessageEventMapper.map(dropped, bot, time)) {
-                activeSelfTeamMessageEvents.add(event);
-                try {
-                    dispatchRobotCallback(() -> ((ITeamEvents) robot).onMessageReceived(event));
-                } finally {
-                    activeSelfTeamMessageEvents.remove(event);
-                }
+                dispatchAsQueuedMessage(dropped, event);
             }
         }
     }
@@ -1201,6 +1224,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     public List<robocode.Event> getAllEvents() {
         log("getAllEvents()");
         var botEvents = bot.getEvents();
+        // Dropped messages are judged against this same snapshot, so none is listed twice.
+        var queueSnapshot = botEvents;
         if (!roundExecuted) {
             // Classic creates a StatusEvent only when the robot executes, so none is pending
             // before the round's first execute(). Tank Royale queues a later tick on arrival,
@@ -1217,7 +1242,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         }
         var events = AllEventsMapper.map(botEvents, bot, currentRobotStatus.get());
         events.addAll(activeSelfTeamMessageEvents);
-        events.addAll(droppedTeamMessageEvents());
+        events.addAll(droppedTeamMessageEvents(queueSnapshot));
         return events;
     }
 
@@ -1543,8 +1568,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             super.go();
             // A blocking call advances turns through go() without returning to execute(), and a
             // robot that skipped turns resumes here, so dropped team messages are delivered here too,
-            // unless this blocking call was made inside an event handler.
-            if (isOutsideRobotHandlers()) {
+            // unless this blocking call was made inside a handler of message priority or higher.
+            if (isBelowMessagePriority()) {
                 dispatchDroppedTeamMessages();
             }
         }

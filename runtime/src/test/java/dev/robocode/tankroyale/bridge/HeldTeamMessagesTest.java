@@ -170,6 +170,25 @@ class HeldTeamMessagesTest {
     }
 
     @Test
+    @DisplayName("a blocking call inside a lower-priority handler lets a dropped message through, as Classic does")
+    void peerDeliversADroppedMessageInsideALowerPriorityHandler() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = new BotPeer(robot, bot.asBot());
+        var dropped = message("dropped", 21);
+        bot.returning("getEvents", List.of(dropped));
+        peer.recordArrivedTick(tick(21, dropped));
+        bot.named(12, "sender").returning("getTurnNumber", 25).returning("getEvents", List.of())
+                .returning("getEventPriority", 75);
+        var scan = message("scan stand-in", 25);
+
+        peer.dispatchContext().runAs(scan, 10, peer::execute);
+
+        assertEquals(List.of("dropped@24"), robot.received(),
+                "a message outranks a scan, so Classic delivers it at the scan handler's next execute()");
+    }
+
+    @Test
     @DisplayName("the robot's message list shows a dropped message without consuming it")
     void testROUTE008_UnitPositive_MessageListShowsDroppedMessagesWithoutConsumingThem() {
         var bot = RecordingBot.create();
@@ -224,6 +243,29 @@ class HeldTeamMessagesTest {
         assertFalse(bot.getEvents().contains(old),
                 "whereas the public getEvents() removes it, which is why the bridge must not use it");
         assertFalse(reader.get().contains(old), "the reader shows the queue as it now is");
+    }
+
+    @Test
+    @DisplayName("the bridge runs its own message handlers in the Bot API's dispatch context, as the queue does")
+    void botApiDispatchContextCanBeRaised() throws ReflectiveOperationException {
+        BaseBot bot = new dev.robocode.tankroyale.botapi.Bot(
+                dev.robocode.tankroyale.botapi.BotInfo.builder()
+                        .setName("context").setVersion("1").addAuthor("test").build()) { };
+        var context = BotApiTickHook.dispatchContext(bot);
+        int before = context.currentPriority();
+        List<Integer> inside = new ArrayList<>();
+
+        context.runAs(message("held", 5), 75, () -> inside.add(context.currentPriority()));
+
+        assertEquals(List.of(75), inside, "inside the handler the queue sees a message being dispatched");
+        assertEquals(before, context.currentPriority(), "and afterwards its previous priority again");
+
+        var interruption = Class.forName("dev.robocode.tankroyale.botapi.internal.ThreadInterruptedException")
+                .getDeclaredConstructor();
+        interruption.setAccessible(true);
+        var interrupted = (Error) interruption.newInstance();
+        context.runAs(message("interrupted", 5), 75, () -> { throw interrupted; });
+        assertEquals(before, context.currentPriority(), "an interrupted handler ends as the queue ends it");
     }
 
     private static void invoke(Object target, String name, Class<?> parameterType, Object argument)
