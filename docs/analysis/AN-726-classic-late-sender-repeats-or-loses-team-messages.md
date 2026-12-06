@@ -2,7 +2,7 @@
 id: AN-726
 type: analysis
 status: active
-links: [CAP-006, TEAM-002, AN-725, CH-035, P-001, M-155]
+links: [CAP-006, TEAM-002, AN-725, P-001, M-155]
 title: Classic Robocode can lose or repeat the team messages of a sender that is late for a turn
 provenance: inferred
 reversal-cost: low

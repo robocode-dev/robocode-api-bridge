@@ -37,7 +37,7 @@ The bridge is a translator sitting between two engines that disagree about almos
 
 ## The decisions that cut across them
 
-- `IDR-001` — events route through the Bot API's queue rather than a dispatcher of our own.
+- `IDR-001` — events route through the Bot API's queue rather than a dispatcher of our own, except team messages the queue discarded as old.
 - `ADR-001` — the linked Bot API must preserve deferred same-priority events; the version that dropped them produced plausible scores for battles that were not Robocode.
 - `IDR-002` — one question about where a robot's data lives should have one answer.
 - `PDR-001` — evidence comes in three tiers, separated by what each can prove.
