@@ -94,6 +94,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private final List<PendingTeamMessage> pendingTeamMessages = new ArrayList<>();
     private final List<PendingSelfTeamMessage> pendingSelfTeamMessages = new ArrayList<>();
     private final List<MessageEvent> activeSelfTeamMessageEvents = new ArrayList<>();
+    private final HeldTeamMessages heldTeamMessages = new HeldTeamMessages();
+    private boolean teamMessagesHeld;
 
     @SuppressWarnings("unused")
     public BotPeer(IBasicRobot robot, BotInfo botInfo) {
@@ -125,8 +127,27 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         robot.setOut(System.out); // Redirect output to "our" System.out, which Tank Royale is overriding
 
         resolveEventListeners();
+        holdTeamMessages();
 
         init();
+    }
+
+    /**
+     * Classic keeps a robot's team messages until it next executes, while the Bot API's event queue
+     * discards them after two turns, so a team robot records each tick's messages as it arrives
+     * and delivers itself those the queue dropped (AN-725).
+     */
+    private void holdTeamMessages() {
+        if (robot instanceof ITeamEvents && bot instanceof BaseBot) {
+            teamMessagesHeld = BotApiTickHook.subscribe(
+                    (BaseBot) bot, tick -> heldTeamMessages.recordArrived(tick.getEvents()));
+        }
+    }
+
+    /** Test seam: records a tick's events as if the Bot API had just received the tick. */
+    void recordArrivedTick(TickEvent tickEvent) {
+        teamMessagesHeld = true;
+        heldTeamMessages.recordArrived(tickEvent.getEvents());
     }
 
     private void resolveEventListeners() {
@@ -763,6 +784,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     private void dispatchPendingSelfTeamMessages(long nextTurn) {
         if (!(robot instanceof ITeamEvents)) return;
+        dispatchDroppedTeamMessages();
 
         List<PendingSelfTeamMessage> ready = new ArrayList<>();
         synchronized (pendingSelfTeamMessages) {
@@ -784,6 +806,32 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                 dispatchRobotCallback(() -> ((ITeamEvents) robot).onMessageReceived(event));
             } finally {
                 activeSelfTeamMessageEvents.remove(event);
+            }
+        }
+    }
+
+    /**
+     * Delivers, in arrival order and at the robot's current time as Classic does after a stall, the
+     * team messages the Bot API's event queue discarded before dispatching them. They are older than
+     * any message still queued, so this runs before the next message the Bot API dispatches.
+     */
+    private void dispatchDroppedTeamMessages() {
+        if (!teamMessagesHeld || !(robot instanceof ITeamEvents)) return;
+        List<TeamMessageEvent> droppedMessages;
+        try {
+            droppedMessages = heldTeamMessages.takeDropped(bot::getEvents);
+        } catch (RuntimeException noCurrentTick) {
+            return;
+        }
+        long time = getTime();
+        for (var dropped : droppedMessages) {
+            for (var event : MessageEventMapper.map(dropped, bot, time)) {
+                activeSelfTeamMessageEvents.add(event);
+                try {
+                    dispatchRobotCallback(() -> ((ITeamEvents) robot).onMessageReceived(event));
+                } finally {
+                    activeSelfTeamMessageEvents.remove(event);
+                }
             }
         }
     }
@@ -1101,6 +1149,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     public void clearAllEvents() {
         log("clearAllEvents()");
         bot.clearEvents();
+        heldTeamMessages.clear();
     }
 
     @Override
@@ -1446,6 +1495,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             roundExecuted = true;
             beginTurnAdvance();
             super.go();
+            // A blocking call advances turns through go() without returning to execute(), and a
+            // robot that skipped turns resumes here, so dropped team messages are delivered here too.
+            dispatchDroppedTeamMessages();
         }
 
         @Override
@@ -1588,6 +1640,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
         @Override
         public void onTeamMessage(TeamMessageEvent teamMessageEvent) {
+            heldTeamMessages.markDispatched(teamMessageEvent);
             dispatchMessageEvent(teamMessageEvent);
         }
 
@@ -1624,6 +1677,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             synchronized (pendingSelfTeamMessages) {
                 pendingSelfTeamMessages.clear();
             }
+            heldTeamMessages.clear();
             activeSelfTeamMessageEvents.clear();
             firedBullets.clear();
             mappedBullets.clear();

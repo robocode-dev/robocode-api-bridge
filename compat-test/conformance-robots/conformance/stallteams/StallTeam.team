@@ -1,0 +1,5 @@
+#Robocode Robot Team
+team.members=conformance.stallteams.StallSender,conformance.stallteams.StallReceiver
+team.version=1.0
+team.author.name=Robocode
+team.description=Team messages across a receiver stall

@@ -1,0 +1,62 @@
+package dev.robocode.tankroyale.bridge.conformance;
+
+import org.junit.jupiter.api.Test;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * A team robot that stalls for several turns still receives every message its teammate sent
+ * meanwhile, as Classic Robocode delivers them (AN-725). Tank Royale's Bot API discards events
+ * more than two turns old, so without the bridge holding its team messages the receiver misses
+ * the messages of the first stalled turns.
+ */
+class StalledReceiverTeamMessageConformanceTest extends ConformanceTestBase {
+
+    /** Short enough that the receiver's 60 ms stall spans many Tank Royale turns. */
+    private static final int TANK_ROYALE_TURN_TIMEOUT_MICROS = 5_000;
+    private static final Pattern SKIPPED = Pattern.compile("StallOk:round=\\d+:received=\\d+:sent=\\d+:skipped=(\\d+)");
+
+    @Test
+    void testTEAM002_IntegrationPositive_StalledReceiverGetsEveryMessage() {
+        Path source = ConformanceHarness.repoRoot().resolve(Path.of(
+                "compat-test", "conformance-robots", "conformance", "stallteams"));
+        assertOnBothEnginesTeam("conformance.stallteams.StallTeam", source, TANK_ROYALE_TURN_TIMEOUT_MICROS,
+                (outcome, engine) -> {
+                    assertFalse(outcome.anyConsoleContains("StallLost:") || outcome.anyConsoleContains("StallGap:"),
+                            () -> "a stalled receiver missed team messages on " + engine + " ("
+                                    + outcome.summary() + "): " + markers(outcome, "Stall"));
+                    // Both teams hold a receiver, and each reports once per round.
+                    assertEquals(2 * configuredRounds(), outcome.countOf("StallOk:"),
+                            () -> "a receiver did not report on " + engine + ": " + markers(outcome, "Stall"));
+                    // On Tank Royale the probe proves nothing unless the receiver fell further behind than the
+                    // Bot API's two turns. Classic, the reference, skips a varying number of turns for the same stall.
+                    if (engine == Engine.BRIDGE) {
+                        for (String line : markers(outcome, "StallOk:")) {
+                            Matcher matcher = SKIPPED.matcher(line);
+                            assertTrue(matcher.find() && Integer.parseInt(matcher.group(1)) >= 3,
+                                    () -> "the receiver skipped fewer than three turns on " + engine + ": " + line);
+                        }
+                    }
+                });
+    }
+
+    private static List<String> markers(BattleOutcome outcome, String marker) {
+        List<String> lines = new ArrayList<>();
+        for (String console : outcome.consoles()) {
+            for (String line : console.split("\\R")) {
+                if (line.contains(marker)) {
+                    lines.add(line.trim());
+                }
+            }
+        }
+        return lines;
+    }
+}

@@ -71,8 +71,14 @@ abstract class ConformanceTestBase {
 
     /** Runs a bridge-owned team fixture on both engines with one shared expectation. */
     void assertOnBothEnginesTeam(String teamClass, Path source, Expectation expectation) {
+        assertOnBothEnginesTeam(teamClass, source, null, expectation);
+    }
+
+    /** Runs a team fixture on both engines, with Tank Royale's turn timeout overridden when given. */
+    void assertOnBothEnginesTeam(String teamClass, Path source, Integer turnTimeoutMicros,
+                                 Expectation expectation) {
         for (Engine engine : Engine.values()) {
-            BattleOutcome outcome = outcomeForTeam(engine, teamClass, source);
+            BattleOutcome outcome = outcomeForTeam(engine, teamClass, source, turnTimeoutMicros);
             assertTrue(outcome.completed(),
                     () -> "the team battle did not complete on " + engine + " ("
                             + outcome.summary() + ")");
@@ -121,9 +127,11 @@ abstract class ConformanceTestBase {
         return outcomeForFixture(engine, robotClass, source, enemyClass, null);
     }
 
-    private BattleOutcome outcomeForTeam(Engine engine, String teamClass, Path source) {
-        String key = engine.name() + " team " + teamClass;
-        return ran.computeIfAbsent(key, ignored -> harness.runTeam(engine, teamClass, source));
+    private BattleOutcome outcomeForTeam(Engine engine, String teamClass, Path source,
+                                         Integer turnTimeoutMicros) {
+        String key = engine.name() + " team " + teamClass + " timeout " + turnTimeoutMicros;
+        return ran.computeIfAbsent(key,
+                ignored -> harness.runTeam(engine, teamClass, source, turnTimeoutMicros));
     }
 
     /** Runs a probe with an explicit participant count, reusing the result within this test. */

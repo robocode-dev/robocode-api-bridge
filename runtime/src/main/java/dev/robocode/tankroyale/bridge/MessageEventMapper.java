@@ -13,6 +13,11 @@ import java.util.List;
 final class MessageEventMapper {
 
     public static List<MessageEvent> map(TeamMessageEvent teamMessageEvent, IBot bot) {
+        return map(teamMessageEvent, bot, IBotToRobotStatusMapper.toRobocodeTime(teamMessageEvent.getTurnNumber()));
+    }
+
+    /** Maps a message for delivery at the given Classic time, as when it is delivered late. */
+    static List<MessageEvent> map(TeamMessageEvent teamMessageEvent, IBot bot, long robocodeTime) {
         var sender = TankRoyaleBotNameResolver.getNameOrAlias(bot, teamMessageEvent.getSenderId());
 
         Object payload = teamMessageEvent.getMessage();
@@ -36,7 +41,7 @@ final class MessageEventMapper {
                 throw new BotException("MessageEventMapper.map: Team messages in Robocode is expected to implement the Serializable interface");
             }
             var event = new MessageEvent(sender, (Serializable) message);
-            event.setTime(IBotToRobotStatusMapper.toRobocodeTime(teamMessageEvent.getTurnNumber()));
+            event.setTime(robocodeTime);
             events.add(event);
         }
         return events;

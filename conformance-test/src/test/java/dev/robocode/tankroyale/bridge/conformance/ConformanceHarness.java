@@ -190,6 +190,11 @@ final class ConformanceHarness {
 
     /** Runs a bridge-owned team fixture on one engine. */
     BattleOutcome runTeam(Engine engine, String teamClass, Path source) {
+        return runTeam(engine, teamClass, source, null);
+    }
+
+    /** Runs a team fixture with Tank Royale's turn timeout overridden; Classic keeps its own. */
+    BattleOutcome runTeam(Engine engine, String teamClass, Path source, Integer turnTimeoutMicros) {
         List<String> command = new ArrayList<>(List.of(
                 python,
                 HARNESS.toString(),
@@ -200,6 +205,10 @@ final class ConformanceHarness {
                 "--rounds", String.valueOf(rounds),
                 "--robocode-home", robocodeHome.toString()));
         addBridgeArtifacts(command);
+        if (turnTimeoutMicros != null) {
+            command.add("--turn-timeout-micros");
+            command.add(String.valueOf(turnTimeoutMicros));
+        }
 
         try {
             Process process = startHarness(command);

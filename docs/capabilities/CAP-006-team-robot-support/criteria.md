@@ -42,6 +42,8 @@ Feature: Team robot support
     # BlockingTeamMessageConformanceTest.testTEAM002_IntegrationPositive_DeliversAtTheNextTurnDuringBlockingCalls
     # also proves next-turn delivery and ordering before blocking moves, turns and waits, including
     # a broadcast and directed message sent by a status handler while movement remains active.
+    # StalledReceiverTeamMessageConformanceTest.testTEAM002_IntegrationPositive_StalledReceiverGetsEveryMessage
+    # proves that a receiver which falls three or more turns behind still receives every message (AN-725).
 
   @TEAM-003
   Scenario: A droid relies on its teammates rather than on its own radar
