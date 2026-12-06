@@ -154,7 +154,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/stallteams/StallSender.java",
-          "sha256": "1c3b2a751b45e4c891e2052f03839f1e3deeb010f18f0d49aac534c9682a234c"
+          "sha256": "e18d187148468a18dca699c6c2d5aba953929bce797befa016f0aea5d33cb13a"
         },
         {
           "path": "compat-test/conformance-robots/conformance/stallteams/StallTeam.team",
@@ -322,7 +322,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
-          "sha256": "d9366e7e7d2aa090199ca9a9039f5c69030d93a7e9abf4ea8224f50262edbccc"
+          "sha256": "7cfe872fa2990cdac95ad2afe34ceb99de34e0ecedb730bf5b07466035ab3176"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/IBotToRobotStatusMapperTest.java",
@@ -1354,6 +1354,13 @@
           "id": "API-008",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventTimeMappingTest.java",
           "subject": "EventTimeMappingTest.testAPI008_UnitPositive_MapsScansAndMessagesToClassicTime",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testROUTE008_UnitPositive_MessageListShowsDroppedMessagesWithoutConsumingThem",
           "type": "Unit",
           "direction": "positive"
         },

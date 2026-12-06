@@ -58,7 +58,7 @@ final class BotApiTickHook {
             if (!warned) {
                 warned = true;
                 System.err.println("Robocode API bridge: team messages to a robot that falls several turns behind"
-                        + " may be lost, because this Tank Royale Bot API has no tick hook: " + failure);
+                        + " may be lost, because the bridge cannot reach this Tank Royale Bot API's tick notice or event queue: " + failure);
             }
             return null;
         }

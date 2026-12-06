@@ -21,80 +21,77 @@ import java.util.function.Supplier;
  * arrives, ticks it off when the Bot API dispatches it, and takes back the ones the queue no
  * longer holds, so the peer can deliver them itself.
  *
- * <p>The Bot API dispatches on the robot's thread while ticks arrive on its socket thread, so a
- * message can be dispatched before its arrival is recorded; that order is remembered and the late
- * record ignored, so no message is delivered twice.
+ * <p>The Bot API adds a tick's events to its queue on its socket thread before it announces the
+ * tick, while the robot's thread can dispatch or clear them in between. A message is therefore
+ * recorded only if the queue still holds it when the tick is announced: one that is already gone
+ * was dispatched or cleared by the robot, and must never be delivered by the bridge.
  */
 final class HeldTeamMessages {
 
     private final List<TeamMessageEvent> undispatched = new ArrayList<>();
-    private final Set<TeamMessageEvent> dispatchedBeforeRecorded =
-            Collections.newSetFromMap(new IdentityHashMap<>());
 
-    /** Records the team messages of a tick that has just arrived, in their tick order. */
-    synchronized void recordArrived(Collection<? extends BotEvent> tickEvents) {
+    /**
+     * Records the team messages of a tick that has just arrived, in their tick order, keeping
+     * only those the Bot API's queue still holds.
+     *
+     * @param readQueue reads the Bot API's queued events without removing any
+     */
+    synchronized void recordArrived(Collection<? extends BotEvent> tickEvents,
+                                    Supplier<? extends Collection<? extends BotEvent>> readQueue) {
         if (tickEvents == null) return;
+        Set<BotEvent> stillQueued = null;
         for (BotEvent event : tickEvents) {
-            if (event instanceof TeamMessageEvent && !dispatchedBeforeRecorded.remove(event)) {
-                undispatched.add((TeamMessageEvent) event);
-            }
+            if (!(event instanceof TeamMessageEvent)) continue;
+            if (stillQueued == null) stillQueued = identitySet(readQueue.get());
+            if (stillQueued.contains(event)) undispatched.add((TeamMessageEvent) event);
         }
     }
 
     /** Ticks off a message the Bot API dispatched through its event queue. */
     synchronized void markDispatched(TeamMessageEvent event) {
-        if (!removeSame(undispatched, event)) {
-            dispatchedBeforeRecorded.add(event);
+        for (int i = 0; i < undispatched.size(); i++) {
+            if (undispatched.get(i) == event) {
+                undispatched.remove(i);
+                return;
+            }
         }
     }
 
     /**
-     * Takes, in arrival order, the recorded messages that are no longer in the Bot API's queue.
+     * Takes the oldest recorded message that is no longer in the Bot API's queue, or returns null.
      * The queue only loses events, never regains them, so a message missing from it was dropped
      * and will never be dispatched by the Bot API.
-     *
-     * <p>The queue is read while arrivals are held back. A tick's messages enter the queue before
-     * their arrival is recorded, so a message recorded after a separate, earlier read of the queue
-     * would wrongly look dropped and be delivered twice.
      *
      * @param readQueue reads the Bot API's queued events without removing any, so that the read
      *                  itself never discards an event the Bot API was still going to dispatch
      */
-    synchronized List<TeamMessageEvent> takeDropped(Supplier<? extends Collection<? extends BotEvent>> readQueue) {
+    synchronized TeamMessageEvent takeNextDropped(Supplier<? extends Collection<? extends BotEvent>> readQueue) {
+        List<TeamMessageEvent> dropped = peekDropped(readQueue);
+        if (dropped.isEmpty()) return null;
+        TeamMessageEvent next = dropped.get(0);
+        markDispatched(next);
+        return next;
+    }
+
+    /** The recorded messages the queue no longer holds, in arrival order, left in place. */
+    synchronized List<TeamMessageEvent> peekDropped(Supplier<? extends Collection<? extends BotEvent>> readQueue) {
         if (undispatched.isEmpty()) return List.of();
-        Set<BotEvent> stillQueued = Collections.newSetFromMap(new IdentityHashMap<>());
-        stillQueued.addAll(readQueue.get());
+        Set<BotEvent> stillQueued = identitySet(readQueue.get());
         List<TeamMessageEvent> dropped = new ArrayList<>();
-        undispatched.removeIf(event -> {
-            if (stillQueued.contains(event)) return false;
-            dropped.add(event);
-            return true;
-        });
+        for (TeamMessageEvent event : undispatched) {
+            if (!stillQueued.contains(event)) dropped.add(event);
+        }
         return dropped;
     }
 
-    /**
-     * Forgets the messages not yet dispatched, as when the robot clears its events. The record of
-     * messages dispatched before their arrival was recorded is kept, because such an arrival can
-     * still be recorded after the clear, and must then be ignored rather than held.
-     */
-    synchronized void clearUndispatched() {
-        undispatched.clear();
-    }
-
-    /** Forgets everything, as when a round starts and the Bot API has emptied its queue. */
+    /** Forgets every message, as when the robot clears its events or a round starts. */
     synchronized void clear() {
         undispatched.clear();
-        dispatchedBeforeRecorded.clear();
     }
 
-    private static boolean removeSame(List<TeamMessageEvent> events, TeamMessageEvent event) {
-        for (int i = 0; i < events.size(); i++) {
-            if (events.get(i) == event) {
-                events.remove(i);
-                return true;
-            }
-        }
-        return false;
+    private static Set<BotEvent> identitySet(Collection<? extends BotEvent> events) {
+        Set<BotEvent> set = Collections.newSetFromMap(new IdentityHashMap<>());
+        set.addAll(events);
+        return set;
     }
 }

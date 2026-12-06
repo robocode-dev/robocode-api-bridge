@@ -22,12 +22,16 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Team messages the Bot API's event queue discards after two turns are still delivered, once and in
  * order, as Classic delivers them after a stall (AN-725). The two-engine stall probe of
- * {@code StalledReceiverTeamMessageConformanceTest} proves the behaviour end to end.
+ * {@code StalledReceiverTeamMessageConformanceTest} proves the behaviour end to end as TEAM-002
+ * evidence; the bookkeeping and delivery tests here prove no criterion by themselves and are left out
+ * of the evidence on purpose, except the event-list test, which is ROUTE-008 evidence.
  */
 class HeldTeamMessagesTest {
 
@@ -38,13 +42,15 @@ class HeldTeamMessagesTest {
         var first = message("first", 20);
         var second = message("second", 21);
         var kept = message("kept", 24);
-        held.recordArrived(List.of(first));
-        held.recordArrived(List.of(second));
-        held.recordArrived(List.of(kept));
+        held.recordArrived(List.of(first), () -> List.of(first));
+        held.recordArrived(List.of(second), () -> List.of(first, second));
+        held.recordArrived(List.of(kept), () -> List.of(first, second, kept));
 
-        assertEquals(List.of(first, second), held.takeDropped(() -> List.of(kept)));
-        assertEquals(List.of(), held.takeDropped(() -> List.of(kept)), "a message is taken back only once");
-        assertEquals(List.of(kept), held.takeDropped(List::of), "a message still queued stays with the Bot API");
+        assertEquals(List.of(first, second), held.peekDropped(() -> List.of(kept)), "peeking leaves them held");
+        assertSame(first, held.takeNextDropped(() -> List.of(kept)));
+        assertSame(second, held.takeNextDropped(() -> List.of(kept)));
+        assertNull(held.takeNextDropped(() -> List.of(kept)), "a message is taken back only once");
+        assertSame(kept, held.takeNextDropped(List::of), "a message still queued stays with the Bot API");
     }
 
     @Test
@@ -52,21 +58,34 @@ class HeldTeamMessagesTest {
     void neverTakesBackADispatchedMessage() {
         var held = new HeldTeamMessages();
         var dispatched = message("dispatched", 20);
-        held.recordArrived(List.of(dispatched));
+        held.recordArrived(List.of(dispatched), () -> List.of(dispatched));
         held.markDispatched(dispatched);
 
-        assertEquals(List.of(), held.takeDropped(() -> List.of()));
+        assertNull(held.takeNextDropped(List::of));
     }
 
     @Test
-    @DisplayName("a message dispatched before its arrival was recorded is not taken back either")
-    void ignoresAnArrivalRecordedAfterDispatch() {
+    @DisplayName("a message gone from the queue when its tick is announced is never held")
+    void neverHoldsAMessageAlreadyGoneFromTheQueue() {
         var held = new HeldTeamMessages();
-        var early = message("early", 20);
-        held.markDispatched(early);
-        held.recordArrived(List.of(early));
+        var dispatchedEarly = message("dispatched early", 20);
+        held.markDispatched(dispatchedEarly);
+        held.recordArrived(List.of(dispatchedEarly), List::of);
 
-        assertEquals(List.of(), held.takeDropped(() -> List.of()));
+        assertNull(held.takeNextDropped(List::of),
+                "a message the Bot API dispatched before its tick was announced is not delivered again");
+    }
+
+    @Test
+    @DisplayName("a message the robot cleared before its tick was announced is never delivered")
+    void neverHoldsAMessageClearedBeforeItsArrivalWasRecorded() {
+        var held = new HeldTeamMessages();
+        var cleared = message("cleared", 20);
+        // The socket thread has queued the message; the robot clears its events before the tick is announced.
+        held.clear();
+        held.recordArrived(List.of(cleared), List::of);
+
+        assertNull(held.takeNextDropped(List::of), "Classic discards a cleared message, so the bridge does too");
     }
 
     @Test
@@ -75,33 +94,22 @@ class HeldTeamMessagesTest {
         var held = new HeldTeamMessages();
         var one = message("same", 20);
         var other = message("same", 20);
-        held.recordArrived(List.of(one, other));
+        held.recordArrived(List.of(one, other), () -> List.of(one, other));
         held.markDispatched(one);
 
-        assertEquals(List.of(other), held.takeDropped(() -> List.of()));
+        assertSame(other, held.takeNextDropped(List::of));
+        assertNull(held.takeNextDropped(List::of));
     }
 
     @Test
     @DisplayName("clearing the robot's events forgets the held messages")
     void clearForgetsHeldMessages() {
         var held = new HeldTeamMessages();
-        held.recordArrived(List.of(message("cleared", 20)));
+        var cleared = message("cleared", 20);
+        held.recordArrived(List.of(cleared), () -> List.of(cleared));
         held.clear();
 
-        assertEquals(List.of(), held.takeDropped(() -> List.of()));
-    }
-
-    @Test
-    @DisplayName("clearing the robot's events still ignores a late arrival of a message already dispatched")
-    void clearingUndispatchedKeepsEarlyDispatches() {
-        var held = new HeldTeamMessages();
-        var early = message("early", 20);
-        held.markDispatched(early);
-        held.clearUndispatched();
-        held.recordArrived(List.of(early));
-
-        assertEquals(List.of(), held.takeDropped(() -> List.of()),
-                "a message the Bot API already dispatched is never delivered again");
+        assertNull(held.takeNextDropped(List::of));
     }
 
     @Test
@@ -112,6 +120,7 @@ class HeldTeamMessagesTest {
         var peer = new BotPeer(robot, bot.asBot());
         var dropped = message("dropped", 21);
         var queued = message("queued", 24);
+        bot.returning("getEvents", List.of(dropped, queued));
         peer.recordArrivedTick(tick(21, dropped));
         peer.recordArrivedTick(tick(24, queued));
         bot.named(12, "sender").returning("getTurnNumber", 25).returning("getEvents", List.of(queued));
@@ -131,14 +140,54 @@ class HeldTeamMessagesTest {
         var robot = new TeamStubRobot();
         var peer = new BotPeer(robot, bot.asBot());
         var queued = message("queued", 24);
+        bot.returning("getEvents", List.of(queued));
         peer.recordArrivedTick(tick(24, queued));
-        bot.named(12, "sender").returning("getTurnNumber", 25).returning("getEvents", List.of(queued));
+        bot.named(12, "sender").returning("getTurnNumber", 25);
 
         peer.execute();
 
         assertEquals(List.of(), robot.received());
     }
 
+    @Test
+    @DisplayName("a blocking call inside a message handler does not deliver the next dropped message inside it")
+    void peerNeverNestsADroppedMessageInsideAHandler() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = new BotPeer(robot, bot.asBot());
+        robot.blockingOn("first", peer);
+        var first = message("first", 21);
+        var second = message("second", 22);
+        bot.returning("getEvents", List.of(first, second));
+        peer.recordArrivedTick(tick(21, first));
+        peer.recordArrivedTick(tick(22, second));
+        bot.named(12, "sender").returning("getTurnNumber", 25).returning("getEvents", List.of());
+
+        peer.execute();
+
+        assertEquals(List.of("first@24", "first returned", "second@24"), robot.received(),
+                "Classic delivers no message inside a message handler, so the second waits until the first returns");
+    }
+
+    @Test
+    @DisplayName("the robot's message list shows a dropped message without consuming it")
+    void testROUTE008_UnitPositive_MessageListShowsDroppedMessagesWithoutConsumingThem() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = new BotPeer(robot, bot.asBot());
+        var dropped = message("dropped", 21);
+        bot.returning("getEvents", List.of(dropped));
+        peer.recordArrivedTick(tick(21, dropped));
+        bot.named(12, "sender").returning("getTurnNumber", 25).returning("getEvents", List.of());
+
+        var listed = peer.getMessageEvents();
+
+        assertEquals(1, listed.size(), "Classic lists a pending message however long the robot stalled");
+        assertEquals("dropped", listed.get(0).getMessage());
+        assertEquals(List.of(), robot.received(), "reading the list delivers nothing");
+        peer.execute();
+        assertEquals(List.of("dropped@24"), robot.received(), "and the message is still delivered afterwards");
+    }
     @Test
     @DisplayName("the embedded Bot API still has the internal tick notice the bridge subscribes to")
     void botApiStillOffersTheTickHook() throws ReflectiveOperationException {
@@ -193,17 +242,31 @@ class HeldTeamMessagesTest {
         return new TickEvent(turn, 1, null, List.of(), list);
     }
 
-    /** A team robot that records each message it receives with the time it carries. */
+    /**
+     * A team robot that records each message it receives with the time it carries, and that can
+     * make a blocking call inside the handler of one message.
+     */
     private static final class TeamStubRobot implements IAdvancedRobot, ITeamEvents {
         private final List<String> received = new ArrayList<>();
+        private String blockingMessage;
+        private BotPeer blockingPeer;
 
         List<String> received() {
             return List.copyOf(received);
         }
 
+        void blockingOn(String message, BotPeer peer) {
+            blockingMessage = message;
+            blockingPeer = peer;
+        }
+
         @Override
         public void onMessageReceived(MessageEvent event) {
             received.add(event.getMessage() + "@" + event.getTime());
+            if (event.getMessage().equals(blockingMessage)) {
+                blockingPeer.execute();
+                received.add(event.getMessage() + " returned");
+            }
         }
 
         @Override
