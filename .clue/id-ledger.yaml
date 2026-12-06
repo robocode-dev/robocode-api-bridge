@@ -1791,6 +1791,10 @@ events:
     - {id: AN-724, kind: numeric, state: live, prefix: AN, component: "724"}
     - {id: AN-725, kind: numeric, state: reserved, prefix: AN, component: "725"}
     - {id: AN-725, kind: numeric, state: live, prefix: AN, component: "725"}
+    - {id: CH-035, kind: numeric, state: reserved, prefix: CH, component: "35"}
+    - {id: CH-035, kind: numeric, state: live, prefix: CH, component: "35"}
+    - {id: CH-035-tasks, kind: opaque, state: live}
+    - {id: CH-035-open-questions, kind: opaque, state: live}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}
