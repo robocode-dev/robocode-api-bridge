@@ -38,6 +38,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     private static final ThreadLocal<BotPeer> CURRENT_ROBOT_PEER = new ThreadLocal<>();
     private static final int MESSAGE_EVENT_PRIORITY = 75;
+    private static final String SELF_MESSAGE_STAND_IN = "self";
     private static final String SKIPPED_TURN_TELEMETRY_PROPERTY =
             "robocode.bridge.skippedTurnTelemetry";
     private static final boolean SKIPPED_TURN_TELEMETRY_ENABLED =
@@ -155,6 +156,12 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                 teamMessagesHeld = true;
             }
         }
+    }
+
+    /** A team message the Bot API's queue dispatches; package access lets unit tests drive it. */
+    void dispatchTeamMessageEvent(TeamMessageEvent teamMessageEvent) {
+        heldTeamMessages.markDispatched(teamMessageEvent);
+        dispatchMessageEvent(teamMessageEvent);
     }
 
     /** Test seam: the dispatch context the peer delivers its own messages in. */
@@ -405,11 +412,15 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * Whether a message may be delivered after a blocking call: Classic delivers none inside a
      * handler of the same or higher priority, while one of lower priority lets it through.
      */
-    @SuppressWarnings({"rawtypes", "unchecked"})
     private boolean isBelowMessagePriority() {
         var context = dispatchContext;
-        return context == null
-                || context.currentPriority() < bot.getEventPriority((Class) TeamMessageEvent.class);
+        return context == null || context.currentPriority() < messagePriority();
+    }
+
+    /** The priority of a team message, which a robot may have changed with {@code setEventPriority}. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private int messagePriority() {
+        return bot.getEventPriority((Class) TeamMessageEvent.class);
     }
 
     /**
@@ -426,7 +437,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             if (context == null) {
                 handler.run();
             } else {
-                context.runAs(message, bot.getEventPriority((Class) TeamMessageEvent.class), handler);
+                context.runAs(message, messagePriority(), handler);
             }
         } finally {
             activeSelfTeamMessageEvents.remove(event);
@@ -832,18 +843,19 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     private void dispatchPendingSelfTeamMessagesBefore(BotEvent nextEvent) {
-        if (bot.getEventPriority((Class) nextEvent.getClass()) <= MESSAGE_EVENT_PRIORITY) {
+        if (bot.getEventPriority((Class) nextEvent.getClass()) <= messagePriority()) {
             dispatchPendingSelfTeamMessages(nextEvent.getTurnNumber(), true);
         }
     }
 
     /**
-     * @param deliverDropped false after a blocking call made inside a handler of message priority or
-     *                       higher, where Classic delivers no message
+     * @param deliverNow false after a blocking call made inside a handler of message priority or
+     *                   higher, where Classic delivers no message; the messages then wait for the
+     *                   handler to return or for the next message the Bot API dispatches
      */
-    private void dispatchPendingSelfTeamMessages(long nextTurn, boolean deliverDropped) {
-        if (!(robot instanceof ITeamEvents)) return;
-        if (deliverDropped) dispatchDroppedTeamMessages();
+    private void dispatchPendingSelfTeamMessages(long nextTurn, boolean deliverNow) {
+        if (!(robot instanceof ITeamEvents) || !deliverNow) return;
+        dispatchDroppedTeamMessages();
 
         List<PendingSelfTeamMessage> ready = new ArrayList<>();
         synchronized (pendingSelfTeamMessages) {
@@ -860,7 +872,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         for (var message : ready) {
             var event = new MessageEvent(message.senderName, message.message);
             event.setTime(IBotToRobotStatusMapper.toRobocodeTime(nextTurn));
-            dispatchAsQueuedMessage(new TeamMessageEvent((int) nextTurn, message.message, 0), event);
+            // Only the stand-in's class and turn matter to the queue; a robot may send itself null.
+            dispatchAsQueuedMessage(new TeamMessageEvent((int) nextTurn, SELF_MESSAGE_STAND_IN, 0), event);
         }
     }
 
@@ -1714,8 +1727,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
         @Override
         public void onTeamMessage(TeamMessageEvent teamMessageEvent) {
-            heldTeamMessages.markDispatched(teamMessageEvent);
-            dispatchMessageEvent(teamMessageEvent);
+            dispatchTeamMessageEvent(teamMessageEvent);
         }
 
         @Override

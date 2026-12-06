@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - A team robot that falls three or more turns behind, for example during a long garbage-collection pause, now receives the team messages sent to it meanwhile, as in Classic. Bridge 1.0.0 lost them, because the Tank Royale Bot API discards events more than two turns old.
+- A message a team robot sends to itself is no longer delivered inside one of its message handlers that calls `execute()` or another blocking method. As in Classic, it now arrives after that handler returns.
 
 ## [1.0.0] - 2026-12-05 - First public release
 

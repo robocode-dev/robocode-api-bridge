@@ -155,7 +155,7 @@ class HeldTeamMessagesTest {
         var bot = RecordingBot.create();
         var robot = new TeamStubRobot();
         var peer = new BotPeer(robot, bot.asBot());
-        robot.blockingOn("first", peer);
+        robot.blockingOn("first", peer::execute);
         var first = message("first", 21);
         var second = message("second", 22);
         bot.returning("getEvents", List.of(first, second));
@@ -186,6 +186,71 @@ class HeldTeamMessagesTest {
 
         assertEquals(List.of("dropped@24"), robot.received(),
                 "a message outranks a scan, so Classic delivers it at the scan handler's next execute()");
+    }
+
+    @Test
+    @DisplayName("a dropped message comes before the next queued one even when the robot raised the message priority")
+    void peerKeepsArrivalOrderWithAChangedMessagePriority() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = new BotPeer(robot, bot.asBot());
+        var dropped = message("dropped", 21);
+        var queued = message("queued", 24);
+        bot.returning("getEvents", List.of(dropped, queued));
+        peer.recordArrivedTick(tick(21, dropped));
+        peer.recordArrivedTick(tick(24, queued));
+        // setEventPriority("MessageEvent", 90): every message, and so the dispatched one, now has priority 90.
+        bot.named(12, "sender").returning("getTurnNumber", 25).returning("getEvents", List.of(queued))
+                .returning("getEventPriority", 90);
+
+        peer.dispatchTeamMessageEvent(queued);
+
+        assertEquals(2, robot.received().size(), () -> "both messages arrive: " + robot.received());
+        assertTrue(robot.received().get(0).startsWith("dropped@"), () -> "the older one first: " + robot.received());
+        assertTrue(robot.received().get(1).startsWith("queued@"), () -> "then the queued one: " + robot.received());
+    }
+
+    @Test
+    @DisplayName("a message a robot sends itself is not delivered inside a message handler that calls execute()")
+    void peerNeverNestsASelfSentMessageInsideAMessageHandler() throws java.io.IOException {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = new BotPeer(robot, bot.asBot());
+        bot.named(0, "me").named(12, "sender").returning("getTurnNumber", 25).returning("getEventPriority", 75);
+        peer.recordArrivedTick(tick(0)); // installs the stub's dispatch context
+        peer.dispatchStatusEvent(tick(25));
+        peer.sendMessage("me", "to myself"); // sent in turn 25, so due from turn 26
+        robot.blockingOn("outer", () -> {
+            peer.dispatchStatusEvent(tick(26)); // the blocking call reaches the next turn
+            peer.execute();
+        });
+        var outer = message("outer", 25);
+
+        peer.dispatchContext().runAs(outer, 75, () -> peer.dispatchTeamMessageEvent(outer));
+
+        assertEquals(2, robot.received().size(), () -> "nothing nests inside the outer handler: " + robot.received());
+        assertTrue(robot.received().get(0).startsWith("outer@"), robot.received()::toString);
+        assertEquals("outer returned", robot.received().get(1));
+        peer.execute();
+        assertEquals(3, robot.received().size(), () -> "the self-sent message arrives afterwards: " + robot.received());
+        assertTrue(robot.received().get(2).startsWith("to myself@"), robot.received()::toString);
+    }
+
+    @Test
+    @DisplayName("a robot can still send itself a null message")
+    void peerDeliversANullMessageARobotSendsItself() throws java.io.IOException {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = new BotPeer(robot, bot.asBot());
+        bot.named(0, "me").returning("getTurnNumber", 24).returning("getEventPriority", 75);
+        peer.recordArrivedTick(tick(0));
+        peer.sendMessage("me", null);
+        peer.dispatchStatusEvent(tick(25));
+
+        peer.execute();
+
+        assertEquals(1, robot.received().size(), () -> "the null message arrives: " + robot.received());
+        assertTrue(robot.received().get(0).startsWith("null@"), robot.received()::toString);
     }
 
     @Test
@@ -291,22 +356,22 @@ class HeldTeamMessagesTest {
     private static final class TeamStubRobot implements IAdvancedRobot, ITeamEvents {
         private final List<String> received = new ArrayList<>();
         private String blockingMessage;
-        private BotPeer blockingPeer;
+        private Runnable blockingCall;
 
         List<String> received() {
             return List.copyOf(received);
         }
 
-        void blockingOn(String message, BotPeer peer) {
+        void blockingOn(String message, Runnable call) {
             blockingMessage = message;
-            blockingPeer = peer;
+            blockingCall = call;
         }
 
         @Override
         public void onMessageReceived(MessageEvent event) {
             received.add(event.getMessage() + "@" + event.getTime());
-            if (event.getMessage().equals(blockingMessage)) {
-                blockingPeer.execute();
+            if (blockingMessage != null && blockingMessage.equals(event.getMessage())) {
+                blockingCall.run();
                 received.add(event.getMessage() + " returned");
             }
         }

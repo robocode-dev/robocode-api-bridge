@@ -145,8 +145,10 @@ final class BotApiTickHook {
     /**
      * Mirrors what the Bot API's {@code EventQueue} does around each dispatch: it raises its current
      * priority to the event's, swallows the interruption of an interruptible handler, clears the
-     * event's interruptible flag and restores the previous priority. All of it runs on the bot's
-     * own thread, the only thread that touches these fields.
+     * event's interruptible flag and restores the previous priority. It runs on whichever thread the
+     * Bot API dispatches on: the bot's own thread, or the socket thread when the Bot API flushes a
+     * round's last events, possibly while a stalled bot thread is still ending. That is the queue's
+     * own threading for these fields, which the bridge inherits rather than changes.
      */
     private static final class QueueDispatchContext implements DispatchContext {
         private final Object queue;
