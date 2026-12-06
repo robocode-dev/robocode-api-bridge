@@ -61,9 +61,11 @@ class HeldTeamMessagesTest {
         var kept = message("kept", 20);
         var aged = message("aged", 20);
         held.recordArrived(List.of(kept, aged), () -> List.of(kept, aged));
-        assertEquals(List.of(), events(held.peekDropped(List::of, 30)),
-                "before the robot executes, Classic has not queued the message, so lists nothing");
+        assertEquals(List.of(), events(held.peekDropped(List::of, 19)),
+                "an execution before the message's tick has not queued it, so lists nothing");
         held.markLoaded(30);
+        assertEquals(List.of(kept, aged), events(held.peekDropped(List::of, 30)),
+                "from the execution that queued it, Classic lists it");
         held.markLoaded(31); // a later execution does not restart the clock
 
         var taken = held.takeNextDropped(List::of, 31);
@@ -236,6 +238,7 @@ class HeldTeamMessagesTest {
         // setEventPriority("MessageEvent", 90): every message, and so the dispatched one, now has priority 90.
         bot.named(12, "sender").returning("getTurnNumber", 25).returning("getEvents", List.of(queued))
                 .returning("getEventPriority", 90);
+        peer.beginExecution();
 
         peer.dispatchTeamMessageEvent(queued);
 
@@ -271,14 +274,58 @@ class HeldTeamMessagesTest {
         bot.returning("getEvents", List.of(stalledTurn));
         peer.recordArrivedTick(tick(40, stalledTurn));
         bot.named(12, "sender").returning("getTurnNumber", 40).returning("getEventPriority", 75);
-        peer.dispatchStatusEvent(tick(40)); // the robot is given turn 40 and stalls in its status handler
+        peer.beginExecution(); // the robot executes at turn 40 and stalls in a handler of that turn
         // Six ticks arrive meanwhile and the Bot API drops the message as old.
         bot.returning("getTurnNumber", 46).returning("getEvents", List.of());
 
-        peer.execute();
+        peer.endBlockingCall();
 
         assertEquals(List.of("stalled turn@39"), robot.received(),
                 "Classic measures age by the robot's own clock, which stood still during the stall");
+    }
+
+    @Test
+    @DisplayName("a message that arrives during a stall is delivered at the robot's next execution, not before")
+    void peerDeliversAMessageFromTheStallAtTheNextExecution() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = new BotPeer(robot, bot.asBot());
+        bot.named(12, "sender").returning("getTurnNumber", 40).returning("getEventPriority", 75);
+        peer.recordArrivedTick(tick(0)); // installs the stub's dispatch context
+        peer.beginExecution(); // the robot executes at turn 40 and stalls in a handler of that turn
+        var duringStall = message("during stall", 43);
+        bot.returning("getEvents", List.of(duringStall));
+        peer.recordArrivedTick(tick(43, duringStall));
+        bot.returning("getTurnNumber", 46).returning("getEvents", List.of());
+
+        peer.endBlockingCall();
+        assertEquals(List.of(), robot.received(), "Classic has not queued it before the robot executes again");
+
+        peer.execute();
+        assertEquals(List.of("during stall@45"), robot.received(), "it arrives with the time of that execution");
+    }
+
+    @Test
+    @DisplayName("a robot busy in a status handler still ages a dropped message by its own executions")
+    void peerAgesADroppedMessageInsideAStatusPriorityHandler() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = new BotPeer(robot, bot.asBot());
+        var dropped = message("dropped", 41);
+        bot.returning("getEvents", List.of(dropped));
+        peer.recordArrivedTick(tick(41, dropped));
+        bot.named(12, "sender").returning("getTurnNumber", 41).returning("getEventPriority", 75);
+        var status = message("status stand-in", 41);
+
+        // Blocking calls inside onStatus get no new status event, but each is still an execution.
+        peer.dispatchContext().runAs(status, 99, () -> {
+            peer.execute(); // Classic queues the message at turn 41
+            bot.returning("getEvents", List.of()).returning("getTurnNumber", 43);
+            peer.execute(); // and has discarded it by turn 43
+        });
+        peer.execute();
+
+        assertEquals(List.of(), robot.received(), "Classic never delivers a message it discarded as old");
     }
     @Test
     @DisplayName("a dropped message a robot is too busy for in a message handler is discarded as Classic discards it")
@@ -295,10 +342,8 @@ class HeldTeamMessagesTest {
 
         // A message handler keeps the robot busy with blocking calls for two more turns.
         peer.dispatchContext().runAs(busy, 75, () -> {
-            peer.dispatchStatusEvent(tick(26));
-            peer.execute(); // given turn 26: Classic queues the dropped message now
+            peer.execute(); // executes at turn 26: Classic queues the dropped message now
             bot.returning("getTurnNumber", 28);
-            peer.dispatchStatusEvent(tick(28));
             peer.execute(); // two turns later Classic has discarded it, still undelivered
         });
         peer.execute();
@@ -320,8 +365,7 @@ class HeldTeamMessagesTest {
         var busy = message("busy", 25);
 
         peer.dispatchContext().runAs(busy, 75, () -> {
-            peer.dispatchStatusEvent(tick(26));
-            peer.execute(); // given turn 26: Classic queues the dropped message now
+            peer.execute(); // executes at turn 26: Classic queues the dropped message now
             bot.returning("getTurnNumber", 27);
         });
         peer.execute();
@@ -347,7 +391,6 @@ class HeldTeamMessagesTest {
         assertEquals(List.of(), peer.getMessageEvents(), "Classic queues it only when the robot executes");
         // Inside a higher-priority handler the robot executes, which queues the message without delivering it.
         peer.dispatchContext().runAs(status, 99, () -> {
-            peer.dispatchStatusEvent(tick(25));
             peer.execute();
             listed.add(peer.getMessageEvents());
         });

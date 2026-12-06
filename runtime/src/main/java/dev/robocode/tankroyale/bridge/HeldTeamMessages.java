@@ -68,10 +68,10 @@ final class HeldTeamMessages {
     }
 
     /**
-     * Notes that the robot has executed and been given {@code turn}, the turn the Bot API has just
-     * dispatched events for: every message that arrived by that turn and has no load turn yet is
-     * one Classic would now have queued and processed, stamped {@code turn}. A message from a later
-     * tick, which arrived while the robot was still busy with this one, waits for a later turn.
+     * Notes that the robot executes at {@code turn}, the tick whose events the Bot API is about to
+     * dispatch: every message that arrived by that tick and has no load turn yet is one Classic now
+     * queues, stamped {@code turn}. A message from a later tick, which arrives while the robot is
+     * still busy with this one, waits for a later execution.
      */
     synchronized void markLoaded(int turn) {
         for (Held held : undispatched) {
@@ -103,7 +103,12 @@ final class HeldTeamMessages {
                 iterator.remove();
                 continue;
             }
-            if (held.loadTurn == null) held.loadTurn = turn;
+            if (held.loadTurn == null) {
+                // Not yet stamped by an execution: Classic has not queued a message from a later
+                // tick yet, while one from this tick or earlier it queues at this turn.
+                if (held.event.getTurnNumber() > turn) continue;
+                held.loadTurn = turn;
+            }
             iterator.remove();
             return held;
         }
@@ -119,9 +124,9 @@ final class HeldTeamMessages {
         Set<BotEvent> stillQueued = identitySet(readQueue.get());
         List<Held> dropped = new ArrayList<>();
         for (Held held : undispatched) {
-            if (!stillQueued.contains(held.event) && held.loadTurn != null && !held.isAgedAt(turn)) {
-                dropped.add(held);
-            }
+            if (stillQueued.contains(held.event)) continue;
+            if (held.loadTurn == null && held.event.getTurnNumber() <= turn) held.loadTurn = turn;
+            if (held.loadTurn != null && !held.isAgedAt(turn)) dropped.add(held);
         }
         return dropped;
     }

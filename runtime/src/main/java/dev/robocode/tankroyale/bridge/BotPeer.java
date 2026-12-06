@@ -105,6 +105,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * one the queue dispatched; see {@link BotApiTickHook}.
      */
     private volatile BotApiTickHook.DispatchContext dispatchContext;
+    /** The Tank Royale turn of the robot's latest execution in this round, or -1 before the first. */
+    private volatile int executionTurn = -1;
 
     @SuppressWarnings("unused")
     public BotPeer(IBasicRobot robot, BotInfo botInfo) {
@@ -404,34 +406,48 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private void executeRobotTurn() {
         log("execute()");
         roundExecuted = true;
+        beginExecution();
         bot.go();
-        markHeldTeamMessagesLoaded();
-        if (isBelowMessagePriority()) {
-            dispatchDroppedTeamMessages();
-        }
+        endBlockingCall();
         dispatchPendingSelfTeamMessages(deliveredTurn);
     }
 
     /**
-     * The robot has executed and been given a turn, so Classic would now have queued and processed
-     * the team messages that arrived by that turn.
+     * The robot executes: the Bot API is about to dispatch the events of the current tick. Classic
+     * queues a robot's team messages at each execution, stamped with the robot's time, before it
+     * processes its events, so every held message that arrived by this tick is stamped with it, and
+     * this turn becomes the robot's clock for aging them. Package access lets unit tests drive it.
      */
-    private void markHeldTeamMessagesLoaded() {
+    void beginExecution() {
         if (!teamMessagesHeld) return;
+        int turn;
         try {
-            heldTeamMessages.markLoaded(robotTurn());
+            turn = bot.getTurnNumber();
         } catch (RuntimeException noCurrentTick) {
-            // Before the first tick nothing can be held.
+            return; // Before the first tick nothing can be held.
+        }
+        executionTurn = turn;
+        heldTeamMessages.markLoaded(turn);
+    }
+
+    /**
+     * A blocking call has returned. A robot that skipped turns resumes here, so dropped team
+     * messages are delivered here too, unless the call was made inside a handler of message priority
+     * or higher, where Classic delivers none. Package access lets unit tests drive it.
+     */
+    void endBlockingCall() {
+        if (isBelowMessagePriority()) {
+            dispatchDroppedTeamMessages();
         }
     }
 
     /**
-     * The robot's own turn, which Classic measures event age against: the turn it was last given,
-     * which stays put while the robot is stalled however many ticks arrive meanwhile.
+     * The robot's own clock, which Classic measures event age against: the turn of its latest
+     * execution, which stays put while the robot is stalled however many ticks arrive meanwhile,
+     * or -1 before its first execution in the round, when Classic has queued no team message yet.
      */
     private int robotTurn() {
-        long turn = deliveredTurn;
-        return (int) (turn >= 0 ? turn : bot.getTurnNumber());
+        return executionTurn;
     }
 
     /**
@@ -933,12 +949,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private void dispatchDroppedTeamMessages() {
         if (!teamMessagesHeld || !(robot instanceof ITeamEvents)) return;
         while (true) {
-            int turn;
-            try {
-                turn = robotTurn();
-            } catch (RuntimeException noCurrentTick) {
-                return;
-            }
+            int turn = robotTurn();
+            if (turn < 0) return; // the robot has not executed in this round, so Classic has queued nothing
             var held = heldTeamMessages.takeNextDropped(queuedEvents, turn);
             if (held == null) return;
             long time = IBotToRobotStatusMapper.toRobocodeTime(held.loadTurn);
@@ -1609,15 +1621,11 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             flushTeamMessages();
             roundExecuted = true;
             beginTurnAdvance();
+            // A blocking call advances turns through go() without returning to execute(), so the
+            // robot's execution and the delivery of dropped team messages are noted here too.
+            beginExecution();
             super.go();
-            // A blocking call advances turns through go() without returning to execute(), and a
-            // robot that skipped turns resumes here, so dropped team messages are delivered here too,
-            // unless this blocking call was made inside a handler of message priority or higher.
-            // The robot has executed either way, which starts Classic's two-turn clock on them.
-            markHeldTeamMessagesLoaded();
-            if (isBelowMessagePriority()) {
-                dispatchDroppedTeamMessages();
-            }
+            endBlockingCall();
         }
 
         @Override
@@ -1797,6 +1805,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                 pendingSelfTeamMessages.clear();
             }
             heldTeamMessages.clear();
+            executionTurn = -1;
             activeSelfTeamMessageEvents.clear();
             firedBullets.clear();
             mappedBullets.clear();
