@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -14,12 +15,14 @@ import java.util.function.Supplier;
 /**
  * Team messages that arrived with a tick and that the Bot API has not dispatched yet.
  *
- * <p>Classic Robocode keeps a robot's team messages in the robot's own queue until the robot
- * next executes, however many turns it skipped. The Tank Royale Bot API instead puts them in its
- * event queue, which discards non-critical events more than two turns old, so a robot that stalls
- * for three turns or more loses them (AN-725). The bridge records every message when its tick
- * arrives, ticks it off when the Bot API dispatches it, and takes back the ones the queue no
- * longer holds, so the peer can deliver them itself.
+ * <p>Classic Robocode keeps a robot's team messages aside until the robot next executes, however
+ * many turns it skipped, and only then queues them, stamped with that turn; like any event, a
+ * queued message is discarded two turns later if it is still undelivered. The Tank Royale Bot API
+ * instead queues a message on arrival and discards it two turns after that, so a robot that stalls
+ * for three turns or more loses it (AN-725). The bridge records every message when its tick
+ * arrives, ticks it off when the Bot API dispatches it, notes the turn at which Classic would have
+ * queued it, and takes back the ones the Bot API's queue no longer holds while Classic would still
+ * deliver them, so the peer can deliver them itself.
  *
  * <p>The Bot API adds a tick's events to its queue on its socket thread before it announces the
  * tick, while the robot's thread can dispatch or clear them in between. A message is therefore
@@ -28,7 +31,24 @@ import java.util.function.Supplier;
  */
 final class HeldTeamMessages {
 
-    private final List<TeamMessageEvent> undispatched = new ArrayList<>();
+    /** How many turns Classic keeps a queued event before discarding it undelivered. */
+    static final int CLASSIC_EVENT_AGE = 2;
+
+    /** A held message and the turn Classic would have queued it, or null before the robot executed. */
+    static final class Held {
+        final TeamMessageEvent event;
+        Integer loadTurn;
+
+        Held(TeamMessageEvent event) {
+            this.event = event;
+        }
+
+        boolean isAgedAt(int turn) {
+            return loadTurn != null && turn >= loadTurn + CLASSIC_EVENT_AGE;
+        }
+    }
+
+    private final List<Held> undispatched = new ArrayList<>();
 
     /**
      * Records the team messages of a tick that has just arrived, in their tick order, keeping
@@ -43,43 +63,65 @@ final class HeldTeamMessages {
         for (BotEvent event : tickEvents) {
             if (!(event instanceof TeamMessageEvent)) continue;
             if (stillQueued == null) stillQueued = identitySet(readQueue.get());
-            if (stillQueued.contains(event)) undispatched.add((TeamMessageEvent) event);
+            if (stillQueued.contains(event)) undispatched.add(new Held((TeamMessageEvent) event));
+        }
+    }
+
+    /**
+     * Notes that the robot has executed and been given {@code turn}, the turn the Bot API has just
+     * dispatched events for: every message that arrived by that turn and has no load turn yet is
+     * one Classic would now have queued and processed, stamped {@code turn}. A message from a later
+     * tick, which arrived while the robot was still busy with this one, waits for a later turn.
+     */
+    synchronized void markLoaded(int turn) {
+        for (Held held : undispatched) {
+            if (held.loadTurn == null && held.event.getTurnNumber() <= turn) held.loadTurn = turn;
         }
     }
 
     /** Ticks off a message the Bot API dispatched through its event queue. */
     synchronized void markDispatched(TeamMessageEvent event) {
-        for (int i = 0; i < undispatched.size(); i++) {
-            if (undispatched.get(i) == event) {
-                undispatched.remove(i);
-                return;
-            }
-        }
+        undispatched.removeIf(held -> held.event == event);
     }
 
     /**
-     * Takes the oldest recorded message that is no longer in the Bot API's queue, or returns null.
-     * The queue only loses events, never regains them, so a message missing from it was dropped
-     * and will never be dispatched by the Bot API.
+     * Takes the oldest message that is no longer in the Bot API's queue and that Classic would
+     * deliver when the robot's own turn is {@code turn}, or returns null. Messages Classic would have discarded by then are
+     * forgotten. The queue only loses events, never regains them, so a message missing from it
+     * was dropped and will never be dispatched by the Bot API.
      *
      * @param readQueue reads the Bot API's queued events without removing any, so that the read
      *                  itself never discards an event the Bot API was still going to dispatch
      */
-    synchronized TeamMessageEvent takeNextDropped(Supplier<? extends Collection<? extends BotEvent>> readQueue) {
-        List<TeamMessageEvent> dropped = peekDropped(readQueue);
-        if (dropped.isEmpty()) return null;
-        TeamMessageEvent next = dropped.get(0);
-        markDispatched(next);
-        return next;
+    synchronized Held takeNextDropped(Supplier<? extends Collection<? extends BotEvent>> readQueue, int turn) {
+        if (undispatched.isEmpty()) return null;
+        Set<BotEvent> stillQueued = identitySet(readQueue.get());
+        for (Iterator<Held> iterator = undispatched.iterator(); iterator.hasNext(); ) {
+            Held held = iterator.next();
+            if (stillQueued.contains(held.event)) continue;
+            if (held.isAgedAt(turn)) {
+                iterator.remove();
+                continue;
+            }
+            if (held.loadTurn == null) held.loadTurn = turn;
+            iterator.remove();
+            return held;
+        }
+        return null;
     }
 
-    /** The recorded messages the queue no longer holds, in arrival order, left in place. */
-    synchronized List<TeamMessageEvent> peekDropped(Supplier<? extends Collection<? extends BotEvent>> readQueue) {
+    /**
+     * The dropped messages Classic would list as pending at {@code turn}: queued by Classic, that
+     * is loaded, and not yet aged. They stay held for delivery.
+     */
+    synchronized List<Held> peekDropped(Supplier<? extends Collection<? extends BotEvent>> readQueue, int turn) {
         if (undispatched.isEmpty()) return List.of();
         Set<BotEvent> stillQueued = identitySet(readQueue.get());
-        List<TeamMessageEvent> dropped = new ArrayList<>();
-        for (TeamMessageEvent event : undispatched) {
-            if (!stillQueued.contains(event)) dropped.add(event);
+        List<Held> dropped = new ArrayList<>();
+        for (Held held : undispatched) {
+            if (!stillQueued.contains(held.event) && held.loadTurn != null && !held.isAgedAt(turn)) {
+                dropped.add(held);
+            }
         }
         return dropped;
     }

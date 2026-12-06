@@ -38,7 +38,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     private static final ThreadLocal<BotPeer> CURRENT_ROBOT_PEER = new ThreadLocal<>();
     private static final int MESSAGE_EVENT_PRIORITY = 75;
-    private static final String SELF_MESSAGE_STAND_IN = "self";
+
     private static final String SKIPPED_TURN_TELEMETRY_PROPERTY =
             "robocode.bridge.skippedTurnTelemetry";
     private static final boolean SKIPPED_TURN_TELEMETRY_ENABLED =
@@ -405,7 +405,33 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         log("execute()");
         roundExecuted = true;
         bot.go();
-        dispatchPendingSelfTeamMessages(deliveredTurn, isBelowMessagePriority());
+        markHeldTeamMessagesLoaded();
+        if (isBelowMessagePriority()) {
+            dispatchDroppedTeamMessages();
+        }
+        dispatchPendingSelfTeamMessages(deliveredTurn);
+    }
+
+    /**
+     * The robot has executed and been given a turn, so Classic would now have queued and processed
+     * the team messages that arrived by that turn.
+     */
+    private void markHeldTeamMessagesLoaded() {
+        if (!teamMessagesHeld) return;
+        try {
+            heldTeamMessages.markLoaded(robotTurn());
+        } catch (RuntimeException noCurrentTick) {
+            // Before the first tick nothing can be held.
+        }
+    }
+
+    /**
+     * The robot's own turn, which Classic measures event age against: the turn it was last given,
+     * which stays put while the robot is stalled however many ticks arrive meanwhile.
+     */
+    private int robotTurn() {
+        long turn = deliveredTurn;
+        return (int) (turn >= 0 ? turn : bot.getTurnNumber());
     }
 
     /**
@@ -843,19 +869,17 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     private void dispatchPendingSelfTeamMessagesBefore(BotEvent nextEvent) {
-        if (bot.getEventPriority((Class) nextEvent.getClass()) <= messagePriority()) {
-            dispatchPendingSelfTeamMessages(nextEvent.getTurnNumber(), true);
+        int priority = bot.getEventPriority((Class) nextEvent.getClass());
+        if (priority <= messagePriority()) {
+            dispatchDroppedTeamMessages();
+        }
+        if (priority <= MESSAGE_EVENT_PRIORITY) {
+            dispatchPendingSelfTeamMessages(nextEvent.getTurnNumber());
         }
     }
 
-    /**
-     * @param deliverNow false after a blocking call made inside a handler of message priority or
-     *                   higher, where Classic delivers no message; the messages then wait for the
-     *                   handler to return or for the next message the Bot API dispatches
-     */
-    private void dispatchPendingSelfTeamMessages(long nextTurn, boolean deliverNow) {
-        if (!(robot instanceof ITeamEvents) || !deliverNow) return;
-        dispatchDroppedTeamMessages();
+    private void dispatchPendingSelfTeamMessages(long nextTurn) {
+        if (!(robot instanceof ITeamEvents)) return;
 
         List<PendingSelfTeamMessage> ready = new ArrayList<>();
         synchronized (pendingSelfTeamMessages) {
@@ -872,47 +896,54 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         for (var message : ready) {
             var event = new MessageEvent(message.senderName, message.message);
             event.setTime(IBotToRobotStatusMapper.toRobocodeTime(nextTurn));
-            // Only the stand-in's class and turn matter to the queue; a robot may send itself null.
-            dispatchAsQueuedMessage(new TeamMessageEvent((int) nextTurn, SELF_MESSAGE_STAND_IN, 0), event);
+            activeSelfTeamMessageEvents.add(event);
+            try {
+                dispatchRobotCallback(() -> ((ITeamEvents) robot).onMessageReceived(event));
+            } finally {
+                activeSelfTeamMessageEvents.remove(event);
+            }
         }
     }
 
     /**
-     * The held team messages the Bot API's queue dropped and the bridge has not delivered yet,
-     * which Classic still lists as pending, at the robot's current time; reading them leaves them
-     * held for delivery.
+     * The held team messages the Bot API's queue dropped that Classic would list as pending: queued
+     * at the robot's last execution and not yet two turns old, each at the time Classic queued it.
+     * Reading them leaves them held for delivery.
      */
     private List<robocode.Event> droppedTeamMessageEvents(List<BotEvent> queueSnapshot) {
         if (!teamMessagesHeld || !(robot instanceof ITeamEvents)) return List.of();
-        long time = getTime();
+        int turn = robotTurn();
         List<robocode.Event> events = new ArrayList<>();
-        for (var dropped : heldTeamMessages.peekDropped(() -> queueSnapshot)) {
-            events.addAll(MessageEventMapper.map(dropped, bot, time));
+        for (var held : heldTeamMessages.peekDropped(() -> queueSnapshot, turn)) {
+            events.addAll(MessageEventMapper.map(held.event, bot, IBotToRobotStatusMapper.toRobocodeTime(held.loadTurn)));
         }
         return events;
     }
 
     /**
-     * Delivers, in arrival order and at the robot's current time as Classic does after a stall, the
-     * team messages the Bot API's event queue discarded before dispatching them. They are older than
-     * any message still queued, so this runs before the next message the Bot API dispatches. They
-     * are taken one at a time, so a message handler that makes a blocking call cannot have a later
-     * dropped message overtaken by one taken in the same batch, and each runs as a message the queue
-     * dispatched, so its handler is never entered again by a later message or a lower event.
+     * Delivers, in arrival order, the team messages the Bot API's event queue discarded before
+     * dispatching them, as Classic delivers them after a stall: each at the time Classic queued it,
+     * at the robot's first execution after it arrived, and none Classic would have discarded by now
+     * as two turns old. They are older than any message still queued, so this runs before the next
+     * message the Bot API dispatches. They are taken one at a time, so a message handler that makes
+     * a blocking call cannot have a later dropped message overtaken by one taken in the same batch,
+     * and each runs as a message the queue dispatched, so its handler is never entered again by a
+     * later message or a lower event.
      */
     private void dispatchDroppedTeamMessages() {
         if (!teamMessagesHeld || !(robot instanceof ITeamEvents)) return;
         while (true) {
-            long time;
+            int turn;
             try {
-                time = getTime();
+                turn = robotTurn();
             } catch (RuntimeException noCurrentTick) {
                 return;
             }
-            TeamMessageEvent dropped = heldTeamMessages.takeNextDropped(queuedEvents);
-            if (dropped == null) return;
-            for (var event : MessageEventMapper.map(dropped, bot, time)) {
-                dispatchAsQueuedMessage(dropped, event);
+            var held = heldTeamMessages.takeNextDropped(queuedEvents, turn);
+            if (held == null) return;
+            long time = IBotToRobotStatusMapper.toRobocodeTime(held.loadTurn);
+            for (var event : MessageEventMapper.map(held.event, bot, time)) {
+                dispatchAsQueuedMessage(held.event, event);
             }
         }
     }
@@ -1582,6 +1613,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             // A blocking call advances turns through go() without returning to execute(), and a
             // robot that skipped turns resumes here, so dropped team messages are delivered here too,
             // unless this blocking call was made inside a handler of message priority or higher.
+            // The robot has executed either way, which starts Classic's two-turn clock on them.
+            markHeldTeamMessagesLoaded();
             if (isBelowMessagePriority()) {
                 dispatchDroppedTeamMessages();
             }

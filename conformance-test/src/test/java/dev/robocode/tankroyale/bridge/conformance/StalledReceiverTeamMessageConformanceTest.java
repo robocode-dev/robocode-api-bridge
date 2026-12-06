@@ -19,10 +19,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * the messages of the first stalled turns.
  *
  * <p>Classic itself can lose or repeat a message when the sender is late for a turn (AN-726). The receiver
- * reports such a round as StallSenderLate, which is accepted on Classic only. Classic has also, once, left a
- * receiver without any report for a round, for a reason not determined. Classic is the reference here rather
- * than the subject, so on Classic the test requires no reported loss and at least one complete round; on the
- * bridge every round must be reported complete, by a receiver that fell at least three turns behind.
+ * reports such a round as StallSenderLate when the sender could count its late turn, but the sender cannot
+ * count one that falls just after its end marker, and Classic has also, once, left a receiver without any
+ * report for a round, for a reason not determined. Classic is the reference here rather than the subject, so
+ * on Classic the test requires only that at least one round was complete; on the bridge every round must be
+ * reported complete, with no loss, repeat or late-sender round, by a receiver that fell at least three turns
+ * behind.
  */
 class StalledReceiverTeamMessageConformanceTest extends ConformanceTestBase {
 
@@ -36,12 +38,12 @@ class StalledReceiverTeamMessageConformanceTest extends ConformanceTestBase {
                 "compat-test", "conformance-robots", "conformance", "stallteams"));
         assertOnBothEnginesTeam("conformance.stallteams.StallTeam", source, TANK_ROYALE_TURN_TIMEOUT_MICROS,
                 (outcome, engine) -> {
-                    assertFalse(outcome.anyConsoleContains("StallLost:"),
-                            () -> "a stalled receiver missed team messages on " + engine + " ("
-                                    + outcome.summary() + "): " + markers(outcome, "Stall"));
                     int complete = outcome.countOf("StallOk:");
                     int senderLate = outcome.countOf("StallSenderLate:");
                     if (engine == Engine.BRIDGE) {
+                        assertFalse(outcome.anyConsoleContains("StallLost:"),
+                                () -> "a stalled receiver missed team messages on " + engine + " ("
+                                        + outcome.summary() + "): " + markers(outcome, "Stall"));
                         assertEquals(0, senderLate,
                                 () -> "Tank Royale lost or repeated a late sender's message: " + markers(outcome, "Stall"));
                         // Both teams hold a receiver, and each reports once per round.

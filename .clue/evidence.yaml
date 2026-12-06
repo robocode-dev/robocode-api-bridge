@@ -262,7 +262,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/StalledReceiverTeamMessageConformanceTest.java",
-          "sha256": "9754ecd5a313ac2ad768159e9c61439a3b4dd3523307b007c0f43645aba61032"
+          "sha256": "1d695fdaf9ea0552feec40f066cd31061e28f1c987da6ea4c7646ae03b72558a"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/TeamSupportConformanceTest.java",
@@ -322,7 +322,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
-          "sha256": "68118371fecb1c85699df759f57338368b111a9760c0e6a7db26a95b92376824"
+          "sha256": "e0debec32711409ddd26f651a4dee6bb6662d9b1e47555cd4fec72ee1fac2ae3"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/IBotToRobotStatusMapperTest.java",
