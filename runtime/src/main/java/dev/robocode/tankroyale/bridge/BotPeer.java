@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import static dev.robocode.tankroyale.bridge.AngleConverter.toRobocodeBearingRad;
@@ -96,6 +97,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private final List<MessageEvent> activeSelfTeamMessageEvents = new ArrayList<>();
     private final HeldTeamMessages heldTeamMessages = new HeldTeamMessages();
     private boolean teamMessagesHeld;
+    /** Reads the Bot API's queued events without removing old ones; see {@link BotApiTickHook}. */
+    private Supplier<? extends Collection<? extends BotEvent>> queuedEvents;
 
     @SuppressWarnings("unused")
     public BotPeer(IBasicRobot robot, BotInfo botInfo) {
@@ -139,13 +142,18 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      */
     private void holdTeamMessages() {
         if (robot instanceof ITeamEvents && bot instanceof BaseBot) {
-            teamMessagesHeld = BotApiTickHook.subscribe(
+            queuedEvents = BotApiTickHook.subscribe(
                     (BaseBot) bot, tick -> heldTeamMessages.recordArrived(tick.getEvents()));
+            teamMessagesHeld = queuedEvents != null;
         }
     }
 
-    /** Test seam: records a tick's events as if the Bot API had just received the tick. */
+    /**
+     * Test seam: records a tick's events as if the Bot API had just received the tick. A stub bot
+     * has no Bot API queue to read, so its {@code getEvents()} stands in for one.
+     */
     void recordArrivedTick(TickEvent tickEvent) {
+        if (queuedEvents == null) queuedEvents = bot::getEvents;
         teamMessagesHeld = true;
         heldTeamMessages.recordArrived(tickEvent.getEvents());
     }
@@ -819,7 +827,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         if (!teamMessagesHeld || !(robot instanceof ITeamEvents)) return;
         List<TeamMessageEvent> droppedMessages;
         try {
-            droppedMessages = heldTeamMessages.takeDropped(bot::getEvents);
+            droppedMessages = heldTeamMessages.takeDropped(queuedEvents);
         } catch (RuntimeException noCurrentTick) {
             return;
         }
@@ -1149,7 +1157,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     public void clearAllEvents() {
         log("clearAllEvents()");
         bot.clearEvents();
-        heldTeamMessages.clear();
+        heldTeamMessages.clearUndispatched();
     }
 
     @Override

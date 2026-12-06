@@ -21,6 +21,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -91,6 +92,19 @@ class HeldTeamMessagesTest {
     }
 
     @Test
+    @DisplayName("clearing the robot's events still ignores a late arrival of a message already dispatched")
+    void clearingUndispatchedKeepsEarlyDispatches() {
+        var held = new HeldTeamMessages();
+        var early = message("early", 20);
+        held.markDispatched(early);
+        held.clearUndispatched();
+        held.recordArrived(List.of(early));
+
+        assertEquals(List.of(), held.takeDropped(() -> List.of()),
+                "a message the Bot API already dispatched is never delivered again");
+    }
+
+    @Test
     @DisplayName("the peer delivers a dropped message to the robot at its current time, before a newer one")
     void peerDeliversDroppedMessagesAtTheCurrentTime() {
         var bot = RecordingBot.create();
@@ -133,7 +147,7 @@ class HeldTeamMessagesTest {
                         .setName("hook").setVersion("1").addAuthor("test").build()) { };
         List<TickEvent> notified = new ArrayList<>();
 
-        assertTrue(BotApiTickHook.subscribe(bot, notified::add));
+        assertNotNull(BotApiTickHook.subscribe(bot, notified::add));
 
         Object handler = BotApiTickHook.onNextTurnHandler(bot);
         var publish = handler.getClass().getDeclaredMethod("publish", Object.class);
@@ -141,6 +155,33 @@ class HeldTeamMessagesTest {
         var tick = tick(7, message("hooked", 7));
         publish.invoke(handler, tick);
         assertEquals(List.of(tick), notified);
+    }
+
+    @Test
+    @DisplayName("the bridge reads the Bot API's queue without discarding the old events its dispatch loop still holds")
+    void botApiQueueCanBeReadWithoutAgingIt() throws ReflectiveOperationException {
+        BaseBot bot = new dev.robocode.tankroyale.botapi.Bot(
+                dev.robocode.tankroyale.botapi.BotInfo.builder()
+                        .setName("queue").setVersion("1").addAuthor("test").build()) { };
+        Object internals = BotApiTickHook.internals(bot);
+        var old = message("old", 3);
+        invoke(internals, "addEventsFromTick", TickEvent.class, tick(3, old));
+        invoke(internals, "setTickEvent", TickEvent.class, tick(10));
+
+        var reader = BotApiTickHook.queueReader(bot);
+
+        assertTrue(reader.get().contains(old), "the reader sees the old message");
+        assertTrue(reader.get().contains(old), "and reading did not remove it");
+        assertFalse(bot.getEvents().contains(old),
+                "whereas the public getEvents() removes it, which is why the bridge must not use it");
+        assertFalse(reader.get().contains(old), "the reader shows the queue as it now is");
+    }
+
+    private static void invoke(Object target, String name, Class<?> parameterType, Object argument)
+            throws ReflectiveOperationException {
+        var method = target.getClass().getDeclaredMethod(name, parameterType);
+        method.setAccessible(true);
+        method.invoke(target, argument);
     }
 
     private static TeamMessageEvent message(String text, int turn) {

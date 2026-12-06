@@ -57,7 +57,8 @@ final class HeldTeamMessages {
      * their arrival is recorded, so a message recorded after a separate, earlier read of the queue
      * would wrongly look dropped and be delivered twice.
      *
-     * @param readQueue reads the Bot API's queued events after it removed its old ones
+     * @param readQueue reads the Bot API's queued events without removing any, so that the read
+     *                  itself never discards an event the Bot API was still going to dispatch
      */
     synchronized List<TeamMessageEvent> takeDropped(Supplier<? extends Collection<? extends BotEvent>> readQueue) {
         if (undispatched.isEmpty()) return List.of();
@@ -72,7 +73,16 @@ final class HeldTeamMessages {
         return dropped;
     }
 
-    /** Forgets every message, as when the robot clears its events or a round starts. */
+    /**
+     * Forgets the messages not yet dispatched, as when the robot clears its events. The record of
+     * messages dispatched before their arrival was recorded is kept, because such an arrival can
+     * still be recorded after the clear, and must then be ignored rather than held.
+     */
+    synchronized void clearUndispatched() {
+        undispatched.clear();
+    }
+
+    /** Forgets everything, as when a round starts and the Bot API has emptied its queue. */
     synchronized void clear() {
         undispatched.clear();
         dispatchedBeforeRecorded.clear();
