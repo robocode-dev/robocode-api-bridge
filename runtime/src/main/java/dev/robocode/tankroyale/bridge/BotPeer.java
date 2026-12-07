@@ -614,7 +614,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     }
 
     private void dispatchScannedRobotEvent(BotEvent botEvent) {
-        dispatchPendingSelfTeamMessagesBefore(botEvent);
+        dispatchHeldTeamMessagesBefore(botEvent);
         log("-> onScannedRobot");
         var scannedBotEvent = (ScannedBotEvent) botEvent;
         if (shouldSuppressScannedEvent(scannedBotEvent)) {
@@ -658,7 +658,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     }
 
     private void dispatchBulletMissedEvent(BotEvent botEvent) {
-        dispatchPendingSelfTeamMessagesBefore(botEvent);
+        dispatchHeldTeamMessagesBefore(botEvent);
         log("-> onBulletMissed");
         var bulletHitWallEvent = (BulletHitWallEvent) botEvent;
         Bullet bullet = BulletMapper.map(bulletHitWallEvent.getBullet(), null, bot);
@@ -692,7 +692,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     }
 
     private void dispatchBulletHitEventNow(BulletHitBotEvent bulletHitBotEvent) {
-        dispatchPendingSelfTeamMessagesBefore(bulletHitBotEvent);
+        dispatchHeldTeamMessagesBefore(bulletHitBotEvent);
         log("-> onBulletHit");
         var bulletState = bulletHitBotEvent.getBullet();
         var victimName = TankRoyaleBotNameResolver.getNameOrAlias(bot, bulletHitBotEvent.getVictimId());
@@ -704,7 +704,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     }
 
     private void dispatchHitByBulletEvent(BotEvent botEvent) {
-        dispatchPendingSelfTeamMessagesBefore(botEvent);
+        dispatchHeldTeamMessagesBefore(botEvent);
         log("-> onHitByBullet");
         var hitByBulletEvent = (HitByBulletEvent) botEvent;
         BulletState bullet = hitByBulletEvent.getBullet();
@@ -716,7 +716,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     }
 
     private void dispatchHitWallEvent(BotEvent botEvent) {
-        dispatchPendingSelfTeamMessagesBefore(botEvent);
+        dispatchHeldTeamMessagesBefore(botEvent);
         log("-> onHitWall");
         var hitWallEvent = (dev.robocode.tankroyale.botapi.events.HitWallEvent) botEvent;
         hitWallHandlerActive = true;
@@ -743,7 +743,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     }
 
     private void dispatchHitRobotEvent(BotEvent botEvent) {
-        dispatchPendingSelfTeamMessagesBefore(botEvent);
+        dispatchHeldTeamMessagesBefore(botEvent);
         log("-> onHitRobot");
 
         var hitBotEvent = (HitBotEvent) botEvent;
@@ -757,7 +757,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     }
 
     private void dispatchRobotDeathEvent(BotDeathEvent botDeathEvent) {
-        dispatchPendingSelfTeamMessagesBefore(botDeathEvent);
+        dispatchHeldTeamMessagesBefore(botDeathEvent);
         log("-> onRobotDeath");
         if (botDeathEvent.getVictimId() != bot.getMyId()) {
             deadOtherBots.add(botDeathEvent.getVictimId());
@@ -796,7 +796,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     }
 
     private void dispatchDeathEvent(BotEvent botEvent) {
-        dispatchPendingSelfTeamMessagesBefore(botEvent);
+        dispatchHeldTeamMessagesBefore(botEvent);
         log("-> onDeath");
         var robocodeEvent = new robocode.DeathEvent();
         robocodeEvent.setTime(IBotToRobotStatusMapper.toRobocodeTime(botEvent.getTurnNumber()));
@@ -811,7 +811,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     }
 
     private void dispatchBulletHitBulletEvent(BotEvent botEvent) {
-        dispatchPendingSelfTeamMessagesBefore(botEvent);
+        dispatchHeldTeamMessagesBefore(botEvent);
         log("-> onBulletHitBullet");
         var bulletHitBulletEvent = (BulletHitBulletEvent) botEvent;
         Bullet bullet = BulletMapper.map(bulletHitBulletEvent.getBullet(), null, bot);
@@ -872,7 +872,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     }
 
     private void dispatchMessageEvent(BotEvent botEvent) {
-        dispatchPendingSelfTeamMessagesBefore(botEvent);
+        dispatchHeldTeamMessagesBefore(botEvent);
         log("-> onMessageReceived");
         if (!(robot instanceof ITeamEvents)) {
             return;
@@ -883,8 +883,14 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         }
     }
 
+    /**
+     * Delivers the team messages the bridge holds that must come before {@code nextEvent}: the
+     * messages the Bot API's queue dropped (IDR-001), at the robot's own message priority, and then
+     * the robot's own sent messages, at Classic's default message priority. Every Bot API handler
+     * calls this first, so the order of both kinds depends on each call staying in place.
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private void dispatchPendingSelfTeamMessagesBefore(BotEvent nextEvent) {
+    private void dispatchHeldTeamMessagesBefore(BotEvent nextEvent) {
         int priority = bot.getEventPriority((Class) nextEvent.getClass());
         if (priority <= messagePriority()) {
             dispatchDroppedTeamMessages();
