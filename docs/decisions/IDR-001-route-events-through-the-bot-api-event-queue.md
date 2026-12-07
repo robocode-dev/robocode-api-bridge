@@ -39,3 +39,5 @@ The bridge's correctness here now depends on the Bot API version it links, which
 The team-message exception reaches the Bot API's tick arrival, reads its queue without discarding anything from it, and sets its dispatch priority, through package-private members of the Bot API the bridge embeds; the public event read cannot serve, because it discards old events itself. A Bot API upgrade can change those members. A unit test fails when it does, and if they are missing at run time the bridge warns once and leaves delivery to the queue, which then loses team messages after a stall as before.
 
 `setInterruptible` needs a null guard: the Bot API permits the call where no event is currently dispatching, and a robot can reach it that way. The upstream fix landed across the language implementations; the guard here is the local defence.
+
+Flemming N. Larsen explicitly approved the team-message exception, as amended by CH-035, in the 2026-12-07 collaboration.
