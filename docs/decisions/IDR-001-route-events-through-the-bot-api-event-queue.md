@@ -5,7 +5,7 @@ status: verified
 author: agent
 accepted-by: [Flemming N. Larsen]
 links: [CAP-001, ADR-001]
-title: Route robot events through the Bot API's event queue rather than dispatching them in the bridge
+title: Route robot events through the Bot API's event queue rather than dispatching them in the bridge, except team messages the queue discarded
 ---
 
 # IDR-001 — Route robot events through the Bot API's event queue
@@ -13,6 +13,8 @@ title: Route robot events through the Bot API's event queue rather than dispatch
 ## Decision
 
 The bridge does not dispatch events. `BotPeer`'s bot implementation overrides the Bot API's own handler methods, and each override converts the Tank Royale event and hands it to the robot. Priority ordering, interruptibility, and the thread interruption used to pre-empt a running handler are the Bot API's behaviour, used as it ships.
+
+One exception is bounded by name. The Bot API's queue discards non-critical events more than two turns after they arrive, while Classic keeps a robot's team messages aside until the robot next executes, then queues them and discards them two of the robot's own turns later ([AN-725](../analysis/AN-725-stalled-receiver-loses-team-messages.md)). The bridge therefore delivers a team message the queue discarded undispatched, as Classic would deliver it: once, in arrival order, stamped and aged by the robot's own executions, and listed among the robot's pending events while Classic would list it. A message Classic would have discarded, the bridge discards too. A message handler the robot has made interruptible is a known gap: Classic restarts it with the next message, while the bridge holds a dropped message until the handler ends, by which time it may have aged out. The bridge does not reorder, prioritise or interrupt anything else, and messages the queue dispatches stay the queue's. The exception ends when the Bot API keeps team messages itself. [The CAP-006 design](../capabilities/CAP-006-team-robot-support/design.md) describes how the bridge does it, and [the design overview](../design/README.md) names it where it describes what the bridge does not implement.
 
 ## Context
 
@@ -34,4 +36,8 @@ Delegation also makes upstream defects visible as upstream defects. Under this d
 
 The bridge's correctness here now depends on the Bot API version it links, which is why `C-002` exists and why `ADR-001` had to be decided alongside this one. Delegating to a queue that drops events is worse than dispatching badly yourself.
 
+The team-message exception reaches the Bot API's tick arrival, reads its queue without discarding anything from it, and sets its dispatch priority, through package-private members of the Bot API the bridge embeds; the public event read cannot serve, because it discards old events itself. A Bot API upgrade can change those members. A unit test fails when it does, and if they are missing at run time the bridge warns once and leaves delivery to the queue, which then loses team messages after a stall as before.
+
 `setInterruptible` needs a null guard: the Bot API permits the call where no event is currently dispatching, and a robot can reach it that way. The upstream fix landed across the language implementations; the guard here is the local defence.
+
+Flemming N. Larsen explicitly approved the team-message exception, as amended by CH-035, in the 2026-12-07 collaboration.

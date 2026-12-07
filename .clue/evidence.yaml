@@ -149,6 +149,18 @@
           "sha256": "91f73f7af8b043d8c2b863229ab96e63aad407c61d356e80d0f9ceb855354cbb"
         },
         {
+          "path": "compat-test/conformance-robots/conformance/stallteams/StallReceiver.java",
+          "sha256": "81f73d41301607c37dacef6889ab9e0f14c1617d1ba7a0f7703f57c7764eca38"
+        },
+        {
+          "path": "compat-test/conformance-robots/conformance/stallteams/StallSender.java",
+          "sha256": "1f75c4cc5e3bf37344152c454998a024fc1a983b47af622f8b8f7ab7f54fc815"
+        },
+        {
+          "path": "compat-test/conformance-robots/conformance/stallteams/StallTeam.team",
+          "sha256": "3ead9f566af15d72d5755bf688f8300e32dc7b9bcfa83d03cb8086165d9462bf"
+        },
+        {
           "path": "compat-test/conformance-robots/conformance/teams/TeamDroid.java",
           "sha256": "712fe71058580839373f064b3d0081dc8f554de7acb97ad14170a7e28e829a8c"
         },
@@ -186,11 +198,11 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ConformanceHarness.java",
-          "sha256": "939628a8e99bcb2d6ae0a647a7942fb46029490b50c714e64f45a4af03635288"
+          "sha256": "025369c3818bab2f81bb9c78319b40d4b786b32f76ef3d689b3cbfab78bebd99"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ConformanceTestBase.java",
-          "sha256": "f944acc7b85b09be3740ea645c7c52757e0dbc34c07e785292c6269a8ae5f3b2"
+          "sha256": "16c4604264b0f1979d25767be987a33ce36101e6a38cfd485a8ba924063078cb"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/CustomEventsConformanceTest.java",
@@ -249,6 +261,10 @@
           "sha256": "d79abf599742a62a486eb12e154d465ba56ff3986506e2357041e4b0f850ab77"
         },
         {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/StalledReceiverTeamMessageConformanceTest.java",
+          "sha256": "1d695fdaf9ea0552feec40f066cd31061e28f1c987da6ea4c7646ae03b72558a"
+        },
+        {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/TeamSupportConformanceTest.java",
           "sha256": "35c76c4088bf47350a9d363dfd9665d606ce1d05be08dcf0d7ad83b76ee6e9f7"
         },
@@ -303,6 +319,10 @@
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventTimeMappingTest.java",
           "sha256": "15cb8fdbd8ab00b8f8dd774d576b19335f2efe9813c154667cef5eff0f4d6311"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "sha256": "a0d7e08e59407903ddabb532c3f1e169ff6a3e8b61d9de93175e6725d001d240"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/IBotToRobotStatusMapperTest.java",
@@ -788,6 +808,13 @@
           "id": "EVT-008",
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SkippedTurnsConformanceTest.java",
           "subject": "SkippedTurnsConformanceTest.testEVT008_IntegrationPositive_SkippedTurnsReachTheRobot",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-002",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/StalledReceiverTeamMessageConformanceTest.java",
+          "subject": "StalledReceiverTeamMessageConformanceTest.testTEAM002_IntegrationPositive_StalledReceiverGetsEveryMessage",
           "type": "Integration",
           "direction": "positive"
         },
@@ -1329,6 +1356,34 @@
           "subject": "EventTimeMappingTest.testAPI008_UnitPositive_MapsScansAndMessagesToClassicTime",
           "type": "Unit",
           "direction": "positive"
+        },
+        {
+          "id": "ROUTE-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testROUTE008_UnitPositive_MessageListShowsDroppedMessagesWithoutConsumingThem",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-002",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testTEAM002_UnitNegative_DiscardsAHeldMessageTwoOfTheRobotsTurnsAfterLoading",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-002",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testTEAM002_UnitNegative_PeerAgesADroppedMessageInsideAStatusPriorityHandler",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-002",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testTEAM002_UnitNegative_PeerDiscardsADroppedMessageClassicWouldHaveAged",
+          "type": "Unit",
+          "direction": "negative"
         },
         {
           "id": "API-005",

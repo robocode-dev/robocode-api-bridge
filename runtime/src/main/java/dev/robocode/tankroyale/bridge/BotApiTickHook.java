@@ -1,0 +1,219 @@
+package dev.robocode.tankroyale.bridge;
+
+import dev.robocode.tankroyale.botapi.BaseBot;
+import dev.robocode.tankroyale.botapi.events.BotEvent;
+import dev.robocode.tankroyale.botapi.events.TickEvent;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+/**
+ * Reaches the Bot API internals the bridge needs to keep team messages the Bot API's event queue
+ * would discard (see {@link HeldTeamMessages}). The Bot API offers no public way to do any of it.
+ *
+ * <ul>
+ *     <li>Its internal notice that a tick has arrived, published on its socket thread before the
+ *     bot's own thread handles the tick: {@code BaseBot.baseBotInternals}, its
+ *     {@code getInstantEventHandlers()}, their {@code onNextTurn} handler and its
+ *     {@code subscribe(Consumer, int)}.</li>
+ *     <li>The queue's event list, {@code BaseBotInternals.eventQueue.events}, read directly. The
+ *     public {@code BaseBot.getEvents()} cannot serve: it first removes every old event against the
+ *     newest tick, so calling it from inside the Bot API's own dispatch loop would discard events
+ *     that loop was still going to deliver.</li>
+ *     <li>The queue's current event and its priority, {@code EventQueue.currentTopEvent} and
+ *     {@code currentTopEventPriority}, so that a message the bridge delivers itself runs as one the
+ *     queue dispatched: no event of the same or lower priority is dispatched inside its handler,
+ *     and an interruptible handler is interrupted as the queue would interrupt it.</li>
+ * </ul>
+ *
+ * <p>The tests {@code HeldTeamMessagesTest.botApiStillOffersTheTickHook},
+ * {@code botApiQueueCanBeReadWithoutAgingIt} and {@code botApiDispatchContextCanBeRaised} fail
+ * when a Bot API upgrade changes any of these, and should they still fail at run time, the bridge
+ * warns once and runs as before, without the protection.
+ */
+final class BotApiTickHook {
+
+    /** Above the Bot API's own subscription, so the record is made before the bot's thread wakes. */
+    static final int PRIORITY = 1000;
+
+    private static volatile boolean warned;
+
+    private BotApiTickHook() {
+    }
+
+    /** What the bridge holds of the Bot API once the hook is in place. */
+    static final class Access {
+        final Supplier<List<BotEvent>> queuedEvents;
+        final DispatchContext dispatchContext;
+
+        Access(Supplier<List<BotEvent>> queuedEvents, DispatchContext dispatchContext) {
+            this.queuedEvents = queuedEvents;
+            this.dispatchContext = dispatchContext;
+        }
+    }
+
+    /** The priority context in which the Bot API dispatches events. */
+    interface DispatchContext {
+
+        /** The priority of the event whose handler is running, or {@link Integer#MIN_VALUE} for none. */
+        int currentPriority();
+
+        /** Runs {@code handler} as the handler of {@code event}, dispatched at {@code priority}. */
+        void runAs(BotEvent event, int priority, Runnable handler);
+    }
+
+    /**
+     * Subscribes {@code onTickArrived} and returns the access the bridge needs; returns null, after
+     * one warning, when the Bot API does not allow it.
+     */
+    static Access subscribe(BaseBot bot, Consumer<TickEvent> onTickArrived) {
+        try {
+            Supplier<List<BotEvent>> queueReader = queueReader(bot);
+            DispatchContext dispatchContext = dispatchContext(bot);
+            Object handler = onNextTurnHandler(bot);
+            Method subscribe = handler.getClass().getDeclaredMethod("subscribe", Consumer.class, int.class);
+            subscribe.setAccessible(true);
+            subscribe.invoke(handler, onTickArrived, PRIORITY);
+            return new Access(queueReader, dispatchContext);
+        } catch (ReflectiveOperationException | RuntimeException failure) {
+            if (!warned) {
+                warned = true;
+                System.err.println("Robocode API bridge: team messages to a robot that falls several turns behind"
+                        + " may be lost, because the bridge cannot reach this Tank Royale Bot API's tick notice"
+                        + " or event queue: " + failure);
+            }
+            return null;
+        }
+    }
+
+    /**
+     * Reads a copy of the bot's queued events under the queue's own lock, without removing old
+     * ones as {@code BaseBot.getEvents()} does; package access for the shape test.
+     */
+    @SuppressWarnings("unchecked")
+    static Supplier<List<BotEvent>> queueReader(BaseBot bot) throws ReflectiveOperationException {
+        Object queue = eventQueue(bot);
+        List<BotEvent> events = (List<BotEvent>) accessible(queue.getClass().getDeclaredField("events")).get(queue);
+        return () -> {
+            synchronized (events) {
+                return new ArrayList<>(events);
+            }
+        };
+    }
+
+    /** The bot's queue dispatch context; package access for the shape test. */
+    static DispatchContext dispatchContext(BaseBot bot) throws ReflectiveOperationException {
+        Object queue = eventQueue(bot);
+        Field priority = accessible(queue.getClass().getDeclaredField("currentTopEventPriority"));
+        Field topEvent = accessible(queue.getClass().getDeclaredField("currentTopEvent"));
+        String internalPackage = queue.getClass().getPackageName();
+        Class<?> interruption = Class.forName(internalPackage + ".EventInterruption");
+        Method setInterruptible = interruption.getDeclaredMethod("setInterruptible", Class.class, boolean.class);
+        setInterruptible.setAccessible(true);
+        Class<?> interrupted = Class.forName(internalPackage + ".ThreadInterruptedException");
+        return new QueueDispatchContext(queue, priority, topEvent, setInterruptible, interrupted);
+    }
+
+    /** The Bot API's {@code onNextTurn} handler of the bot; package access for the shape test. */
+    static Object onNextTurnHandler(BaseBot bot) throws ReflectiveOperationException {
+        Object internals = internals(bot);
+        Method handlersGetter = internals.getClass().getDeclaredMethod("getInstantEventHandlers");
+        handlersGetter.setAccessible(true);
+        Object handlers = handlersGetter.invoke(internals);
+        return accessible(handlers.getClass().getDeclaredField("onNextTurn")).get(handlers);
+    }
+
+    /** The Bot API's internal state object of the bot; package access for the shape test. */
+    static Object internals(BaseBot bot) throws ReflectiveOperationException {
+        return accessible(BaseBot.class.getDeclaredField("baseBotInternals")).get(bot);
+    }
+
+    private static Object eventQueue(BaseBot bot) throws ReflectiveOperationException {
+        Object internals = internals(bot);
+        return accessible(internals.getClass().getDeclaredField("eventQueue")).get(internals);
+    }
+
+    private static Field accessible(Field field) {
+        field.setAccessible(true);
+        return field;
+    }
+
+    /**
+     * Mirrors what the Bot API's {@code EventQueue} does around each dispatch: it raises its current
+     * priority to the event's, swallows the interruption of an interruptible handler, clears the
+     * event's interruptible flag and restores the previous priority. It runs on whichever thread the
+     * Bot API dispatches on: the bot's own thread, or the socket thread when the Bot API flushes a
+     * round's last events, possibly while a stalled bot thread is still ending. That is the queue's
+     * own threading for these fields, which the bridge inherits rather than changes.
+     */
+    private static final class QueueDispatchContext implements DispatchContext {
+        private final Object queue;
+        private final Field priority;
+        private final Field topEvent;
+        private final Method setInterruptible;
+        private final Class<?> interrupted;
+
+        QueueDispatchContext(Object queue, Field priority, Field topEvent, Method setInterruptible, Class<?> interrupted) {
+            this.queue = queue;
+            this.priority = priority;
+            this.topEvent = topEvent;
+            this.setInterruptible = setInterruptible;
+            this.interrupted = interrupted;
+        }
+
+        @Override
+        public int currentPriority() {
+            try {
+                return priority.getInt(queue);
+            } catch (IllegalAccessException failure) {
+                throw new IllegalStateException(failure);
+            }
+        }
+
+        @Override
+        public void runAs(BotEvent event, int eventPriority, Runnable handler) {
+            try {
+                int oldPriority = priority.getInt(queue);
+                Object oldTopEvent = topEvent.get(queue);
+                priority.setInt(queue, eventPriority);
+                topEvent.set(queue, event);
+                try {
+                    handler.run();
+                } catch (Error error) {
+                    if (!interrupted.isInstance(error)) throw error;
+                } finally {
+                    setInterruptible.invoke(null, event.getClass(), false);
+                    priority.setInt(queue, oldPriority);
+                    topEvent.set(queue, oldTopEvent);
+                }
+            } catch (ReflectiveOperationException failure) {
+                throw new IllegalStateException(failure);
+            }
+        }
+    }
+
+    /** A dispatch context for a stub bot in unit tests, which has no Bot API queue. */
+    static final class LocalDispatchContext implements DispatchContext {
+        private int priority = Integer.MIN_VALUE;
+
+        @Override
+        public int currentPriority() {
+            return priority;
+        }
+
+        @Override
+        public void runAs(BotEvent event, int eventPriority, Runnable handler) {
+            int oldPriority = priority;
+            priority = eventPriority;
+            try {
+                handler.run();
+            } finally {
+                priority = oldPriority;
+            }
+        }
+    }
+}

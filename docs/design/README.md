@@ -15,7 +15,7 @@ What this page is, then, is the map: the shape the designs share, where each one
 
 The bridge is a translator sitting between two engines that disagree about almost everything superficial and agree about the game underneath. Every capability's design is a variation on the same three-part answer:
 
-**What the bridge does not implement.** More of the system than a first reading suggests. Physics is simulated by the Tank Royale server; event priority and interruptibility belong to the Bot API's queue. The bridge computes no acceleration curve and holds no event queue of its own, and where it once did, `IDR-001` records why that ended: a second implementation of the engine's semantics is a second thing that can be wrong, and it made a real defect harder to find by giving every symptom two candidate explanations.
+**What the bridge does not implement.** More of the system than a first reading suggests. Physics is simulated by the Tank Royale server; event priority and interruptibility belong to the Bot API's queue. The bridge computes no acceleration curve and holds no event queue of its own, and where it once did, `IDR-001` records why that ended: a second implementation of the engine's semantics is a second thing that can be wrong, and it made a real defect harder to find by giving every symptom two candidate explanations. The one exception is team messages the Bot API's queue discards as old, which the bridge delivers itself because Classic keeps them until the robot next executes and discards them only two turns after that (`IDR-001`, `HeldTeamMessages`).
 
 **What the bridge does implement.** Conversion and routing. Angles change frame, colours change representation, a Tank Royale event becomes the Robocode event class a robot expects, and a robot's call is routed to the Bot API method that performs it. This is a narrow layer with a wide surface, which is why it is where the two defects found so far both live.
 
@@ -37,7 +37,7 @@ The bridge is a translator sitting between two engines that disagree about almos
 
 ## The decisions that cut across them
 
-- `IDR-001` — events route through the Bot API's queue rather than a dispatcher of our own.
+- `IDR-001` — events route through the Bot API's queue rather than a dispatcher of our own, except team messages the queue discarded as old.
 - `ADR-001` — the linked Bot API must preserve deferred same-priority events; the version that dropped them produced plausible scores for battles that were not Robocode.
 - `IDR-002` — one question about where a robot's data lives should have one answer.
 - `PDR-001` — evidence comes in three tiers, separated by what each can prove.
