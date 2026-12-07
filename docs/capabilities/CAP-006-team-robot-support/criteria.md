@@ -44,6 +44,10 @@ Feature: Team robot support
     # a broadcast and directed message sent by a status handler while movement remains active.
     # StalledReceiverTeamMessageConformanceTest.testTEAM002_IntegrationPositive_StalledReceiverGetsEveryMessage
     # proves that a receiver which falls three or more turns behind still receives every message (AN-725).
+    # HeldTeamMessagesTest.testTEAM002_UnitNegative_DiscardsAHeldMessageTwoOfTheRobotsTurnsAfterLoading,
+    # testTEAM002_UnitNegative_PeerDiscardsADroppedMessageClassicWouldHaveAged, and
+    # testTEAM002_UnitNegative_PeerAgesADroppedMessageInsideAStatusPriorityHandler prove that a recovered
+    # message Classic would discard two of the robot's turns after loading it is not delivered (AN-725).
 
   @TEAM-003
   Scenario: A droid relies on its teammates rather than on its own radar

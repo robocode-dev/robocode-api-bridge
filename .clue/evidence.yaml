@@ -322,7 +322,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
-          "sha256": "b834c4a04950d48c5d3cd66a43a20084f7176f85f32f61b1754e82b896ef2d0b"
+          "sha256": "a0d7e08e59407903ddabb532c3f1e169ff6a3e8b61d9de93175e6725d001d240"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/IBotToRobotStatusMapperTest.java",
@@ -1363,6 +1363,27 @@
           "subject": "HeldTeamMessagesTest.testROUTE008_UnitPositive_MessageListShowsDroppedMessagesWithoutConsumingThem",
           "type": "Unit",
           "direction": "positive"
+        },
+        {
+          "id": "TEAM-002",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testTEAM002_UnitNegative_DiscardsAHeldMessageTwoOfTheRobotsTurnsAfterLoading",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-002",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testTEAM002_UnitNegative_PeerAgesADroppedMessageInsideAStatusPriorityHandler",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-002",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testTEAM002_UnitNegative_PeerDiscardsADroppedMessageClassicWouldHaveAged",
+          "type": "Unit",
+          "direction": "negative"
         },
         {
           "id": "API-005",

@@ -30,8 +30,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Team messages the Bot API's event queue discards after two turns are still delivered, once and in
  * order, as Classic delivers them after a stall (AN-725). The two-engine stall probe of
  * {@code StalledReceiverTeamMessageConformanceTest} proves the behaviour end to end as TEAM-002
- * evidence; the bookkeeping and delivery tests here prove no criterion by themselves and are left out
- * of the evidence on purpose, except the event-list test, which is ROUTE-008 evidence.
+ * evidence. That probe stalls without blocking calls, so it never reaches Classic's two-turn discard of
+ * a loaded message (AN-725); the three TEAM-002 unit tests here prove the bridge discards what Classic
+ * discards. The event-list test is ROUTE-008 evidence. The other bookkeeping and delivery tests prove
+ * no criterion by themselves and are left out of the evidence on purpose.
  */
 class HeldTeamMessagesTest {
 
@@ -56,7 +58,7 @@ class HeldTeamMessagesTest {
 
     @Test
     @DisplayName("a dropped message is delivered within Classic's two turns of its robot's execution, and not after")
-    void agesDroppedMessagesFromTheRobotsExecutionAsClassicDoes() {
+    void testTEAM002_UnitNegative_DiscardsAHeldMessageTwoOfTheRobotsTurnsAfterLoading() {
         var held = new HeldTeamMessages();
         var kept = message("kept", 20);
         var aged = message("aged", 20);
@@ -285,6 +287,31 @@ class HeldTeamMessagesTest {
     }
 
     @Test
+    @DisplayName("a dropped message that cannot be decoded is reported, and the robot and later messages carry on")
+    void peerReportsAnUndecodableDroppedMessageAndCarriesOn() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = new BotPeer(robot, bot.asBot());
+        var undecodable = new TeamMessageEvent(40, new BridgeTeamMessage(), 12); // an empty envelope
+        var later = message("later", 40);
+        bot.returning("getEvents", List.of(undecodable, later));
+        peer.recordArrivedTick(tick(40, undecodable, later));
+        bot.named(12, "sender").returning("getTurnNumber", 40).returning("getEventPriority", 75);
+        peer.beginExecution();
+        bot.returning("getTurnNumber", 46).returning("getEvents", List.of());
+
+        var originalErr = System.err;
+        System.setErr(new PrintStream(new java.io.ByteArrayOutputStream()));
+        try {
+            peer.endBlockingCall(); // must not throw into the robot's run()
+        } finally {
+            System.setErr(originalErr);
+        }
+
+        assertEquals(List.of("later@39"), robot.received(), "the message after it is still delivered");
+    }
+
+    @Test
     @DisplayName("a message that arrives during a stall is delivered at the robot's next execution, not before")
     void peerDeliversAMessageFromTheStallAtTheNextExecution() {
         var bot = RecordingBot.create();
@@ -307,7 +334,7 @@ class HeldTeamMessagesTest {
 
     @Test
     @DisplayName("a robot busy in a status handler still ages a dropped message by its own executions")
-    void peerAgesADroppedMessageInsideAStatusPriorityHandler() {
+    void testTEAM002_UnitNegative_PeerAgesADroppedMessageInsideAStatusPriorityHandler() {
         var bot = RecordingBot.create();
         var robot = new TeamStubRobot();
         var peer = new BotPeer(robot, bot.asBot());
@@ -329,7 +356,7 @@ class HeldTeamMessagesTest {
     }
     @Test
     @DisplayName("a dropped message a robot is too busy for in a message handler is discarded as Classic discards it")
-    void peerDiscardsADroppedMessageClassicWouldHaveAged() {
+    void testTEAM002_UnitNegative_PeerDiscardsADroppedMessageClassicWouldHaveAged() {
         var bot = RecordingBot.create();
         var robot = new TeamStubRobot();
         var peer = new BotPeer(robot, bot.asBot());

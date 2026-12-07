@@ -954,7 +954,16 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             var held = heldTeamMessages.takeNextDropped(queuedEvents, turn);
             if (held == null) return;
             long time = IBotToRobotStatusMapper.toRobocodeTime(held.loadTurn);
-            for (var event : MessageEventMapper.map(held.event, bot, time)) {
+            List<robocode.MessageEvent> events;
+            try {
+                events = MessageEventMapper.map(held.event, bot, time);
+            } catch (RuntimeException undecodable) {
+                // As the Bot API's own dispatch does for a message it delivers: report it and go on,
+                // rather than let it escape into the robot's run() from a blocking call.
+                undecodable.printStackTrace();
+                continue;
+            }
+            for (var event : events) {
                 dispatchAsQueuedMessage(held.event, event);
             }
         }
