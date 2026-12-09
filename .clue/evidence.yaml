@@ -334,11 +334,11 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ObservableSurfaceMap.java",
-          "sha256": "cbe6d1669709323f744c7e51df58ff0452122adc5fb89caa101019d61d70eb39"
+          "sha256": "2c725e9d41a9e900b595ba705cce53f5ac52629abf1e2457541546503b4030ec"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ObservableSurfaceMapTest.java",
-          "sha256": "0ffac7a21909ac9dec4adb15ee1ce7c9214b464f471e18a55b052d31e559f6a5"
+          "sha256": "a26660b8ca612580518807e70d7f6db49e23179738b8c7c84e3dceee67e5cb2e"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/PeerSurfaceCoverageTest.java",

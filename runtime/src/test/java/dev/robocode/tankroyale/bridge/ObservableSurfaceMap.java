@@ -84,12 +84,18 @@ final class ObservableSurfaceMap {
      * map page; a change here changes that page's meaning.
      */
     static Set<Dimension> applicable(Class<?> type, Member member) {
+        boolean robotClass = inHierarchy(type, "robocode._RobotBase");
+        if (member instanceof Field && robotClass && !Modifier.isStatic(member.getModifiers())) {
+            // A robot's own instance fields, such as JuniorRobot's energy, are state the engine rewrites as the
+            // battle runs, so a robot sees when they change and what they hold across rounds and skipped turns.
+            return EnumSet.of(Dimension.VALUE, Dimension.TURN_POINT, Dimension.ROUND_TRANSITIONS, Dimension.SKIPPED_TURNS);
+        }
         if (member instanceof Field || member instanceof Constructor || Modifier.isStatic(member.getModifiers())) {
             return EnumSet.of(Dimension.VALUE);
         }
         String className = type.getName();
         boolean peer = className.startsWith("robocode.robotinterfaces.peer.");
-        if (peer || inHierarchy(type, "robocode._RobotBase")) {
+        if (peer || robotClass) {
             return !peer && member.getName().startsWith("on")
                     ? EnumSet.allOf(Dimension.class)
                     : EnumSet.of(Dimension.VALUE, Dimension.TURN_POINT, Dimension.ROUND_TRANSITIONS, Dimension.SKIPPED_TURNS);

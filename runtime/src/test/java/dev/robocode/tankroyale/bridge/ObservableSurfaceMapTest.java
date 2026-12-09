@@ -36,6 +36,7 @@ class ObservableSurfaceMapTest {
         Path reference = ClassicApiReference.compileReference(temp, Map.of(
                 "robocode/_RobotBase.java", "package robocode; public class _RobotBase {"
                         + " public static final int LIMIT = 1;"
+                        + " public double energy;"
                         + " public void ahead(double distance) { }"
                         + " public void back(double distance) { }"
                         + " public void onHit(int damage) { }"
@@ -50,6 +51,7 @@ class ObservableSurfaceMapTest {
                 "| Member | Value | Turn point | Order | Round transitions | Skipped turns | Status |",
                 "|---|---|---|---|---|---|---|",
                 "| `_RobotBase()` | `KnownTest.testA` | — | — | — | — | covered |",
+                "| `energy` | uncovered | — | — | uncovered | uncovered | uncovered |",
                 "| `LIMIT` | `KnownTest.testA` | uncovered | — | — | — | covered |",
                 "| `ahead(double)` | `KnownTest.testA` | `NoSuchTest.testB` | — | uncovered | uncovered | partly covered |",
                 "| `back(double)` | `KnownTest.testA` | out of scope: | — | uncovered | uncovered | covered |",
@@ -59,6 +61,7 @@ class ObservableSurfaceMapTest {
                 "|---|---|---|---|---|---|---|",
                 "| `Thing()` | uncovered | — | — | — | — | uncovered |",
                 "| `value()` | maybe | — | — | — | — | uncovered |",
+                "| `other()` | uncovered | — | — | — | — | uncovered |",
                 "| `other()` | uncovered | — | — | — | — | uncovered |",
                 "| `gone()` | uncovered | — | — | — | — | uncovered |",
                 "### `robocode.control.HostOnly`",
@@ -75,6 +78,8 @@ class ObservableSurfaceMapTest {
                         + "| `onHit(int)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |",
                 "robocode.Thing :: value() :: value is not a test list, uncovered or out of scope: with a reason: maybe",
                 "robocode.Thing :: gone() has a row but is not a robot-facing member",
+                "robocode._RobotBase :: energy :: turn point applies to this member, so it cannot be —",
+                "robocode.Thing :: other() has more than one row",
                 "robocode.control.HostOnly has rows but declares no robot-facing member"
         ).stream().sorted().toList(), problems.stream().sorted().toList());
     }
