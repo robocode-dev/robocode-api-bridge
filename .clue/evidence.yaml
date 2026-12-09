@@ -278,7 +278,7 @@
         },
         {
           "path": "runtime/build.gradle.kts",
-          "sha256": "e7241e636007858e77da2bf2b612eca5b7fc6ea56bf10a56223341b752e25325"
+          "sha256": "83dc5530528a7d738596af9a2de41f8b0a1079e8012a8b66f4acc37c75f5eb61"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
@@ -302,7 +302,11 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ClassicApiCoverageTest.java",
-          "sha256": "19595b4de7ca46634ec77651da55efed77643920ff2e9074ea791ce16bc5e75d"
+          "sha256": "e69f7a2891e3afa28c1eba348ad8cd9c241a5cf592a4e69036e3dc1f80cd31f7"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ClassicApiReference.java",
+          "sha256": "80a0f0d2808ae47e67588e7cf5a25a91ee963ca1aa658eae81a6254c5cebf9f0"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ColorMapperTest.java",
@@ -327,6 +331,14 @@
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/IBotToRobotStatusMapperTest.java",
           "sha256": "791483e5badc095fd2dec32408242fd5736922a5847fb9de666e830dfffb0cad"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ObservableSurfaceMap.java",
+          "sha256": "2c725e9d41a9e900b595ba705cce53f5ac52629abf1e2457541546503b4030ec"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ObservableSurfaceMapTest.java",
+          "sha256": "a26660b8ca612580518807e70d7f6db49e23179738b8c7c84e3dceee67e5cb2e"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/PeerSurfaceCoverageTest.java",
@@ -1417,6 +1429,20 @@
           "id": "API-005",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/IBotToRobotStatusMapperTest.java",
           "subject": "IBotToRobotStatusMapperTest.testAPI005_UnitPositive_ConvertsRemainingTurnAmountsToRadians",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "API-010",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ObservableSurfaceMapTest.java",
+          "subject": "ObservableSurfaceMapTest.testAPI010_UnitNegative_ReportsMissingStrayMalformedAndInconsistentRows",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "API-010",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ObservableSurfaceMapTest.java",
+          "subject": "ObservableSurfaceMapTest.testAPI010_UnitPositive_MapHasAConsistentRowForEveryRobotFacingMemberOfThePinnedClassicApi",
           "type": "Unit",
           "direction": "positive"
         },

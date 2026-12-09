@@ -36,6 +36,7 @@ Each folder below holds one kind of record. A full change (the `clue-delta` loop
 - **Decisions** (`decisions/`) — why future work is constrained. A future-shaping choice routes by subject: **ADR** for software or corpus architecture, **PDR** for project/process or methodology, **IDR** for implementation. Routine facts and chronology stay in their natural carriers.
 - **Constraints** (`constraints/`) — rules the system must not break: laws, licenses, policies, and verifiable quality bars (a coverage floor, a response-time bound). Each names its `source` and how it is `enforcement`-checked. Updated when the outside world imposes something or a quality bar moves.
 - **Analysis** (`analysis/`) — findings from spikes and extractions. Historical records: written once, never rewritten.
+- **Parity** (`parity/`) — the parity campaign's instruments, kept current as the bridge and its tests change: the observable-surface map, and later the deviation register.
 
 ## Status vocabularies
 
@@ -60,5 +61,6 @@ Each folder below holds one kind of record. A full change (the `clue-delta` loop
 - [decisions/](decisions/README.md) — ADR-xxx, PDR-xxx, and IDR-xxx future-shaping choices
 - [constraints/](constraints/README.md) — C-xxx: laws, licenses, policies, and verifiable quality bars you must not break
 - [analysis/](analysis/README.md) — spike findings, extraction reports
+- [parity/](parity/README.md) — MAP-xxx: instruments that measure parity with Classic as a robot sees it
 - [use-cases/](use-cases/README.md)
 <!-- clue:index:end -->
