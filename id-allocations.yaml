@@ -4805,6 +4805,11 @@ claims:
       state: reserved
       prefix: PKG
       component: "11"
+    - id: REG-001
+      kind: numeric
+      state: reserved
+      prefix: REG
+      component: "1"
     - id: REH-001
       kind: numeric
       state: reserved
@@ -5041,11 +5046,11 @@ high-water:
       state: reserved
       prefix: G
       component: "3"
-    - id: HARN-008
+    - id: HARN-009
       kind: numeric
       state: reserved
       prefix: HARN
-      component: "8"
+      component: "9"
     - id: IDR-010
       kind: numeric
       state: reserved
