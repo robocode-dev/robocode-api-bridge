@@ -1814,6 +1814,14 @@ events:
     - {id: MAP-001, kind: numeric, state: reserved, prefix: MAP, component: "1"}
     - {id: MAP-001, kind: numeric, state: live, prefix: MAP, component: "1"}
     - {id: M-154, kind: numeric, state: retired, prefix: M, component: "154"}
+    - {id: CH-038, kind: numeric, state: reserved, prefix: CH, component: "38"}
+    - {id: HARN-009, kind: numeric, state: reserved, prefix: HARN, component: "9"}
+    - {id: CH-038, kind: numeric, state: live, prefix: CH, component: "38"}
+    - {id: CH-038-tasks, kind: opaque, state: live}
+    - {id: CH-038-open-questions, kind: opaque, state: live}
+    - {id: HARN-009, kind: numeric, state: live, prefix: HARN, component: "9"}
+    - {id: REG-001, kind: numeric, state: reserved, prefix: REG, component: "1"}
+    - {id: REG-001, kind: numeric, state: live, prefix: REG, component: "1"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}
