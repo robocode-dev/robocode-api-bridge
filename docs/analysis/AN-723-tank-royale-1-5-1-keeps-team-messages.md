@@ -2,7 +2,7 @@
 id: AN-723
 type: analysis
 status: active
-links: [CAP-006, C-002, AN-721, AN-722]
+links: [CAP-006, C-002, AN-721, AN-722, AN-726]
 title: The Tank Royale 1.5.1 candidate keeps every team message when robots skip turns, where 1.5.0 loses some
 provenance: inferred
 reversal-cost: low
@@ -12,7 +12,7 @@ reversal-cost: low
 
 ## Finding and consumer
 
-A team message sent through the bridge could be lost with Tank Royale 1.5.0 and older when the sending robot was too slow for a turn and its next intent reached the server first: the server replaced the stored intent's team messages with the next intent's list. Classic Robocode never loses a team message. The cause was corrected in Tank Royale (its CH-122) for the 1.5.1 release, and the bridge's guide and changelog name the loss as a limitation of 1.5.0 and older.
+A team message sent through the bridge could be lost with Tank Royale 1.5.0 and older when the sending robot was too slow for a turn and its next intent reached the server first: the server replaced the stored intent's team messages with the next intent's list. This analysis originally said that Classic Robocode never loses a team message; [AN-726](AN-726-classic-late-sender-repeats-or-loses-team-messages.md) later found that Classic can lose or repeat the team messages of a sender that is late for a turn. The cause was corrected in Tank Royale (its CH-122) for the 1.5.1 release, and the bridge's guide and changelog name the loss as a limitation of 1.5.0 and older.
 
 This record shows, before Tank Royale 1.5.1 is published, that the correction holds through the bridge. Its consumer is the maintainer's decision to publish Tank Royale 1.5.1, and later the bridge's deviation register (P-001, M-155), where the loss is a closed entry once 1.5.1 is published. It follows the repository rule that a new Tank Royale 1.x release is checked against the bridge, using a local build of the release candidate as that rule allows.
 
