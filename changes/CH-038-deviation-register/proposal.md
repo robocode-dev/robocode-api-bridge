@@ -27,7 +27,7 @@ The parity campaign ([P-001](../../docs/plans/P-001-bridge-parity-campaign.md)) 
 - **User-facing limits.** The guide's "Compatibility limits" section and a "Known limitations" list in the changelog's Unreleased section are rewritten from the register's open and deliberate user-facing entries. Public wording carries no internal identities. The 1.0.0 section of the changelog is history and is not changed.
 - **New criterion HARN-009** in [CAP-007](../../docs/capabilities/CAP-007-compatibility-harness/README.md), proven by Unit tests in the runtime, which already holds API-010's map check. The tests check that:
   - every entry is well formed for its status;
-  - every analysis, change, decision and test the register names exists;
+  - every analysis, change identity, decision and test the register names exists, where a commit named for a direct fix is checked for form only because continuous integration clones without history;
   - every active analysis is cited or classified;
   - every registry cause outside the robot, harness and collection owners is an entry;
   - every open or deliberate user-facing entry's wording appears in both the guide's limits and the changelog's known limitations.

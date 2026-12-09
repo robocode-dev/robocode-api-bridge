@@ -11,7 +11,7 @@ reversal-cost: low
 
 # CAP-007 — acceptance criteria
 
-`HARN-001` through `HARN-007` remain `@draft` against `M-001` because their evidence is not yet supported; `AN-003` records why Python-only tests do not prove them. `HARN-008` is active with the JVM integration evidence required by `M-006`.
+`HARN-001` through `HARN-007` remain `@draft` against `M-001` because their evidence is not yet supported; `AN-003` records why Python-only tests do not prove them. `HARN-008` is active with the JVM integration evidence required by `M-006`, and `HARN-009` keeps the deviation register of `M-155` consistent with the analyses, the parity registry and the user-facing limits.
 
 ```gherkin
 Feature: The compatibility harness
@@ -86,4 +86,17 @@ Feature: The compatibility harness
     And a completed enabled run with no events is captured with an empty event list
     And disabled, unavailable, or incomplete capture has a distinct status and does not claim zero events
     # Callback-level telemetry is opt-in and does not claim to see server events that never reach the bridge. The JVM integration bed checks the normal parity sweep's persisted checkpoint and registry against the bot callback logs. Plan door: M-006.
+
+  @HARN-009
+  Scenario: The deviation register accounts for every known difference from Classic and agrees with the user-facing limits
+    Test-type: Unit
+    Given the deviation register, the active analyses, the parity registry, the guide's compatibility limits and the changelog's unreleased known limitations
+    When the register is checked
+    Then every entry has a status of open, closed or deliberate, at least one analysis and a one-sentence lesson
+    And a closed entry names the change and the test that closed it, and a deliberate entry names its decision
+    And every analysis, change identity, decision and test the register names exists
+    And every active analysis is cited by an entry or classified under a reason it records no difference, and by nothing else
+    And every parity-registry diagnosis cause whose owner is not the robot, the harness or the collection is covered by an entry, as are the unresolved cases with no diagnosis
+    And the wording of every open or deliberate user-facing entry appears in both the guide's limits and the changelog's known limitations
+    # A commit named in place of a change identity is checked for form only, because continuous integration clones without history; review checks that it holds the fix. Plan door: M-155.
 ```

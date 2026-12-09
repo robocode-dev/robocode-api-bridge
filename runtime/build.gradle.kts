@@ -33,6 +33,8 @@ dependencies {
     // No engine, so this is the tier that runs in CI.
     testImplementation(platform(testLibs.junit.bom))
     testImplementation(testLibs.bundles.junit)
+    // Reads the parity registry for the deviation register's check (HARN-009).
+    testImplementation(libs.json)
 }
 
 tasks {
@@ -48,6 +50,15 @@ tasks {
         inputs.files(fileTree(rootDir) { include("*/src/test/java/**/*.java") })
         systemProperty("observable.surface.map", observableSurfaceMap.absolutePath)
         systemProperty("repository.root", rootDir.absolutePath)
+        // The deviation register (HARN-009) and the sources it is checked against.
+        inputs.files(
+            rootProject.file("docs/parity/deviation-register.md"),
+            rootProject.file("compat-test/parity-registry.json"),
+            rootProject.file("guide/README.md"),
+            rootProject.file("CHANGELOG.md"),
+            rootProject.file(".clue/id-ledger.yaml"),
+        )
+        inputs.files(fileTree(rootDir) { include("docs/analysis/AN-*.md", "docs/decisions/*.md") })
         // Robot data directories resolve against the working directory, as they do in a generated bot directory.
         // Keep the ones tests create inside the build directory rather than in the module's source tree.
         val workDir = layout.buildDirectory.dir("test-work").get().asFile
