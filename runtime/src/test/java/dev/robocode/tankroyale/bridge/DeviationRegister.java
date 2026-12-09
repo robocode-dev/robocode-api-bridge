@@ -19,6 +19,8 @@ final class DeviationRegister {
 
     static final String ENTRIES = "Entries";
     static final String NO_DIFFERENCE = "Analyses that record no difference";
+    /** The page's other sections; any further section is reported, so entries under it cannot be skipped unseen. */
+    static final Set<String> PROSE_SECTIONS = Set.of("Format");
     static final String UNDIAGNOSED = "undiagnosed unresolved cases";
     static final String NOT_USER_FACING = "not user-facing:";
 
@@ -232,6 +234,10 @@ final class DeviationRegister {
             if (sectionHeading.matches()) {
                 String name = sectionHeading.group(1);
                 section = name.equals(ENTRIES) ? entries : name.equals(NO_DIFFERENCE) ? reasons : null;
+                if (section == null && !PROSE_SECTIONS.contains(name)) {
+                    problems.add("unexpected section, expected " + ENTRIES + ", " + NO_DIFFERENCE + " or " + PROSE_SECTIONS
+                            + ": " + line);
+                }
                 current = null;
                 continue;
             }

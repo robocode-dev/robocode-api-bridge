@@ -314,11 +314,11 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegister.java",
-          "sha256": "628047332143765f00ad9556ca7a5c96adecb27005b475211d1f114a262df26b"
+          "sha256": "5d6ab30031abfd8d39795dd62ed0becbcf786d307c7f55d9fa49342e577a2317"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegisterTest.java",
-          "sha256": "7b5882d75827bcff76229c8e4763782ed5212e5cab3fa2d80a1c8dd2dd105bc3"
+          "sha256": "7b41c9e21d1a2f52f880be2797657919dabd9fcd07d7dec482252a0c047dc879"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventClassMapperTest.java",
@@ -1229,6 +1229,20 @@
           "subject": "ColorMapperTest.testAPI002_UnitPositive_PreservesRgbComponents",
           "type": "Unit",
           "direction": "positive"
+        },
+        {
+          "id": "HARN-009",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegisterTest.java",
+          "subject": "DeviationRegisterTest.testHARN009_UnitNegative_ReportsARegisterWithoutEntries",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "HARN-009",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegisterTest.java",
+          "subject": "DeviationRegisterTest.testHARN009_UnitNegative_ReportsMissingFieldsUnquotedWordingAndUnexpectedSections",
+          "type": "Unit",
+          "direction": "negative"
         },
         {
           "id": "HARN-009",

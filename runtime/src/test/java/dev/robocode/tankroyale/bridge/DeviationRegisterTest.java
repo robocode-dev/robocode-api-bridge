@@ -89,7 +89,7 @@ class DeviationRegisterTest {
                 "- Registry causes: `engine-gap`",
                 "- Closed by: CH-010",
                 "- Lesson: Open gaps say what users see.",
-                "### `open-quiet` — An open entry that is not user-facing without a reason",
+                "### `open-quiet` — An entry with an unknown status, a malformed field and a repeated lesson",
                 "- Status: maybe",
                 "- Analyses:",
                 "- Registry causes: engine-gap",
@@ -146,5 +146,63 @@ class DeviationRegisterTest {
                 "registry cause unlisted-bridge (owner wrapper) has no entry; add it to an entry's registry causes",
                 "the parity registry has unresolved cases with no diagnosis, and no entry's registry causes is undiagnosed unresolved cases"),
                 problems);
+    }
+
+    @Test
+    void testHARN009_UnitNegative_ReportsMissingFieldsUnquotedWordingAndUnexpectedSections() {
+        DeviationRegister.Sources sources = new DeviationRegister.Sources(
+                Set.of("AN-001"), Set.of(), Set.of("PDR-006"), Set.of("KnownTest.testA"), Map.of(), false,
+                "Some limits.", "- Some limits.");
+        String register = String.join("\n",
+                "## Format",
+                "### `format-example` — Headings in the format section are prose",
+                "- Status: whatever",
+                "## Entries",
+                "### `no-lesson` — An open entry without a lesson",
+                "- Status: open",
+                "- Analyses: AN-001",
+                "- Registry causes: none",
+                "- Users see: not user-facing:",
+                "### `closed-bare` — A closed entry without its closing field",
+                "- Status: closed",
+                "- Analyses: AN-001",
+                "- Registry causes: none",
+                "- Lesson: Closing needs evidence.",
+                "### `closed-test-only` — A closed entry that names a test but no change",
+                "- Status: closed",
+                "- Analyses: AN-001",
+                "- Registry causes: none",
+                "- Closed by: `KnownTest.testA`",
+                "- Lesson: Closing needs a change.",
+                "### `deliberate-bare` — A deliberate entry without a decision field",
+                "- Status: deliberate",
+                "- Analyses: AN-001",
+                "- Registry causes: none",
+                "- Users see: Some limits.",
+                "- Lesson: Deliberate needs a decision.",
+                "## Notes",
+                "### `hidden` — An entry under a section the check does not read",
+                "- Status: open");
+
+        List<String> problems = DeviationRegister.problems(register, sources).stream().sorted().toList();
+
+        assertEquals(List.of(
+                "entry closed-bare is closed but names no change and test",
+                "entry closed-test-only is closed but names no change or commit",
+                "entry deliberate-bare is deliberate but names no decision",
+                "entry deliberate-bare says what users see neither as \"quoted wording\" nor as not user-facing: with a reason",
+                "entry no-lesson has no lesson",
+                "entry no-lesson is not user-facing without a reason",
+                "unexpected section, expected Entries, Analyses that record no difference or [Format]: ## Notes"),
+                problems);
+    }
+
+    @Test
+    void testHARN009_UnitNegative_ReportsARegisterWithoutEntries() {
+        DeviationRegister.Sources sources = new DeviationRegister.Sources(
+                Set.of(), Set.of(), Set.of(), Set.of(), Map.of(), false, "", "");
+
+        assertEquals(List.of("the register has no Entries section with entries"),
+                DeviationRegister.problems("# REG-001\n\nNo sections yet.", sources));
     }
 }

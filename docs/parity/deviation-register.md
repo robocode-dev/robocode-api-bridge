@@ -45,7 +45,7 @@ The order is open entries first, then deliberate, then closed.
 ### `outcome-discrepancy-without-located-cause` — Missing scores and outcome or error asymmetries without a located cause
 
 - Status: open
-- Analyses: AN-022, AN-108, AN-109, AN-134, AN-137, AN-140, AN-142, AN-173, AN-266, AN-269, AN-272, AN-273, AN-282, AN-299, AN-385, AN-407, AN-409, AN-427, AN-430, AN-433, AN-442, AN-455, AN-460, AN-479, AN-485, AN-496, AN-534, AN-552, AN-613, AN-699, AN-702
+- Analyses: AN-022, AN-108, AN-109, AN-134, AN-137, AN-140, AN-142, AN-156, AN-173, AN-266, AN-269, AN-272, AN-273, AN-282, AN-299, AN-385, AN-407, AN-409, AN-427, AN-430, AN-433, AN-442, AN-455, AN-460, AN-479, AN-485, AN-496, AN-534, AN-552, AN-613, AN-699, AN-702
 - Registry causes: `unresolved-phoenix-melee-position-history`, `unresolved-xmen-comparator-contract`, `unresolved-firestarter-wave-history`, `unresolved-tidalwave-target-lifecycle`
 - Users see: "not every robot behaves or scores exactly the same"
 - Lesson: An outcome that differs between the engines stays a parity case until someone names the input that differs, even when the failing frame is in the robot.
@@ -125,7 +125,7 @@ The order is open entries first, then deliberate, then closed.
 ### `classic-undead-thread-stop-warning` — Classic warns about a robot thread it cannot stop, and the bridge does not
 
 - Status: open
-- Analyses: AN-061
+- Analyses: AN-029, AN-061, AN-128
 - Registry causes: `classic-undead-thread-stop-warning`
 - Users see: not user-facing: only the engines' console output differs, not the battle
 - Lesson: An error count compares consoles, so engine housekeeping messages must be told apart from robot errors.
@@ -444,6 +444,22 @@ The order is open entries first, then deliberate, then closed.
 - Closed by: `d64c2fb`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitNegative_PreservesLegacySerializationFailure`
 - Lesson: An error both engines raise is parity, so the error count must compare signatures rather than treat every error as a fault.
 
+### `classic-api-members-missing` — Robot-facing Classic API members were missing from the runtime
+
+- Status: closed
+- Analyses: AN-718
+- Registry causes: none
+- Closed by: `aee9b43`, `ClassicApiCoverageTest.testAPI009_UnitPositive_RuntimeOffersEveryRobotFacingMemberOfThePinnedClassicApi`
+- Lesson: Comparing the runtime with Classic's published API jar finds missing members that no robot in the collection happened to call.
+
+### `windows-short-name-bot-root-refused` — A bot root written with a Windows short name was refused
+
+- Status: closed
+- Analyses: AN-722
+- Registry causes: none
+- Closed by: `e0fb54e`, `BotRootImporterTest.testPKG003_IntegrationPositive_AcceptsAWindowsShortNameForTheBotRoot`
+- Lesson: A path check that compares names as written treats one directory under two spellings as a redirection, so it must compare resolved paths.
+
 ## Analyses that record no difference
 
 Every other active analysis records no difference between Classic and the bridge. Each is listed once, under the reason its conclusion gives.
@@ -464,7 +480,7 @@ The errors come from robots in the fixed melee opponent pool, not from the measu
 
 An earlier error or outcome did not recur on current artifacts, and nothing else stayed open.
 
-- Analyses: AN-030, AN-062, AN-082, AN-090, AN-101, AN-104, AN-106, AN-107, AN-113, AN-120, AN-123, AN-128, AN-130, AN-141, AN-156, AN-168, AN-274, AN-364, AN-365, AN-366, AN-367, AN-369, AN-370, AN-371, AN-372, AN-373, AN-374, AN-375, AN-376
+- Analyses: AN-030, AN-062, AN-082, AN-090, AN-101, AN-104, AN-106, AN-107, AN-113, AN-120, AN-123, AN-130, AN-141, AN-168, AN-274, AN-364, AN-365, AN-366, AN-367, AN-369, AN-370, AN-371, AN-372, AN-373, AN-374, AN-375, AN-376
 
 ### `score-noise` — Scores within noise
 
@@ -472,14 +488,8 @@ The score difference is within the noise band or below the confirmation threshol
 
 - Analyses: AN-023, AN-025, AN-037, AN-038, AN-040, AN-041, AN-117, AN-131, AN-133, AN-143, AN-155, AN-160, AN-162, AN-170, AN-172, AN-306, AN-310, AN-311, AN-312, AN-313, AN-314, AN-315, AN-317, AN-318, AN-320, AN-321, AN-322, AN-323, AN-324, AN-325, AN-326, AN-327, AN-328, AN-329, AN-330, AN-332, AN-333, AN-334, AN-335, AN-336, AN-338, AN-339, AN-340, AN-342, AN-343, AN-344, AN-345, AN-348, AN-349, AN-351, AN-352, AN-354, AN-355, AN-357, AN-359, AN-360, AN-361, AN-388, AN-389, AN-392, AN-398, AN-399, AN-406, AN-414, AN-416, AN-428, AN-435, AN-454, AN-464, AN-466, AN-467, AN-468, AN-469, AN-471, AN-472, AN-474, AN-475, AN-478, AN-480, AN-481, AN-482, AN-483, AN-484, AN-486, AN-487, AN-488, AN-489, AN-490, AN-492, AN-504, AN-512, AN-516, AN-537, AN-541, AN-542, AN-545, AN-567, AN-568, AN-573, AN-575, AN-585, AN-586, AN-591, AN-594, AN-621, AN-624, AN-637, AN-640, AN-642, AN-646, AN-666, AN-668, AN-669, AN-670, AN-685, AN-686
 
-### `harness-or-collection` — A harness or collection defect
-
-The difference came from the harness, staging or the collection, not from either engine.
-
-- Analyses: AN-029
-
 ### `process-record` — Method, tooling and release records
 
 The analysis records a method, a tool, an inventory or a release check and describes no difference between the engines.
 
-- Analyses: AN-001, AN-003, AN-004, AN-010, AN-013, AN-016, AN-700, AN-717, AN-718, AN-719, AN-720, AN-722
+- Analyses: AN-001, AN-003, AN-004, AN-010, AN-013, AN-016, AN-700, AN-717, AN-719, AN-720
