@@ -95,4 +95,16 @@ Feature: Robocode API surface fidelity
     Then every class, constructor, method and field a robot can reference is present in the runtime with the same signature
     And Classic's battle-control and robot-loading internals, which a compiled robot never references, are excluded by name rather than by pattern
     And a member missing from the runtime is reported by its full signature
+
+  @API-010
+  Scenario: The observable-surface map has one consistent row for every robot-facing member of the pinned Classic API
+    Test-type: Unit
+    Given Classic's published robocode.api jar at the version pinned as the reference, with the robot-facing members API-009 compares
+    And the observable-surface map MAP-001
+    When each member is looked up in the map under its class
+    Then every robot-facing member has exactly one row and nothing else has a row
+    And each dimension that the map's rules say does not apply to the member is marked not applicable, and each that applies names tests, is uncovered, or is out of scope with a reason
+    And every test a cell names exists among the repository's tests
+    And each row's status is covered, partly covered or uncovered as its cells make it
+    And a member without a row is reported with a row ready to add
 ```

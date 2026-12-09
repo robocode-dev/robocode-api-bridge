@@ -14,11 +14,11 @@ The parity campaign ([P-001](../../docs/plans/P-001-bridge-parity-campaign.md)) 
 
 ## What changes
 
-- **The map.** A new page, `docs/parity/observable-surface-map.md`, has one row for every robot-facing member of Classic's published robot API, using the same definition as API-009: every public or protected constructor, method and field of the public classes in Classic's `robocode` packages, without the battle-control package and the loader internals API-009 excludes by name. Rows are grouped under their class.
+- **The map.** A new artifact, MAP-001 at `docs/parity/observable-surface-map.md`, has one row for every robot-facing member of Classic's published robot API, using the same definition as API-009: every public or protected constructor, method and field of the public classes in Classic's `robocode` packages, without the battle-control package and the loader internals API-009 excludes by name. Rows are grouped under their class.
 - **Dimensions.** Each row has a cell for each of the five dimensions `M-154` names: the value (what the member returns, or the state a command changes), the point in the turn at which it changes or takes effect, its order relative to other events, its behaviour across round transitions, and its behaviour across skipped turns. A cell holds the names of the tests that prove that dimension, `uncovered`, `out of scope` with the reason, or `—` where a robot cannot observe that dimension through the member, such as the point in the turn of a pure function. The page states the rules for which dimensions apply to which kinds of member.
 - **Row status.** Each row states `covered` when every dimension that applies names a test, `uncovered` when none does, and `partly covered` otherwise. A dimension marked out of scope is not proven, so it never makes a row covered.
 - **First population.** Each existing test of the runtime and the conformance suite is read and entered against the members and dimensions its assertions check. A test is named only for a dimension its assertions actually check, following the plan's rule that a row counts as covered only on the dimensions its evidence checks. Every other applicable dimension starts `uncovered`.
-- **New criterion API-010** in [CAP-003](../../docs/capabilities/CAP-003-robocode-api-surface-fidelity/README.md), proven by Unit tests in the runtime: the map has exactly one row for each robot-facing member of the pinned Classic API and no row for anything else, every cell uses the vocabulary above, every named test exists in the repository's tests, and every row's status agrees with its cells. A missing member is reported with a row ready to paste.
+- **New criterion API-010** in [CAP-003](../../docs/capabilities/CAP-003-robocode-api-surface-fidelity/README.md), proven by Unit tests in the runtime: the map has exactly one row for each robot-facing member of the pinned Classic API and no row for anything else, every cell uses the vocabulary above, every named test exists in the repository's tests, every dimension the page's rules say does not apply is marked so, and every row's status agrees with its cells. A missing member is reported with a row ready to paste.
 - **A `docs/parity/` folder** with its index. The deviation register of `M-155` is expected to live beside the map.
 - `M-154` is marked done in P-001 at the digest.
 
@@ -34,4 +34,4 @@ The repository has no vision artifact. This change proceeds under the goal of be
 
 ## Identity allocation
 
-`CH-037` and `API-010` were allocated with `clue id next`, which uses the repository's `clue/id-allocator` branch on `origin`.
+`CH-037`, `API-010` and `MAP-001` were allocated with `clue id next`, which uses the repository's `clue/id-allocator` branch on `origin`.

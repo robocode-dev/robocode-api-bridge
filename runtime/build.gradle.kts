@@ -42,6 +42,12 @@ tasks {
         }
         inputs.files(classicApiReference)
         systemProperty("classic.api.jar", classicApiReference.singleFile.absolutePath)
+        // The observable-surface map (API-010) and the repository's test sources whose test names its cells cite.
+        val observableSurfaceMap = rootProject.file("docs/parity/observable-surface-map.md")
+        inputs.file(observableSurfaceMap)
+        inputs.files(fileTree(rootDir) { include("*/src/test/java/**/*.java") })
+        systemProperty("observable.surface.map", observableSurfaceMap.absolutePath)
+        systemProperty("repository.root", rootDir.absolutePath)
         // Robot data directories resolve against the working directory, as they do in a generated bot directory.
         // Keep the ones tests create inside the build directory rather than in the module's source tree.
         val workDir = layout.buildDirectory.dir("test-work").get().asFile
