@@ -12,6 +12,6 @@ title: Tasks for the observable-surface map
 - [x] Write the map's format and applicability rules in `docs/parity/observable-surface-map.md`, with a `docs/parity/README.md` index.
 - [x] Write the API-010 positive and negative Unit tests in the runtime (serves API-010).
 - [x] Generate a row for every robot-facing member, with the applicable dimensions set to `uncovered` and the rest `—`.
-- [ ] Attribute the tests for `robocode.Robot` first and check that the dimensions can be decided from the tests' assertions.
-- [ ] Attribute the remaining runtime and conformance tests.
-- [ ] Regenerate the evidence export, run `:runtime:test` and `clue validate`.
+- [x] Attribute the tests for `robocode.Robot` first and check that the dimensions can be decided from the tests' assertions.
+- [x] Attribute the remaining runtime and conformance tests.
+- [x] Regenerate the evidence export, run `:runtime:test` and `clue validate`.

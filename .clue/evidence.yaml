@@ -334,7 +334,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ObservableSurfaceMap.java",
-          "sha256": "2003eed1b9996073f24fcd1c0179f31c17bd210f01ce526e5c3859ac5fe91169"
+          "sha256": "cbe6d1669709323f744c7e51df58ff0452122adc5fb89caa101019d61d70eb39"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ObservableSurfaceMapTest.java",

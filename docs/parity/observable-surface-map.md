@@ -52,16 +52,16 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | Member | Value | Turn point | Order | Round transitions | Skipped turns | Status |
 |---|---|---|---|---|---|---|
 | `AdvancedRobot()` | uncovered | — | — | — | — | uncovered |
-| `addCustomEvent(Condition)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `addCustomEvent(Condition)` | `CustomEventsConformanceTest.testEVT006_IntegrationPositive_ClassicCustomEventsDispatch` | uncovered | — | uncovered | uncovered | partly covered |
 | `clearAllEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `execute()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `execute()` | uncovered | `InitialStatusConformanceTest.testEVT005_IntegrationPositive_InitialStatusPrecedesRun` | — | uncovered | uncovered | partly covered |
 | `getAdvancedEventListener()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getAllEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getBulletHitBulletEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getBulletHitEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getBulletMissedEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getDataDirectory()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getDataFile(String)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `getDataDirectory()` | `FileRedirectionConformanceTest.testFIO002_IntegrationNegative_DirectoryListingReportsNoUnwrittenFile`, `FileRedirectionConformanceTest.testFIO002_IntegrationPositive_DataFileAndDataDirectoryAgree` | uncovered | — | uncovered | uncovered | partly covered |
+| `getDataFile(String)` | `FileRedirectionConformanceTest.testFIO001_IntegrationNegative_NothingIsWrittenAtTheNamedPath`, `FileRedirectionConformanceTest.testFIO001_IntegrationPositive_RootRelativePathIsRedirectedIntoDataDirectory`, `FileRedirectionConformanceTest.testFIO002_IntegrationNegative_DirectoryListingReportsNoUnwrittenFile`, `FileRedirectionConformanceTest.testFIO002_IntegrationPositive_DataFileAndDataDirectoryAgree` | uncovered | — | uncovered | uncovered | partly covered |
 | `getDataQuotaAvailable()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getDistanceRemaining()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getEventPriority(String)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
@@ -77,22 +77,22 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | `getRadarTurnRemainingRadians()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getRobotDeathEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getScannedRobotEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getStatusEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `getStatusEvents()` | `InitialStatusConformanceTest.testEVT005_IntegrationPositive_InitialStatusPrecedesRun` | uncovered | — | uncovered | uncovered | partly covered |
 | `getTurnRemaining()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getTurnRemainingRadians()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `isAdjustGunForRobotTurn()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `isAdjustRadarForGunTurn()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `isAdjustRadarForRobotTurn()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `onCustomEvent(CustomEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
+| `onCustomEvent(CustomEvent)` | `CustomEventsConformanceTest.testEVT006_IntegrationNegative_RemovedCustomEventDoesNotRepeat`, `CustomEventsConformanceTest.testEVT006_IntegrationPositive_ClassicCustomEventsDispatch`, `CustomEventsConformanceTest.testEVT006_IntegrationPositive_RemovedCustomEventStopsFiring` | uncovered | uncovered | uncovered | uncovered | partly covered |
 | `onDeath(DeathEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
-| `onSkippedTurn(SkippedTurnEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
-| `removeCustomEvent(Condition)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `onSkippedTurn(SkippedTurnEvent)` | `SkippedTurnsConformanceTest.testEVT008_IntegrationNegative_SkippedTurnsDoNotDuplicateWithoutBound`, `SkippedTurnsConformanceTest.testEVT008_IntegrationPositive_SkippedTurnsReachTheRobot` | uncovered | uncovered | uncovered | `SkippedTurnsConformanceTest.testEVT008_IntegrationNegative_SkippedTurnsDoNotDuplicateWithoutBound`, `SkippedTurnsConformanceTest.testEVT008_IntegrationPositive_SkippedTurnsReachTheRobot` | partly covered |
+| `removeCustomEvent(Condition)` | `CustomEventsConformanceTest.testEVT006_IntegrationNegative_RemovedCustomEventDoesNotRepeat`, `CustomEventsConformanceTest.testEVT006_IntegrationPositive_RemovedCustomEventStopsFiring` | uncovered | — | uncovered | uncovered | partly covered |
 | `setAhead(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `setBack(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setEventPriority(String, int)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `setEventPriority(String, int)` | `EventPriorityConformanceTest.testEVT015_IntegrationNegative_BridgeDoesNotReportAScanClassicDidNotSee`, `EventPriorityConformanceTest.testEVT015_IntegrationPositive_LowerPriorityScanIsSuppressedOnBothEngines` | uncovered | — | uncovered | uncovered | partly covered |
 | `setFire(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `setFireBullet(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setInterruptible(boolean)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `setInterruptible(boolean)` | `InterruptibleEventConformanceTest.testEVT013_IntegrationNegative_DoesNotReportAScanClassicDidNotSee`, `InterruptibleEventConformanceTest.testEVT013_IntegrationPositive_ScanHandlerIsEnteredFromWithinTheWallHandler` | uncovered | — | uncovered | uncovered | partly covered |
 | `setMaxTurnRate(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `setMaxVelocity(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `setResume()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
@@ -147,18 +147,18 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | `BattleResults(String, int, double, double, double, double, double, double, double, int, int, int)` | uncovered | — | — | — | — | uncovered |
 | `compareTo(BattleResults)` | uncovered | — | — | — | — | uncovered |
 | `equals(Object)` | uncovered | — | — | — | — | uncovered |
-| `getBulletDamage()` | uncovered | — | — | — | — | uncovered |
-| `getBulletDamageBonus()` | uncovered | — | — | — | — | uncovered |
-| `getFirsts()` | uncovered | — | — | — | — | uncovered |
-| `getLastSurvivorBonus()` | uncovered | — | — | — | — | uncovered |
-| `getRamDamage()` | uncovered | — | — | — | — | uncovered |
-| `getRamDamageBonus()` | uncovered | — | — | — | — | uncovered |
-| `getRank()` | uncovered | — | — | — | — | uncovered |
-| `getScore()` | uncovered | — | — | — | — | uncovered |
-| `getSeconds()` | uncovered | — | — | — | — | uncovered |
-| `getSurvival()` | uncovered | — | — | — | — | uncovered |
-| `getTeamLeaderName()` | uncovered | — | — | — | — | uncovered |
-| `getThirds()` | uncovered | — | — | — | — | uncovered |
+| `getBulletDamage()` | `ResultsMapperTest.testAPI003_UnitPositive_MapsEachScoreComponentToItsClassicField` | — | — | — | — | covered |
+| `getBulletDamageBonus()` | `ResultsMapperTest.testAPI003_UnitPositive_MapsEachScoreComponentToItsClassicField` | — | — | — | — | covered |
+| `getFirsts()` | `ResultsMapperTest.testAPI003_UnitNegative_MapsAScorelessParticipantToZeroes`, `ResultsMapperTest.testAPI003_UnitPositive_MapsEachScoreComponentToItsClassicField` | — | — | — | — | covered |
+| `getLastSurvivorBonus()` | `ResultsMapperTest.testAPI003_UnitPositive_MapsEachScoreComponentToItsClassicField` | — | — | — | — | covered |
+| `getRamDamage()` | `ResultsMapperTest.testAPI003_UnitPositive_MapsEachScoreComponentToItsClassicField` | — | — | — | — | covered |
+| `getRamDamageBonus()` | `ResultsMapperTest.testAPI003_UnitPositive_MapsEachScoreComponentToItsClassicField` | — | — | — | — | covered |
+| `getRank()` | `ResultsMapperTest.testAPI003_UnitPositive_MapsEachScoreComponentToItsClassicField` | — | — | — | — | covered |
+| `getScore()` | `ResultsMapperTest.testAPI003_UnitNegative_DoesNotTruncateFractionalScores`, `ResultsMapperTest.testAPI003_UnitNegative_MapsAScorelessParticipantToZeroes`, `ResultsMapperTest.testAPI003_UnitPositive_MapsEachScoreComponentToItsClassicField` | — | — | — | — | covered |
+| `getSeconds()` | `ResultsMapperTest.testAPI003_UnitPositive_MapsEachScoreComponentToItsClassicField` | — | — | — | — | covered |
+| `getSurvival()` | `ResultsMapperTest.testAPI003_UnitNegative_DoesNotTruncateFractionalScores`, `ResultsMapperTest.testAPI003_UnitNegative_MapsAScorelessParticipantToZeroes`, `ResultsMapperTest.testAPI003_UnitPositive_MapsEachScoreComponentToItsClassicField` | — | — | — | — | covered |
+| `getTeamLeaderName()` | `ResultsMapperTest.testAPI003_UnitNegative_MapsAScorelessParticipantToZeroes`, `ResultsMapperTest.testAPI003_UnitPositive_MapsEachScoreComponentToItsClassicField`, `ResultsMapperTest.testAPI003_UnitPositive_UsesTheSuppliedTeamLeadName` | — | — | — | — | covered |
+| `getThirds()` | `ResultsMapperTest.testAPI003_UnitPositive_MapsEachScoreComponentToItsClassicField` | — | — | — | — | covered |
 | `hashCode()` | uncovered | — | — | — | — | uncovered |
 
 ### `robocode.BattleRules`
@@ -180,13 +180,13 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | `Bullet(double, double, double, double, String, String, boolean, int)` | uncovered | — | — | — | — | uncovered |
 | `equals(Object)` | uncovered | uncovered | — | — | — | uncovered |
 | `getHeading()` | uncovered | uncovered | — | — | — | uncovered |
-| `getHeadingRadians()` | uncovered | uncovered | — | — | — | uncovered |
-| `getName()` | uncovered | uncovered | — | — | — | uncovered |
-| `getPower()` | uncovered | uncovered | — | — | — | uncovered |
+| `getHeadingRadians()` | `BulletMapperTest.testAPI004_UnitNegative_NormalisesAnOutOfRangeDirection`, `BulletMapperTest.testAPI004_UnitPositive_ConvertsDirectionToARobocodeHeading` | uncovered | — | — | — | partly covered |
+| `getName()` | `BulletMapperTest.testAPI004_UnitNegative_MapsABulletWhoseOwnerHasLeftTheBattle`, `BulletMapperTest.testAPI004_UnitPositive_PreservesPowerPositionAndIdentity` | uncovered | — | — | — | partly covered |
+| `getPower()` | `BulletMapperTest.testAPI004_UnitNegative_MapsABulletThatHasNotHitAnything`, `BulletMapperTest.testAPI004_UnitPositive_PreservesPowerPositionAndIdentity` | uncovered | — | — | — | partly covered |
 | `getVelocity()` | uncovered | uncovered | — | — | — | uncovered |
-| `getVictim()` | uncovered | uncovered | — | — | — | uncovered |
-| `getX()` | uncovered | uncovered | — | — | — | uncovered |
-| `getY()` | uncovered | uncovered | — | — | — | uncovered |
+| `getVictim()` | `BulletMapperTest.testAPI004_UnitNegative_MapsABulletThatHasNotHitAnything`, `BulletMapperTest.testAPI004_UnitPositive_PreservesPowerPositionAndIdentity` | uncovered | — | — | — | partly covered |
+| `getX()` | `BulletMapperTest.testAPI004_UnitPositive_PreservesPowerPositionAndIdentity` | uncovered | — | — | — | partly covered |
+| `getY()` | `BulletMapperTest.testAPI004_UnitPositive_PreservesPowerPositionAndIdentity` | uncovered | — | — | — | partly covered |
 | `hashCode()` | uncovered | uncovered | — | — | — | uncovered |
 | `isActive()` | uncovered | uncovered | — | — | — | uncovered |
 | `toString()` | uncovered | uncovered | — | — | — | uncovered |
@@ -226,9 +226,9 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | `priority` | uncovered | — | — | — | — | uncovered |
 | `Condition()` | uncovered | — | — | — | — | uncovered |
 | `Condition(String)` | uncovered | — | — | — | — | uncovered |
-| `Condition(String, int)` | uncovered | — | — | — | — | uncovered |
+| `Condition(String, int)` | `CustomEventsConformanceTest.testEVT006_IntegrationPositive_ClassicCustomEventsDispatch` | — | — | — | — | covered |
 | `cleanup()` | uncovered | — | — | — | — | uncovered |
-| `getName()` | uncovered | — | — | — | — | uncovered |
+| `getName()` | `CustomEventsConformanceTest.testEVT006_IntegrationPositive_ClassicCustomEventsDispatch` | — | — | — | — | covered |
 | `getPriority()` | uncovered | — | — | — | — | uncovered |
 | `setName(String)` | uncovered | — | — | — | — | uncovered |
 | `setPriority(int)` | uncovered | — | — | — | — | uncovered |
@@ -241,7 +241,7 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | `CustomEvent(Condition)` | uncovered | — | — | — | — | uncovered |
 | `CustomEvent(Condition, int)` | uncovered | — | — | — | — | uncovered |
 | `compareTo(Event)` | uncovered | — | — | — | — | uncovered |
-| `getCondition()` | uncovered | — | — | — | — | uncovered |
+| `getCondition()` | `CustomEventsConformanceTest.testEVT006_IntegrationPositive_ClassicCustomEventsDispatch` | — | — | — | — | covered |
 | `getPriority()` | uncovered | — | — | — | — | uncovered |
 
 ### `robocode.DeathEvent`
@@ -258,7 +258,7 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | `Event()` | uncovered | — | — | — | — | uncovered |
 | `compareTo(Event)` | uncovered | — | — | — | — | uncovered |
 | `getPriority()` | uncovered | — | — | — | — | uncovered |
-| `getTime()` | uncovered | — | — | — | — | uncovered |
+| `getTime()` | `EventTimeMappingTest.testAPI008_UnitNegative_DoesNotExposeOneBasedTimeOnFirstTurn`, `EventTimeMappingTest.testAPI008_UnitPositive_MapsScansAndMessagesToClassicTime`, `HeldTeamMessagesTest.peerDeliversADroppedMessageAtTheTimeClassicQueuedIt`, `InitialStatusConformanceTest.testEVT005_IntegrationPositive_InitialStatusPrecedesRun`, `TurnBoundaryConformanceTest.testEVT005_IntegrationPositive_NewTurnStatusUsesCurrentTurn` | — | — | — | — | covered |
 | `setPriority(int)` | uncovered | — | — | — | — | uncovered |
 | `setTime(long)` | uncovered | — | — | — | — | uncovered |
 
@@ -403,8 +403,8 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | Member | Value | Turn point | Order | Round transitions | Skipped turns | Status |
 |---|---|---|---|---|---|---|
 | `MessageEvent(String, Serializable)` | uncovered | — | — | — | — | uncovered |
-| `getMessage()` | uncovered | — | — | — | — | uncovered |
-| `getSender()` | uncovered | — | — | — | — | uncovered |
+| `getMessage()` | `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_ExpandsAnOrderedBatchForItsRecipient`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_MapsMessageSenderToClassicName`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_PreservesOrderAcrossSenderBatches`, `TeamSupportConformanceTest.testTEAM002_IntegrationPositive_TeammateMessagesReachIntendedMembers` | — | — | — | — | covered |
+| `getSender()` | `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_ExpandsAnOrderedBatchForItsRecipient`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_MapsMessageSenderToClassicName`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_PreservesOrderAcrossSenderBatches`, `TeamSupportConformanceTest.testTEAM002_IntegrationPositive_ExposesClassicNamesAndResolvesThem` | — | — | — | — | covered |
 
 ### `robocode.MouseClickedEvent`
 
@@ -510,14 +510,14 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 
 | Member | Value | Turn point | Order | Round transitions | Skipped turns | Status |
 |---|---|---|---|---|---|---|
-| `RobocodeFileOutputStream(File)` | uncovered | — | — | — | — | uncovered |
+| `RobocodeFileOutputStream(File)` | `FileQuotaConformanceTest.testFIO003_IntegrationNegative_TheRefusedChunkDoesNotAlsoReportSuccess`, `FileQuotaConformanceTest.testFIO003_IntegrationPositive_ReplacedBytesDoNotAccumulateQuota`, `FileQuotaConformanceTest.testFIO003_IntegrationPositive_WritePastQuotaIsRefused`, `FileStreamLimitConformanceTest.testFIO005_IntegrationNegative_ClosedStreamCanBeReopened`, `FileStreamLimitConformanceTest.testFIO005_IntegrationPositive_SixthStreamIsRefused`, `RobotDataStreamLifecycleTest.testFIO005_UnitPositive_UnclosedStreamKeepsItsSlot` | — | — | — | — | covered |
 | `RobocodeFileOutputStream(FileDescriptor)` | uncovered | — | — | — | — | uncovered |
 | `RobocodeFileOutputStream(String)` | uncovered | — | — | — | — | uncovered |
 | `RobocodeFileOutputStream(String, boolean)` | uncovered | — | — | — | — | uncovered |
-| `close()` | uncovered | — | — | — | — | uncovered |
+| `close()` | `FileStreamLimitConformanceTest.testFIO005_IntegrationNegative_ClosedStreamCanBeReopened`, `RobotDataStreamLifecycleTest.testFIO005_UnitPositive_UnclosedStreamKeepsItsSlot` | — | — | — | — | covered |
 | `flush()` | uncovered | — | — | — | — | uncovered |
 | `getName()` | uncovered | — | — | — | — | uncovered |
-| `write(byte[])` | uncovered | — | — | — | — | uncovered |
+| `write(byte[])` | `FileQuotaConformanceTest.testFIO003_IntegrationNegative_TheRefusedChunkDoesNotAlsoReportSuccess`, `FileQuotaConformanceTest.testFIO003_IntegrationPositive_ReplacedBytesDoNotAccumulateQuota`, `FileQuotaConformanceTest.testFIO003_IntegrationPositive_WritePastQuotaIsRefused` | — | — | — | — | covered |
 | `write(byte[], int, int)` | uncovered | — | — | — | — | uncovered |
 | `write(int)` | uncovered | — | — | — | — | uncovered |
 
@@ -551,7 +551,7 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | `getHeading()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getHeight()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getInteractiveEventListener()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getName()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `getName()` | `TeamSupportConformanceTest.testTEAM002_IntegrationPositive_ExposesClassicNamesAndResolvesThem` | uncovered | — | uncovered | uncovered | partly covered |
 | `getNumRounds()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getNumSentries()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getOthers()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
@@ -560,19 +560,19 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | `getRobotRunnable()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getRoundNum()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getSentryBorderSize()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getTime()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `getTime()` | `InitialStatusConformanceTest.testEVT005_IntegrationPositive_InitialStatusPrecedesRun`, `TurnBoundaryConformanceTest.testEVT005_IntegrationPositive_NewTurnStatusUsesCurrentTurn` | uncovered | — | uncovered | uncovered | partly covered |
 | `getVelocity()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getWidth()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getX()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getY()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `onBattleEnded(BattleEndedEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
+| `onBattleEnded(BattleEndedEvent)` | `RoundOutcomeEventsConformanceTest.testEVT011_IntegrationNegative_RoundCompletionIsNotReportedMoreThanOncePerRound`, `RoundOutcomeEventsConformanceTest.testEVT011_IntegrationPositive_RoundAndBattleCompletionReachTheirHandlers` | uncovered | uncovered | uncovered | uncovered | partly covered |
 | `onBulletHit(BulletHitEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
 | `onBulletHitBullet(BulletHitBulletEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
 | `onBulletMissed(BulletMissedEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
-| `onDeath(DeathEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
+| `onDeath(DeathEvent)` | `RoundOutcomeEventsConformanceTest.testEVT004_IntegrationNegative_DeathHandlerDoesNotRepeatWithinRounds`, `RoundOutcomeEventsConformanceTest.testEVT004_IntegrationPositive_OwnDeathReachesTheDeathHandler` | uncovered | uncovered | uncovered | uncovered | partly covered |
 | `onHitByBullet(HitByBulletEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
 | `onHitRobot(HitRobotEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
-| `onHitWall(HitWallEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
+| `onHitWall(HitWallEvent)` | uncovered | uncovered | `InterruptibleEventConformanceTest.testEVT013_IntegrationNegative_DoesNotReportAScanClassicDidNotSee`, `InterruptibleEventConformanceTest.testEVT013_IntegrationPositive_ScanHandlerIsEnteredFromWithinTheWallHandler` | uncovered | uncovered | partly covered |
 | `onKeyPressed(KeyEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
 | `onKeyReleased(KeyEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
 | `onKeyTyped(KeyEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
@@ -585,11 +585,11 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | `onMouseReleased(MouseEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
 | `onMouseWheelMoved(MouseWheelEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
 | `onPaint(Graphics2D)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
-| `onRobotDeath(RobotDeathEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
-| `onRoundEnded(RoundEndedEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
-| `onScannedRobot(ScannedRobotEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
-| `onStatus(StatusEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
-| `onWin(WinEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
+| `onRobotDeath(RobotDeathEvent)` | `RobotDeathEventsConformanceTest.testEVT014_IntegrationNegative_SurvivorDoesNotReceiveDuplicateDeathNotifications`, `RobotDeathEventsConformanceTest.testEVT014_IntegrationPositive_SurvivorReceivesAnotherRobotsDeath` | uncovered | uncovered | uncovered | uncovered | partly covered |
+| `onRoundEnded(RoundEndedEvent)` | `RoundOutcomeEventsConformanceTest.testEVT011_IntegrationNegative_RoundCompletionIsNotReportedMoreThanOncePerRound`, `RoundOutcomeEventsConformanceTest.testEVT011_IntegrationPositive_RoundAndBattleCompletionReachTheirHandlers` | uncovered | uncovered | `RoundOutcomeEventsConformanceTest.testEVT011_IntegrationNegative_RoundCompletionIsNotReportedMoreThanOncePerRound` | uncovered | partly covered |
+| `onScannedRobot(ScannedRobotEvent)` | uncovered | uncovered | `BlockingScanConformanceTest.testEVT002_IntegrationNegative_BridgeDoesNotDiscardPendingScans`, `BlockingScanConformanceTest.testEVT002_IntegrationPositive_PendingScansSurviveBlockingHandler`, `EventPriorityConformanceTest.testEVT015_IntegrationNegative_BridgeDoesNotReportAScanClassicDidNotSee`, `EventPriorityConformanceTest.testEVT015_IntegrationPositive_LowerPriorityScanIsSuppressedOnBothEngines`, `InterruptibleEventConformanceTest.testEVT013_IntegrationNegative_DoesNotReportAScanClassicDidNotSee`, `InterruptibleEventConformanceTest.testEVT013_IntegrationPositive_ScanHandlerIsEnteredFromWithinTheWallHandler` | uncovered | uncovered | partly covered |
+| `onStatus(StatusEvent)` | uncovered | `InitialStatusConformanceTest.testEVT005_IntegrationPositive_InitialStatusPrecedesRun`, `TurnBoundaryConformanceTest.testEVT005_IntegrationNegative_StatusDispatchDoesNotEmitMalformedTurn`, `TurnBoundaryConformanceTest.testEVT005_IntegrationPositive_NewTurnStatusUsesCurrentTurn` | uncovered | `InitialStatusConformanceTest.testEVT005_IntegrationPositive_InitialStatusPrecedesRun` | uncovered | partly covered |
+| `onWin(WinEvent)` | `RoundOutcomeEventsConformanceTest.testEVT012_IntegrationNegative_WinHandlerDoesNotRepeatWithinRounds`, `RoundOutcomeEventsConformanceTest.testEVT012_IntegrationPositive_WinningARoundReachesTheWinHandler` | uncovered | uncovered | uncovered | uncovered | partly covered |
 | `resume()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `run()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `scan()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
@@ -626,29 +626,29 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 
 | Member | Value | Turn point | Order | Round transitions | Skipped turns | Status |
 |---|---|---|---|---|---|---|
-| `getDistanceRemaining()` | uncovered | — | — | — | — | uncovered |
-| `getEnergy()` | uncovered | — | — | — | — | uncovered |
+| `getDistanceRemaining()` | `IBotToRobotStatusMapperTest.testAPI005_UnitPositive_CarriesScalarStateAcrossUnchanged`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_ScalarStateAgreesAcrossBothPaths` | — | — | — | — | covered |
+| `getEnergy()` | `IBotToRobotStatusMapperTest.testAPI005_UnitPositive_CarriesScalarStateAcrossUnchanged`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_ScalarStateAgreesAcrossBothPaths` | — | — | — | — | covered |
 | `getGunHeading()` | uncovered | — | — | — | — | uncovered |
-| `getGunHeadingRadians()` | uncovered | — | — | — | — | uncovered |
-| `getGunHeat()` | uncovered | — | — | — | — | uncovered |
+| `getGunHeadingRadians()` | `IBotToRobotStatusMapperTest.testAPI005_UnitPositive_ConvertsEachHeadingWithoutInterchangingThem`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_HeadingsAgreeAcrossBothPaths` | — | — | — | — | covered |
+| `getGunHeat()` | `IBotToRobotStatusMapperTest.testAPI005_UnitPositive_CarriesScalarStateAcrossUnchanged`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_ScalarStateAgreesAcrossBothPaths` | — | — | — | — | covered |
 | `getGunTurnRemaining()` | uncovered | — | — | — | — | uncovered |
-| `getGunTurnRemainingRadians()` | uncovered | — | — | — | — | uncovered |
+| `getGunTurnRemainingRadians()` | `IBotToRobotStatusMapperTest.testAPI005_UnitPositive_ConvertsRemainingTurnAmountsToRadians`, `StatusAndPeerAgreementTest.testROUTE012_UnitNegative_RemainingTurnsAgreeInSignNotJustMagnitude` | — | — | — | — | covered |
 | `getHeading()` | uncovered | — | — | — | — | uncovered |
-| `getHeadingRadians()` | uncovered | — | — | — | — | uncovered |
-| `getNumRounds()` | uncovered | — | — | — | — | uncovered |
-| `getNumSentries()` | uncovered | — | — | — | — | uncovered |
-| `getOthers()` | uncovered | — | — | — | — | uncovered |
+| `getHeadingRadians()` | `IBotToRobotStatusMapperTest.testAPI005_UnitPositive_ConvertsEachHeadingWithoutInterchangingThem`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_HeadingsAgreeAcrossBothPaths` | — | — | — | — | covered |
+| `getNumRounds()` | `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_TimeRoundAndSentryStateAgreesAcrossBothPaths` | — | — | — | — | covered |
+| `getNumSentries()` | `IBotToRobotStatusMapperTest.testAPI005_UnitNegative_RebasesRoundNumberAndReportsNoSentries`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_TimeRoundAndSentryStateAgreesAcrossBothPaths` | — | — | — | — | covered |
+| `getOthers()` | `IBotToRobotStatusMapperTest.testAPI005_UnitPositive_CarriesScalarStateAcrossUnchanged`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_ScalarStateAgreesAcrossBothPaths` | — | — | — | — | covered |
 | `getRadarHeading()` | uncovered | — | — | — | — | uncovered |
-| `getRadarHeadingRadians()` | uncovered | — | — | — | — | uncovered |
+| `getRadarHeadingRadians()` | `IBotToRobotStatusMapperTest.testAPI005_UnitPositive_ConvertsEachHeadingWithoutInterchangingThem`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_HeadingsAgreeAcrossBothPaths` | — | — | — | — | covered |
 | `getRadarTurnRemaining()` | uncovered | — | — | — | — | uncovered |
-| `getRadarTurnRemainingRadians()` | uncovered | — | — | — | — | uncovered |
-| `getRoundNum()` | uncovered | — | — | — | — | uncovered |
-| `getTime()` | uncovered | — | — | — | — | uncovered |
+| `getRadarTurnRemainingRadians()` | `IBotToRobotStatusMapperTest.testAPI005_UnitPositive_ConvertsRemainingTurnAmountsToRadians`, `StatusAndPeerAgreementTest.testROUTE012_UnitNegative_RemainingTurnsAgreeInSignNotJustMagnitude` | — | — | — | — | covered |
+| `getRoundNum()` | `IBotToRobotStatusMapperTest.testAPI005_UnitNegative_RebasesRoundNumberAndReportsNoSentries`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_TimeRoundAndSentryStateAgreesAcrossBothPaths` | — | — | — | — | covered |
+| `getTime()` | `IBotToRobotStatusMapperTest.testAPI005_UnitPositive_CarriesScalarStateAcrossUnchanged`, `InitialStatusConformanceTest.testEVT005_IntegrationPositive_InitialStatusPrecedesRun`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_MapsFirstTankRoyaleTurnToZeroBasedClassicTime`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_TimeRoundAndSentryStateAgreesAcrossBothPaths`, `TurnBoundaryConformanceTest.testEVT005_IntegrationPositive_NewTurnStatusUsesCurrentTurn` | — | — | — | — | covered |
 | `getTurnRemaining()` | uncovered | — | — | — | — | uncovered |
-| `getTurnRemainingRadians()` | uncovered | — | — | — | — | uncovered |
-| `getVelocity()` | uncovered | — | — | — | — | uncovered |
-| `getX()` | uncovered | — | — | — | — | uncovered |
-| `getY()` | uncovered | — | — | — | — | uncovered |
+| `getTurnRemainingRadians()` | `IBotToRobotStatusMapperTest.testAPI005_UnitNegative_KeepsTheSignOfANegativeRemainingTurn`, `IBotToRobotStatusMapperTest.testAPI005_UnitPositive_ConvertsRemainingTurnAmountsToRadians`, `StatusAndPeerAgreementTest.testROUTE012_UnitNegative_ARightTurnIsPositiveOnBothPaths`, `StatusAndPeerAgreementTest.testROUTE012_UnitNegative_RemainingTurnsAgreeInSignNotJustMagnitude` | — | — | — | — | covered |
+| `getVelocity()` | `IBotToRobotStatusMapperTest.testAPI005_UnitPositive_CarriesScalarStateAcrossUnchanged`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_ScalarStateAgreesAcrossBothPaths` | — | — | — | — | covered |
+| `getX()` | `IBotToRobotStatusMapperTest.testAPI005_UnitPositive_CarriesScalarStateAcrossUnchanged`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_ScalarStateAgreesAcrossBothPaths` | — | — | — | — | covered |
+| `getY()` | `IBotToRobotStatusMapperTest.testAPI005_UnitPositive_CarriesScalarStateAcrossUnchanged`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_ScalarStateAgreesAcrossBothPaths` | — | — | — | — | covered |
 
 ### `robocode.RoundEndedEvent`
 
@@ -701,7 +701,7 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | `getHeading()` | uncovered | — | — | — | — | uncovered |
 | `getHeadingRadians()` | uncovered | — | — | — | — | uncovered |
 | `getLife()` | uncovered | — | — | — | — | uncovered |
-| `getName()` | uncovered | — | — | — | — | uncovered |
+| `getName()` | `ScannedRobotEventMapperTest.testAPI007_UnitNegative_PreservesVisibleClassicTargetName`, `ScannedRobotEventMapperTest.testAPI007_UnitPositive_AliasesAnUnmappedTargetWithClassicNameShape` | — | — | — | — | covered |
 | `getRobotBearing()` | uncovered | — | — | — | — | uncovered |
 | `getRobotBearingDegrees()` | uncovered | — | — | — | — | uncovered |
 | `getRobotBearingRadians()` | uncovered | — | — | — | — | uncovered |
@@ -735,13 +735,13 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | Member | Value | Turn point | Order | Round transitions | Skipped turns | Status |
 |---|---|---|---|---|---|---|
 | `TeamRobot()` | uncovered | — | — | — | — | uncovered |
-| `broadcastMessage(Serializable)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `broadcastMessage(Serializable)` | `TeamSupportConformanceTest.testTEAM002_IntegrationPositive_TeammateMessagesReachIntendedMembers` | uncovered | — | uncovered | uncovered | partly covered |
 | `getMessageEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getTeamEventListener()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getTeammates()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `isTeammate(String)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `onMessageReceived(MessageEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
-| `sendMessage(String, Serializable)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `getTeammates()` | `TeamSupportConformanceTest.testTEAM002_IntegrationPositive_ExposesClassicNamesAndResolvesThem` | uncovered | — | uncovered | uncovered | partly covered |
+| `isTeammate(String)` | `TeamSupportConformanceTest.testTEAM002_IntegrationPositive_ExposesClassicNamesAndResolvesThem` | uncovered | — | uncovered | uncovered | partly covered |
+| `onMessageReceived(MessageEvent)` | `TeamSupportConformanceTest.testTEAM002_IntegrationPositive_TeammateMessagesReachIntendedMembers` | `BlockingTeamMessageConformanceTest.testTEAM002_IntegrationPositive_DeliversAtTheNextTurnDuringBlockingCalls` | `TeamSupportConformanceTest.testTEAM002_IntegrationPositive_TeammateMessagesReachIntendedMembers` | uncovered | `BlockingTeamMessageConformanceTest.testTEAM002_IntegrationPositive_DeliversAtTheNextTurnDuringBlockingCalls`, `StalledReceiverTeamMessageConformanceTest.testTEAM002_IntegrationPositive_StalledReceiverGetsEveryMessage` | partly covered |
+| `sendMessage(String, Serializable)` | `TeamSupportConformanceTest.testTEAM002_IntegrationNegative_DirectedMessageIsNotBroadcast`, `TeamSupportConformanceTest.testTEAM002_IntegrationPositive_TeammateMessagesReachIntendedMembers` | uncovered | — | uncovered | uncovered | partly covered |
 
 ### `robocode.TurnCompleteCondition`
 
@@ -967,8 +967,8 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 
 | Member | Value | Turn point | Order | Round transitions | Skipped turns | Status |
 |---|---|---|---|---|---|---|
-| `onCustomEvent(CustomEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
-| `onSkippedTurn(SkippedTurnEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
+| `onCustomEvent(CustomEvent)` | `CustomEventsConformanceTest.testEVT006_IntegrationNegative_RemovedCustomEventDoesNotRepeat`, `CustomEventsConformanceTest.testEVT006_IntegrationPositive_ClassicCustomEventsDispatch`, `CustomEventsConformanceTest.testEVT006_IntegrationPositive_RemovedCustomEventStopsFiring` | uncovered | uncovered | uncovered | uncovered | partly covered |
+| `onSkippedTurn(SkippedTurnEvent)` | `SkippedTurnsConformanceTest.testEVT008_IntegrationNegative_SkippedTurnsDoNotDuplicateWithoutBound`, `SkippedTurnsConformanceTest.testEVT008_IntegrationPositive_SkippedTurnsReachTheRobot` | uncovered | uncovered | uncovered | `SkippedTurnsConformanceTest.testEVT008_IntegrationNegative_SkippedTurnsDoNotDuplicateWithoutBound`, `SkippedTurnsConformanceTest.testEVT008_IntegrationPositive_SkippedTurnsReachTheRobot` | partly covered |
 
 ### `robocode.robotinterfaces.IAdvancedRobot`
 
@@ -983,26 +983,26 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | `onBulletHit(BulletHitEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
 | `onBulletHitBullet(BulletHitBulletEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
 | `onBulletMissed(BulletMissedEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
-| `onDeath(DeathEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
+| `onDeath(DeathEvent)` | `RoundOutcomeEventsConformanceTest.testEVT004_IntegrationNegative_DeathHandlerDoesNotRepeatWithinRounds`, `RoundOutcomeEventsConformanceTest.testEVT004_IntegrationPositive_OwnDeathReachesTheDeathHandler` | uncovered | uncovered | uncovered | uncovered | partly covered |
 | `onHitByBullet(HitByBulletEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
 | `onHitRobot(HitRobotEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
-| `onHitWall(HitWallEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
-| `onRobotDeath(RobotDeathEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
-| `onScannedRobot(ScannedRobotEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
-| `onStatus(StatusEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
-| `onWin(WinEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
+| `onHitWall(HitWallEvent)` | uncovered | uncovered | `InterruptibleEventConformanceTest.testEVT013_IntegrationNegative_DoesNotReportAScanClassicDidNotSee`, `InterruptibleEventConformanceTest.testEVT013_IntegrationPositive_ScanHandlerIsEnteredFromWithinTheWallHandler` | uncovered | uncovered | partly covered |
+| `onRobotDeath(RobotDeathEvent)` | `RobotDeathEventsConformanceTest.testEVT014_IntegrationNegative_SurvivorDoesNotReceiveDuplicateDeathNotifications`, `RobotDeathEventsConformanceTest.testEVT014_IntegrationPositive_SurvivorReceivesAnotherRobotsDeath` | uncovered | uncovered | uncovered | uncovered | partly covered |
+| `onScannedRobot(ScannedRobotEvent)` | uncovered | uncovered | `BlockingScanConformanceTest.testEVT002_IntegrationNegative_BridgeDoesNotDiscardPendingScans`, `BlockingScanConformanceTest.testEVT002_IntegrationPositive_PendingScansSurviveBlockingHandler`, `EventPriorityConformanceTest.testEVT015_IntegrationNegative_BridgeDoesNotReportAScanClassicDidNotSee`, `EventPriorityConformanceTest.testEVT015_IntegrationPositive_LowerPriorityScanIsSuppressedOnBothEngines`, `InterruptibleEventConformanceTest.testEVT013_IntegrationNegative_DoesNotReportAScanClassicDidNotSee`, `InterruptibleEventConformanceTest.testEVT013_IntegrationPositive_ScanHandlerIsEnteredFromWithinTheWallHandler` | uncovered | uncovered | partly covered |
+| `onStatus(StatusEvent)` | uncovered | `EventListRoutingTest.testEVT005_UnitNegative_ConsumesTicksUpToALateStartStatus`, `EventListRoutingTest.testEVT005_UnitNegative_DeliversOneStatusPerTurnAdvance`, `EventListRoutingTest.testEVT005_UnitPositive_DeliversStartStatusAfterALateFirstTurn`, `InitialStatusConformanceTest.testEVT005_IntegrationPositive_InitialStatusPrecedesRun`, `TurnBoundaryConformanceTest.testEVT005_IntegrationNegative_StatusDispatchDoesNotEmitMalformedTurn`, `TurnBoundaryConformanceTest.testEVT005_IntegrationPositive_NewTurnStatusUsesCurrentTurn` | uncovered | `InitialStatusConformanceTest.testEVT005_IntegrationPositive_InitialStatusPrecedesRun` | `EventListRoutingTest.testEVT005_UnitNegative_DeliversOnlyTheNewestQueuedTick` | partly covered |
+| `onWin(WinEvent)` | `RoundOutcomeEventsConformanceTest.testEVT012_IntegrationNegative_WinHandlerDoesNotRepeatWithinRounds`, `RoundOutcomeEventsConformanceTest.testEVT012_IntegrationPositive_WinningARoundReachesTheWinHandler` | uncovered | uncovered | uncovered | uncovered | partly covered |
 
 ### `robocode.robotinterfaces.IBasicEvents2`
 
 | Member | Value | Turn point | Order | Round transitions | Skipped turns | Status |
 |---|---|---|---|---|---|---|
-| `onBattleEnded(BattleEndedEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
+| `onBattleEnded(BattleEndedEvent)` | `RoundOutcomeEventsConformanceTest.testEVT011_IntegrationNegative_RoundCompletionIsNotReportedMoreThanOncePerRound`, `RoundOutcomeEventsConformanceTest.testEVT011_IntegrationPositive_RoundAndBattleCompletionReachTheirHandlers` | uncovered | uncovered | uncovered | uncovered | partly covered |
 
 ### `robocode.robotinterfaces.IBasicEvents3`
 
 | Member | Value | Turn point | Order | Round transitions | Skipped turns | Status |
 |---|---|---|---|---|---|---|
-| `onRoundEnded(RoundEndedEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
+| `onRoundEnded(RoundEndedEvent)` | `RoundOutcomeEventsConformanceTest.testEVT011_IntegrationNegative_RoundCompletionIsNotReportedMoreThanOncePerRound`, `RoundOutcomeEventsConformanceTest.testEVT011_IntegrationPositive_RoundAndBattleCompletionReachTheirHandlers` | uncovered | uncovered | `RoundOutcomeEventsConformanceTest.testEVT011_IntegrationNegative_RoundCompletionIsNotReportedMoreThanOncePerRound` | uncovered | partly covered |
 
 ### `robocode.robotinterfaces.IBasicRobot`
 
@@ -1051,7 +1051,7 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 
 | Member | Value | Turn point | Order | Round transitions | Skipped turns | Status |
 |---|---|---|---|---|---|---|
-| `onMessageReceived(MessageEvent)` | uncovered | uncovered | uncovered | uncovered | uncovered | uncovered |
+| `onMessageReceived(MessageEvent)` | `HeldTeamMessagesTest.peerDeliversANullMessageARobotSendsItself`, `HeldTeamMessagesTest.peerReportsAnUndecodableDroppedMessageAndCarriesOn`, `TeamSupportConformanceTest.testTEAM002_IntegrationPositive_TeammateMessagesReachIntendedMembers` | `BlockingTeamMessageConformanceTest.testTEAM002_IntegrationPositive_DeliversAtTheNextTurnDuringBlockingCalls`, `HeldTeamMessagesTest.peerDeliversADroppedMessageAtTheTimeClassicQueuedIt`, `HeldTeamMessagesTest.peerDeliversAMessageFromTheStallAtTheNextExecution`, `HeldTeamMessagesTest.peerDeliversDroppedMessagesAtTheCurrentTime`, `HeldTeamMessagesTest.testTEAM002_UnitNegative_PeerAgesADroppedMessageInsideAStatusPriorityHandler`, `HeldTeamMessagesTest.testTEAM002_UnitNegative_PeerDiscardsADroppedMessageClassicWouldHaveAged` | `HeldTeamMessagesTest.peerDeliversADroppedMessageInsideALowerPriorityHandler`, `HeldTeamMessagesTest.peerDeliversDroppedMessagesAtTheCurrentTime`, `HeldTeamMessagesTest.peerKeepsArrivalOrderWithAChangedMessagePriority`, `HeldTeamMessagesTest.peerNeverNestsADroppedMessageInsideAHandler`, `TeamSupportConformanceTest.testTEAM002_IntegrationPositive_TeammateMessagesReachIntendedMembers` | uncovered | `BlockingTeamMessageConformanceTest.testTEAM002_IntegrationPositive_DeliversAtTheNextTurnDuringBlockingCalls`, `HeldTeamMessagesTest.peerDeliversAMessageFromTheStallAtTheNextExecution`, `HeldTeamMessagesTest.peerDeliversTheStalledTurnsMessageAfterTheStall`, `StalledReceiverTeamMessageConformanceTest.testTEAM002_IntegrationPositive_StalledReceiverGetsEveryMessage` | partly covered |
 
 ### `robocode.robotinterfaces.ITeamRobot`
 
@@ -1063,107 +1063,107 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 
 | Member | Value | Turn point | Order | Round transitions | Skipped turns | Status |
 |---|---|---|---|---|---|---|
-| `addCustomEvent(Condition)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `clearAllEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getAllEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getBulletHitBulletEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getBulletHitEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getBulletMissedEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getDataDirectory()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getDataFile(String)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getDataQuotaAvailable()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getEventPriority(String)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getHitByBulletEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getHitRobotEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getHitWallEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getRobotDeathEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getScannedRobotEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getStatusEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `isAdjustGunForBodyTurn()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `isAdjustRadarForBodyTurn()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `isAdjustRadarForGunTurn()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `removeCustomEvent(Condition)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setEventPriority(String, int)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setInterruptible(boolean)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setMaxTurnRate(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setMaxVelocity(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setMove(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setResume()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setStop(boolean)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setTurnBody(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setTurnGun(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setTurnRadar(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `waitFor(Condition)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `addCustomEvent(Condition)` | `AdvancedPeerRoutingTest.testROUTE007_UnitPositive_RemovesTheSameConditionItAdded` | uncovered | — | uncovered | uncovered | partly covered |
+| `clearAllEvents()` | `AdvancedPeerRoutingTest.testROUTE007_UnitPositive_RoutesClearAllEvents` | uncovered | — | uncovered | uncovered | partly covered |
+| `getAllEvents()` | `AdvancedPeerRoutingTest.testROUTE008_UnitNegative_ReadingEventsDoesNotClearThem`, `EventListRoutingTest.testROUTE008_UnitPositive_MapsPendingTickWithoutStatusSnapshot` | uncovered | — | uncovered | uncovered | partly covered |
+| `getBulletHitBulletEvents()` | `EventListRoutingTest.testROUTE008_UnitPositive_AnswersEveryPerTypeEventList` | uncovered | — | uncovered | uncovered | partly covered |
+| `getBulletHitEvents()` | `EventListRoutingTest.testROUTE008_UnitNegative_AskingForEventsDoesNotConsumeTheQueue`, `EventListRoutingTest.testROUTE008_UnitPositive_AnswersEveryPerTypeEventList` | uncovered | — | uncovered | uncovered | partly covered |
+| `getBulletMissedEvents()` | `EventListRoutingTest.testROUTE008_UnitPositive_AnswersEveryPerTypeEventList` | uncovered | — | uncovered | uncovered | partly covered |
+| `getDataDirectory()` | `AdvancedPeerRoutingTest.testROUTE008_UnitPositive_ResolvesDataFileInsideTheDataDirectory` | uncovered | — | uncovered | uncovered | partly covered |
+| `getDataFile(String)` | `AdvancedPeerRoutingTest.testROUTE008_UnitPositive_ResolvesDataFileInsideTheDataDirectory` | uncovered | — | uncovered | uncovered | partly covered |
+| `getDataQuotaAvailable()` | `AdvancedPeerRoutingTest.testROUTE008_UnitPositive_ReportsTheClassicDataQuota` | uncovered | — | uncovered | uncovered | partly covered |
+| `getEventPriority(String)` | `EventListRoutingTest.testROUTE007_UnitPositive_ReadsEventPriorityByMappedClass` | uncovered | — | uncovered | uncovered | partly covered |
+| `getHitByBulletEvents()` | `EventListRoutingTest.testROUTE008_UnitPositive_AnswersEveryPerTypeEventList` | uncovered | — | uncovered | uncovered | partly covered |
+| `getHitRobotEvents()` | `EventListRoutingTest.testROUTE008_UnitPositive_AnswersEveryPerTypeEventList` | uncovered | — | uncovered | uncovered | partly covered |
+| `getHitWallEvents()` | `EventListRoutingTest.testROUTE008_UnitNegative_AskingForEventsDoesNotConsumeTheQueue`, `EventListRoutingTest.testROUTE008_UnitPositive_AnswersEveryPerTypeEventList` | uncovered | — | uncovered | uncovered | partly covered |
+| `getRobotDeathEvents()` | `EventListRoutingTest.testROUTE008_UnitPositive_AnswersEveryPerTypeEventList` | uncovered | — | uncovered | uncovered | partly covered |
+| `getScannedRobotEvents()` | `EventListRoutingTest.testROUTE008_UnitNegative_AskingForEventsDoesNotConsumeTheQueue`, `EventListRoutingTest.testROUTE008_UnitPositive_AnswersEveryPerTypeEventList` | uncovered | — | uncovered | uncovered | partly covered |
+| `getStatusEvents()` | `EventListRoutingTest.testROUTE008_UnitPositive_AnswersEveryPerTypeEventList` | `EventListRoutingTest.testEVT005_UnitNegative_HidesLateTickUntilFirstExecute` | — | uncovered | uncovered | partly covered |
+| `isAdjustGunForBodyTurn()` | `StandardPeerRoutingTest.testROUTE013_UnitPositive_ReadsEachIndependenceFlagFromItsOwnSource` | uncovered | — | uncovered | uncovered | partly covered |
+| `isAdjustRadarForBodyTurn()` | `StandardPeerRoutingTest.testROUTE013_UnitPositive_ReadsEachIndependenceFlagFromItsOwnSource` | uncovered | — | uncovered | uncovered | partly covered |
+| `isAdjustRadarForGunTurn()` | `StandardPeerRoutingTest.testROUTE013_UnitPositive_ReadsEachIndependenceFlagFromItsOwnSource` | uncovered | — | uncovered | uncovered | partly covered |
+| `removeCustomEvent(Condition)` | `AdvancedPeerRoutingTest.testROUTE007_UnitNegative_RemovingAnUnregisteredConditionIsNotForwarded`, `AdvancedPeerRoutingTest.testROUTE007_UnitPositive_RemovesTheSameConditionItAdded` | uncovered | — | uncovered | uncovered | partly covered |
+| `setEventPriority(String, int)` | `AdvancedPeerRoutingTest.testROUTE007_UnitNegative_IgnoresTheUnsupportedPaintEventPriority`, `AdvancedPeerRoutingTest.testROUTE007_UnitPositive_RoutesEventPriorityByMappedClass` | uncovered | — | uncovered | uncovered | partly covered |
+| `setInterruptible(boolean)` | `AdvancedPeerRoutingTest.testROUTE007_UnitPositive_RoutesSetInterruptible` | uncovered | — | uncovered | uncovered | partly covered |
+| `setMaxTurnRate(double)` | `AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesQueuedStopResumeAndRateLimits` | uncovered | — | uncovered | uncovered | partly covered |
+| `setMaxVelocity(double)` | `AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesQueuedStopResumeAndRateLimits` | uncovered | — | uncovered | uncovered | partly covered |
+| `setMove(double)` | `AdvancedPeerRoutingTest.testROUTE006_UnitNegative_QueuedCommandsDoNotCompleteTheTurn`, `AdvancedPeerRoutingTest.testROUTE006_UnitNegative_TreatsNaNAsZero`, `AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesEachQueuedCommandToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
+| `setResume()` | `AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesQueuedStopResumeAndRateLimits` | uncovered | — | uncovered | uncovered | partly covered |
+| `setStop(boolean)` | `AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesQueuedStopResumeAndRateLimits` | uncovered | — | uncovered | uncovered | partly covered |
+| `setTurnBody(double)` | `AdvancedPeerRoutingTest.testROUTE006_UnitNegative_QueuedCommandsDoNotCompleteTheTurn`, `AdvancedPeerRoutingTest.testROUTE006_UnitNegative_TreatsNaNAsZero`, `AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesEachQueuedCommandToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
+| `setTurnGun(double)` | `AdvancedPeerRoutingTest.testROUTE006_UnitNegative_TreatsNaNAsZero`, `AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesEachQueuedCommandToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
+| `setTurnRadar(double)` | `AdvancedPeerRoutingTest.testROUTE006_UnitNegative_TreatsNaNAsZero`, `AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesEachQueuedCommandToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
+| `waitFor(Condition)` | `AdvancedPeerRoutingTest.testROUTE007_UnitPositive_RoutesWaitForWithACondition` | uncovered | — | uncovered | uncovered | partly covered |
 
 ### `robocode.robotinterfaces.peer.IBasicRobotPeer`
 
 | Member | Value | Turn point | Order | Round transitions | Skipped turns | Status |
 |---|---|---|---|---|---|---|
-| `execute()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `fire(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getBattleFieldHeight()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getBattleFieldWidth()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getBodyHeading()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getBodyTurnRemaining()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `execute()` | `BasicPeerRoutingTest.testROUTE001_UnitPositive_RoutesExecuteAndRescan` | uncovered | — | uncovered | uncovered | partly covered |
+| `fire(double)` | `EventListRoutingTest.testROUTE002_UnitPositive_BlockingFireRoutesToTheBotApi`, `EventListRoutingTest.testROUTE002_UnitPositive_IgnoresNaNBlockingFireAndCompletesTurn` | uncovered | — | uncovered | uncovered | partly covered |
+| `getBattleFieldHeight()` | `BasicPeerRoutingTest.testROUTE004_UnitPositive_ReadsStateFromTheMatchingBotApiValue` | uncovered | — | uncovered | uncovered | partly covered |
+| `getBattleFieldWidth()` | `BasicPeerRoutingTest.testROUTE004_UnitPositive_ReadsStateFromTheMatchingBotApiValue` | uncovered | — | uncovered | uncovered | partly covered |
+| `getBodyHeading()` | `BasicPeerRoutingTest.testROUTE001_UnitNegative_ReadingStateIssuesNoCommand`, `BasicPeerRoutingTest.testROUTE004_UnitNegative_DoesNotConfuseBodyGunAndRadarHeadings`, `BasicPeerRoutingTest.testROUTE004_UnitPositive_ConvertsHeadingsIntoTheRobocodeFrame`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_HeadingsAgreeAcrossBothPaths` | uncovered | — | uncovered | uncovered | partly covered |
+| `getBodyTurnRemaining()` | `BasicPeerRoutingTest.testROUTE004_UnitPositive_ConvertsRemainingTurnAmountsWithoutCrossingThem`, `StatusAndPeerAgreementTest.testROUTE012_UnitNegative_ARightTurnIsPositiveOnBothPaths`, `StatusAndPeerAgreementTest.testROUTE012_UnitNegative_RemainingTurnsAgreeInSignNotJustMagnitude` | uncovered | — | uncovered | uncovered | partly covered |
 | `getCall()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getDistanceRemaining()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getEnergy()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getGraphics()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getGunCoolingRate()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getGunHeading()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getGunHeat()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getGunTurnRemaining()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getName()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getNumRounds()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getNumSentries()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getOthers()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getRadarHeading()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getRadarTurnRemaining()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getRoundNum()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `getDistanceRemaining()` | `BasicPeerRoutingTest.testROUTE004_UnitPositive_ConvertsRemainingTurnAmountsWithoutCrossingThem`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_ScalarStateAgreesAcrossBothPaths` | uncovered | — | uncovered | uncovered | partly covered |
+| `getEnergy()` | `BasicPeerRoutingTest.testROUTE001_UnitNegative_ReadingStateIssuesNoCommand`, `BasicPeerRoutingTest.testROUTE004_UnitPositive_ReadsStateFromTheMatchingBotApiValue`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_ScalarStateAgreesAcrossBothPaths` | uncovered | — | uncovered | uncovered | partly covered |
+| `getGraphics()` | `BasicPeerRoutingTest.testROUTE004_UnitPositive_ProvidesGraphicsWithoutCallingTheBotApi` | uncovered | — | uncovered | uncovered | partly covered |
+| `getGunCoolingRate()` | `EventListRoutingTest.testROUTE008_UnitPositive_ReadsGunCoolingRate` | uncovered | — | uncovered | uncovered | partly covered |
+| `getGunHeading()` | `BasicPeerRoutingTest.testROUTE004_UnitNegative_DoesNotConfuseBodyGunAndRadarHeadings`, `BasicPeerRoutingTest.testROUTE004_UnitPositive_ConvertsHeadingsIntoTheRobocodeFrame`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_HeadingsAgreeAcrossBothPaths` | uncovered | — | uncovered | uncovered | partly covered |
+| `getGunHeat()` | `BasicPeerRoutingTest.testROUTE004_UnitPositive_ReadsStateFromTheMatchingBotApiValue`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_ScalarStateAgreesAcrossBothPaths` | uncovered | — | uncovered | uncovered | partly covered |
+| `getGunTurnRemaining()` | `BasicPeerRoutingTest.testROUTE004_UnitPositive_ConvertsRemainingTurnAmountsWithoutCrossingThem`, `StatusAndPeerAgreementTest.testROUTE012_UnitNegative_RemainingTurnsAgreeInSignNotJustMagnitude` | uncovered | — | uncovered | uncovered | partly covered |
+| `getName()` | `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_FallsBackWhenNameMapApiIsUnavailable`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_ReportsClassicBotName` | uncovered | — | uncovered | uncovered | partly covered |
+| `getNumRounds()` | `EventListRoutingTest.testROUTE008_UnitPositive_RebasesRoundNumberingToClassic`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_TimeRoundAndSentryStateAgreesAcrossBothPaths` | uncovered | — | uncovered | uncovered | partly covered |
+| `getNumSentries()` | `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_TimeRoundAndSentryStateAgreesAcrossBothPaths` | uncovered | — | uncovered | uncovered | partly covered |
+| `getOthers()` | `BasicPeerRoutingTest.testROUTE004_UnitPositive_ReadsStateFromTheMatchingBotApiValue`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_ScalarStateAgreesAcrossBothPaths` | `StatusAndPeerAgreementTest.testROUTE012_UnitNegative_OthersStaysAtDeliveredTickUntilNextStatus` | — | uncovered | uncovered | partly covered |
+| `getRadarHeading()` | `BasicPeerRoutingTest.testROUTE004_UnitNegative_DoesNotConfuseBodyGunAndRadarHeadings`, `BasicPeerRoutingTest.testROUTE004_UnitPositive_ConvertsHeadingsIntoTheRobocodeFrame`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_HeadingsAgreeAcrossBothPaths` | uncovered | — | uncovered | uncovered | partly covered |
+| `getRadarTurnRemaining()` | `BasicPeerRoutingTest.testROUTE004_UnitPositive_ConvertsRemainingTurnAmountsWithoutCrossingThem`, `StatusAndPeerAgreementTest.testROUTE012_UnitNegative_RemainingTurnsAgreeInSignNotJustMagnitude` | uncovered | — | uncovered | uncovered | partly covered |
+| `getRoundNum()` | `EventListRoutingTest.testROUTE008_UnitPositive_RebasesRoundNumberingToClassic`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_TimeRoundAndSentryStateAgreesAcrossBothPaths` | uncovered | — | uncovered | uncovered | partly covered |
 | `getSentryBorderSize()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getTime()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getVelocity()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getX()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getY()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `move(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `rescan()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setBodyColor(Color)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setBulletColor(Color)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `getTime()` | `BasicPeerRoutingTest.testROUTE001_UnitNegative_ReadingStateIssuesNoCommand`, `BasicPeerRoutingTest.testROUTE004_UnitPositive_ReadsStateFromTheMatchingBotApiValue`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_MapsFirstTankRoyaleTurnToZeroBasedClassicTime`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_TimeRoundAndSentryStateAgreesAcrossBothPaths` | `EventListRoutingTest.testEVT005_UnitNegative_DeliversOneStatusPerTurnAdvance`, `StatusAndPeerAgreementTest.testROUTE012_UnitNegative_TimeStaysAtDeliveredTickUntilNextStatus` | — | uncovered | `EventListRoutingTest.testEVT005_UnitNegative_DeliversOnlyTheNewestQueuedTick` | partly covered |
+| `getVelocity()` | `BasicPeerRoutingTest.testROUTE004_UnitPositive_ReadsStateFromTheMatchingBotApiValue`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_ScalarStateAgreesAcrossBothPaths` | uncovered | — | uncovered | uncovered | partly covered |
+| `getX()` | `BasicPeerRoutingTest.testROUTE001_UnitNegative_ReadingStateIssuesNoCommand`, `BasicPeerRoutingTest.testROUTE004_UnitPositive_ReadsStateFromTheMatchingBotApiValue`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_ScalarStateAgreesAcrossBothPaths` | uncovered | — | uncovered | uncovered | partly covered |
+| `getY()` | `BasicPeerRoutingTest.testROUTE004_UnitPositive_ReadsStateFromTheMatchingBotApiValue`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_ScalarStateAgreesAcrossBothPaths` | uncovered | — | uncovered | uncovered | partly covered |
+| `move(double)` | `BasicPeerRoutingTest.testROUTE001_UnitPositive_PreservesTurnDirection`, `BasicPeerRoutingTest.testROUTE001_UnitPositive_RoutesBlockingMovementAndTurnsInDegrees` | uncovered | — | uncovered | uncovered | partly covered |
+| `rescan()` | `BasicPeerRoutingTest.testROUTE001_UnitPositive_RoutesExecuteAndRescan` | uncovered | — | uncovered | uncovered | partly covered |
+| `setBodyColor(Color)` | `BasicPeerRoutingTest.testROUTE003_UnitPositive_RoutesEachColourToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
+| `setBulletColor(Color)` | `BasicPeerRoutingTest.testROUTE003_UnitPositive_RoutesEachColourToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
 | `setCall()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setDebugProperty(String, String)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setFire(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setGunColor(Color)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setRadarColor(Color)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setScanColor(Color)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `turnBody(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `turnGun(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `setDebugProperty(String, String)` | `EventListRoutingTest.testROUTE008_UnitNegative_AcceptsADebugPropertyWithoutRoutingIt` | uncovered | — | uncovered | uncovered | partly covered |
+| `setFire(double)` | `BasicPeerRoutingTest.testROUTE002_UnitNegative_FiringTouchesNoMovementCall`, `BasicPeerRoutingTest.testROUTE002_UnitPositive_IgnoresNaNQueuedFire`, `BasicPeerRoutingTest.testROUTE002_UnitPositive_RoutesFiringWithPowerUnchanged` | uncovered | — | uncovered | uncovered | partly covered |
+| `setGunColor(Color)` | `BasicPeerRoutingTest.testROUTE003_UnitPositive_RoutesEachColourToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
+| `setRadarColor(Color)` | `BasicPeerRoutingTest.testROUTE003_UnitNegative_SettingOneColourLeavesTheOthersAlone`, `BasicPeerRoutingTest.testROUTE003_UnitPositive_RoutesEachColourToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
+| `setScanColor(Color)` | `BasicPeerRoutingTest.testROUTE003_UnitPositive_RoutesEachColourToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
+| `turnBody(double)` | `BasicPeerRoutingTest.testROUTE001_UnitNegative_DoesNotCrossMovementAndTurnChannels`, `BasicPeerRoutingTest.testROUTE001_UnitPositive_ConvertsAFullCircleRatherThanPassingRadiansThrough`, `BasicPeerRoutingTest.testROUTE001_UnitPositive_PreservesTurnDirection`, `BasicPeerRoutingTest.testROUTE001_UnitPositive_RoutesBlockingMovementAndTurnsInDegrees` | uncovered | — | uncovered | uncovered | partly covered |
+| `turnGun(double)` | `BasicPeerRoutingTest.testROUTE001_UnitNegative_DoesNotCrossMovementAndTurnChannels`, `BasicPeerRoutingTest.testROUTE001_UnitPositive_RoutesBlockingMovementAndTurnsInDegrees` | uncovered | — | uncovered | uncovered | partly covered |
 
 ### `robocode.robotinterfaces.peer.IJuniorRobotPeer`
 
 | Member | Value | Turn point | Order | Round transitions | Skipped turns | Status |
 |---|---|---|---|---|---|---|
-| `turnAndMove(double, double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `turnAndMove(double, double)` | `TeamAndJuniorPeerRoutingTest.testROUTE010_UnitNegative_DoesNotPassTheAngleThroughAsRadians`, `TeamAndJuniorPeerRoutingTest.testROUTE010_UnitPositive_RoutesTheJuniorTurnAndMove` | uncovered | — | uncovered | uncovered | partly covered |
 
 ### `robocode.robotinterfaces.peer.IStandardRobotPeer`
 
 | Member | Value | Turn point | Order | Round transitions | Skipped turns | Status |
 |---|---|---|---|---|---|---|
-| `resume()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setAdjustGunForBodyTurn(boolean)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setAdjustRadarForBodyTurn(boolean)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setAdjustRadarForGunTurn(boolean)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `stop(boolean)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `turnRadar(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `resume()` | `StandardPeerRoutingTest.testROUTE013_UnitPositive_RoutesStopAndResume` | uncovered | — | uncovered | uncovered | partly covered |
+| `setAdjustGunForBodyTurn(boolean)` | `StandardPeerRoutingTest.testROUTE013_UnitPositive_PassesTheFlagValueThroughRatherThanAssumingTrue`, `StandardPeerRoutingTest.testROUTE013_UnitPositive_RoutesEachIndependenceFlagToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
+| `setAdjustRadarForBodyTurn(boolean)` | `StandardPeerRoutingTest.testROUTE013_UnitPositive_RoutesEachIndependenceFlagToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
+| `setAdjustRadarForGunTurn(boolean)` | `StandardPeerRoutingTest.testROUTE013_UnitNegative_SettingOneIndependenceFlagLeavesTheOthersAlone`, `StandardPeerRoutingTest.testROUTE013_UnitPositive_RoutesEachIndependenceFlagToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
+| `stop(boolean)` | `StandardPeerRoutingTest.testROUTE013_UnitNegative_DoesNotCallAnotherStopAction`, `StandardPeerRoutingTest.testROUTE013_UnitPositive_RoutesStopAndResume`, `StandardPeerRoutingTest.testROUTE013_UnitPositive_RoutesStopOverwriteArgument` | uncovered | — | uncovered | uncovered | partly covered |
+| `turnRadar(double)` | `StandardPeerRoutingTest.testROUTE013_UnitPositive_RoutesRadarTurnInDegrees` | uncovered | — | uncovered | uncovered | partly covered |
 
 ### `robocode.robotinterfaces.peer.ITeamRobotPeer`
 
 | Member | Value | Turn point | Order | Round transitions | Skipped turns | Status |
 |---|---|---|---|---|---|---|
-| `broadcastMessage(Serializable)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getMessageEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `getTeammates()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `isTeammate(String)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `sendMessage(String, Serializable)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `broadcastMessage(Serializable)` | `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitNegative_PreservesLegacySerializationFailure`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_BatchesMultipleMessagesInOrder`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_PreservesTheSingleBroadcastCall`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_RetainsOverflowInOrderForTheNextTurn` | `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_BatchesMultipleMessagesInOrder`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_PreservesTheSingleBroadcastCall`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_RetainsOverflowInOrderForTheNextTurn` | — | uncovered | uncovered | partly covered |
+| `getMessageEvents()` | `HeldTeamMessagesTest.testROUTE008_UnitPositive_MessageListShowsDroppedMessagesWithoutConsumingThem`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitNegative_HidesDirectedMessageFromOtherTeammates`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_ExpandsAnOrderedBatchForItsRecipient`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_MapsMessageSenderToClassicName`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_PreservesOrderAcrossSenderBatches`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_ReadsMessageEventsFromTheBotApi` | uncovered | — | uncovered | uncovered | partly covered |
+| `getTeammates()` | `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitNegative_ReportsAbsentTeammatesAsNull`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitNegative_ReportsEmptyTeammateSetAsNull`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_FallsBackToAnonymousTeammateAliases`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_ReportsTeammatesAsNames` | uncovered | — | uncovered | uncovered | partly covered |
+| `isTeammate(String)` | `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitNegative_TreatsAnUnparseableNameAsNotATeammate`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_ChecksTeammateByClassicName`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_ChecksTeammateByNumericId` | uncovered | — | uncovered | uncovered | partly covered |
+| `sendMessage(String, Serializable)` | `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitNegative_RefusesAnUnaddressableTeammateName`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_AddressesASingleTeammateByNumericId`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_AddressesTeammateByClassicName`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_BatchesMultipleMessagesInOrder` | `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_BatchesMultipleMessagesInOrder` | — | uncovered | uncovered | partly covered |
 
 ### `robocode.util.Utils`
 

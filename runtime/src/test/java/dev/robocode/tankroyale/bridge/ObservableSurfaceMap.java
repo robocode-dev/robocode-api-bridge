@@ -29,8 +29,11 @@ final class ObservableSurfaceMap {
     private static final Pattern CLASS_HEADING = Pattern.compile("^### `([\\w.$]+)`\\s*$");
     private static final Pattern TEST_REFERENCE = Pattern.compile("`(\\w+)\\.(\\w+)`");
     private static final Pattern TEST_LIST = Pattern.compile("`\\w+\\.\\w+`(, `\\w+\\.\\w+`)*");
+    /** An annotation's arguments, whose string literals may hold parentheses, as a display name often does. */
+    private static final String ANNOTATION_ARGUMENTS = "(?:\\((?:\"(?:[^\"\\\\]|\\\\.)*\"|[^)\"])*\\))?";
     private static final Pattern TEST_METHOD = Pattern.compile(
-            "@(?:Test|ParameterizedTest|RepeatedTest)\\b(?:\\([^)]*\\))?(?:\\s*@\\w+(?:\\([^)]*\\))?)*\\s*"
+            "@(?:Test|ParameterizedTest|RepeatedTest)\\b" + ANNOTATION_ARGUMENTS
+                    + "(?:\\s*@\\w+" + ANNOTATION_ARGUMENTS + ")*\\s*"
                     + "(?:public\\s+|protected\\s+|private\\s+)?void\\s+(\\w+)\\s*\\(");
 
     private ObservableSurfaceMap() {
