@@ -4605,6 +4605,11 @@ claims:
       state: reserved
       prefix: M
       component: "158"
+    - id: MAP-001
+      kind: numeric
+      state: reserved
+      prefix: MAP
+      component: "1"
     - id: OQ-001
       kind: numeric
       state: reserved
@@ -4976,11 +4981,11 @@ high-water:
       state: reserved
       prefix: AN
       component: "728"
-    - id: API-009
+    - id: API-010
       kind: numeric
       state: reserved
       prefix: API
-      component: "9"
+      component: "10"
     - id: ARCH-003
       kind: numeric
       state: reserved
