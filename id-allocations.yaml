@@ -3985,6 +3985,11 @@ claims:
       state: reserved
       prefix: CH
       component: "37"
+    - id: CH-038
+      kind: numeric
+      state: reserved
+      prefix: CH
+      component: "38"
     - id: CRIT-001
       kind: numeric
       state: reserved
@@ -5046,6 +5051,11 @@ high-water:
       state: reserved
       prefix: M
       component: "158"
+    - id: MAP-001
+      kind: numeric
+      state: reserved
+      prefix: MAP
+      component: "1"
     - id: OQ-009
       kind: numeric
       state: reserved
