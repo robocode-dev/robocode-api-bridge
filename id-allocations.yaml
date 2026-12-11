@@ -4005,6 +4005,11 @@ claims:
       state: reserved
       prefix: CH
       component: "39"
+    - id: CH-040
+      kind: numeric
+      state: reserved
+      prefix: CH
+      component: "40"
     - id: CRIT-001
       kind: numeric
       state: reserved
@@ -5096,11 +5101,11 @@ high-water:
       state: reserved
       prefix: P
       component: "2"
-    - id: PDR-007
+    - id: PDR-008
       kind: numeric
       state: reserved
       prefix: PDR
-      component: "7"
+      component: "8"
     - id: PHY-008
       kind: numeric
       state: reserved
