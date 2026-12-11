@@ -278,7 +278,7 @@
         },
         {
           "path": "runtime/build.gradle.kts",
-          "sha256": "83dc5530528a7d738596af9a2de41f8b0a1079e8012a8b66f4acc37c75f5eb61"
+          "sha256": "acc2b0b9cff1dc1dc2517ac1d97ec298b49277649b5130c2cf4c853e63ca5d38"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
@@ -311,6 +311,14 @@
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ColorMapperTest.java",
           "sha256": "2e9c9a11160f540e199b6e8a101bca74b243e96efc48acb6b8609480c196189a"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegister.java",
+          "sha256": "5d6ab30031abfd8d39795dd62ed0becbcf786d307c7f55d9fa49342e577a2317"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegisterTest.java",
+          "sha256": "7b41c9e21d1a2f52f880be2797657919dabd9fcd07d7dec482252a0c047dc879"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventClassMapperTest.java",
@@ -1219,6 +1227,34 @@
           "id": "API-002",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ColorMapperTest.java",
           "subject": "ColorMapperTest.testAPI002_UnitPositive_PreservesRgbComponents",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "HARN-009",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegisterTest.java",
+          "subject": "DeviationRegisterTest.testHARN009_UnitNegative_ReportsARegisterWithoutEntries",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "HARN-009",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegisterTest.java",
+          "subject": "DeviationRegisterTest.testHARN009_UnitNegative_ReportsMissingFieldsUnquotedWordingAndUnexpectedSections",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "HARN-009",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegisterTest.java",
+          "subject": "DeviationRegisterTest.testHARN009_UnitNegative_ReportsMissingStrayMalformedAndInconsistentEntries",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "HARN-009",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegisterTest.java",
+          "subject": "DeviationRegisterTest.testHARN009_UnitPositive_RegisterAccountsForEveryAnalysisAndRegistryCauseAndAgreesWithTheLimits",
           "type": "Unit",
           "direction": "positive"
         },

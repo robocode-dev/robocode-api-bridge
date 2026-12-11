@@ -2,7 +2,22 @@
 
 ## [Unreleased]
 
+### Fixed
+
 - A team robot that falls three or more turns behind, for example during a long garbage-collection pause, now receives the team messages sent to it meanwhile, as in Classic. Bridge 1.0.0 lost them, because the Tank Royale Bot API discards events more than two turns old.
+
+### Known limitations
+
+- Most robots behave as in Classic, but not every robot behaves or scores exactly the same yet.
+- Tank Royale hides opponents' identities, so a robot that depends on an opponent's real name, class, package or version can behave differently.
+- The bridge does not sandbox raw Java file access, threads, reflection or sockets the way Classic does. Run jars you trust.
+- With Tank Royale 1.5.0 and older, a team message can be lost when the sending robot is too slow for a turn. Tank Royale 1.6.0 fixes this.
+- When a sender is late for a turn, Classic can lose one of its messages or deliver one twice. On Tank Royale 1.6.0 the bridge delivers each message once.
+- A robot that loads slowly can miss its first turn on Tank Royale, because Classic gives every robot extra time at the start of a round and Tank Royale does not.
+- If every participant in a battle scores zero, Tank Royale gives every row rank zero.
+- When the last robots destroy each other in the same turn, Tank Royale can tell both that they won the round.
+- Tank Royale 1.4.0 can report one bullet's outcome more than once, and can let a robot scan an opponent before that turn's damage is applied. Tank Royale 1.5.0 fixes both.
+- A team whose members are packaged in other jars cannot be imported yet.
 
 ## [1.0.0] - 2026-12-05 - First public release
 
