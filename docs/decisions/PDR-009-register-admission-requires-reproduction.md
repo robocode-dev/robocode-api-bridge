@@ -1,9 +1,9 @@
 ---
 id: PDR-009
 type: decision
-status: inferred
+status: verified
 author: agent
-accepted-by: []
+accepted-by: [Flemming N. Larsen]
 links: [REG-001, P-001, M-157, CAP-007, PDR-008, PDR-001]
 title: Admit a difference to the deviation register only after it reproduces, and give an intermittent one an analysis of its cause
 ---
@@ -31,3 +31,7 @@ Admitting every observed difference would keep the register complete, but it wou
 ## Consequences
 
 An entry carries `not established` until its cause is located, and then changes to one of the other two forms. HARN-009 enforces the field's presence and form, and that an intermittent entry cites its cause analysis. Whether that analysis names a mechanism rather than load, and whether `not established` is used only for differences without a located cause, is checked in review.
+
+## Approval
+
+Flemming N. Larsen explicitly approved this decision in the 2026-12-11 collaboration, after accepting the change that recorded it.
