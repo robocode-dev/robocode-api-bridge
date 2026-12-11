@@ -61,8 +61,44 @@ If either fails, the comparison is not usable and M-156 takes the targeted-probe
 
 ## Conditions
 
-To be completed with the results: the bridge revision and build, the Tank Royale runner and the Bot API embedded in the bridge, the Classic installation, the JDKs and the machine.
+All battles ran on 2026-12-11 on the maintainer's Windows 11 machine with 16 logical processors, after the method above was committed in `05a0b61`. This is a prepared environment: it depends on the local Classic installation, the jars below and the JDKs named here.
+
+- Bridge: built from `ac5d87a` (`:runtime:jar :cli:fatJar`). The runtime jar's SHA-256 is `f46f54866b1172aaa307a0da447ba175330d0ce80201b9aa3a9c9005cc213fe2`.
+- Tank Royale: Maven Central's runner 1.6.0 (SHA-256 `4050d0e8a24fe24de7f6c8fd2d944abab122e38d3e25000410a05e8ac1ac6fd5`, the jar AN-724 checked) with Bot API 1.5.0 (SHA-256 `a7d0229942111376a9fc645b8622d71258a4ad31ed9ffea1d4a15249bb45dfdc`), the pair bridge 1.0.0 ships with. Tank Royale ran on OpenJDK 25.0.1.
+- Classic: the local installation, whose libraries are version 1.11.1, on Temurin JDK 17.0.17 as the harness selects it. The harness runs Classic with a fixed seed, so each opponent's three Classic runs were the same battle and differed only where timing made the probe skip turns.
+
+The probe, the comparator, the driver scripts and every battle's raw record are in [the evidence archive](AN-731-differential-observer-evidence.zip), with local paths replaced by `$SPIKE` and `$JARS`.
 
 ## Results
 
-Not yet run.
+**The comparison is usable.** It reported 27 distinct differences across both opponents. 20 are real deviations and 7 are noise, a noise share of 26%, well under the threshold of half. The sensitivity check reported both injected differences, a swapped status and scan pair and a scan moved one turn later, and neither had been reported before the injection. Both conditions hold, so M-156 takes the comparison branch.
+
+The 20 real differences come from five causes, none of them in the deviation register. Each was settled by a targeted run of a variant of the probe that prints every event the moment it is handled, with a sequence number and the handling thread, and where noted by a cited place in the bridge's source:
+
+1. **Hit-by-bullet and hit-robot priorities are swapped.** The bridge registers `HitByBulletEvent` at priority 40 and `HitRobotEvent` at 20 (`BotPeer.setupEventPriorities`), where Classic, and the bridge's own `HitByBulletEvent` class, use 20 and 40. A robot hit by a bullet in the turn it hits a wall or a robot therefore handles the bullet first on the bridge and last on Classic. Reported as the order of hit-by-bullet against hit-wall and against hit-robot.
+2. **Win and death arrive a turn early on the robot's clock.** On Classic, the final turn's status, hits and robot deaths are handled first and the win or death after them, all at the same time. On the bridge, the win or death event is handled before that turn's status, while `getTime()` still shows the previous turn, so its own time is one turn ahead. Reported as the arrival of win and death, the order of status against win, and part of the round's terminal shape.
+3. **Round-ended and battle-ended run on the Bot API's network thread.** The targeted run showed `onRoundEnded` and `onBattleEnded` handled on `HttpClient-1-Worker-0` while every other handler ran on the round's robot thread (the spike observed the thread name and did not trace the Bot API's code path that calls `BotPeer`'s round-ended handler). Classic handles them on the robot thread, before that turn's status, as the first events of the final turn. On the bridge they can run before, during or after the robot's handling of the final turn. Reported as the arrival of round-ended, its order against status, bullet hit, hit-by-bullet, robot death and win, the order of battle-ended against status and hit-by-bullet, and the round's terminal and battle-ended shapes.
+4. **Custom events fire a second time, a turn late.** A condition true at turn 50 fired at turn 50 on both engines, and on the bridge fired again at turn 51, after turn 50's `execute()` returned. The bridge's `getTime()` reads the last delivered turn (`BotPeer.getTime`). The inferred cause, not yet traced in the Bot API, is that the Bot API tests the condition again for the next turn while the robot's clock still shows the previous one. Reported as the order of custom events against scans, bullet hits and bullet misses.
+5. **The robot keeps running after its round ends.** Once the round is over the bridge returns from `execute()` without a new turn, and the getters then report an energy of -1 (`BotPeer.getEnergy`, which returns -1 once the round's thread is stopping so a rewritten run loop ends) while a late status event still reports the real energy. On Classic the robot's thread never runs again after the round ends. Reported as invariant 1 (time did not advance, in one run of three) and invariant 3 (status and getters disagree, in every run).
+
+The targeted run also showed something the comparator was not set up to see: on the bridge a robot that dies reads a negative energy in its last turn, such as -10, where Classic reports 0.
+
+The 7 differences classified as noise:
+
+- **Situations that arose on one engine only.** Against `sample.Walls`, the probe won rounds only on the bridge, so robot-death and win events appear only there, and only Classic's runs skipped turns, so skipped-turn events and invariant 4 appear only there. Invariant 4 failed because Classic dropped a bullet-hit event while the probe skipped turns, which the bridge never got the chance to show. The probe also scored much higher on the bridge against both opponents. With a fixed Classic seed that is one Classic battle per opponent, which is not enough to call it a score gap.
+- **A defect in the probe.** The reversed orders of status, robot death and bullet hit appear only in turns where the probe printed the same buffer twice. Its event buffer is not synchronized, and the bridge's round-ended handler appended to it from the network thread while the robot thread flushed it. The appearance of round-ended twice in a round has the same origin. The underlying cross-thread delivery is cause 3, but these particular differences are the probe's.
+
+## What this means for M-156
+
+The comparison is worth building. Five unknown causes surfaced from two sample robots in twelve short battles, and most of the noise had an obvious source. M-156's next change builds the comparison as one command, runs each case a stated number of times, and fixes the five causes above or enters them in the deviation register.
+
+The spike shows four things that change needs to get right:
+
+- The probe must make its records thread-safe and print each event as it is handled, with a sequence number, rather than buffering a turn. Otherwise cause 3 corrupts the record itself.
+- A presence difference needs a frequency check before it is reported, because an event that one engine never produced is usually a different battle rather than a different engine.
+- Classic's fixed seed makes its repeats the same battle. Repeats must either vary the seed or be counted as one observation.
+- Energy at death, and other values a robot reads at a round's end, deserve their own invariants.
+
+## What was rejected
+
+Comparing whole per-turn states, as trace mode does, was not tried. The plan already rules it out, because positions, scans and scores diverge within a few turns once the engines play different battles. Grouping events by the turn printed in the console would not have separated Classic's real round-end order from a console artifact, so the targeted run printed handling order directly. It confirmed that Classic does handle round-ended first in the final turn.
