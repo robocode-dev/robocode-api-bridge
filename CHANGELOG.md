@@ -5,6 +5,9 @@
 ### Fixed
 
 - A team robot that falls three or more turns behind, for example during a long garbage-collection pause, now receives the team messages sent to it meanwhile, as in Classic. Bridge 1.0.0 lost them, because the Tank Royale Bot API discards events more than two turns old.
+- A robot hit by a bullet in the same turn it hits a wall or another robot now handles the bullet hit last, as in Classic. Bridge 1.0.0 had the default priorities of bullet hits and robot collisions swapped.
+- A custom event now fires once in the turn its condition becomes true, as in Classic. Bridge 1.0.0 could fire it again in the next turn.
+- A robot that is destroyed now reads an energy of 0, as in Classic, rather than a negative value.
 
 ### Known limitations
 

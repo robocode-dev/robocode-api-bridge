@@ -112,4 +112,26 @@ Feature: The compatibility harness
     And a case that skips on its first run because the environment is absent is skipped rather than counted, while a skip after earlier runs is counted as a difference so their results are not lost
     And with a repeat count of one the case runs once and keeps its own failure message
     # Proven against fixture cases through the JUnit Platform test kit, so no engine is needed. A run stops at its first failed assertion, so a difference checked later in a case is counted only in the runs that reached it. Plan door: M-157.
+
+  @HARN-011
+  Scenario: The observer comparison reports where two engines' records of the same probe disagree
+    Test-type: Unit
+    Given the observer probe's records from Classic and from the bridge
+    When the two are compared
+    Then two event types handled in the same turn on both engines are reported when one engine shows an order the other never does
+    And an event type handled on both engines is reported when the delays between its time and the turn it is handled in differ
+    And an invariant broken on one engine only is reported, while one broken on both is not, because that is a defect in the probe
+    And a round's start time, the rounds of the battle, the order of a round's terminal events among rounds with the same outcome for the probe, and the rounds battle-ended arrives in are reported when they differ
+    And an event type handled on one engine only is listed without failing the comparison, because two battles rarely meet the same situations
+    And identical records produce no difference, while an injected swap of two events and an injected one-turn delay are each reported
+    # Proven against fixed records, so no engine is needed. AN-731 measured the comparison on two sample robots before it was built. Plan door: M-156.
+
+  @HARN-012
+  Scenario: Every difference the observer reports on the sample robots is accounted for
+    Test-type: Integration
+    Given the observer probe against sample.SpinBot and against sample.Walls on both engines
+    When the comparison runs, once or a stated number of times
+    Then every difference it reports is accounted for by an open entry in the deviation register
+    And a difference that no open entry accounts for fails the case with its dimension, subject and an example from each engine
+    # Each accounted difference names its register entry in a table the case checks against the register. Classic gets a different seed on each repeat, so its repeats are different battles. Plan door: M-156.
 ```

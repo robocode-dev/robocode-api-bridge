@@ -97,6 +97,10 @@
           "sha256": "2ef9b976c0d56295c16ae5c4c99eac5e244133b2db0d5ab87a97903ba9c6fae7"
         },
         {
+          "path": "compat-test/conformance-robots/conformance/observer/ObserverProbe.java",
+          "sha256": "bfaccb6b47c23ba481ad4c63cb23317d80b79260099d3edff0a33e76866c8558"
+        },
+        {
           "path": "compat-test/conformance-robots/conformance/probes/BlockingScanProbe.java",
           "sha256": "d5ccdd9f65bf65ce0c4bfbe4dbb21dd5b7caf971f758ea5a1966b30356a4406d"
         },
@@ -198,11 +202,11 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ConformanceHarness.java",
-          "sha256": "025369c3818bab2f81bb9c78319b40d4b786b32f76ef3d689b3cbfab78bebd99"
+          "sha256": "bdd5b2a60be7c02b127a0f73427868aa98ac472eb34efb7837e80af2c7c4e554"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ConformanceTestBase.java",
-          "sha256": "76aff0495f2cc9d6ba7cc3cd7d8714e592214287ee45ea1255b669213d4096d3"
+          "sha256": "845ac65f58fc8ec25a009fb9ca2462c621963fc763630ac3e1ae95df48650641"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/CustomEventsConformanceTest.java",
@@ -243,6 +247,18 @@
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/MeleeScanConformanceTest.java",
           "sha256": "81fd36f91b507e3fbab8cf8b007ee39eb4b29013663a4b7572d4163c9eb36461"
+        },
+        {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverComparison.java",
+          "sha256": "0476b83bc7d9d9e50d153bb61c1931198b70011c3853d93830a25b858a00ec64"
+        },
+        {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverComparisonTest.java",
+          "sha256": "6539cf585d8b3e15820c9b0c714be7183cb1208b5f82245f8b66b0e4674a7f59"
+        },
+        {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverConformanceTest.java",
+          "sha256": "cac0b9a55a090b1eab0f0e49ee1a209bb86af681daa813587e6809bf0ddd148c"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RepeatVerdict.java",
@@ -329,6 +345,10 @@
           "sha256": "2e9c9a11160f540e199b6e8a101bca74b243e96efc48acb6b8609480c196189a"
         },
         {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/CustomConditionTimingTest.java",
+          "sha256": "440eda6ae30da652f5ab14b97b4d887ddeaedbbd71458c8caa5dfa740879a1de"
+        },
+        {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegister.java",
           "sha256": "f7e6335b297d2981c7c3c84d418763f1841d890e5cc58f541b1539b3a3961726"
         },
@@ -337,12 +357,20 @@
           "sha256": "33feba013c23d10ffe6270b731933eb0f1fdeca10ef215620ffeba2ee4310cfd"
         },
         {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
+          "sha256": "24104fa071c2923d5b6050e30578ccd7ea066712948c8963e2abe580a1ef6268"
+        },
+        {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventClassMapperTest.java",
           "sha256": "76f991a5f2955ba346149d539d0acd875e278f6fa0f988a10b460147bedaa2e8"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventListRoutingTest.java",
           "sha256": "101b1242455fd0d7a30d11bd3ddf95c62fffa8118f60016832e24adfb65a49f8"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventPriorityDefaultsTest.java",
+          "sha256": "585ce612ce9181b5c51193a21c47122a48a95c6bffeb206749ff7a1939f91072"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventTimeMappingTest.java",
@@ -753,6 +781,41 @@
           "id": "EVT-010",
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/MeleeScanConformanceTest.java",
           "subject": "MeleeScanConformanceTest.testEVT010_IntegrationPositive_OfficialMeleeDeliversScanCounts",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "HARN-011",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverComparisonTest.java",
+          "subject": "ObserverComparisonTest.testHARN011_UnitNegative_ReportsNothingForAgreementOrUnsharedSituations",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "HARN-011",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverComparisonTest.java",
+          "subject": "ObserverComparisonTest.testHARN011_UnitPositive_ReportsAnInjectedSwapAndAnInjectedDelay",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "HARN-011",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverComparisonTest.java",
+          "subject": "ObserverComparisonTest.testHARN011_UnitPositive_ReportsEachKindOfDifference",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "HARN-012",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverConformanceTest.java",
+          "subject": "ObserverConformanceTest.testHARN012_IntegrationNegative_AnUnaccountedDifferenceIsReportedWithItsDetail",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "HARN-012",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverConformanceTest.java",
+          "subject": "ObserverConformanceTest.testHARN012_IntegrationPositive_EveryDifferenceOnTheSampleRobotsIsAccounted",
           "type": "Integration",
           "direction": "positive"
         },
@@ -1275,6 +1338,27 @@
           "direction": "positive"
         },
         {
+          "id": "EVT-017",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/CustomConditionTimingTest.java",
+          "subject": "CustomConditionTimingTest.testEVT017_UnitNegative_DoesNotFireATurnLateBeforeTheNextStatus",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-017",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/CustomConditionTimingTest.java",
+          "subject": "CustomConditionTimingTest.testEVT017_UnitNegative_TestsTheSameTurnNumberAgainInANewRound",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-017",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/CustomConditionTimingTest.java",
+          "subject": "CustomConditionTimingTest.testEVT017_UnitPositive_TestsTheConditionOncePerTurnAtThatTurnsTime",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
           "id": "HARN-009",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegisterTest.java",
           "subject": "DeviationRegisterTest.testHARN009_UnitNegative_ReportsAMissingOrMalformedReproductionAndAnUncitedCause",
@@ -1306,6 +1390,20 @@
           "id": "HARN-009",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegisterTest.java",
           "subject": "DeviationRegisterTest.testHARN009_UnitPositive_RegisterAccountsForEveryAnalysisAndRegistryCauseAndAgreesWithTheLimits",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "PHY-009",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
+          "subject": "EnergyFloorTest.testPHY009_UnitNegative_PositiveEnergyIsNotChanged",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "PHY-009",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
+          "subject": "EnergyFloorTest.testPHY009_UnitPositive_NegativeEnergyReadsAsZeroOnBothPaths",
           "type": "Unit",
           "direction": "positive"
         },
@@ -1441,6 +1539,20 @@
           "subject": "name.testROUTE008_UnitNegative_AcceptsADebugPropertyWithoutRoutingIt",
           "type": "Unit",
           "direction": "negative"
+        },
+        {
+          "id": "EVT-016",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventPriorityDefaultsTest.java",
+          "subject": "EventPriorityDefaultsTest.testEVT016_UnitNegative_HitByBulletRanksBelowWallAndRobotCollisions",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-016",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventPriorityDefaultsTest.java",
+          "subject": "EventPriorityDefaultsTest.testEVT016_UnitPositive_SetsClassicDefaultPriorityForEveryMappedEvent",
+          "type": "Unit",
+          "direction": "positive"
         },
         {
           "id": "API-008",

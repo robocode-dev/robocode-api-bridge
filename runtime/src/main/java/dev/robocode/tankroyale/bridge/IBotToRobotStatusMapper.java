@@ -21,9 +21,16 @@ final class IBotToRobotStatusMapper {
         return Math.max(0, tankRoyaleTurn - 1);
     }
 
+    /**
+     * Tank Royale reports a destroyed bot's energy below zero, where Classic reports 0 (PHY-009).
+     */
+    static double toRobocodeEnergy(double tankRoyaleEnergy) {
+        return Math.max(0, tankRoyaleEnergy);
+    }
+
     public static robocode.RobotStatus map(IBot bot, long time) {
         return new RobotStatus(
-                bot.getEnergy(),
+                toRobocodeEnergy(bot.getEnergy()),
                 bot.getX(),
                 bot.getY(),
                 toRobocodeHeadingRad(bot.getDirection()),

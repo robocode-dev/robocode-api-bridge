@@ -1853,6 +1853,13 @@ events:
     - {id: CH-041, kind: numeric, state: live, prefix: CH, component: "41"}
     - {id: CH-041-tasks, kind: opaque, state: live}
     - {id: CH-041-open-questions, kind: opaque, state: live}
+    - {id: HARN-011, kind: numeric, state: live, prefix: HARN, component: "11"}
+    - {id: HARN-012, kind: numeric, state: live, prefix: HARN, component: "12"}
+    - {id: EVT-016, kind: numeric, state: live, prefix: EVT, component: "16"}
+    - {id: EVT-017, kind: numeric, state: live, prefix: EVT, component: "17"}
+    - {id: PHY-009, kind: numeric, state: live, prefix: PHY, component: "9"}
+    - {id: AN-732, kind: numeric, state: reserved, prefix: AN, component: "732"}
+    - {id: AN-732, kind: numeric, state: live, prefix: AN, component: "732"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}

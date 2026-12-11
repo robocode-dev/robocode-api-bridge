@@ -83,6 +83,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     // The Bot API receives ticks on its WebSocket thread. Classic robot time advances only
     // when the robot thread receives the next status during execute(), not on network receipt.
     private volatile long deliveredTurn = -1;
+    /** The Bot API turn a custom condition is being tested for, or -1 outside a test (EVT-017). */
+    private volatile int conditionTestTurn = -1;
     private boolean stopThread;
     private volatile int suppressScansThroughTurn = -1;
     private boolean hitWallHandlerActive;
@@ -213,9 +215,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         setEventPriority(robocode.BulletMissedEvent.class.getSimpleName(), 60);
         setEventPriority(robocode.BulletHitBulletEvent.class.getSimpleName(), 55);
         setEventPriority(robocode.BulletHitEvent.class.getSimpleName(), 50);
-        setEventPriority(robocode.HitByBulletEvent.class.getSimpleName(), 40);
+        setEventPriority(robocode.HitRobotEvent.class.getSimpleName(), 40);
         setEventPriority(robocode.HitWallEvent.class.getSimpleName(), 30);
-        setEventPriority(robocode.HitRobotEvent.class.getSimpleName(), 20);
+        setEventPriority(robocode.HitByBulletEvent.class.getSimpleName(), 20);
         setEventPriority(robocode.ScannedRobotEvent.class.getSimpleName(), 10);
         setEventPriority(robocode.DeathEvent.class.getSimpleName(), -1);
     }
@@ -241,6 +243,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     public long getTime() {
         log("getTime()");
         if (initialStatusCallbackActive) return 0;
+        if (conditionTestTurn >= 0) return IBotToRobotStatusMapper.toRobocodeTime(conditionTestTurn);
         long turn = deliveredTurn >= 0 ? deliveredTurn : bot.getTurnNumber();
         return IBotToRobotStatusMapper.toRobocodeTime(turn);
     }
@@ -254,7 +257,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             // that is substituting `while(true)` by modifying the bytecode of the run() method.
             return -1;
         }
-        return bot.getEnergy();
+        return IBotToRobotStatusMapper.toRobocodeEnergy(bot.getEnergy());
     }
 
     /** Returns the energy for a transformed interface robot running on the current bot thread. */
@@ -1264,15 +1267,45 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     @Override
     public void addCustomEvent(robocode.Condition condition) {
         log("addCustomEvent()");
-        Condition trCondition = new Condition() {
-            @Override
-            public boolean test() {
-                return condition.test();
-            }
-        };
+        Condition trCondition = new OncePerTurnCondition(condition);
         conditions.put(condition, trCondition);
 
         bot.addCustomEvent(trCondition);
+    }
+
+    /**
+     * Classic tests a robot's custom conditions once per turn, after the turn's status has been
+     * applied. The Bot API tests them every time it dispatches events, which can be several times
+     * in one turn, and the first time before the bridge has delivered that turn's status, so the
+     * robot's clock still shows the previous turn. A condition true at one turn then fired once
+     * more, a turn late (AN-731). This wrapper tests the robot's condition once per Bot API turn,
+     * with {@link #getTime()} showing that turn while it runs.
+     */
+    private final class OncePerTurnCondition extends Condition {
+        private final robocode.Condition condition;
+        private int testedRound = -1;
+        private int testedTurn = -1;
+
+        OncePerTurnCondition(robocode.Condition condition) {
+            this.condition = condition;
+        }
+
+        @Override
+        public boolean test() {
+            int round = bot.getRoundNumber();
+            int turn = bot.getTurnNumber();
+            if (round == testedRound && turn == testedTurn) {
+                return false;
+            }
+            testedRound = round;
+            testedTurn = turn;
+            conditionTestTurn = turn;
+            try {
+                return condition.test();
+            } finally {
+                conditionTestTurn = -1;
+            }
+        }
     }
 
     @Override

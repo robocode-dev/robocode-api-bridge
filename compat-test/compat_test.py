@@ -744,6 +744,9 @@ def run_rc_battle(jar_path: Path, classname, version, opts, setup,
         cmd.extend(["--enemies", ",".join(opponent_selectors), "--deterministic", "true"])
     elif enemy_class:
         cmd.extend(["--enemy-select", enemy_class, "--deterministic", "true"])
+    if (opponent_selectors or enemy_class) and getattr(opts, "seed", None) is not None:
+        # The observer repeats a case with a different Classic battle each time (HARN-012).
+        cmd.extend(["--seed", str(opts.seed)])
     started = time.monotonic()
     returncode, output, timed_out = run_java(cmd, cwd=home_dir, timeout=opts.timeout)
     elapsed = time.monotonic() - started
@@ -1526,6 +1529,8 @@ def parse_args():
                       help="run the selected robot against this opponent fixture instead of copies")
     conf.add_argument("--participants", type=int, default=None,
                       help="participant count for --conformance")
+    conf.add_argument("--seed", type=int, default=None,
+                      help="Classic's random seed for a battle against --enemy-class (default 0)")
 
     trace = p.add_argument_group("trace mode (HARN-005)")
     trace.add_argument("--trace", action="store_true",

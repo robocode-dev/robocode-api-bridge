@@ -280,6 +280,33 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: fixed in Tank Royale 1.4.0, the oldest release the bridge supports, though no bridge test proves the score
 - Lesson: Scoring differences show only in confirmed score runs, so a server-side scoring fix needs a score check of its own.
 
+### `win-or-death-before-final-status` — A win or death arrives before the final turn's status, a turn early on the robot's clock
+
+- Status: open
+- Analyses: AN-731
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: only the order of handlers in a round's last turn differs, and no robot is known to fail from it
+- Lesson: Events the Bot API dispatches ahead of the tick's status reach the robot before its clock moves, so their order has to be checked against Classic, not only their arrival.
+
+### `round-end-handlers-on-network-thread` — Round-ended and battle-ended run on the Bot API's network thread, and the robot runs on after its round ends
+
+- Status: open
+- Analyses: AN-731
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: only the order and thread of handlers in a round's last turn differ, and no robot is known to fail from it
+- Lesson: A handler the Bot API calls outside its event queue runs on another thread than the robot, which Classic never does.
+
+### `skipped-turn-events-after-status` — Skipped-turn events arrive after the turn's status and dated by the skipped turn
+
+- Status: open
+- Analyses: AN-732
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: only the order and dates of skipped-turn events differ, and no robot is known to fail from it
+- Lesson: The differential observer found this the first time the bridge skipped a turn, so a probe has to meet a situation before any comparison can judge it.
+
 ### `opponent-identity-hidden` — Tank Royale hides opponents' real names
 
 - Status: deliberate
@@ -491,6 +518,30 @@ The order is open entries first, then deliberate, then closed.
 - Registry causes: none
 - Closed by: `e0fb54e`, `BotRootImporterTest.testPKG003_IntegrationPositive_AcceptsAWindowsShortNameForTheBotRoot`
 - Lesson: A path check that compares names as written treats one directory under two spellings as a redirection, so it must compare resolved paths.
+
+### `hit-by-bullet-and-hit-robot-priorities-swapped` — Hit-by-bullet and hit-robot events had each other's default priority
+
+- Status: closed
+- Analyses: AN-731
+- Registry causes: none
+- Closed by: CH-041, `EventPriorityDefaultsTest.testEVT016_UnitPositive_SetsClassicDefaultPriorityForEveryMappedEvent`, `EventPriorityDefaultsTest.testEVT016_UnitNegative_HitByBulletRanksBelowWallAndRobotCollisions`
+- Lesson: A table of constants copied by hand needs a test against its source, because a swap of two rows looks as plausible as the original.
+
+### `custom-condition-fires-twice` — A custom condition fired a second time, a turn late
+
+- Status: closed
+- Analyses: AN-731
+- Registry causes: none
+- Closed by: CH-041, `CustomConditionTimingTest.testEVT017_UnitPositive_TestsTheConditionOncePerTurnAtThatTurnsTime`, `CustomConditionTimingTest.testEVT017_UnitNegative_DoesNotFireATurnLateBeforeTheNextStatus`
+- Lesson: Robot code the Bot API calls on its own schedule sees the bridge's clock, so the two must agree on which turn it is.
+
+### `negative-energy-at-death` — A destroyed robot read a negative energy
+
+- Status: closed
+- Analyses: AN-731
+- Registry causes: none
+- Closed by: CH-041, `EnergyFloorTest.testPHY009_UnitPositive_NegativeEnergyReadsAsZeroOnBothPaths`
+- Lesson: A value Tank Royale lets go out of Classic's range has to be clamped where the robot reads it.
 
 ## Analyses that record no difference
 

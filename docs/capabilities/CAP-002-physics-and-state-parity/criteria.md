@@ -82,4 +82,13 @@ Feature: Robot physics and state parity
     When the same battle runs on both engines
     Then the reported bullet state agrees until the bullet is resolved
     # Proven by the ported WatchBullets robot. Plan door: M-001.
+
+  @PHY-009
+  Scenario: A robot's energy is never reported below zero
+    Test-type: Unit
+    Given a robot whose bot Tank Royale reports with a negative energy, as it does for a destroyed bot
+    When the robot reads its energy from the getter or from its status
+    Then both report 0, as Classic does
+    And a positive energy is reported unchanged
+    # AN-731's targeted run found -10 where Classic reports 0. The -1 the bridge returns once a round has ended, to stop a rewritten run loop, is a registered deviation and is not covered here. Plan door: M-156.
 ```

@@ -26,6 +26,7 @@ The parity campaign ([P-001](../../docs/plans/P-001-bridge-parity-campaign.md)) 
   - round-ended and battle-ended run on the Bot API's network thread, so they can interleave with the final turn's other handlers, and the robot's thread keeps running after the round ends, reading an energy of -1.
 
   Three closed entries record the fixes above with their tests.
+- **A third register entry, found by the observer itself.** In the full conformance run the bridge skipped a turn in the case against `sample.Walls`, which it had not done in the spike, and the observer reported that skipped-turn events arrive after the turn's status and dated by the skipped turn. Forced skips reproduced it in every skip, and [AN-732](../../docs/analysis/AN-732-skipped-turn-events-after-status.md) records it. It is registered as deterministic and accounted for in the observer's table rather than fixed here, because its order comes from the same tick handling as the round-end deviations.
 - CAP-007's design describes the observer, and AN-731 records the artifacts that carry it. `M-156` is marked done at the digest.
 
 ## Challenge
@@ -44,4 +45,4 @@ The repository has no vision artifact. This change proceeds under the goal of be
 
 ## Identity allocation
 
-`CH-041`, `HARN-011`, `HARN-012`, `EVT-016`, `EVT-017` and `PHY-009` were allocated with `clue id next`, which uses the repository's `clue/id-allocator` branch on `origin`.
+`CH-041`, `HARN-011`, `HARN-012`, `EVT-016`, `EVT-017`, `PHY-009` and `AN-732` were allocated with `clue id next`, which uses the repository's `clue/id-allocator` branch on `origin`.

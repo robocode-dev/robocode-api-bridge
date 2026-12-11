@@ -247,9 +247,24 @@ final class ConformanceHarness {
         return run(engine, robotClass, source, enemyClass, participants, false, null);
     }
 
+    /**
+     * Runs a probe against an opponent with a stated Classic seed, so repeats are different battles.
+     * Named apart from {@code run}: as an overload, an int participant count widened to its long seed.
+     */
+    BattleOutcome runSeeded(Engine engine, String robotClass, Path source, String enemyClass, long seed) {
+        return run(engine, robotClass, source, enemyClass, null, false, null, seed);
+    }
+
     private BattleOutcome run(Engine engine, String robotClass, Path source, String enemyClass,
                               Integer participants, boolean captureSkippedTurns,
                               Integer timeoutSeconds) {
+        return run(engine, robotClass, source, enemyClass, participants, captureSkippedTurns,
+                timeoutSeconds, null);
+    }
+
+    private BattleOutcome run(Engine engine, String robotClass, Path source, String enemyClass,
+                              Integer participants, boolean captureSkippedTurns,
+                              Integer timeoutSeconds, Long seed) {
         List<String> command = new ArrayList<>(List.of(
                 python,
                 HARNESS.toString(),
@@ -277,6 +292,10 @@ final class ConformanceHarness {
         if (timeoutSeconds != null) {
             command.add("--timeout");
             command.add(String.valueOf(timeoutSeconds));
+        }
+        if (seed != null) {
+            command.add("--seed");
+            command.add(String.valueOf(seed));
         }
 
         try {
