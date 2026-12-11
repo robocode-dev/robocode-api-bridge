@@ -1,9 +1,9 @@
 ---
 id: PDR-008
 type: decision
-status: inferred
+status: verified
 author: agent
-accepted-by: []
+accepted-by: [Flemming N. Larsen]
 links: [REG-001, P-001, M-155, CAP-007, PDR-001, PDR-003]
 title: Close a register entry only when a test proves the fix in every supported release, and keep an unexplained one-engine robot error open
 ---
@@ -29,3 +29,7 @@ Closing an entry on the fixing commit alone would make the register agree with t
 ## Consequences
 
 The open list includes fixes that are only waiting for a test, so the number of open entries is not a count of unfixed bugs; each such entry names its fix. HARN-009 enforces the first rule by refusing a closed entry that names no existing test. The second and third rules are applied by whoever classifies an analysis or writes an entry, and are checked in review.
+
+## Approval
+
+Flemming N. Larsen explicitly approved this decision in the 2026-12-11 collaboration, after accepting the change that recorded it.
