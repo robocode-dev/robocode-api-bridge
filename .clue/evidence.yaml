@@ -182,7 +182,7 @@
         },
         {
           "path": "conformance-test/build.gradle.kts",
-          "sha256": "e4f652e0cedc61a7a2049d1601a622badffdfe2479a69be8677041f24226aaff"
+          "sha256": "a2548f03c8590158cc1fbb0a539d7def89be5ed74459802ef81677a0ae0826b3"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/BattleOutcome.java",
@@ -202,7 +202,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ConformanceTestBase.java",
-          "sha256": "16c4604264b0f1979d25767be987a33ce36101e6a38cfd485a8ba924063078cb"
+          "sha256": "76aff0495f2cc9d6ba7cc3cd7d8714e592214287ee45ea1255b669213d4096d3"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/CustomEventsConformanceTest.java",
@@ -243,6 +243,22 @@
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/MeleeScanConformanceTest.java",
           "sha256": "81fd36f91b507e3fbab8cf8b007ee39eb4b29013663a4b7572d4163c9eb36461"
+        },
+        {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RepeatVerdict.java",
+          "sha256": "5995c78959a50881f2f91743f5df8ca2806b7bcc41deb0a6b690c2f18aa70644"
+        },
+        {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RepeatVerdictTest.java",
+          "sha256": "e6c997fb5bcae864fb5905770d284e436b7614fff2b8984cb31b89a7813d448b"
+        },
+        {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RepeatedRuns.java",
+          "sha256": "e5365af8ab5294730ae46d4af8c4f41ee06fff4b886c782d232d948e0bc15626"
+        },
+        {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RepeatedRunsTest.java",
+          "sha256": "1a13062b13119292798c1b4e45a6575d25709d10b5b90235061877f2b28c3f35"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RobotDeathEventsConformanceTest.java",
@@ -314,11 +330,11 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegister.java",
-          "sha256": "5d6ab30031abfd8d39795dd62ed0becbcf786d307c7f55d9fa49342e577a2317"
+          "sha256": "f7e6335b297d2981c7c3c84d418763f1841d890e5cc58f541b1539b3a3961726"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegisterTest.java",
-          "sha256": "7b41c9e21d1a2f52f880be2797657919dabd9fcd07d7dec482252a0c047dc879"
+          "sha256": "33feba013c23d10ffe6270b731933eb0f1fdeca10ef215620ffeba2ee4310cfd"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventClassMapperTest.java",
@@ -738,6 +754,34 @@
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/MeleeScanConformanceTest.java",
           "subject": "MeleeScanConformanceTest.testEVT010_IntegrationPositive_OfficialMeleeDeliversScanCounts",
           "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "HARN-010",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RepeatVerdictTest.java",
+          "subject": "RepeatVerdictTest.testHARN010_UnitNegative_ReportsNoDifferenceForPassingRunsAndIgnoresPerRunDetail",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "HARN-010",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RepeatVerdictTest.java",
+          "subject": "RepeatVerdictTest.testHARN010_UnitPositive_ClassifiesEachDifferenceByTheRunsThatShowIt",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "HARN-010",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RepeatedRunsTest.java",
+          "subject": "RepeatedRunsTest.testHARN010_UnitNegative_RunsAreFreshSkipsAreNotCountedAndOneRunKeepsThePlainFailure",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "HARN-010",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RepeatedRunsTest.java",
+          "subject": "RepeatedRunsTest.testHARN010_UnitPositive_RepeatedCaseReportsDeterministicAndIntermittentDifferences",
+          "type": "Unit",
           "direction": "positive"
         },
         {
@@ -1229,6 +1273,13 @@
           "subject": "ColorMapperTest.testAPI002_UnitPositive_PreservesRgbComponents",
           "type": "Unit",
           "direction": "positive"
+        },
+        {
+          "id": "HARN-009",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegisterTest.java",
+          "subject": "DeviationRegisterTest.testHARN009_UnitNegative_ReportsAMissingOrMalformedReproductionAndAnUncitedCause",
+          "type": "Unit",
+          "direction": "negative"
         },
         {
           "id": "HARN-009",

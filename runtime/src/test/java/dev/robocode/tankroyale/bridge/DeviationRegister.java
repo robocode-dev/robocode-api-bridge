@@ -42,10 +42,12 @@ final class DeviationRegister {
     private static final Pattern DECISION = Pattern.compile("(?:ADR|IDR|PDR)-\\d{3}");
     private static final Pattern CAUSE = Pattern.compile("`([^`]+)`");
     private static final Pattern WORDING = Pattern.compile("^\"([^\"]+)\"$");
+    private static final Pattern REPRODUCTION = Pattern.compile(
+            "deterministic|intermittent \\(cause: (AN-\\d{3})\\)|not established");
     private static final Pattern SENTENCE_BREAK = Pattern.compile("[.!?] +[A-Z`(]");
 
     private static final Set<String> ENTRY_FIELDS = Set.of(
-            "Status", "Analyses", "Registry causes", "Closed by", "Decision", "Users see", "Lesson");
+            "Status", "Analyses", "Registry causes", "Reproduction", "Closed by", "Decision", "Users see", "Lesson");
 
     /** Everything the register is checked against. */
     record Sources(Set<String> activeAnalyses, Set<String> changes, Set<String> decisions, Set<String> tests,
@@ -77,9 +79,11 @@ final class DeviationRegister {
             if (!Set.of("open", "closed", "deliberate").contains(status)) {
                 problems.add(where + " has status '" + status + "', not open, closed or deliberate");
             }
-            for (String analysis : analyses(where, fields.get("Analyses"), sources, problems)) {
+            List<String> cited = analyses(where, fields.get("Analyses"), sources, problems);
+            for (String analysis : cited) {
                 citedBy.computeIfAbsent(analysis, a -> new ArrayList<>()).add(where);
             }
+            checkReproduction(where, status, fields.get("Reproduction"), cited, problems);
             String lesson = fields.get("Lesson");
             if (lesson == null || lesson.isBlank()) {
                 problems.add(where + " has no lesson");
@@ -135,6 +139,29 @@ final class DeviationRegister {
                     + UNDIAGNOSED);
         }
         return problems;
+    }
+
+    /**
+     * A difference enters the register only after it reproduces (PDR-009), so every open and
+     * deliberate entry says how: every repetition, or only some with the analysis of the cause.
+     * Whether that analysis names a cause rather than load alone, and whether "not established"
+     * is used only for cases without a located cause, is checked in review.
+     */
+    private static void checkReproduction(String where, String status, String reproduction, List<String> cited,
+                                          List<String> problems) {
+        if (reproduction == null) {
+            if (status.equals("open") || status.equals("deliberate")) {
+                problems.add(where + " is " + status + " but does not say how it reproduces");
+            }
+            return;
+        }
+        Matcher form = REPRODUCTION.matcher(reproduction);
+        if (!form.matches()) {
+            problems.add(where + " says how it reproduces neither as deterministic, intermittent (cause: AN-xxx)"
+                    + " nor not established: " + reproduction);
+        } else if (form.group(1) != null && !cited.contains(form.group(1))) {
+            problems.add(where + " is intermittent with a cause analysis it does not cite: " + form.group(1));
+        }
     }
 
     private static void checkStatusFields(String where, String status, Map<String, String> fields, Sources sources,
