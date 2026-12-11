@@ -53,6 +53,11 @@ class RepeatedRunsTest {
         assertTrue(intermittent.contains("intermittent in 2 of 4 runs: status arrived before run() on BRIDGE"),
                 intermittent);
         assertEquals(List.of("intermittent 2/4 status arrived before run() on BRIDGE"), verdicts(alternating));
+
+        EngineExecutionResults errors = run("throwsDifferentErrors", "4");
+        assertEquals(List.of("intermittent 2/4 java.lang.IllegalStateException - harness stopped on BRIDGE; "
+                        + "intermittent 2/4 java.lang.IllegalStateException - harness stopped on CLASSIC"),
+                verdicts(errors));
     }
 
     @Test
@@ -66,6 +71,13 @@ class RepeatedRunsTest {
         assertEquals(1, skipped.testEvents().aborted().count());
         assertEquals(0, skipped.testEvents().failed().count());
         assertEquals(List.of(), verdicts(skipped));
+
+        EngineExecutionResults lateSkip = run("failsThenSkips", "3");
+        assertEquals(0, lateSkip.testEvents().aborted().count(),
+                "a skip after a failed run must not discard that failure");
+        assertEquals(List.of("intermittent 1/3 the probe saw no scan on CLASSIC; "
+                        + "intermittent 2/3 run skipped after earlier runs"),
+                verdicts(lateSkip));
 
         EngineExecutionResults single = run("alwaysFails", "1");
         String plain = failureMessage(single);
@@ -157,6 +169,22 @@ class RepeatedRunsTest {
                 assertFalse(entries.findAny().isPresent(), "run " + run + " found an earlier run's files");
             }
             Files.writeString(directory.resolve("registry.json"), "{}");
+        }
+
+        @Test
+        void throwsDifferentErrors() {
+            run++;
+            throw new IllegalStateException("harness stopped on " + (run % 2 == 1 ? "BRIDGE" : "CLASSIC")
+                    + ": exit code " + run);
+        }
+
+        @Test
+        void failsThenSkips() {
+            run++;
+            if (run == 1) {
+                throw new AssertionError("the probe saw no scan on CLASSIC (score=" + run + ")");
+            }
+            assumeTrue(false, "the engine went away");
         }
 
         @Test

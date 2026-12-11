@@ -61,13 +61,19 @@ final class RepeatedRuns implements InvocationInterceptor {
                 failures.add(null);
             } catch (InvocationTargetException wrapped) {
                 Throwable cause = wrapped.getCause();
-                if (cause instanceof TestAbortedException) {
+                if (cause instanceof TestAbortedException && run == 1) {
                     // An absent environment skips the case; a skip is not a run that passed.
                     throw cause;
                 }
-                failures.add(cause instanceof AssertionError
+                // A skip after the first run would discard what earlier runs showed, so it is
+                // counted as a difference of its own. An error that is not an assertion is
+                // described by its class and message, with no marker between them, so two
+                // different errors of one class stay two differences.
+                failures.add(cause instanceof TestAbortedException
+                        ? "run skipped after earlier runs: " + cause.getMessage()
+                        : cause instanceof AssertionError
                         ? cause.getMessage()
-                        : cause.getClass().getName() + ": " + cause.getMessage());
+                        : cause.getClass().getName() + " - " + cause.getMessage());
                 if (first == null) {
                     first = cause;
                 }

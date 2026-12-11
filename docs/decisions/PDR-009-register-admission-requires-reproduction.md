@@ -14,9 +14,9 @@ title: Admit a difference to the deviation register only after it reproduces, an
 
 A difference between Classic and the bridge enters the deviation register ([`REG-001`](../parity/deviation-register.md)) only after it reproduces. Every open and deliberate entry says how it reproduces, in one of three forms.
 
-1. **`deterministic`.** Whenever the situation that triggers the difference occurs, the difference occurs. A repeated conformance case that shows it in every run is deterministic, and so is a difference whose mechanism the analyses name as a rule, a code path or a missing feature.
-2. **`intermittent (cause: AN-xxx)`.** The same situation shows the difference in some runs and not in others. The entry names the analysis that explains why, and cites it among its analyses. That analysis names a mechanism, such as a race, a timing window or a cold start. Host load alone is not a cause: load can widen a timing window, but the window is the cause.
-3. **`not established`.** The entry collects cases whose cause nobody has located, such as score gaps and one-engine robot errors from the parity sweep. Those cases stay in the register so they remain visible, and the form says plainly that reproduction is not shown for each of them. The form is not used for an entry whose mechanism is known.
+1. **`deterministic`.** Whenever the situation that triggers the difference occurs, the difference occurs. A repeated conformance case that shows it in every run is deterministic, and so is a difference whose mechanism the analyses name as a rule, a code path or a missing feature that applies every time the situation arises.
+2. **`intermittent (cause: AN-xxx)`.** The same situation shows the difference in some runs and not in others. The entry names the analysis that explains why, and cites it among its analyses. That analysis names a mechanism, such as a race, a timing window or a cold start. A located code path that is reached only when a timing window is hit is intermittent, not deterministic. Host load alone is not a cause: load can widen a timing window, but the window is the cause.
+3. **`not established`.** Nobody has located the cause of the difference, so neither form above can be stated truthfully. This covers the entries that collect cases from the parity sweep, such as score gaps and one-engine robot errors, and a single difference that was observed but not traced, such as a Tank Royale result the server's code has not been read for. Those differences stay in the register so they remain visible, and the form says plainly that how they reproduce is not shown. The form is not used for an entry whose mechanism is known.
 
 A conformance case is repeated with the suite's repeat count (`HARN-010`). A score gap is reproduced by the harness's repeated pairs.
 
@@ -30,4 +30,4 @@ Admitting every observed difference would keep the register complete, but it wou
 
 ## Consequences
 
-The three catch-all entries carry `not established` until their cases are located or reproduced one by one. HARN-009 enforces the field's presence and form, and that an intermittent entry cites its cause analysis. Whether that analysis names a mechanism rather than load, and whether `not established` is used only for cases without a located cause, is checked in review.
+An entry carries `not established` until its cause is located, and then changes to one of the other two forms. HARN-009 enforces the field's presence and form, and that an intermittent entry cites its cause analysis. Whether that analysis names a mechanism rather than load, and whether `not established` is used only for differences without a located cause, is checked in review.

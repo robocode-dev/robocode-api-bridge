@@ -21,7 +21,7 @@ Each entry is a heading with the entry's key and a short title, followed by thes
 | Status | `open`, `closed` or `deliberate`. |
 | Analyses | The analyses that describe the difference, as `AN` identities. |
 | Registry causes | The parity registry's diagnosis causes the entry covers, as `` `cause` `` names; `undiagnosed unresolved cases` for the registry's unresolved cases that carry no diagnosis; or `none`. |
-| Reproduction | For an open or deliberate entry: `deterministic`, `intermittent (cause: AN-xxx)` naming the analysis of its cause, which the entry also cites, or `not established` for an entry that collects cases without a located cause. |
+| Reproduction | For an open or deliberate entry: `deterministic`, `intermittent (cause: AN-xxx)` naming the analysis of its cause, which the entry also cites, or `not established` for an entry whose cause nobody has located. |
 | Closed by | For a closed entry only: the change that closed it, as a `CH` identity or, for a fix made directly or upstream, the commit; and at least one test that proves the fix, as `` `TestClass.testMethod` ``. |
 | Decision | For a deliberate entry only: the decision that makes the difference deliberate. |
 | Users see | For an open or deliberate entry: the quoted wording that appears in both the guide's compatibility limits and the changelog's known limitations, or `not user-facing:` with the reason. |
@@ -69,7 +69,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-008
 - Registry causes: none
-- Reproduction: deterministic
+- Reproduction: not established
 - Users see: "can tell both that they won the round"
 - Lesson: Counting a per-round event over a battle exposes engine faults that a single round hides.
 
@@ -78,7 +78,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-723, AN-724
 - Registry causes: none
-- Reproduction: deterministic
+- Reproduction: intermittent (cause: AN-723)
 - Users see: "With Tank Royale 1.5.0 and older, a team message can be lost"
 - Lesson: A fix released upstream still leaves the difference open for every older release the bridge supports.
 

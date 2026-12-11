@@ -254,11 +254,11 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RepeatedRuns.java",
-          "sha256": "616dae1710d442c51b3c3b89bed495f4139ea2edba0baaa8600fbe511c5baab0"
+          "sha256": "e5365af8ab5294730ae46d4af8c4f41ee06fff4b886c782d232d948e0bc15626"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RepeatedRunsTest.java",
-          "sha256": "591a5ac5c43de776779be6c3a053a74eb353d07a4c37039034ced99098c253ca"
+          "sha256": "1a13062b13119292798c1b4e45a6575d25709d10b5b90235061877f2b28c3f35"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RobotDeathEventsConformanceTest.java",

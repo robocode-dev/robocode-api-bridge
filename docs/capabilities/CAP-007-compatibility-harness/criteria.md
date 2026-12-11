@@ -99,7 +99,7 @@ Feature: The compatibility harness
     And every parity-registry diagnosis cause whose owner is not the robot, the harness or the collection is covered by an entry, as are the unresolved cases with no diagnosis
     And the wording of every open or deliberate user-facing entry appears in both the guide's limits and the changelog's known limitations
     And every open or deliberate entry says how it reproduces, as deterministic, as intermittent with a cause analysis it cites, or as not established
-    # A commit named in place of a change identity is checked for form only, because continuous integration clones without history; review checks that it holds the fix. Whether an intermittent entry's analysis names a mechanism rather than load alone, and whether "not established" is used only for cases without a located cause, is checked in review (PDR-009). Plan door: M-155, M-157.
+    # A commit named in place of a change identity is checked for form only, because continuous integration clones without history; review checks that it holds the fix. Whether an intermittent entry's analysis names a mechanism rather than load alone, and whether "not established" is used only for differences without a located cause, is checked in review (PDR-009). Plan door: M-155, M-157.
 
   @HARN-010
   Scenario: A conformance case run a stated number of times reports each difference as deterministic or intermittent
@@ -108,8 +108,8 @@ Feature: The compatibility harness
     When the case has run that many times, each run with fresh battles and fresh directories
     Then a case that passes every run passes and reports that no run showed a difference
     And each distinct failure is reported as deterministic when every run shows it and as intermittent when only some do, with the number of runs that showed it
-    And failures that differ only in per-run detail, such as a battle summary, a matched line or a number, count as one difference
-    And a case that skips because the environment is absent is skipped rather than counted
+    And failures that differ only in per-run detail, such as a battle summary, a matched line or a number, count as one difference, while errors of one class with different messages count as different ones
+    And a case that skips on its first run because the environment is absent is skipped rather than counted, while a skip after earlier runs is counted as a difference so their results are not lost
     And with a repeat count of one the case runs once and keeps its own failure message
     # Proven against fixture cases through the JUnit Platform test kit, so no engine is needed. A run stops at its first failed assertion, so a difference checked later in a case is counted only in the runs that reached it. Plan door: M-157.
 ```
