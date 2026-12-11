@@ -2,7 +2,7 @@
 id: DES-007
 type: design
 status: draft
-links: [CAP-007, ARCH-003, C-003, C-004, C-007, AN-003, AN-016, CRIT-007, REG-001]
+links: [CAP-007, ARCH-003, C-003, C-004, C-007, AN-003, AN-016, CRIT-007, REG-001, PDR-008]
 title: The compatibility harness — design
 provenance: inferred
 reversal-cost: low
@@ -50,7 +50,7 @@ The supported JVM integration test runs the ordinary two-engine compatibility sw
 
 ## Deviation register
 
-`docs/parity/deviation-register.md` (`REG-001`) holds every known difference between Classic and the bridge, one entry per cause, with its status, analyses and lesson. Every other active analysis is listed under the reason it records no difference. `HARN-009`'s Unit tests in the runtime (`DeviationRegister`, `DeviationRegisterTest`) read the register, the analyses' front matter, the parity registry's diagnosis events, the identity ledger, the decisions, the repository's test sources, the guide's "Compatibility limits" section and the changelog's Unreleased "Known limitations" list, and fail when any of them disagree. The guide's and changelog's limits are written from the register's open and deliberate entries, so a new user-facing difference reaches both through the register.
+`docs/parity/deviation-register.md` (`REG-001`) holds every known difference between Classic and the bridge, one entry per cause, with its status, analyses and lesson. Every other active analysis is listed under the reason it records no difference. `HARN-009`'s Unit tests in the runtime (`DeviationRegister`, `DeviationRegisterTest`) read the register, the analyses' front matter, the parity registry's diagnosis events, the identity ledger, the decisions, the repository's test sources, the guide's "Compatibility limits" section and the changelog's Unreleased "Known limitations" list, and fail when any of them disagree. The guide's and changelog's limits are written from the register's open and deliberate entries, so a new user-facing difference reaches both through the register. `PDR-008` decides when an entry may be called closed.
 
 ## Known false positives
 
