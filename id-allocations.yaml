@@ -4185,6 +4185,11 @@ claims:
       state: reserved
       prefix: EVT
       component: "15"
+    - id: EVT-016
+      kind: numeric
+      state: reserved
+      prefix: EVT
+      component: "16"
     - id: FIO-001
       kind: numeric
       state: reserved
@@ -5096,11 +5101,11 @@ high-water:
       state: reserved
       prefix: G
       component: "3"
-    - id: HARN-010
+    - id: HARN-011
       kind: numeric
       state: reserved
       prefix: HARN
-      component: "10"
+      component: "11"
     - id: IDR-010
       kind: numeric
       state: reserved
