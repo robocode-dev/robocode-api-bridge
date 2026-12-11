@@ -21,12 +21,15 @@ Each entry is a heading with the entry's key and a short title, followed by thes
 | Status | `open`, `closed` or `deliberate`. |
 | Analyses | The analyses that describe the difference, as `AN` identities. |
 | Registry causes | The parity registry's diagnosis causes the entry covers, as `` `cause` `` names; `undiagnosed unresolved cases` for the registry's unresolved cases that carry no diagnosis; or `none`. |
+| Reproduction | For an open or deliberate entry: `deterministic`, `intermittent (cause: AN-xxx)` naming the analysis of its cause, which the entry also cites, or `not established` for an entry that collects cases without a located cause. |
 | Closed by | For a closed entry only: the change that closed it, as a `CH` identity or, for a fix made directly or upstream, the commit; and at least one test that proves the fix, as `` `TestClass.testMethod` ``. |
 | Decision | For a deliberate entry only: the decision that makes the difference deliberate. |
 | Users see | For an open or deliberate entry: the quoted wording that appears in both the guide's compatibility limits and the changelog's known limitations, or `not user-facing:` with the reason. |
 | Lesson | One sentence. |
 
 [`PDR-008`](../decisions/PDR-008-deviation-register-judgment-rules.md) decides when an entry is closed: only when a test proves the fix, and only when every Tank Royale release the bridge supports has it. A difference that a commit fixed but no test proves stays open, and its "Users see" field names the fix. A robot's own error that occurs on one engine only, for a reason nobody has located, is an open entry rather than a robot fault. The register does not change the parity registry's own statuses; a bridge-owned case that is still marked unresolved after its fix is refreshed by the harness's next retest.
+
+[`PDR-009`](../decisions/PDR-009-register-admission-requires-reproduction.md) decides when a difference enters the register: only after it reproduces, either in every repetition of the situation that triggers it or, when only in some, with an analysis that names the cause. Host load alone is not a cause. A conformance case is repeated with the suite's `conformance.repeats` property, which reports each difference as deterministic or intermittent.
 
 Commits named for a direct or upstream fix are checked for form only, because continuous integration clones without history.
 
@@ -39,6 +42,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-021, AN-031, AN-036, AN-102, AN-105, AN-110, AN-111, AN-114, AN-115, AN-116, AN-118, AN-119, AN-121, AN-122, AN-124, AN-125, AN-126, AN-127, AN-136, AN-138, AN-139, AN-147, AN-148, AN-149, AN-150, AN-151, AN-152, AN-154, AN-157, AN-158, AN-159, AN-161, AN-163, AN-164, AN-165, AN-166, AN-167, AN-169, AN-174, AN-175, AN-176, AN-178, AN-179, AN-180, AN-181, AN-253, AN-254, AN-255, AN-256, AN-257, AN-258, AN-259, AN-260, AN-261, AN-262, AN-263, AN-268, AN-270, AN-271, AN-276, AN-277, AN-278, AN-279, AN-280, AN-281, AN-286, AN-287, AN-288, AN-289, AN-290, AN-291, AN-292, AN-293, AN-295, AN-296, AN-297, AN-300, AN-301, AN-302, AN-304, AN-305, AN-378, AN-381, AN-382, AN-383, AN-386, AN-387, AN-390, AN-391, AN-393, AN-394, AN-395, AN-396, AN-397, AN-400, AN-401, AN-402, AN-403, AN-404, AN-405, AN-408, AN-410, AN-411, AN-412, AN-413, AN-415, AN-417, AN-418, AN-419, AN-420, AN-421, AN-422, AN-423, AN-424, AN-426, AN-429, AN-431, AN-432, AN-434, AN-436, AN-437, AN-438, AN-439, AN-440, AN-441, AN-443, AN-444, AN-445, AN-446, AN-447, AN-448, AN-449, AN-450, AN-451, AN-452, AN-453, AN-456, AN-458, AN-459, AN-461, AN-462, AN-463, AN-470, AN-473, AN-476, AN-477, AN-491, AN-493, AN-494, AN-495, AN-497, AN-498, AN-499, AN-500, AN-501, AN-502, AN-503, AN-505, AN-506, AN-507, AN-508, AN-509, AN-510, AN-511, AN-513, AN-514, AN-515, AN-517, AN-518, AN-519, AN-520, AN-521, AN-522, AN-523, AN-524, AN-525, AN-526, AN-527, AN-529, AN-530, AN-531, AN-532, AN-533, AN-535, AN-536, AN-538, AN-539, AN-540, AN-543, AN-544, AN-546, AN-547, AN-548, AN-549, AN-550, AN-551, AN-553, AN-554, AN-555, AN-556, AN-557, AN-558, AN-559, AN-560, AN-561, AN-562, AN-563, AN-564, AN-565, AN-566, AN-569, AN-570, AN-571, AN-572, AN-574, AN-576, AN-577, AN-578, AN-579, AN-580, AN-581, AN-582, AN-583, AN-584, AN-587, AN-588, AN-589, AN-590, AN-592, AN-593, AN-595, AN-596, AN-597, AN-598, AN-599, AN-600, AN-601, AN-602, AN-603, AN-604, AN-605, AN-606, AN-607, AN-608, AN-609, AN-610, AN-611, AN-612, AN-614, AN-615, AN-616, AN-617, AN-618, AN-619, AN-620, AN-622, AN-623, AN-625, AN-626, AN-627, AN-628, AN-629, AN-630, AN-631, AN-632, AN-633, AN-634, AN-635, AN-636, AN-638, AN-639, AN-641, AN-643, AN-644, AN-645, AN-647, AN-648, AN-649, AN-650, AN-651, AN-652, AN-653, AN-654, AN-655, AN-656, AN-662, AN-663, AN-664, AN-665, AN-667, AN-671, AN-672, AN-673, AN-674, AN-675, AN-676, AN-677, AN-678, AN-679, AN-680, AN-681, AN-682, AN-683, AN-684, AN-687, AN-688, AN-689, AN-690, AN-691, AN-692, AN-695
 - Registry causes: undiagnosed unresolved cases, `unresolved-confirmed-team-score-gap`
+- Reproduction: not established
 - Users see: "not every robot behaves or scores exactly the same"
 - Lesson: A score gap that repeated pairs confirm names no cause, so locating one takes per-turn evidence from both engines rather than more score runs.
 
@@ -47,6 +51,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-022, AN-108, AN-109, AN-134, AN-137, AN-140, AN-142, AN-156, AN-173, AN-266, AN-269, AN-272, AN-273, AN-282, AN-299, AN-385, AN-407, AN-409, AN-427, AN-430, AN-433, AN-442, AN-455, AN-460, AN-479, AN-485, AN-496, AN-534, AN-552, AN-613, AN-699, AN-702
 - Registry causes: `unresolved-phoenix-melee-position-history`, `unresolved-xmen-comparator-contract`, `unresolved-firestarter-wave-history`, `unresolved-tidalwave-target-lifecycle`
+- Reproduction: not established
 - Users see: "not every robot behaves or scores exactly the same"
 - Lesson: An outcome that differs between the engines stays a parity case until someone names the input that differs, even when the failing frame is in the robot.
 
@@ -55,6 +60,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-026, AN-043, AN-046, AN-065, AN-070, AN-112, AN-129, AN-132, AN-135, AN-144, AN-145, AN-153, AN-171, AN-177, AN-220, AN-232, AN-251, AN-252, AN-264, AN-265, AN-267, AN-275, AN-303, AN-307, AN-337, AN-341, AN-346, AN-347, AN-350, AN-356, AN-358, AN-377, AN-380, AN-425, AN-528, AN-697, AN-698, AN-701, AN-705
 - Registry causes: none
+- Reproduction: not established
 - Users see: "not every robot behaves or scores exactly the same"
 - Lesson: A robot's own bug that fires on only one engine still points to an input the engines deliver differently, so naming the robot as owner does not end the diagnosis.
 
@@ -63,6 +69,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-008
 - Registry causes: none
+- Reproduction: deterministic
 - Users see: "can tell both that they won the round"
 - Lesson: Counting a per-round event over a battle exposes engine faults that a single round hides.
 
@@ -71,6 +78,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-723, AN-724
 - Registry causes: none
+- Reproduction: deterministic
 - Users see: "With Tank Royale 1.5.0 and older, a team message can be lost"
 - Lesson: A fix released upstream still leaves the difference open for every older release the bridge supports.
 
@@ -79,6 +87,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-019
 - Registry causes: `tank-royale-duplicate-bullet-outcomes`
+- Reproduction: deterministic
 - Users see: "Tank Royale 1.4.0 can report"
 - Lesson: A team robot that matches bullet outcomes to its own records is the most sensitive detector of duplicate events.
 
@@ -87,6 +96,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-020, AN-024
 - Registry causes: none
+- Reproduction: deterministic
 - Users see: "Tank Royale 1.4.0 can report"
 - Lesson: A score gap that disappears with a newer runner of the same version number points at the engine build, so runner artifacts belong in every observation.
 
@@ -95,6 +105,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-727, AN-728
 - Registry causes: none
+- Reproduction: intermittent (cause: AN-727)
 - Users see: "can miss its first turn"
 - Lesson: Classic's start-of-round allowance is part of the timing contract robots were tuned against, so a robot that loads heavily depends on it.
 
@@ -103,6 +114,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-715
 - Registry causes: none
+- Reproduction: deterministic
 - Users see: "gives every row rank zero"
 - Lesson: A result that looks like a bridge failure can come from the engine's ranking, so read the server's algorithm before changing the bridge.
 
@@ -111,6 +123,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-726
 - Registry causes: none
+- Reproduction: intermittent (cause: AN-726)
 - Users see: "Classic can lose one of its messages or deliver one twice"
 - Lesson: Classic is the reference, but a probe must check what Classic really does under stress before it calls a difference a bridge fault.
 
@@ -119,6 +132,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-713
 - Registry causes: `external-team-members-not-staged`
+- Reproduction: deterministic
 - Users see: "members are packaged in other jars"
 - Lesson: A team file can name robots that live outside its own jar, so importing a team is not the same as importing one jar.
 
@@ -127,6 +141,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-029, AN-061, AN-128
 - Registry causes: `classic-undead-thread-stop-warning`
+- Reproduction: deterministic
 - Users see: not user-facing: only the engines' console output differs, not the battle
 - Lesson: An error count compares consoles, so engine housekeeping messages must be told apart from robot errors.
 
@@ -135,6 +150,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-002
 - Registry causes: none
+- Reproduction: deterministic
 - Users see: not user-facing: it limits how the project compares the engines, not how a robot behaves
 - Lesson: Without a shared seed two battles diverge within turns, so parity evidence must compare what is position-independent or average over repeats.
 
@@ -143,6 +159,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-019
 - Registry causes: none
+- Reproduction: deterministic
 - Users see: not user-facing: fixed by `a921661`, but no test proves the fix, so it stays open until one does
 - Lesson: Event mappers that build an event field by field can miss one, so a test should compare every field with Classic.
 
@@ -151,6 +168,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-020
 - Registry causes: `bridge-bullet-identity-and-blocking-fire`
+- Reproduction: deterministic
 - Users see: not user-facing: fixed by `e28f76f` and `673b300`, but no test proves the fix, so it stays open until one does
 - Lesson: A robot that compares Bullet objects across events needs the same instance every time, which a test that only checks that a fire happened does not prove.
 
@@ -159,6 +177,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-020
 - Registry causes: none
+- Reproduction: deterministic
 - Users see: not user-facing: fixed by `9fd1be2`, but no test proves the fix, so it stays open until one does
 - Lesson: A count that is right for solo robots can be wrong for teams, so team cases need their own tests.
 
@@ -167,6 +186,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-048
 - Registry causes: `team-member-properties-classname-collision`
+- Reproduction: deterministic
 - Users see: not user-facing: fixed by `b1c6ef3`, but no test proves the fix, so it stays open until one does
 - Lesson: Robot jars from the rumble break naming assumptions, so the importer has to resolve classes from what the jar actually holds.
 
@@ -175,6 +195,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-055, AN-205, AN-331
 - Registry causes: `terminal-do-while-run-loop-not-transformed`
+- Reproduction: deterministic
 - Users see: not user-facing: fixed by `5c379c1`, but no test proves the fix, so it stays open until one does
 - Lesson: Bytecode rewrites must be tested against the compiled shapes old compilers produced, not only the source shapes they started from.
 
@@ -183,6 +204,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-080
 - Registry causes: `bridge-team-message-batch-exceeds-encoded-message-limit`
+- Reproduction: deterministic
 - Users see: not user-facing: fixed by `86bd405`, but no test proves the fix, so it stays open until one does
 - Lesson: Batching messages trades one limit for another, so a batch needs both a count limit and a size limit.
 
@@ -191,6 +213,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-159, AN-465
 - Registry causes: `wrapper-run-loop-rewrite-calls-missing-get-energy`
+- Reproduction: deterministic
 - Users see: not user-facing: fixed by `07fb7a8`, but no test proves the fix, so it stays open until one does
 - Lesson: A rewrite that inserts calls into robot code must only call methods every robot type has.
 
@@ -199,6 +222,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-707
 - Registry causes: `classic-getdatafile-preserves-pre-1.8.2-missing-file`
+- Reproduction: deterministic
 - Users see: not user-facing: fixed by `ac95ec8`, but no test proves the fix, so it stays open until one does
 - Lesson: Classic changed its own behaviour between versions, so parity sometimes means matching the version a robot was built for.
 
@@ -207,6 +231,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-710
 - Registry causes: `bridge-firebullet-callback-ordering`
+- Reproduction: deterministic
 - Users see: not user-facing: fixed by `3b1e21a`, but no test proves the fix, so it stays open until one does
 - Lesson: Asynchronous delivery can reorder what Classic runs in sequence, so ordering between a command and its events needs its own check.
 
@@ -215,6 +240,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-694
 - Registry causes: `wrapper-author-whitespace-normalization`
+- Reproduction: deterministic
 - Users see: not user-facing: fixed by `4db8400`, but no test proves the fix, so it stays open until one does
 - Lesson: Metadata Classic never validated reaches a stricter schema in Tank Royale, so the wrapper must normalise it.
 
@@ -223,6 +249,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-730
 - Registry causes: `legacy-author-metadata-exceeds-bot-api-limit`
+- Reproduction: deterministic
 - Users see: not user-facing: fixed by `bab9a5f`, but no test proves the fix, so it stays open until one does
 - Lesson: Every field Classic accepted without a limit needs a check against the limit Tank Royale sets.
 
@@ -231,6 +258,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-020
 - Registry causes: `nested-team-jar-discovery`
+- Reproduction: deterministic
 - Users see: not user-facing: fixed by `f76de0c` in CH-017, but no test proves the fix, so it stays open until one does
 - Lesson: A negative test that rejects ambiguous input does not prove that the normal input works.
 
@@ -239,6 +267,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-553
 - Registry causes: `wrapper-json-encoding`
+- Reproduction: deterministic
 - Users see: not user-facing: fixed by `48871c9` and `8135a43` in CH-017, but no test proves the fix, so it stays open until one does
 - Lesson: A test that builds its expected value with the code under test cannot fail when that code is wrong.
 
@@ -247,6 +276,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: open
 - Analyses: AN-044
 - Registry causes: `tank-royale-team-survival-scoring`
+- Reproduction: deterministic
 - Users see: not user-facing: fixed in Tank Royale 1.4.0, the oldest release the bridge supports, though no bridge test proves the score
 - Lesson: Scoring differences show only in confirmed score runs, so a server-side scoring fix needs a score check of its own.
 
@@ -255,6 +285,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: deliberate
 - Analyses: AN-045, AN-708
 - Registry causes: `tank-royale-opponent-name-privacy`, `tank-royale-opponent-names-not-exposed`, `classic-shaped-anonymous-opponent-alias`
+- Reproduction: deterministic
 - Decision: PDR-006, IDR-009
 - Users see: "an opponent's real name"
 - Lesson: A robot that keys its strategy on an opponent's identity depends on information Tank Royale deliberately withholds, so the bridge can only give it Classic-shaped aliases.
@@ -264,6 +295,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: deliberate
 - Analyses: AN-729
 - Registry causes: none
+- Reproduction: deterministic
 - Decision: IDR-007
 - Users see: "raw Java file access"
 - Lesson: Classic's sandbox rests on a SecurityManager that current JDKs no longer have, so the bridge confines only the file APIs it implements.

@@ -1,6 +1,7 @@
 package dev.robocode.tankroyale.bridge.conformance;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -19,8 +20,12 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * Classic is the specification (G-001), so its result is checked first: an expectation that
  * classic itself does not meet is a broken test rather than a bridge defect, and saying so
  * separately keeps the two apart in the failure message.
+ *
+ * A case runs as many times as {@code conformance.repeats} states, and {@link RepeatedRuns}
+ * reports each difference as deterministic or intermittent (HARN-010).
  */
-abstract class ConformanceTestBase {
+@ExtendWith(RepeatedRuns.class)
+abstract class ConformanceTestBase implements RepeatedRuns.FreshRun {
 
     private static ConformanceHarness harness;
     private final Map<String, BattleOutcome> ran = new HashMap<>();
@@ -33,6 +38,11 @@ abstract class ConformanceTestBase {
         // runner, and a clean checkout must still build (ARCH-003).
         assumeTrue(harness != null,
                 () -> "conformance tier not runnable here -- " + ConformanceHarness.missingEnvironment());
+    }
+
+    @Override
+    public void forgetOutcomes() {
+        ran.clear();
     }
 
     /** What a battle with this robot must show, on whichever engine ran it. */

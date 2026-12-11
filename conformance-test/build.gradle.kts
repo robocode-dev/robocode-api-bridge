@@ -7,6 +7,8 @@ plugins {
 dependencies {
     testImplementation(platform(testLibs.junit.bom))
     testImplementation(testLibs.bundles.junit)
+    // Runs fixture cases through the JUnit Platform to prove the repeat verdicts (HARN-010).
+    testImplementation(testLibs.junit.platform.testkit)
 }
 
 // Tier 2 of the evidence strategy (PDR-001). These tests drive both engines through the
@@ -43,11 +45,14 @@ tasks {
                 "robocode.home",        // a working classic Robocode installation
                 "robocode.source",      // the classic source repository, for its test robots
                 "conformance.python",   // python interpreter running the harness
-                "conformance.rounds")) {
+                "conformance.rounds",   // rounds per battle
+                "conformance.repeats")) { // runs per case, for a deterministic or intermittent verdict (HARN-010)
             (project.findProperty(property) as String?)?.let { systemProperty(property, it) }
         }
 
-        // The beds start engines, so a battle takes seconds rather than milliseconds.
-        timeout.set(Duration.ofMinutes(30))
+        // The beds start engines, so a battle takes seconds rather than milliseconds, and every
+        // repeat of a case runs its battles again.
+        val repeats = (project.findProperty("conformance.repeats") as String?)?.trim()?.toLongOrNull() ?: 1L
+        timeout.set(Duration.ofMinutes(30 * repeats.coerceAtLeast(1L)))
     }
 }
