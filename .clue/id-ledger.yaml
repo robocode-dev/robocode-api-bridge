@@ -1841,6 +1841,7 @@ events:
     - {id: CH-040-open-questions, kind: opaque, state: live}
     - {id: HARN-010, kind: numeric, state: live, prefix: HARN, component: "10"}
     - {id: PDR-009, kind: numeric, state: live, prefix: PDR, component: "9"}
+    - {id: M-157, kind: numeric, state: retired, prefix: M, component: "157"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}
