@@ -66,7 +66,8 @@ public class RcBattleWorker {
         try {
             if (Boolean.parseBoolean(opt.getOrDefault("deterministic", "false"))) {
                 // Match RobocodeTestBed's deterministic setup used by the authoritative source test.
-                RandomFactory.resetDeterministic(0);
+                // A stated seed replays a different but still repeatable battle (HARN-012).
+                RandomFactory.resetDeterministic(Long.parseLong(opt.getOrDefault("seed", "0")));
             }
             runBattle(home, rounds, width, height, participants, select, enemySelects, result);
             exitCode = Boolean.TRUE.equals(result.get("ok")) ? 0 : 1;

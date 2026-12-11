@@ -148,4 +148,21 @@ Feature: Event dispatch and timing parity
     Then the robot reports being scanned on both engines
     # Proven by the ported InteruptibleEvent robot in InterruptibleEventConformanceTest. Successor
     # to the retired EVT-003; see IDR-003 for why the claim is scoped to same-priority re-entry.
+
+  @EVT-016
+  Scenario: Every event's default priority is Classic's
+    Test-type: Unit
+    Given a robot that has not changed any event priority
+    When the bridge sets up its peer
+    Then each event class's priority is the default Classic gives it, so a robot hit by a bullet in the turn it hits a wall or another robot handles the hit-by-bullet event last
+    # Proven against the peer's priorities for every event class the robot API names. AN-731 found hit-by-bullet and hit-robot swapped. Plan door: M-156.
+
+  @EVT-017
+  Scenario: A custom condition is tested once per turn at that turn's time
+    Test-type: Unit
+    Given a robot with a custom condition
+    When the Bot API tests the condition, before or after the bridge has delivered the turn's status, and once or several times in that turn
+    Then the robot's condition runs at most once per turn, with getTime() showing that turn
+    And a condition that is true in one turn only fires in that turn only
+    # AN-731 found a condition true at turn 50 firing again at turn 51, because the Bot API tests conditions on every dispatch while the bridge's clock still showed the previous turn. Plan door: M-156.
 ```

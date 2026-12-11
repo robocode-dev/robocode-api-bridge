@@ -194,6 +194,12 @@ abstract class ConformanceTestBase implements RepeatedRuns.FreshRun {
                 : harness.run(engine, robotClass, source, requestedParticipants));
     }
 
+    /** Runs a probe against an opponent with a stated Classic seed, reusing that battle within this run. */
+    BattleOutcome seededOutcomeFor(Engine engine, String robotClass, Path source, String enemyClass, long seed) {
+        String key = engine.name() + " " + robotClass + " vs " + enemyClass + " seed " + seed;
+        return ran.computeIfAbsent(key, ignored -> harness.runSeeded(engine, robotClass, source, enemyClass, seed));
+    }
+
     /** The number of rounds every battle in this run is configured for. */
     static int configuredRounds() {
         return harness.rounds();

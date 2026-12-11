@@ -54,6 +54,7 @@ Start with [`docs/architecture/README.md`](docs/architecture/README.md). It has 
 ./gradlew :runtime:test :cli:test                             # tier 1: unit and package, no engine
 ./gradlew :conformance-test:test                              # tier 2: both engines, minutes
 ./gradlew :conformance-test:test -Pconformance.repeats=5      # tier 2 with each case run five times: deterministic or intermittent
+./gradlew :conformance-test:test --tests '*ObserverConformanceTest' -Pconformance.repeats=3   # the differential observer on two sample robots
 ./gradlew :runtime:jar :cli:fatJar                            # what the harness needs
 ./gradlew build-release smokeTestRelease                      # the release jars, smoke-tested
 cd compat-test && python compat_test.py --regression          # tier 3: the watch list

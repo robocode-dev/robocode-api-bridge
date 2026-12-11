@@ -4,6 +4,7 @@ type: analysis
 status: active
 links: [P-001, M-156, M-154, M-155, M-157, CAP-007, PDR-009]
 title: Whether a turn-by-turn comparison of what a probe robot observes on both engines reports mostly real deviations or mostly noise
+carried-by: [CAP-007, REG-001]
 provenance: inferred
 reversal-cost: low
 ---
