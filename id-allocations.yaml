@@ -4260,6 +4260,11 @@ claims:
       state: reserved
       prefix: HARN
       component: "9"
+    - id: HARN-010
+      kind: numeric
+      state: reserved
+      prefix: HARN
+      component: "10"
     - id: IDR-001
       kind: numeric
       state: reserved
@@ -5041,11 +5046,11 @@ high-water:
       state: reserved
       prefix: CAP
       component: "9"
-    - id: CH-039
+    - id: CH-040
       kind: numeric
       state: reserved
       prefix: CH
-      component: "39"
+      component: "40"
     - id: CRIT-009
       kind: numeric
       state: reserved
