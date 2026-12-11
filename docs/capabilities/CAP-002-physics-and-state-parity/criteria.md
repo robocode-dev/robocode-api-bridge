@@ -84,7 +84,7 @@ Feature: Robot physics and state parity
     # Proven by the ported WatchBullets robot. Plan door: M-001.
 
   @PHY-009
-  Scenario: A robot's energy is never reported below zero
+  Scenario: A robot's own energy is never reported below zero
     Test-type: Unit
     Given a robot whose bot Tank Royale reports with a negative energy, as it does for a destroyed bot
     When the robot reads its energy from the getter or from its status

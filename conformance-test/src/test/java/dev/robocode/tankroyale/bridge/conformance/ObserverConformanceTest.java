@@ -24,7 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * This is the differential observer's one command. Run it with
  * {@code ./gradlew :conformance-test:test --tests '*ObserverConformanceTest' -Pconformance.repeats=3}
- * to classify each difference as deterministic or intermittent. Classic gets a different seed on
+ * to repeat it. An unaccounted difference fails the run it appears in, so the repeated verdict says
+ * whether the failure is deterministic or intermittent; accounted differences are printed to the
+ * test report for every run and do not take part in the verdict. Classic gets a different seed on
  * each repeat, because with one seed its repeats would be the same battle (AN-731).
  */
 class ObserverConformanceTest extends ConformanceTestBase {
@@ -39,11 +41,10 @@ class ObserverConformanceTest extends ConformanceTestBase {
     private static final String WIN_OR_DEATH_EARLY = "win-or-death-before-final-status";
     private static final String ROUND_END_THREAD = "round-end-handlers-on-network-thread";
     private static final String SKIPPED_TURN_AFTER_STATUS = "skipped-turn-events-after-status";
-    private static final String FIRST_TURN_SKIP = "first-turn-skip-cold-bot-api";
 
     /**
      * The differences the register accounts for, first match first. Each row names an open entry
-     * whose analysis, AN-727, AN-731 or AN-732, describes that difference. A row must never be widened to absorb a
+     * whose analysis, AN-731 or AN-732, describes that difference. A row must never be widened to absorb a
      * difference its entry does not describe.
      */
     private static final List<Accounted> ACCOUNTED = List.of(
@@ -57,11 +58,8 @@ class ObserverConformanceTest extends ConformanceTestBase {
             new Accounted(ObserverComparison.Dimension.ORDER, "(Wi|De)/\\w+|\\w+/(Wi|De)", WIN_OR_DEATH_EARLY),
             new Accounted(ObserverComparison.Dimension.ARRIVAL, "Wi|De", WIN_OR_DEATH_EARLY),
             // Skipped-turn events follow the status and carry the skipped turn's own time (AN-732).
-            new Accounted(ObserverComparison.Dimension.ORDER, "Sk/\\w+|\\w+/Sk", SKIPPED_TURN_AFTER_STATUS),
-            new Accounted(ObserverComparison.Dimension.ARRIVAL, "Sk", SKIPPED_TURN_AFTER_STATUS),
-            // A robot that misses its first Tank Royale turn starts run() at time 1 (AN-727); seen
-            // once against sample.SpinBot under the load of the full conformance suite.
-            new Accounted(ObserverComparison.Dimension.TRANSITION, "start time", FIRST_TURN_SKIP));
+            new Accounted(ObserverComparison.Dimension.ORDER, "Sk/St", SKIPPED_TURN_AFTER_STATUS),
+            new Accounted(ObserverComparison.Dimension.ARRIVAL, "Sk", SKIPPED_TURN_AFTER_STATUS));
 
     private long seed;
 

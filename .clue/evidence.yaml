@@ -254,11 +254,11 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverComparisonTest.java",
-          "sha256": "6539cf585d8b3e15820c9b0c714be7183cb1208b5f82245f8b66b0e4674a7f59"
+          "sha256": "74904ba0438017f58576866975b7798bd6e9583eb683a5d875ba6763f28e3635"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverConformanceTest.java",
-          "sha256": "cac0b9a55a090b1eab0f0e49ee1a209bb86af681daa813587e6809bf0ddd148c"
+          "sha256": "4332a08fe2f870c7b9eb3a9ee8c0e1e8cef004ae3228f8275ef447170c9e6bbc"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RepeatVerdict.java",
@@ -802,6 +802,13 @@
           "id": "HARN-011",
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverComparisonTest.java",
           "subject": "ObserverComparisonTest.testHARN011_UnitPositive_ReportsEachKindOfDifference",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "HARN-011",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverComparisonTest.java",
+          "subject": "ObserverComparisonTest.testHARN011_UnitPositive_ReportsStartRoundsAndBattleEndedTransitions",
           "type": "Unit",
           "direction": "positive"
         },

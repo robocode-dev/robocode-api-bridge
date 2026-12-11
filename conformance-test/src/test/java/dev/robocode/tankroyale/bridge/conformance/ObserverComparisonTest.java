@@ -65,6 +65,21 @@ class ObserverComparisonTest {
     }
 
     @Test
+    @DisplayName("HARN-011 positive: a late start, a missing round and a battle-ended in the wrong round are each reported")
+    void testHARN011_UnitPositive_ReportsStartRoundsAndBattleEndedTransitions() {
+        String lateStart = CLASSIC.replace("OBS r=1 t=0 start others=1", "OBS r=1 t=1 start others=1");
+        String missingRound = CLASSIC.substring(0, CLASSIC.indexOf("OBS r=1 t=0 start")).trim()
+                + "\nOBS r=0 t=81 ev=BE:0";
+        String earlyBattleEnded = CLASSIC.replace("OBS r=0 t=81 ev=RE:0", "OBS r=0 t=81 ev=RE:0\nOBS r=0 t=81 ev=BE:0");
+
+        assertEquals(Set.of("TRANSITION start time"), keys(compare(CLASSIC, lateStart)), "the late start");
+        assertTrue(keys(compare(CLASSIC, missingRound)).contains("TRANSITION rounds"),
+                () -> "the missing round: " + keys(compare(CLASSIC, missingRound)));
+        assertTrue(keys(compare(CLASSIC, earlyBattleEnded)).contains("TRANSITION battle ended"),
+                () -> "the battle-ended in the first round: " + keys(compare(CLASSIC, earlyBattleEnded)));
+    }
+
+    @Test
     @DisplayName("HARN-011 positive: an injected swap and an injected one-turn delay are each reported")
     void testHARN011_UnitPositive_ReportsAnInjectedSwapAndAnInjectedDelay() {
         String swapped = CLASSIC.replace("OBS r=0 t=8 ev=St:0,Sc:0", "OBS r=0 t=8 ev=Sc:0,St:0");
