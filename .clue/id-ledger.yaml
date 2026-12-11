@@ -1833,6 +1833,14 @@ events:
     - {id: CH-039-tasks, kind: opaque, state: live}
     - {id: CH-039-open-questions, kind: opaque, state: live}
     - {id: PDR-008, kind: numeric, state: live, prefix: PDR, component: "8"}
+    - {id: CH-040, kind: numeric, state: reserved, prefix: CH, component: "40"}
+    - {id: HARN-010, kind: numeric, state: reserved, prefix: HARN, component: "10"}
+    - {id: PDR-009, kind: numeric, state: reserved, prefix: PDR, component: "9"}
+    - {id: CH-040, kind: numeric, state: live, prefix: CH, component: "40"}
+    - {id: CH-040-tasks, kind: opaque, state: live}
+    - {id: CH-040-open-questions, kind: opaque, state: live}
+    - {id: HARN-010, kind: numeric, state: live, prefix: HARN, component: "10"}
+    - {id: PDR-009, kind: numeric, state: live, prefix: PDR, component: "9"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}
