@@ -2,7 +2,7 @@
 id: REG-001
 type: deviation-register
 status: active
-links: [P-001, M-155, CAP-007, CRIT-007, PDR-003, PDR-006, IDR-007, IDR-009]
+links: [P-001, M-155, CAP-007, CRIT-007, PDR-003, PDR-008, PDR-006, IDR-007, IDR-009]
 title: Deviation register of the differences between Classic Robocode and the bridge
 ---
 
@@ -26,7 +26,7 @@ Each entry is a heading with the entry's key and a short title, followed by thes
 | Users see | For an open or deliberate entry: the quoted wording that appears in both the guide's compatibility limits and the changelog's known limitations, or `not user-facing:` with the reason. |
 | Lesson | One sentence. |
 
-An entry is closed only when a test proves the fix. A difference that a commit fixed but no test proves stays open, and its "Users see" field names the fix. A difference fixed in a Tank Royale release stays open while an older release the bridge supports still has it. The register does not change the parity registry's own statuses; a bridge-owned case that is still marked unresolved after its fix is refreshed by the harness's next retest.
+[`PDR-008`](../decisions/PDR-008-deviation-register-judgment-rules.md) decides when an entry is closed: only when a test proves the fix, and only when every Tank Royale release the bridge supports has it. A difference that a commit fixed but no test proves stays open, and its "Users see" field names the fix. A robot's own error that occurs on one engine only, for a reason nobody has located, is an open entry rather than a robot fault. The register does not change the parity registry's own statuses; a bridge-owned case that is still marked unresolved after its fix is refreshed by the harness's next retest.
 
 Commits named for a direct or upstream fix are checked for form only, because continuous integration clones without history.
 
