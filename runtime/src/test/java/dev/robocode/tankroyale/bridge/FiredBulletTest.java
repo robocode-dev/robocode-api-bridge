@@ -134,6 +134,7 @@ class FiredBulletTest {
         });
         Bullet fired = peer.fire(3.0);
         bot.onCall("go", null);
+        assertTrue(events(BulletHitEvent.class).isEmpty(), "the hit was delivered before fire() returned");
 
         peer.execute();
 

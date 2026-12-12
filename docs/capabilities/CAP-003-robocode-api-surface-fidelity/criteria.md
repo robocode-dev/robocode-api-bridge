@@ -116,6 +116,7 @@ Feature: Robocode API surface fidelity
     Then each event's getTime() is the zero-based Classic time of its own turn, not the robot's current time
     And an event from Tank Royale's first turn reports Classic time zero
     # The register's projectile-event-time-missing entry: these events once carried no time. API-008 covers scans and messages.
+
   @API-012
   Scenario: A fired bullet is the same object in every later event about it
     Test-type: Unit

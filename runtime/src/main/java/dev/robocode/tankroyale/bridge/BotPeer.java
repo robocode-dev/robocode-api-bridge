@@ -29,7 +29,6 @@ import java.util.stream.Collectors;
 import static dev.robocode.tankroyale.bridge.AngleConverter.toRobocodeBearingRad;
 import static dev.robocode.tankroyale.bridge.AngleConverter.toRobocodeHeadingRad;
 import static dev.robocode.tankroyale.bridge.ResultsMapper.map;
-import static dev.robocode.tankroyale.bridge.BulletMapper.map;
 import static java.lang.Math.toDegrees;
 import static java.lang.Math.toRadians;
 import static robocode.util.Utils.normalRelativeAngle;

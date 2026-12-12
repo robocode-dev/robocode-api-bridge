@@ -20,6 +20,16 @@ CLASSIFIED_NAME = re.compile(
     r"(?P<direction>Positive|Negative)_(?P<description>[A-Za-z0-9_$]+)"
 )
 TEST_ANNOTATIONS = ("@Test", "@ParameterizedTest", "@RepeatedTest", "@TestFactory")
+LITERAL = re.compile(r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'")
+
+
+def code_only(line):
+    """The line without string and character literals or a trailing line comment.
+
+    A class name written inside a string, such as the source of a robot a test compiles, is
+    not a declaration, and a brace inside one does not open or close a block.
+    """
+    return LITERAL.sub('""', line).split("//", 1)[0]
 
 
 def collect(root, files):
@@ -32,7 +42,7 @@ def collect(root, files):
         if not name.endswith(".java") or "/src/test/" not in name:
             continue
         source = (root / name).read_text(encoding="utf-8").replace("\r\n", "\n")
-        owner, pending = Path(name).stem, []
+        owner, pending, depth = Path(name).stem, [], 0
         for line in source.splitlines():
             stripped = line.strip()
             if not stripped or stripped.startswith(("//", "/*", "*")):
@@ -40,10 +50,15 @@ def collect(root, files):
             if stripped.startswith("@"):
                 pending.append(stripped)
                 continue
-            found = JAVA_METHOD.search(stripped)
+            code = code_only(stripped)
+            line_depth = depth
+            depth += code.count("{") - code.count("}")
+            found = JAVA_METHOD.search(code)
             if found is None:
-                declared = CLASS_NAME.search(stripped)
-                if declared:
+                declared = CLASS_NAME.search(code)
+                # Only a top-level class owns the tests below it; a helper class nested inside
+                # a test class does not.
+                if declared and line_depth == 0:
                     owner = declared.group(1)
                 pending = []
                 continue

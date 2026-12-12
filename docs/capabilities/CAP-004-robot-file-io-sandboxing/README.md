@@ -26,4 +26,4 @@ The rest of classic's sandbox, and, within file I/O itself, a raw `java.io` call
 
 ## Status
 
-`active`. `FIO-001`–`FIO-003` and `FIO-005` are proven; `FIO-004` remains `@draft` per `IDR-007`. `M-004` is the plan door, and `C-005` is the constraint these criteria discharge — partially: the redirection, quota, and stream-limit rules are machine-enforced, the raw-`java.io` case is not.
+`active`. `FIO-001`–`FIO-003`, `FIO-005` and `FIO-006` are proven; `FIO-004` remains `@draft` per `IDR-007`. `M-004` is the plan door, and `C-005` is the constraint these criteria discharge — partially: the redirection, quota, and stream-limit rules are machine-enforced, the raw-`java.io` case is not.

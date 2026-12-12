@@ -30,7 +30,7 @@
         },
         {
           "path": ".clue/evidence/junit_producer.py",
-          "sha256": "dce6d0dcc589d04168037782b67ff222539d0fd5ad40c376a3e55ac9c2e8f58d"
+          "sha256": "2d22f25da810fd2cfa3dae6dc5a3a10f89d941d9ad8a7296b326cd8f33440a05"
         },
         {
           "path": ".clue/evidence/producers.json",
@@ -90,7 +90,7 @@
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/WrapperMetadataTest.java",
-          "sha256": "40b2137e00dd7b5238b532ecd63995e41fac167ecc2e9452f20571547a221dbf"
+          "sha256": "152f020e2a9fe435e4cf3c59ee59dd8309773c62e95362aede8b30185695abaf"
         },
         {
           "path": "compat-test/conformance-robots/conformance/blockingteams/BlockingReceiver.java",
@@ -386,7 +386,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/FiredBulletTest.java",
-          "sha256": "dbe8b35c9e062e05fa912053f074fa906e25adbaef86b8eca83622e65bf56804"
+          "sha256": "84d5d9eeb3e6cf189cf94e72ac67b373e2cc427e80ca4c1389bcd38eb205d4fc"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
@@ -615,28 +615,28 @@
         {
           "id": "PKG-012",
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/RunLoopRewriteTest.java",
-          "subject": "DoWhileRobot.testPKG012_UnitPositive_JuniorRobotLoopEndsOnItsEnergyField",
+          "subject": "RunLoopRewriteTest.testPKG012_UnitNegative_InterfaceRobotLoopDoesNotCallMissingGetEnergy",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "PKG-012",
+          "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/RunLoopRewriteTest.java",
+          "subject": "RunLoopRewriteTest.testPKG012_UnitNegative_RunWithoutEndlessLoopIsNotRewritten",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "PKG-012",
+          "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/RunLoopRewriteTest.java",
+          "subject": "RunLoopRewriteTest.testPKG012_UnitPositive_JuniorRobotLoopEndsOnItsEnergyField",
           "type": "Unit",
           "direction": "positive"
         },
         {
           "id": "PKG-012",
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/RunLoopRewriteTest.java",
-          "subject": "InterfaceRobot.testPKG012_UnitNegative_RunWithoutEndlessLoopIsNotRewritten",
-          "type": "Unit",
-          "direction": "negative"
-        },
-        {
-          "id": "PKG-012",
-          "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/RunLoopRewriteTest.java",
-          "subject": "JuniorLoopRobot.testPKG012_UnitNegative_InterfaceRobotLoopDoesNotCallMissingGetEnergy",
-          "type": "Unit",
-          "direction": "negative"
-        },
-        {
-          "id": "PKG-012",
-          "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/RunLoopRewriteTest.java",
-          "subject": "RewrittenLoader.testPKG012_UnitPositive_TerminalDoWhileLoopEndsAtRoundEnd",
+          "subject": "RunLoopRewriteTest.testPKG012_UnitPositive_TerminalDoWhileLoopEndsAtRoundEnd",
           "type": "Unit",
           "direction": "positive"
         },
@@ -1140,6 +1140,13 @@
         {
           "id": "ROUTE-007",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
+          "subject": "AdvancedPeerRoutingTest.testROUTE007_UnitNegative_IgnoresTheUnsupportedPaintEventPriority",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-007",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
           "subject": "AdvancedPeerRoutingTest.testROUTE007_UnitNegative_RemovingAnUnregisteredConditionIsNotForwarded",
           "type": "Unit",
           "direction": "negative"
@@ -1168,42 +1175,35 @@
         {
           "id": "ROUTE-007",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
+          "subject": "AdvancedPeerRoutingTest.testROUTE007_UnitPositive_RoutesSetInterruptible",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-007",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
           "subject": "AdvancedPeerRoutingTest.testROUTE007_UnitPositive_RoutesWaitForWithACondition",
           "type": "Unit",
           "direction": "positive"
         },
         {
-          "id": "ROUTE-007",
-          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
-          "subject": "must.testROUTE007_UnitNegative_IgnoresTheUnsupportedPaintEventPriority",
-          "type": "Unit",
-          "direction": "negative"
-        },
-        {
-          "id": "ROUTE-007",
-          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
-          "subject": "must.testROUTE007_UnitPositive_RoutesSetInterruptible",
-          "type": "Unit",
-          "direction": "positive"
-        },
-        {
           "id": "ROUTE-008",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
-          "subject": "must.testROUTE008_UnitNegative_ReadingEventsDoesNotClearThem",
+          "subject": "AdvancedPeerRoutingTest.testROUTE008_UnitNegative_ReadingEventsDoesNotClearThem",
           "type": "Unit",
           "direction": "negative"
         },
         {
           "id": "ROUTE-008",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
-          "subject": "must.testROUTE008_UnitPositive_ReportsTheClassicDataQuota",
+          "subject": "AdvancedPeerRoutingTest.testROUTE008_UnitPositive_ReportsTheClassicDataQuota",
           "type": "Unit",
           "direction": "positive"
         },
         {
           "id": "ROUTE-008",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
-          "subject": "must.testROUTE008_UnitPositive_ResolvesDataFileInsideTheDataDirectory",
+          "subject": "AdvancedPeerRoutingTest.testROUTE008_UnitPositive_ResolvesDataFileInsideTheDataDirectory",
           "type": "Unit",
           "direction": "positive"
         },
@@ -1581,6 +1581,13 @@
         {
           "id": "ROUTE-008",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventListRoutingTest.java",
+          "subject": "EventListRoutingTest.testROUTE008_UnitNegative_AcceptsADebugPropertyWithoutRoutingIt",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventListRoutingTest.java",
           "subject": "EventListRoutingTest.testROUTE008_UnitNegative_AskingForEventsDoesNotConsumeTheQueue",
           "type": "Unit",
           "direction": "negative"
@@ -1619,13 +1626,6 @@
           "subject": "EventListRoutingTest.testROUTE008_UnitPositive_RebasesRoundNumberingToClassic",
           "type": "Unit",
           "direction": "positive"
-        },
-        {
-          "id": "ROUTE-008",
-          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventListRoutingTest.java",
-          "subject": "name.testROUTE008_UnitNegative_AcceptsADebugPropertyWithoutRoutingIt",
-          "type": "Unit",
-          "direction": "negative"
         },
         {
           "id": "EVT-016",

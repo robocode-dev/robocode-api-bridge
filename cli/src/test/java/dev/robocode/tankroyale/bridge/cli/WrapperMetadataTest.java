@@ -52,15 +52,16 @@ class WrapperMetadataTest {
     }
 
     private Map<String, Object> botJson(String author, String description) throws Exception {
-        Path botDir = Files.createDirectories(temp.resolve("sample.Writer_1.0"));
+        Path botDir = Files.createDirectories(temp.resolve("sample.Wrïter_1.0"));
         RobotWrapper.RobotProperties properties = new RobotWrapper.RobotProperties();
-        properties.classname = "sample.Writer";
+        // A Java class name may hold non-ASCII letters, and the name and member fields come from it.
+        properties.classname = "sample.Wrïter";
         properties.version = "1.0 \"beta\"";
         properties.author = author;
         properties.description = description;
         properties.webpage = "http://example.invalid/robots?a=1&b=\"2\"";
         RobotWrapper.createJsonFile(botDir, properties);
-        return readStrictUtf8Json(botDir.resolve("sample.Writer_1.0.json"));
+        return readStrictUtf8Json(botDir.resolve("sample.Wrïter_1.0.json"));
     }
 
     @Test
@@ -72,7 +73,8 @@ class WrapperMetadataTest {
         assertEquals("1.0 \"beta\"", bot.get("version"));
         assertEquals("http://example.invalid/robots?a=1&b=\"2\"", bot.get("homepage"));
         assertEquals(List.of("Jürgen Ølstrøm"), bot.get("authors"));
-        assertEquals("sample.Writer", bot.get("teamMemberName"));
+        assertEquals("Wrïter", bot.get("name"));
+        assertEquals("sample.Wrïter", bot.get("teamMemberName"));
 
         Path teamDir = Files.createDirectories(temp.resolve("Crew"));
         RobotWrapper.createTeamJsonFile(teamDir, "Crew", AWKWARD, "2.0", "   Team Ünïcode   ",

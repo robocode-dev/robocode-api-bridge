@@ -119,6 +119,7 @@ Feature: Install and prepare existing robots with the bridge's executable jar
     Then the rewritten loop ends, reading energy through what the robot's own type offers: getEnergy(), a JuniorRobot's energy field, or the bridge for a robot that implements the robot interfaces itself
     And a robot type without getEnergy() is never given a call to it, and a run() without an endless loop is left as it was
     # The register's terminal-do-while-run-loop-not-transformed and wrapper-run-loop-rewrite-calls-missing-get-energy entries.
+
   @PKG-013
   Scenario: The wrapper's bot and team metadata reads back as the robot's own text
     Test-type: Unit
