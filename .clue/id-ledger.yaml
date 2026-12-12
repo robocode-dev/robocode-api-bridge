@@ -1861,6 +1861,17 @@ events:
     - {id: AN-732, kind: numeric, state: reserved, prefix: AN, component: "732"}
     - {id: AN-732, kind: numeric, state: live, prefix: AN, component: "732"}
     - {id: M-156, kind: numeric, state: retired, prefix: M, component: "156"}
+    - {id: CH-042, kind: numeric, state: reserved, prefix: CH, component: "42"}
+    - {id: API-011, kind: numeric, state: reserved, prefix: API, component: "11"}
+    - {id: API-012, kind: numeric, state: reserved, prefix: API, component: "12"}
+    - {id: EVT-018, kind: numeric, state: reserved, prefix: EVT, component: "18"}
+    - {id: TEAM-004, kind: numeric, state: reserved, prefix: TEAM, component: "4"}
+    - {id: PKG-012, kind: numeric, state: reserved, prefix: PKG, component: "12"}
+    - {id: PKG-013, kind: numeric, state: reserved, prefix: PKG, component: "13"}
+    - {id: FIO-006, kind: numeric, state: reserved, prefix: FIO, component: "6"}
+    - {id: CH-042, kind: numeric, state: live, prefix: CH, component: "42"}
+    - {id: CH-042-tasks, kind: opaque, state: live}
+    - {id: CH-042-open-questions, kind: opaque, state: live}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}
