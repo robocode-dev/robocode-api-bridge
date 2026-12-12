@@ -78,7 +78,7 @@
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/RunLoopRewriteTest.java",
-          "sha256": "76db7e08074539de5f17274b735e73fe3f6695a66e12d06b58918c20303470d4"
+          "sha256": "56f281844e2d84fd01ed9cedab7f74d231954bee1b75af571a899a11223297a1"
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/SourceDiscoveryTest.java",
@@ -398,7 +398,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LegacyMissingDataFileTest.java",
-          "sha256": "3313337f2cc219314edbfba3026eead9fa0c61e6a71acb9e80ee35f9dff6108d"
+          "sha256": "747ea24306c65808eec699dfc4f6c7ac6565476bfffe309efc9d067c49f31b78"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ObservableSurfaceMap.java",
@@ -625,6 +625,13 @@
           "subject": "RunLoopRewriteTest.testPKG012_UnitNegative_RunWithoutEndlessLoopIsNotRewritten",
           "type": "Unit",
           "direction": "negative"
+        },
+        {
+          "id": "PKG-012",
+          "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/RunLoopRewriteTest.java",
+          "subject": "RunLoopRewriteTest.testPKG012_UnitPositive_InterfaceRobotLoopEndsWhenPeerStopsTheRound",
+          "type": "Unit",
+          "direction": "positive"
         },
         {
           "id": "PKG-012",
@@ -1759,6 +1766,13 @@
           "subject": "LegacyMissingDataFileTest.testFIO006_UnitNegative_LaterClassicRobotGetsMissingFileCreated",
           "type": "Unit",
           "direction": "negative"
+        },
+        {
+          "id": "FIO-006",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LegacyMissingDataFileTest.java",
+          "subject": "LegacyMissingDataFileTest.testFIO006_UnitPositive_PeerGetDataFileFollowsTheRobotsClassicVersion",
+          "type": "Unit",
+          "direction": "positive"
         },
         {
           "id": "FIO-006",

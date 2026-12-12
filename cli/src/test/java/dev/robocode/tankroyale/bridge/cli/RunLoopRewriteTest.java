@@ -2,6 +2,7 @@ package dev.robocode.tankroyale.bridge.cli;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 
 import javax.tools.ToolProvider;
@@ -138,6 +139,60 @@ class RunLoopRewriteTest {
                 () -> robotClass.getMethod("run").invoke(robot));
         assertInstanceOf(IllegalStateException.class, thrown.getCause(), String.valueOf(thrown.getCause()));
         assertTrue(thrown.getCause().getMessage().contains("No robot peer"), thrown.getCause().getMessage());
+    }
+
+    @Test
+    @DisplayName("PKG-012 positive: an interface robot's endless run loop ends when its peer stops the round")
+    @Timeout(value = 30, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    @SuppressWarnings("unchecked")
+    void testPKG012_UnitPositive_InterfaceRobotLoopEndsWhenPeerStopsTheRound() throws Exception {
+        Class<?> robotClass = compileAndRewrite("StoppingInterfaceRobot",
+                "public class StoppingInterfaceRobot implements robocode.robotinterfaces.IBasicRobot, Runnable { public int laps;"
+                        + " public void run() { while (true) { laps++; } }"
+                        + " public Runnable getRobotRunnable() { return this; }"
+                        + " public robocode.robotinterfaces.IBasicEvents getBasicEventListener() { return null; }"
+                        + " public void setPeer(robocode.robotinterfaces.peer.IBasicRobotPeer peer) { }"
+                        + " public void setOut(java.io.PrintStream out) { } }", true);
+        ClassLoader loader = robotClass.getClassLoader();
+        Object robot = robotClass.getConstructor().newInstance();
+
+        // A real BotPeer over a Bot API stand-in: the bot reports energy for three reads, and on
+        // the third the round ends the way the Bot API ends it, by stopping the peer's thread.
+        Class<?> peerClass = loader.loadClass("dev.robocode.tankroyale.bridge.BotPeer");
+        Class<?> botType = loader.loadClass("dev.robocode.tankroyale.botapi.IBot");
+        AtomicInteger energyReads = new AtomicInteger();
+        java.util.concurrent.atomic.AtomicReference<Object> peerRef = new java.util.concurrent.atomic.AtomicReference<>();
+        Object bot = Proxy.newProxyInstance(loader, new Class<?>[] { botType }, (proxy, method, args) -> {
+            if (method.getName().equals("getEnergy")) {
+                if (energyReads.incrementAndGet() == 3) peerClass.getMethod("stopThread").invoke(peerRef.get());
+                return 71.25;
+            }
+            Class<?> returns = method.getReturnType();
+            if (returns == double.class) return 0.0;
+            if (returns == int.class || returns == long.class) return 0;
+            if (returns == boolean.class) return false;
+            return null;
+        });
+        var constructor = peerClass.getDeclaredConstructor(
+                loader.loadClass("robocode.robotinterfaces.IBasicRobot"), botType);
+        constructor.setAccessible(true);
+        Object peer = constructor.newInstance(robot, bot);
+        peerRef.set(peer);
+
+        // Bind the peer to this thread as the bot thread binds it before calling run().
+        var current = peerClass.getDeclaredField("CURRENT_ROBOT_PEER");
+        current.setAccessible(true);
+        ThreadLocal<Object> binding = (ThreadLocal<Object>) current.get(null);
+        binding.set(peer);
+        try {
+            robotClass.getMethod("run").invoke(robot);
+        } finally {
+            binding.remove();
+        }
+
+        assertEquals(4, robotClass.getField("laps").getInt(robot),
+                "the check sits at the loop's backward jump, so the body runs once before each read and the loop ends at the first read after the round ends");
+        assertEquals(3, energyReads.get(), "after the round ends the peer answers without asking the bot");
     }
 
     @Test

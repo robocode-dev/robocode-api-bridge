@@ -5,8 +5,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import robocode.robotinterfaces.IBasicEvents;
+import robocode.robotinterfaces.IBasicRobot;
+import robocode.robotinterfaces.peer.IBasicRobotPeer;
+
 import java.io.File;
+import java.io.PrintStream;
 import java.nio.file.Path;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -53,12 +59,52 @@ class LegacyMissingDataFileTest {
         assertTrue(for110.isFile(), "1.10.0 is later than 1.8.2 when compared number by number");
         assertEquals(0L, for110.length());
     }
+
+    @Test
+    @DisplayName("FIO-006 positive: a robot's own getDataFile() call follows the Classic version it was built for")
+    void testFIO006_UnitPositive_PeerGetDataFileFollowsTheRobotsClassicVersion() {
+        // The robot's call reaches the version check through its peer, which must pass on the
+        // robot's own class: a peer that passed nothing would create the file for every robot.
+        String filename = "fio006-" + UUID.randomUUID() + ".dat";
+        File forLegacy = new BotPeer(new BuiltFor1_7Robot(), RecordingBot.create().asBot()).getDataFile(filename);
+        try {
+            assertEquals(filename, forLegacy.getName());
+            assertFalse(forLegacy.exists(), "a robot built for 1.7.4.4 finds the missing file still missing");
+
+            File forLater = new BotPeer(new BuiltFor1_10Robot(), RecordingBot.create().asBot()).getDataFile(filename);
+            assertEquals(forLegacy.getAbsoluteFile(), forLater.getAbsoluteFile());
+            assertTrue(forLater.isFile(), "a robot built for 1.10.0 gets the missing file created");
+        } finally {
+            forLegacy.delete();
+        }
+    }
 }
 
-class BuiltFor1_7Robot { }
+/** A robot that does nothing; each subclass's properties file names the Classic version it was built for. */
+abstract class VersionedRobot implements IBasicRobot {
+    @Override
+    public Runnable getRobotRunnable() {
+        return null;
+    }
 
-class BuiltFor1_8_1Robot { }
+    @Override
+    public IBasicEvents getBasicEventListener() {
+        return null;
+    }
 
-class BuiltFor1_8_2Robot { }
+    @Override
+    public void setPeer(IBasicRobotPeer peer) {
+    }
 
-class BuiltFor1_10Robot { }
+    @Override
+    public void setOut(PrintStream out) {
+    }
+}
+
+class BuiltFor1_7Robot extends VersionedRobot { }
+
+class BuiltFor1_8_1Robot extends VersionedRobot { }
+
+class BuiltFor1_8_2Robot extends VersionedRobot { }
+
+class BuiltFor1_10Robot extends VersionedRobot { }

@@ -488,7 +488,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: closed
 - Analyses: AN-159, AN-465
 - Registry causes: `wrapper-run-loop-rewrite-calls-missing-get-energy`
-- Closed by: `05d56b3`, `07fb7a8`, `RunLoopRewriteTest.testPKG012_UnitNegative_InterfaceRobotLoopDoesNotCallMissingGetEnergy`, `RunLoopRewriteTest.testPKG012_UnitPositive_JuniorRobotLoopEndsOnItsEnergyField`
+- Closed by: `05d56b3`, `07fb7a8`, `RunLoopRewriteTest.testPKG012_UnitNegative_InterfaceRobotLoopDoesNotCallMissingGetEnergy`, `RunLoopRewriteTest.testPKG012_UnitPositive_InterfaceRobotLoopEndsWhenPeerStopsTheRound`, `RunLoopRewriteTest.testPKG012_UnitPositive_JuniorRobotLoopEndsOnItsEnergyField`
 - Lesson: A rewrite that inserts calls into robot code must only call methods every robot type has.
 
 ### `classic-getdatafile-preserves-pre-1.8.2-missing-file` — Robots built for Classic before 1.8.2 expect a missing data file to stay missing
@@ -496,7 +496,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: closed
 - Analyses: AN-707
 - Registry causes: `classic-getdatafile-preserves-pre-1.8.2-missing-file`
-- Closed by: `ac95ec8`, `LegacyMissingDataFileTest.testFIO006_UnitPositive_PreClassic182RobotKeepsMissingFileMissing`, `LegacyMissingDataFileTest.testFIO006_UnitNegative_LaterClassicRobotGetsMissingFileCreated`
+- Closed by: `ac95ec8`, `LegacyMissingDataFileTest.testFIO006_UnitPositive_PreClassic182RobotKeepsMissingFileMissing`, `LegacyMissingDataFileTest.testFIO006_UnitNegative_LaterClassicRobotGetsMissingFileCreated`, `LegacyMissingDataFileTest.testFIO006_UnitPositive_PeerGetDataFileFollowsTheRobotsClassicVersion`
 - Lesson: Classic changed its own behaviour between versions, so parity sometimes means matching the version a robot was built for.
 
 ### `bridge-firebullet-callback-ordering` — A bullet-hit callback could run before fireBullet() returned its bullet
