@@ -4900,6 +4900,11 @@ claims:
       state: reserved
       prefix: PKG
       component: "11"
+    - id: PKG-012
+      kind: numeric
+      state: reserved
+      prefix: PKG
+      component: "12"
     - id: REG-001
       kind: numeric
       state: reserved
@@ -5216,8 +5221,8 @@ high-water:
       state: reserved
       prefix: TASKS
       component: "12"
-    - id: TEAM-003
+    - id: TEAM-004
       kind: numeric
       state: reserved
       prefix: TEAM
-      component: "3"
+      component: "4"
