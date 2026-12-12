@@ -50,6 +50,7 @@ final class RecordingBot {
 
     private final List<Call> calls = new ArrayList<>();
     private final Map<String, Object> canned = new HashMap<>();
+    private final Map<String, Runnable> actions = new HashMap<>();
     private final Map<Integer, String> botNames = new HashMap<>();
     private final IBot proxy;
 
@@ -61,6 +62,8 @@ final class RecordingBot {
                         : new Class<?>[] { IBot.class },
                 (p, method, args) -> {
                     calls.add(new Call(method.getName(), args));
+                    Runnable action = actions.get(method.getName());
+                    if (action != null) action.run();
                     if (method.getName().equals("getBotName")) {
                         return botNames.get((Integer) args[0]);
                     }
@@ -79,6 +82,15 @@ final class RecordingBot {
     /** Sets the value a named getter returns, e.g. {@code returning("getEnergy", 42.0)}. */
     RecordingBot returning(String method, Object value) {
         canned.put(method, value);
+        return this;
+    }
+
+    /**
+     * Runs an action whenever the peer calls the named method, before it answers; e.g. the Bot
+     * API dispatching a turn's events inside {@code go()}. A null action removes it.
+     */
+    RecordingBot onCall(String method, Runnable action) {
+        if (action == null) actions.remove(method); else actions.put(method, action);
         return this;
     }
 

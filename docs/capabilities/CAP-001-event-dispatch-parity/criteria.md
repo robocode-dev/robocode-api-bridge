@@ -165,4 +165,13 @@ Feature: Event dispatch and timing parity
     Then the robot's condition runs at most once per turn, with getTime() showing that turn
     And a condition that is true in one turn only fires in that turn only
     # AN-731 found a condition true at turn 50 firing again at turn 51, because the Bot API tests conditions on every dispatch while the bridge's clock still showed the previous turn. Plan door: M-156.
+
+  @EVT-018
+  Scenario: A bullet's hit callback waits until the firing call has returned the bullet
+    Test-type: Unit
+    Given a robot that fires with a blocking fire(), during which the Bot API reports the bullet fired and hitting another robot
+    When fire() returns
+    Then the robot's hit handler has not yet run, so the robot can keep the returned Bullet before its hit is reported, as in Classic
+    And the hit is delivered once, at the robot's next execution, carrying that Bullet
+    # The register's bridge-firebullet-callback-ordering entry.
 ```

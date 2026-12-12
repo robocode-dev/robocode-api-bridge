@@ -23,6 +23,7 @@ import java.util.List;
 final class StubRobot implements IAdvancedRobot {
 
     private final List<String> handlerCalls = new ArrayList<>();
+    private final List<Object> handlerEvents = new ArrayList<>();
     private final IBasicEvents basicEvents;
     private final IAdvancedEvents advancedEvents;
     private final ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -37,6 +38,11 @@ final class StubRobot implements IAdvancedRobot {
         return List.copyOf(handlerCalls);
     }
 
+    /** The events the peer passed to its handlers, in order; a handler without an argument adds none. */
+    List<Object> handlerEvents() {
+        return List.copyOf(handlerEvents);
+    }
+
     String printed() {
         return out.toString();
     }
@@ -45,6 +51,7 @@ final class StubRobot implements IAdvancedRobot {
         return Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] { type },
                 (proxy, method, args) -> {
                     handlerCalls.add(method.getName());
+                    if (args != null && args.length == 1) handlerEvents.add(args[0]);
                     Class<?> returns = method.getReturnType();
                     if (returns == double.class) return 0.0;
                     if (returns == int.class) return 0;
