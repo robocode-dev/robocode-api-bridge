@@ -50,7 +50,7 @@
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/BotRootImporterTest.java",
-          "sha256": "bfff6cd94ae013c481916ada9ed4d99d1dc5cce91ccbc4d405fd07caa6d12942"
+          "sha256": "14b38964103904114b0e026adecc4d52ce82d353fd5c28b5bcfafa5b51183c5d"
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/CliTestSupport.java",
@@ -494,6 +494,20 @@
           "id": "PKG-004",
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/BotRootImporterTest.java",
           "subject": "BotRootImporterTest.testPKG004_IntegrationPositive_ImportsCompleteRepeatedMemberTeam",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "PKG-004",
+          "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/BotRootImporterTest.java",
+          "subject": "BotRootImporterTest.testPKG004_IntegrationPositive_ImportsTeamWhoseMemberIsInANestedJar",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "PKG-004",
+          "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/BotRootImporterTest.java",
+          "subject": "BotRootImporterTest.testPKG004_IntegrationPositive_ImportsTeamWhoseMemberMetadataNamesAnotherMember",
           "type": "Integration",
           "direction": "positive"
         },

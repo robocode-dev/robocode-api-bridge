@@ -162,6 +162,50 @@ class BotRootImporterTest {
     }
 
     @Test
+    void testPKG004_IntegrationPositive_ImportsTeamWhoseMemberIsInANestedJar() throws Exception {
+        Path inputs = Files.createDirectories(temp.resolve("nested member"));
+        Path member = CliTestSupport.robotJar(inputs, "member.jar", "nested data", null);
+        Path source = Files.createDirectories(temp.resolve("source"));
+        try (var jar = new java.util.jar.JarOutputStream(Files.newOutputStream(source.resolve("nested-team.jar")))) {
+            CliTestSupport.entry(jar, "member.jar", Files.readAllBytes(member));
+            CliTestSupport.entry(jar, "NestedTeam.team", "team.members=sample.Bot\nteam.version=1.0\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        Path output = temp.resolve("bots");
+        assertEquals(0, CliTestSupport.importer(output).importSources(List.of(source)));
+        assertTrue(Files.readString(output.resolve("NestedTeam/NestedTeam.json")).contains("sample.Bot_1.0\""));
+        assertEquals("nested data", Files.readString(output.resolve("sample.Bot_1.0/Bot.data/learning.txt")));
+    }
+
+    @Test
+    void testPKG004_IntegrationPositive_ImportsTeamWhoseMemberMetadataNamesAnotherMember() throws Exception {
+        Path inputs = Files.createDirectories(temp.resolve("member"));
+        Path bot = CliTestSupport.robotJar(inputs, "bot.jar", "data", null);
+        Path compile = Files.createDirectories(temp.resolve("compile"));
+        Path otherSource = compile.resolve("sample/Other.java");
+        Files.createDirectories(otherSource.getParent());
+        Files.writeString(otherSource, "package sample; public class Other extends robocode.Robot { public void run() { ahead(10); } }");
+        assertEquals(0, javax.tools.ToolProvider.getSystemJavaCompiler().run(null, null, null, "--release", "11",
+                "-cp", CliTestSupport.RUNTIME_JAR.toString(), "-d", compile.toString(), otherSource.toString()));
+        Path source = Files.createDirectories(temp.resolve("source"));
+        byte[] botProperties;
+        try (var input = new java.util.zip.ZipFile(bot.toFile());
+             var jar = new java.util.jar.JarOutputStream(Files.newOutputStream(source.resolve("copied-metadata-team.jar")))) {
+            CliTestSupport.entry(jar, "sample/Bot.class", input.getInputStream(input.getEntry("sample/Bot.class")).readAllBytes());
+            botProperties = input.getInputStream(input.getEntry("sample/Bot.properties")).readAllBytes();
+            CliTestSupport.entry(jar, "sample/Bot.properties", botProperties);
+            CliTestSupport.entry(jar, "sample/Other.class", Files.readAllBytes(compile.resolve("sample/Other.class")));
+            CliTestSupport.entry(jar, "sample/Other.properties", botProperties);
+            CliTestSupport.entry(jar, "sample/CopiedTeam.team", "team.members=sample.Bot,sample.Other\nteam.version=1.0\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        Path output = temp.resolve("bots");
+        assertEquals(0, CliTestSupport.importer(output).importSources(List.of(source)));
+        String json = Files.readString(output.resolve("CopiedTeam/CopiedTeam.json"));
+        assertTrue(json.contains("sample.Bot_1.0\""));
+        assertTrue(json.contains("sample.Other_1.0\""));
+        assertTrue(Files.isRegularFile(output.resolve("sample.Other_1.0/sample.Other.properties")));
+    }
+
+    @Test
     void testPKG004_IntegrationNegative_RejectsIncompleteInvalidAndConflictingJars() throws Exception {
         Path incomplete = Files.createDirectories(temp.resolve("incomplete"));
         CliTestSupport.robotJar(incomplete, "team.jar", "data", "sample.Bot,sample.Missing");

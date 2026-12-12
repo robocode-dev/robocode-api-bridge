@@ -181,15 +181,6 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: fixed by `9fd1be2`, but no test proves the fix, so it stays open until one does
 - Lesson: A count that is right for solo robots can be wrong for teams, so team cases need their own tests.
 
-### `team-member-properties-classname-collision` — A duplicate properties class name stopped a team from being staged
-
-- Status: open
-- Analyses: AN-048
-- Registry causes: `team-member-properties-classname-collision`
-- Reproduction: deterministic
-- Users see: not user-facing: fixed by `b1c6ef3`, but no test proves the fix, so it stays open until one does
-- Lesson: Robot jars from the rumble break naming assumptions, so the importer has to resolve classes from what the jar actually holds.
-
 ### `terminal-do-while-run-loop-not-transformed` — A terminal do-while run loop escaped the wrapper's loop rewrite
 
 - Status: open
@@ -252,15 +243,6 @@ The order is open entries first, then deliberate, then closed.
 - Reproduction: deterministic
 - Users see: not user-facing: fixed by `bab9a5f`, but no test proves the fix, so it stays open until one does
 - Lesson: Every field Classic accepted without a limit needs a check against the limit Tank Royale sets.
-
-### `nested-team-jar-discovery` — Team members in jars nested inside a team jar were not found
-
-- Status: open
-- Analyses: AN-020
-- Registry causes: `nested-team-jar-discovery`
-- Reproduction: deterministic
-- Users see: not user-facing: fixed by `f76de0c` in CH-017, but no test proves the fix, so it stays open until one does
-- Lesson: A negative test that rejects ambiguous input does not prove that the normal input works.
 
 ### `wrapper-json-encoding` — Generated bot JSON was not escaped or encoded correctly
 
@@ -542,6 +524,22 @@ The order is open entries first, then deliberate, then closed.
 - Registry causes: none
 - Closed by: CH-041, `EnergyFloorTest.testPHY009_UnitPositive_NegativeEnergyReadsAsZeroOnBothPaths`
 - Lesson: A value Tank Royale lets go out of Classic's range has to be clamped where the robot reads it.
+
+### `team-member-properties-classname-collision` — A duplicate properties class name stopped a team from being staged
+
+- Status: closed
+- Analyses: AN-048
+- Registry causes: `team-member-properties-classname-collision`
+- Closed by: `b1c6ef3`, `BotRootImporterTest.testPKG004_IntegrationPositive_ImportsTeamWhoseMemberMetadataNamesAnotherMember`
+- Lesson: Robot jars from the rumble break naming assumptions, so the importer has to resolve classes from what the jar actually holds.
+
+### `nested-team-jar-discovery` — Team members in jars nested inside a team jar were not found
+
+- Status: closed
+- Analyses: AN-020
+- Registry causes: `nested-team-jar-discovery`
+- Closed by: CH-017, `BotRootImporterTest.testPKG004_IntegrationPositive_ImportsTeamWhoseMemberIsInANestedJar`
+- Lesson: A negative test that rejects ambiguous input does not prove that the normal input works.
 
 ## Analyses that record no difference
 
