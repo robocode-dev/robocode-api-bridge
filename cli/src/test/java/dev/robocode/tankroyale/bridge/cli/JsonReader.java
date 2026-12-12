@@ -90,9 +90,13 @@ final class JsonReader {
                     case 'n': value.append('\n'); break;
                     case 'r': value.append('\r'); break;
                     case 't': value.append('\t'); break;
+                    case 'b': value.append('\b'); break;
+                    case 'f': value.append('\f'); break;
                     case 'u': value.append((char) Integer.parseInt(text.substring(index, index + 4), 16)); index += 4; break;
                     default: value.append(e);
                 }
+            } else if (c < 0x20) {
+                throw new IllegalArgumentException("Unescaped control character in a JSON string at " + (index - 1));
             } else {
                 value.append(c);
             }

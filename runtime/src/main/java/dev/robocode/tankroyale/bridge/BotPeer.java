@@ -557,7 +557,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
         // Save robot status snapshot for event handlers needing robot status
         RobotStatus robotStatus = IBotToRobotStatusMapper.map(
-                bot, IBotToRobotStatusMapper.toRobocodeTime(tickEvent.getTurnNumber()));
+                bot, IBotToRobotStatusMapper.toRobocodeTime(tickEvent.getTurnNumber()), getOthers());
         currentRobotStatus.set(robotStatus);
 
         // Update fired bullets
@@ -600,7 +600,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         initialStatusTurn = bot.getTurnNumber();
         deliveredTurn = initialStatusTurn;
         deliveredEnemyCount = bot.getEnemyCount();
-        RobotStatus robotStatus = IBotToRobotStatusMapper.map(bot, 0);
+        RobotStatus robotStatus = IBotToRobotStatusMapper.map(bot, 0, getOthers());
         currentRobotStatus.set(robotStatus);
         dispatchStatusCallback(robotStatus, true);
     }
@@ -660,17 +660,19 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         return false;
     }
 
-    private void dispatchBulletMissedEvent(BotEvent botEvent) {
+    /** A bullet event the Bot API dispatches; package access lets unit tests drive it. */
+    void dispatchBulletMissedEvent(BotEvent botEvent) {
         dispatchHeldTeamMessagesBefore(botEvent);
         log("-> onBulletMissed");
         var bulletHitWallEvent = (BulletHitWallEvent) botEvent;
-        Bullet bullet = BulletMapper.map(bulletHitWallEvent.getBullet(), null, bot);
+        Bullet bullet = BulletMapper.map(bulletHitWallEvent.getBullet(), null, bot, this::resolveOwnBullet);
         var robocodeEvent = new robocode.BulletMissedEvent(bullet);
         robocodeEvent.setTime(IBotToRobotStatusMapper.toRobocodeTime(bulletHitWallEvent.getTurnNumber()));
         dispatchRobotCallback(() -> basicEvents.onBulletMissed(robocodeEvent));
     }
 
-    private void dispatchBulletHitEvent(BotEvent botEvent) {
+    /** A bullet event the Bot API dispatches; package access lets unit tests drive it. */
+    void dispatchBulletHitEvent(BotEvent botEvent) {
         var bulletHitBotEvent = (BulletHitBotEvent) botEvent;
         var bulletId = bulletHitBotEvent.getBullet().getBulletId();
         synchronized (deferredBulletHitLock) {
@@ -699,21 +701,22 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         log("-> onBulletHit");
         var bulletState = bulletHitBotEvent.getBullet();
         var victimName = TankRoyaleBotNameResolver.getNameOrAlias(bot, bulletHitBotEvent.getVictimId());
-        var bullet = BulletMapper.map(bulletState, victimName, bot);
+        var bullet = BulletMapper.map(bulletState, victimName, bot, this::resolveOwnBullet);
 
         var robocodeEvent = new robocode.BulletHitEvent(victimName, bulletHitBotEvent.getEnergy(), bullet);
         robocodeEvent.setTime(IBotToRobotStatusMapper.toRobocodeTime(bulletHitBotEvent.getTurnNumber()));
         dispatchRobotCallback(() -> basicEvents.onBulletHit(robocodeEvent));
     }
 
-    private void dispatchHitByBulletEvent(BotEvent botEvent) {
+    /** A bullet event the Bot API dispatches; package access lets unit tests drive it. */
+    void dispatchHitByBulletEvent(BotEvent botEvent) {
         dispatchHeldTeamMessagesBefore(botEvent);
         log("-> onHitByBullet");
         var hitByBulletEvent = (HitByBulletEvent) botEvent;
         BulletState bullet = hitByBulletEvent.getBullet();
         double bearing = toRobocodeBearingRad(bot.bearingTo(bullet.getX(), bullet.getY()));
         var robocodeEvent = new robocode.HitByBulletEvent(
-                bearing, map(bullet, TankRoyaleBotNameResolver.getNameOrAlias(bot, bot.getMyId()), bot));
+                bearing, BulletMapper.map(bullet, TankRoyaleBotNameResolver.getNameOrAlias(bot, bot.getMyId()), bot, this::resolveOwnBullet));
         robocodeEvent.setTime(IBotToRobotStatusMapper.toRobocodeTime(hitByBulletEvent.getTurnNumber()));
         dispatchRobotCallback(() -> basicEvents.onHitByBullet(robocodeEvent));
     }
@@ -813,12 +816,13 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         dispatchRobotCallback(() -> basicEvents.onWin(robocodeEvent));
     }
 
-    private void dispatchBulletHitBulletEvent(BotEvent botEvent) {
+    /** A bullet event the Bot API dispatches; package access lets unit tests drive it. */
+    void dispatchBulletHitBulletEvent(BotEvent botEvent) {
         dispatchHeldTeamMessagesBefore(botEvent);
         log("-> onBulletHitBullet");
         var bulletHitBulletEvent = (BulletHitBulletEvent) botEvent;
-        Bullet bullet = BulletMapper.map(bulletHitBulletEvent.getBullet(), null, bot);
-        Bullet hitBullet = BulletMapper.map(bulletHitBulletEvent.getHitBullet(), null, bot);
+        Bullet bullet = BulletMapper.map(bulletHitBulletEvent.getBullet(), null, bot, this::resolveOwnBullet);
+        Bullet hitBullet = BulletMapper.map(bulletHitBulletEvent.getHitBullet(), null, bot, this::resolveOwnBullet);
 
         var robocodeEvent = new robocode.BulletHitBulletEvent(bullet, hitBullet);
         robocodeEvent.setTime(IBotToRobotStatusMapper.toRobocodeTime(bulletHitBulletEvent.getTurnNumber()));
@@ -1590,6 +1594,34 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         return toRobocodeBearingRad(angle);
     }
 
+    /**
+     * Returns the {@code Bullet} the robot got back when it fired this bullet, updated to its
+     * final state, so every event about the bullet carries the same object; null for a bullet
+     * the robot did not fire. Package access lets unit tests drive it (API-012).
+     */
+    Bullet resolveOwnBullet(BulletState state, String victimName) {
+        if (state.getOwnerId() != bot.getMyId()) return null;
+        var bullet = mappedBullets.get(state.getBulletId());
+        if (bullet == null) return null;
+        bullet.updateState(state, victimName, false);
+        firedBullets.remove(bullet);
+        return bullet;
+    }
+
+    /**
+     * Ties the Bot API's fired-bullet report to the {@code Bullet} the robot got back when it
+     * fired. Package access lets unit tests drive it (API-012).
+     */
+    void registerFiredBullet(BulletState bulletState) {
+        BulletPeer bullet = findBulletByXAndY(bulletState);
+        if (bullet == null) {
+            throw new BotException("onBulletFired: Could not find bullet: " + bulletState.getX() + "," + bulletState.getY());
+        }
+        bullet.setBulletId(bulletState.getBulletId());
+        bullet.updateState(bulletState, null, true);
+        mappedBullets.put(bulletState.getBulletId(), bullet);
+    }
+
     private BulletPeer findBulletById(BulletState bulletState) {
         var bulletPeer = firedBullets.stream().filter(
                         bullet -> bulletState.getBulletId() == bullet.getBulletId())
@@ -1648,12 +1680,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
         @Override
         public Bullet resolveBullet(BulletState state, String victimName) {
-            if (state.getOwnerId() != bot.getMyId()) return null;
-            var bullet = mappedBullets.get(state.getBulletId());
-            if (bullet == null) return null;
-            bullet.updateState(state, victimName, false);
-            firedBullets.remove(bullet);
-            return bullet;
+            return resolveOwnBullet(state, victimName);
         }
 
         final AtomicInteger totalTurns = new AtomicInteger(0);
@@ -1886,14 +1913,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
         @Override
         public void onBulletFired(BulletFiredEvent bulletFiredEvent) {
-            BulletState bulletState = bulletFiredEvent.getBullet();
-            BulletPeer bullet = findBulletByXAndY(bulletState);
-            if (bullet == null) {
-                throw new BotException("onBulletFired: Could not find bullet: " + bulletState.getX() + "," + bulletState.getY());
-            }
-            bullet.setBulletId(bulletState.getBulletId());
-            bullet.updateState(bulletState, null, true);
-            mappedBullets.put(bulletState.getBulletId(), bullet);
+            registerFiredBullet(bulletFiredEvent.getBullet());
         }
     }
 

@@ -26,7 +26,9 @@ New criteria, each with positive and negative evidence:
 - **PKG-013** (Unit, CAP-009): the bot and team metadata the wrapper writes is valid JSON in UTF-8, escapes every character JSON or the Bot API cannot take literally, and trims the author and keeps it within the Bot API's length limit without splitting a character. Closes `wrapper-json-encoding`, `wrapper-author-whitespace-normalization` and `legacy-author-metadata-exceeds-bot-api-limit`.
 - **FIO-006** (Unit, [CAP-004](../../docs/capabilities/CAP-004-robot-file-io-sandboxing/README.md)): `getDataFile()` leaves a missing file missing for a robot whose properties say it was built for a Classic version before 1.8.2, as that Classic did, and creates it otherwise. Closes `classic-getdatafile-preserves-pre-1.8.2-missing-file`.
 
-No production code is expected to change. Each test is checked to fail when its fix is reverted, so that it proves the fix rather than passing on any code. If a test shows that a fix no longer holds, the fix is restored in this change and the proposal says so.
+No behaviour changes. Each test is checked to fail when its fix is reverted, so that it proves the fix rather than passing on any code.
+
+Implementation found that the bullet and teammate-count fixes lived only in the Bot API bot the peer builds for itself, which unit tests replace with a recording fake, so a test could not reach them. They moved into `BotPeer` methods that the bot calls, and the bullet and status mappers take the bridge's own lookups as arguments, with the old overloads kept for every other caller. The bullet dispatch methods gained package access for tests, as other dispatch methods already have. The tests' JSON reader now rejects an unescaped control character and decodes `` and ``, as JSON requires; without that, a revert of the wrapper's escaping passed.
 
 Two fixed entries stay open, with the reason in the register:
 

@@ -63,4 +63,13 @@ Feature: Robot file I/O sandboxing
     # Classic's own evidence (FileAttack, FileOutputStreamAttack) blocks both robots via a
     # java.security.SecurityManager, unconditionally on path, that JDK 24 removed and this
     # bridge cannot reproduce. See IDR-007.
+
+  @FIO-006
+  Scenario: A missing data file follows the Classic version the robot was built for
+    Test-type: Unit
+    Given robots whose properties name the Classic version they were built for
+    When each asks getDataFile() for a file that does not exist
+    Then a robot built for a Classic version before 1.8.2 finds the file still missing, as that Classic left it
+    And a robot built for 1.8.2 or later gets the empty file created, with versions compared number by number
+    # The register's classic-getdatafile-preserves-pre-1.8.2-missing-file entry.
 ```

@@ -29,6 +29,12 @@ final class IBotToRobotStatusMapper {
     }
 
     public static robocode.RobotStatus map(IBot bot, long time) {
+        return map(bot, time, bot instanceof OthersResolver
+                ? ((OthersResolver) bot).getClassicOthers() : bot.getEnemyCount());
+    }
+
+    /** Maps the status with the others count the caller computed, as Classic counts others. */
+    static robocode.RobotStatus map(IBot bot, long time, int others) {
         return new RobotStatus(
                 toRobocodeEnergy(bot.getEnergy()),
                 bot.getX(),
@@ -53,8 +59,7 @@ final class IBotToRobotStatusMapper {
                 -toRadians(bot.getGunTurnRemaining()),
                 bot.getDistanceRemaining(),
                 bot.getGunHeat(),
-                bot instanceof OthersResolver
-                        ? ((OthersResolver) bot).getClassicOthers() : bot.getEnemyCount(),
+                others,
                 0, // numSentries, not supported
                 bot.getRoundNumber() - 1,
                 bot.getNumberOfRounds(),

@@ -16,8 +16,13 @@ final class BulletMapper {
     }
 
     public static Bullet map(BulletState bullet, String victimName, Object bot) {
-        if (bot instanceof Resolver) {
-            var knownBullet = ((Resolver) bot).resolveBullet(bullet, victimName);
+        return map(bullet, victimName, bot, bot instanceof Resolver ? (Resolver) bot : null);
+    }
+
+    /** Maps a bullet, returning the robot's own fired {@code Bullet} when the resolver knows it. */
+    static Bullet map(BulletState bullet, String victimName, Object bot, Resolver resolver) {
+        if (resolver != null) {
+            var knownBullet = resolver.resolveBullet(bullet, victimName);
             if (knownBullet != null) return knownBullet;
         }
         return new Bullet(

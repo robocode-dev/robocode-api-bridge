@@ -110,4 +110,21 @@ Feature: Install and prepare existing robots with the bridge's executable jar
     When discovery would otherwise ask the person to choose or enter a robot source
     Then the command does not ask for the system console at all, so it cannot prompt whatever Java runs it
     And without `--json` the command still uses the system console to ask the person
+
+  @PKG-012
+  Scenario: The run-loop rewrite ends a robot's endless run loop when its round ends
+    Test-type: Unit
+    Given a robot whose run() loops forever, including a terminal do-while(true) loop that the compiler turned into a single backward jump
+    When the wrapper rewrites the robot's class and the bridge reports the end of the round as negative energy
+    Then the rewritten loop ends, reading energy through what the robot's own type offers: getEnergy(), a JuniorRobot's energy field, or the bridge for a robot that implements the robot interfaces itself
+    And a robot type without getEnergy() is never given a call to it, and a run() without an endless loop is left as it was
+    # The register's terminal-do-while-run-loop-not-transformed and wrapper-run-loop-rewrite-calls-missing-get-energy entries.
+  @PKG-013
+  Scenario: The wrapper's bot and team metadata reads back as the robot's own text
+    Test-type: Unit
+    Given robot and team properties whose text holds quotes, backslashes, control characters, non-ASCII characters and surrounding whitespace
+    When the wrapper writes the bot's and the team's JSON metadata
+    Then each file is valid JSON in UTF-8 that holds only printable ASCII, and reads back as the properties' text
+    And the author is trimmed and cut to the Bot API's author length limit without splitting a character, and no text can add or remove a field
+    # The register's wrapper-json-encoding, wrapper-author-whitespace-normalization and legacy-author-metadata-exceeds-bot-api-limit entries.
 ```

@@ -107,4 +107,21 @@ Feature: Robocode API surface fidelity
     And every test a cell names exists among the repository's tests
     And each row's status is covered, partly covered or uncovered as its cells make it
     And a member without a row is reported with a row ready to add
+
+  @API-011
+  Scenario: Bullet events carry the Classic time of the turn they happened in
+    Test-type: Unit
+    Given Tank Royale bullet-hit-wall, bullet-hit-bot, hit-by-bullet and bullet-hit-bullet events, each from its own one-based turn
+    When the bridge delivers them to a robot as bullet-missed, bullet-hit, hit-by-bullet and bullet-hit-bullet events
+    Then each event's getTime() is the zero-based Classic time of its own turn, not the robot's current time
+    And an event from Tank Royale's first turn reports Classic time zero
+    # The register's projectile-event-time-missing entry: these events once carried no time. API-008 covers scans and messages.
+  @API-012
+  Scenario: A fired bullet is the same object in every later event about it
+    Test-type: Unit
+    Given a robot that fires bullets, with setFire() and with a blocking fire()
+    When the bullets hit a robot, miss, or hit another bullet
+    Then the bullet-hit, bullet-missed and bullet-hit-bullet events carry the very Bullet object the firing call returned, updated to where the bullet ended
+    And a bullet another robot fired is never taken for the robot's own, even when the two share a bullet id
+    # The register's bridge-bullet-identity-and-blocking-fire entry: robots that compare Bullet objects across events need the same instance.
 ```

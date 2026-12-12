@@ -59,4 +59,13 @@ Feature: Team robot support
     # A droid that receives scans it should not is a fidelity defect that makes the
     # robot stronger, so nothing about the battle looks wrong. Evidence: TeamSupportConformanceTest.testTEAM003_IntegrationPositive_DroidReceivesTeammateInformationWithoutScans and
     # TeamSupportConformanceTest.testTEAM003_IntegrationNegative_DroidNeverReceivesOwnScan. Plan door: M-005.
+
+  @TEAM-004
+  Scenario: getOthers() counts living teammates as Classic does
+    Test-type: Unit
+    Given a team robot with teammates and enemies, where Tank Royale's enemy count leaves the teammates out
+    When the robot reads getOthers() or the others count in its status, and robots die
+    Then both count every other living robot, teammates included, and fall by one for each death
+    And neither the robot's own death nor a death reported twice lowers the count
+    # The register's classic-others-count-includes-teammates entry.
 ```

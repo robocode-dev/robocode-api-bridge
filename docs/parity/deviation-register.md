@@ -154,42 +154,6 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: it limits how the project compares the engines, not how a robot behaves
 - Lesson: Without a shared seed two battles diverge within turns, so parity evidence must compare what is position-independent or average over repeats.
 
-### `projectile-event-time-missing` — Bullet events carried no time
-
-- Status: open
-- Analyses: AN-019
-- Registry causes: none
-- Reproduction: deterministic
-- Users see: not user-facing: fixed by `a921661`, but no test proves the fix, so it stays open until one does
-- Lesson: Event mappers that build an event field by field can miss one, so a test should compare every field with Classic.
-
-### `bridge-bullet-identity-and-blocking-fire` — Bullet identity and blocking fire differed from Classic
-
-- Status: open
-- Analyses: AN-020
-- Registry causes: `bridge-bullet-identity-and-blocking-fire`
-- Reproduction: deterministic
-- Users see: not user-facing: fixed by `e28f76f` and `673b300`, but no test proves the fix, so it stays open until one does
-- Lesson: A robot that compares Bullet objects across events needs the same instance every time, which a test that only checks that a fire happened does not prove.
-
-### `classic-others-count-includes-teammates` — getOthers() left out a team robot's teammates
-
-- Status: open
-- Analyses: AN-020
-- Registry causes: none
-- Reproduction: deterministic
-- Users see: not user-facing: fixed by `9fd1be2`, but no test proves the fix, so it stays open until one does
-- Lesson: A count that is right for solo robots can be wrong for teams, so team cases need their own tests.
-
-### `terminal-do-while-run-loop-not-transformed` — A terminal do-while run loop escaped the wrapper's loop rewrite
-
-- Status: open
-- Analyses: AN-055, AN-205, AN-331
-- Registry causes: `terminal-do-while-run-loop-not-transformed`
-- Reproduction: deterministic
-- Users see: not user-facing: fixed by `5c379c1`, but no test proves the fix, so it stays open until one does
-- Lesson: Bytecode rewrites must be tested against the compiled shapes old compilers produced, not only the source shapes they started from.
-
 ### `bridge-team-message-batch-exceeds-encoded-message-limit` — A team-message batch exceeded the encoded message size limit
 
 - Status: open
@@ -198,60 +162,6 @@ The order is open entries first, then deliberate, then closed.
 - Reproduction: deterministic
 - Users see: not user-facing: fixed by `86bd405`, but no test proves the fix, so it stays open until one does
 - Lesson: Batching messages trades one limit for another, so a batch needs both a count limit and a size limit.
-
-### `wrapper-run-loop-rewrite-calls-missing-get-energy` — The run-loop rewrite called getEnergy(), which JuniorRobot lacks
-
-- Status: open
-- Analyses: AN-159, AN-465
-- Registry causes: `wrapper-run-loop-rewrite-calls-missing-get-energy`
-- Reproduction: deterministic
-- Users see: not user-facing: fixed by `07fb7a8`, but no test proves the fix, so it stays open until one does
-- Lesson: A rewrite that inserts calls into robot code must only call methods every robot type has.
-
-### `classic-getdatafile-preserves-pre-1.8.2-missing-file` — Robots built for Classic before 1.8.2 expect a missing data file to stay missing
-
-- Status: open
-- Analyses: AN-707
-- Registry causes: `classic-getdatafile-preserves-pre-1.8.2-missing-file`
-- Reproduction: deterministic
-- Users see: not user-facing: fixed by `ac95ec8`, but no test proves the fix, so it stays open until one does
-- Lesson: Classic changed its own behaviour between versions, so parity sometimes means matching the version a robot was built for.
-
-### `bridge-firebullet-callback-ordering` — A bullet-hit callback could run before fireBullet() returned its bullet
-
-- Status: open
-- Analyses: AN-710
-- Registry causes: `bridge-firebullet-callback-ordering`
-- Reproduction: deterministic
-- Users see: not user-facing: fixed by `3b1e21a`, but no test proves the fix, so it stays open until one does
-- Lesson: Asynchronous delivery can reorder what Classic runs in sequence, so ordering between a command and its events needs its own check.
-
-### `wrapper-author-whitespace-normalization` — Untrimmed author metadata stopped a bot from starting
-
-- Status: open
-- Analyses: AN-694
-- Registry causes: `wrapper-author-whitespace-normalization`
-- Reproduction: deterministic
-- Users see: not user-facing: fixed by `4db8400`, but no test proves the fix, so it stays open until one does
-- Lesson: Metadata Classic never validated reaches a stricter schema in Tank Royale, so the wrapper must normalise it.
-
-### `legacy-author-metadata-exceeds-bot-api-limit` — Author metadata longer than the Bot API accepts stopped a bot from starting
-
-- Status: open
-- Analyses: AN-730
-- Registry causes: `legacy-author-metadata-exceeds-bot-api-limit`
-- Reproduction: deterministic
-- Users see: not user-facing: fixed by `bab9a5f`, but no test proves the fix, so it stays open until one does
-- Lesson: Every field Classic accepted without a limit needs a check against the limit Tank Royale sets.
-
-### `wrapper-json-encoding` — Generated bot JSON was not escaped or encoded correctly
-
-- Status: open
-- Analyses: AN-553
-- Registry causes: `wrapper-json-encoding`
-- Reproduction: deterministic
-- Users see: not user-facing: fixed by `48871c9` and `8135a43` in CH-017, but no test proves the fix, so it stays open until one does
-- Lesson: A test that builds its expected value with the code under test cannot fail when that code is wrong.
 
 ### `tank-royale-team-survival-scoring` — Tank Royale scored team survival differently from Classic
 
@@ -540,6 +450,86 @@ The order is open entries first, then deliberate, then closed.
 - Registry causes: `nested-team-jar-discovery`
 - Closed by: CH-017, `BotRootImporterTest.testPKG004_IntegrationPositive_ImportsTeamWhoseMemberIsInANestedJar`
 - Lesson: A negative test that rejects ambiguous input does not prove that the normal input works.
+
+### `projectile-event-time-missing` — Bullet events carried no time
+
+- Status: closed
+- Analyses: AN-019
+- Registry causes: none
+- Closed by: `a921661`, `ProjectileEventTimeTest.testAPI011_UnitPositive_ProjectileEventsCarryTheirTurnsClassicTime`, `ProjectileEventTimeTest.testAPI011_UnitNegative_FirstTurnProjectileEventIsTimeZero`
+- Lesson: Event mappers that build an event field by field can miss one, so a test should compare every field with Classic.
+
+### `bridge-bullet-identity-and-blocking-fire` — Bullet identity and blocking fire differed from Classic
+
+- Status: closed
+- Analyses: AN-020
+- Registry causes: `bridge-bullet-identity-and-blocking-fire`
+- Closed by: `e28f76f`, `673b300`, `FiredBulletTest.testAPI012_UnitPositive_EveryLaterEventCarriesTheFiredBullet`, `FiredBulletTest.testAPI012_UnitPositive_BlockingFireReturnsTheBulletItsEventCarries`
+- Lesson: A robot that compares Bullet objects across events needs the same instance every time, which a test that only checks that a fire happened does not prove.
+
+### `classic-others-count-includes-teammates` — getOthers() left out a team robot's teammates
+
+- Status: closed
+- Analyses: AN-020
+- Registry causes: none
+- Closed by: `9fd1be2`, `TeamOthersCountTest.testTEAM004_UnitPositive_OthersCountsLivingTeammatesAndFallsOnDeaths`, `TeamOthersCountTest.testTEAM004_UnitNegative_OwnDeathAndRepeatedReportsAreNotCounted`
+- Lesson: A count that is right for solo robots can be wrong for teams, so team cases need their own tests.
+
+### `terminal-do-while-run-loop-not-transformed` — A terminal do-while run loop escaped the wrapper's loop rewrite
+
+- Status: closed
+- Analyses: AN-055, AN-205, AN-331
+- Registry causes: `terminal-do-while-run-loop-not-transformed`
+- Closed by: `5c379c1`, `RunLoopRewriteTest.testPKG012_UnitPositive_TerminalDoWhileLoopEndsAtRoundEnd`
+- Lesson: Bytecode rewrites must be tested against the compiled shapes old compilers produced, not only the source shapes they started from.
+
+### `wrapper-run-loop-rewrite-calls-missing-get-energy` — The run-loop rewrite called getEnergy(), which JuniorRobot lacks
+
+- Status: closed
+- Analyses: AN-159, AN-465
+- Registry causes: `wrapper-run-loop-rewrite-calls-missing-get-energy`
+- Closed by: `07fb7a8`, `RunLoopRewriteTest.testPKG012_UnitNegative_InterfaceRobotLoopDoesNotCallMissingGetEnergy`, `RunLoopRewriteTest.testPKG012_UnitPositive_JuniorRobotLoopEndsOnItsEnergyField`
+- Lesson: A rewrite that inserts calls into robot code must only call methods every robot type has.
+
+### `classic-getdatafile-preserves-pre-1.8.2-missing-file` — Robots built for Classic before 1.8.2 expect a missing data file to stay missing
+
+- Status: closed
+- Analyses: AN-707
+- Registry causes: `classic-getdatafile-preserves-pre-1.8.2-missing-file`
+- Closed by: `ac95ec8`, `LegacyMissingDataFileTest.testFIO006_UnitPositive_PreClassic182RobotKeepsMissingFileMissing`, `LegacyMissingDataFileTest.testFIO006_UnitNegative_LaterClassicRobotGetsMissingFileCreated`
+- Lesson: Classic changed its own behaviour between versions, so parity sometimes means matching the version a robot was built for.
+
+### `bridge-firebullet-callback-ordering` — A bullet-hit callback could run before fireBullet() returned its bullet
+
+- Status: closed
+- Analyses: AN-710
+- Registry causes: `bridge-firebullet-callback-ordering`
+- Closed by: `3b1e21a`, `FiredBulletTest.testEVT018_UnitNegative_NoHitCallbackBeforeFireReturns`, `FiredBulletTest.testEVT018_UnitPositive_HitDuringFireIsDeliveredAtTheNextExecution`
+- Lesson: Asynchronous delivery can reorder what Classic runs in sequence, so ordering between a command and its events needs its own check.
+
+### `wrapper-author-whitespace-normalization` — Untrimmed author metadata stopped a bot from starting
+
+- Status: closed
+- Analyses: AN-694
+- Registry causes: `wrapper-author-whitespace-normalization`
+- Closed by: `4db8400`, `WrapperMetadataTest.testPKG013_UnitPositive_MetadataReadsBackAsWrittenWithTrimmedAuthor`
+- Lesson: Metadata Classic never validated reaches a stricter schema in Tank Royale, so the wrapper must normalise it.
+
+### `legacy-author-metadata-exceeds-bot-api-limit` — Author metadata longer than the Bot API accepts stopped a bot from starting
+
+- Status: closed
+- Analyses: AN-730
+- Registry causes: `legacy-author-metadata-exceeds-bot-api-limit`
+- Closed by: `bab9a5f`, `WrapperMetadataTest.testPKG013_UnitNegative_LongAuthorIsCutWholeAndTextAddsNoFields`
+- Lesson: Every field Classic accepted without a limit needs a check against the limit Tank Royale sets.
+
+### `wrapper-json-encoding` — Generated bot JSON was not escaped or encoded correctly
+
+- Status: closed
+- Analyses: AN-553
+- Registry causes: `wrapper-json-encoding`
+- Closed by: CH-017, `WrapperMetadataTest.testPKG013_UnitPositive_MetadataReadsBackAsWrittenWithTrimmedAuthor`, `WrapperMetadataTest.testPKG013_UnitNegative_LongAuthorIsCutWholeAndTextAddsNoFields`
+- Lesson: A test that builds its expected value with the code under test cannot fail when that code is wrong.
 
 ## Analyses that record no difference
 
