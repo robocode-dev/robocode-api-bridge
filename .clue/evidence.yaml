@@ -450,7 +450,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
-          "sha256": "e1a470dcdbc9cc146ab109bb4cce3db8fb4c3d0c7c5ba0fe08cd1e390c5b193d"
+          "sha256": "a65d2c6fda67018dbb2e77575a7c0c5f2a66da8632d180dada61d9b88cf8cc03"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
@@ -2043,6 +2043,13 @@
         {
           "id": "ROUTE-009",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
+          "subject": "TeamAndJuniorPeerRoutingTest.testROUTE009_UnitNegative_DoesNotSplitABatchRefusedForAnotherReason",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-009",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
           "subject": "TeamAndJuniorPeerRoutingTest.testROUTE009_UnitNegative_HidesDirectedMessageFromOtherTeammates",
           "type": "Unit",
           "direction": "negative"
@@ -2184,6 +2191,20 @@
           "id": "ROUTE-009",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
           "subject": "TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_RetainsOverflowInOrderForTheNextTurn",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-009",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
+          "subject": "TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_SendsAMessageRefusedAloneInABatchOnItsOwn",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-009",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
+          "subject": "TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_SplitsABatchRefusedAsTooLargeKeepingOrderAndRouting",
           "type": "Unit",
           "direction": "positive"
         },

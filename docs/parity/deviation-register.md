@@ -154,15 +154,6 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: it limits how the project compares the engines, not how a robot behaves
 - Lesson: Without a shared seed two battles diverge within turns, so parity evidence must compare what is position-independent or average over repeats.
 
-### `bridge-team-message-batch-exceeds-encoded-message-limit` — A team-message batch exceeded the encoded message size limit
-
-- Status: open
-- Analyses: AN-080
-- Registry causes: `bridge-team-message-batch-exceeds-encoded-message-limit`
-- Reproduction: deterministic
-- Users see: not user-facing: fixed by `86bd405`, but no test proves the fix, so it stays open until one does
-- Lesson: Batching messages trades one limit for another, so a batch needs both a count limit and a size limit.
-
 ### `tank-royale-team-survival-scoring` — Tank Royale scored team survival differently from Classic
 
 - Status: open
@@ -530,6 +521,14 @@ The order is open entries first, then deliberate, then closed.
 - Registry causes: `wrapper-json-encoding`
 - Closed by: CH-017, `WrapperMetadataTest.testPKG013_UnitPositive_MetadataReadsBackAsWrittenWithTrimmedAuthor`, `WrapperMetadataTest.testPKG013_UnitNegative_LongAuthorIsCutWholeAndTextAddsNoFields`
 - Lesson: A test that builds its expected value with the code under test cannot fail when that code is wrong.
+
+### `bridge-team-message-batch-exceeds-encoded-message-limit` — A team-message batch exceeded the encoded message size limit
+
+- Status: closed
+- Analyses: AN-080
+- Registry causes: `bridge-team-message-batch-exceeds-encoded-message-limit`
+- Closed by: `86bd405`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_SplitsABatchRefusedAsTooLargeKeepingOrderAndRouting`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_SendsAMessageRefusedAloneInABatchOnItsOwn`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitNegative_DoesNotSplitABatchRefusedForAnotherReason`
+- Lesson: Batching messages trades one limit for another, so a batch needs both a count limit and a size limit.
 
 ## Analyses that record no difference
 

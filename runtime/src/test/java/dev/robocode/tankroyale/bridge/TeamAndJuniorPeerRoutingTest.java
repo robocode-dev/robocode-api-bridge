@@ -99,6 +99,91 @@ class TeamAndJuniorPeerRoutingTest {
         assertFalse(bot.called("broadcastTeamMessage"));
     }
 
+    /**
+     * Makes the Bot API refuse any batch of more than two messages as Tank Royale refuses an
+     * encoded packet over its size limit, so the peer has to split a batch to deliver it.
+     */
+    private void refuseBatchesLargerThanTwo(String refusal) {
+        bot.onCall("broadcastTeamMessageBatch", () -> {
+            List<RecordingBot.Call> calls = bot.calls();
+            List<?> batch = (List<?>) calls.get(calls.size() - 1).args[0];
+            if (batch.size() > 2) throw new IllegalArgumentException(refusal);
+        });
+    }
+
+    @Test
+    @DisplayName("ROUTE-009 positive: a batch the Bot API refuses as too large is split, and every message still goes out in order")
+    void testROUTE009_UnitPositive_SplitsABatchRefusedAsTooLargeKeepingOrderAndRouting() throws IOException {
+        bot.returning("isTeammate", true);
+        refuseBatchesLargerThanTwo("The team message is larger than the limit of 49152 bytes (counted as encoded)");
+        peer.broadcastMessage("hold");
+        peer.broadcastMessage("advance");
+        peer.sendMessage("7", "flank-left");
+        peer.broadcastMessage("fire");
+        peer.broadcastMessage("retreat");
+
+        peer.flushTeamMessages();
+
+        // The five-message batch is refused, its halves are tried in order, and the three-message
+        // half is refused and split again, so the directed message goes out in a batch of its own
+        // that still carries its addressee.
+        List<String> sent = new java.util.ArrayList<>();
+        for (RecordingBot.Call call : bot.calls()) {
+            if (call.name.equals("broadcastTeamMessageBatch")) {
+                List<?> batch = (List<?>) call.args[0];
+                if (batch.size() > 2) continue;
+                for (Object message : batch) {
+                    if (message instanceof BridgeTeamMessage) {
+                        var routed = (BridgeTeamMessage.RoutedMessage) ((BridgeTeamMessage) message).decode();
+                        sent.add("batch-to-" + routed.getRecipientId() + ":" + routed.getMessage());
+                    } else {
+                        sent.add("batch:" + message);
+                    }
+                }
+            } else if (call.name.equals("sendTeamMessage")) {
+                sent.add("to-" + call.args[0] + ":" + call.args[1]);
+            } else if (call.name.equals("broadcastTeamMessage")) {
+                sent.add("broadcast:" + call.args[0]);
+            }
+        }
+        assertEquals(List.of("batch:hold", "batch:advance", "batch-to-7:flank-left", "batch:fire", "batch:retreat"), sent,
+                "every message goes out once, in the order it was sent, and the directed one only to its addressee");
+    }
+
+    @Test
+    @DisplayName("ROUTE-009 positive: a message refused even alone in a batch goes out with the single-message call")
+    void testROUTE009_UnitPositive_SendsAMessageRefusedAloneInABatchOnItsOwn() throws IOException {
+        bot.returning("isTeammate", true);
+        bot.onCall("broadcastTeamMessageBatch", () -> {
+            throw new IllegalArgumentException("The team message is larger than the limit of 49152 bytes (counted as encoded)");
+        });
+        peer.broadcastMessage("hold");
+        peer.sendMessage("7", "flank-left");
+
+        peer.flushTeamMessages();
+
+        assertEquals("hold", bot.onlyCall("broadcastTeamMessage").args[0]);
+        Object[] directed = bot.onlyCall("sendTeamMessage").args;
+        assertEquals(7, directed[0], "the directed message still reaches only its addressee");
+        assertEquals("flank-left", directed[1]);
+    }
+
+    @Test
+    @DisplayName("ROUTE-009 negative: a batch refused for another reason is not split")
+    void testROUTE009_UnitNegative_DoesNotSplitABatchRefusedForAnotherReason() throws IOException {
+        refuseBatchesLargerThanTwo("Too many team messages");
+        peer.broadcastMessage("hold");
+        peer.broadcastMessage("advance");
+        peer.broadcastMessage("fire");
+
+        IllegalArgumentException refused = assertThrows(IllegalArgumentException.class, peer::flushTeamMessages);
+
+        assertEquals("Too many team messages", refused.getMessage());
+        assertEquals(1, bot.calls().stream().filter(call -> call.name.equals("broadcastTeamMessageBatch")).count(),
+                "only the size limit is worked around; any other refusal reaches the robot unchanged");
+        assertFalse(bot.called("broadcastTeamMessage"));
+    }
+
     @Test
     @DisplayName("ROUTE-009 positive: getName returns the classic name from Tank Royale")
     void testROUTE009_UnitPositive_ReportsClassicBotName() {
