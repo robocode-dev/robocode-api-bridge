@@ -4,7 +4,7 @@ type: decision
 status: inferred
 author: agent
 accepted-by: []
-links: [CAP-010, CAP-004, C-005, REG-001, AN-735, AN-736, CH-044]
+links: [CAP-010, CAP-004, C-005, REG-001, AN-735, AN-736]
 supersedes: [IDR-007]
 title: The bridge sandboxes robot code by Classic 1.12.0's rules, with no exceptions
 ---

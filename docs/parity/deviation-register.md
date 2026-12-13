@@ -2,7 +2,7 @@
 id: REG-001
 type: deviation-register
 status: active
-links: [P-001, M-155, CAP-007, CRIT-007, PDR-003, PDR-008, PDR-006, IDR-007, IDR-009]
+links: [P-001, M-155, CAP-007, CRIT-007, PDR-003, PDR-008, PDR-006, IDR-012, IDR-009]
 title: Deviation register of the differences between Classic Robocode and the bridge
 ---
 

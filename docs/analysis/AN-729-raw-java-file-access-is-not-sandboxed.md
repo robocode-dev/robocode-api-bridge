@@ -2,7 +2,7 @@
 id: AN-729
 type: analysis
 status: active
-links: [CAP-004, FIO-004, IDR-007, C-005, P-001, M-155]
+links: [CAP-004, FIO-004, IDR-012, C-005, P-001, M-155]
 title: The bridge confines the Classic file APIs but not a robot's raw Java file, thread, reflection or socket access
 provenance: inferred
 reversal-cost: low

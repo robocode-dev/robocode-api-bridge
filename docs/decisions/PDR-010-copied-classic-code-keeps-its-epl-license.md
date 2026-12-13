@@ -4,7 +4,7 @@ type: decision
 status: inferred
 author: agent
 accepted-by: []
-links: [CAP-010, ARCH-002, CH-044]
+links: [CAP-010, ARCH-002]
 title: Code copied from Classic Robocode keeps its EPL 1.0 license and says so in its header
 ---
 

@@ -2,7 +2,7 @@
 id: AN-015
 type: analysis
 status: active
-links: [P-001, CAP-005, CAP-007, PDR-003, IDR-007, C-007]
+links: [P-001, CAP-005, CAP-007, PDR-003, IDR-012, C-007]
 title: The melee registry contains opponent-contaminated failures
 provenance: inferred
 reversal-cost: low

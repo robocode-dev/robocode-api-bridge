@@ -2,7 +2,7 @@
 id: AN-736
 type: analysis
 status: active
-links: [AN-735, IDR-007, CAP-004, C-005, C-007, REG-001]
+links: [AN-735, IDR-012, CAP-004, C-005, C-007, REG-001]
 carried-by: [REG-001]
 title: Classic 1.12.0's class verification would refuse almost no rumble robot, so porting its sandbox costs little in robots, but its rewritten file and reflection calls need a robot class loader and checked classes the bridge does not have
 provenance: inferred
