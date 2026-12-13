@@ -32,7 +32,7 @@ The quota is enforced at the same layer regardless of how a stream's path was ob
 
 ## What this design does not cover, and why
 
-Classic also blocks a raw `java.io.FileOutputStream`/`FileInputStream` unconditionally on path — even one already confined to the robot's own data directory — through a JVM `SecurityManager` on older JDKs and, from classic 1.11.2 on JDKs without one, by verifying and rewriting robot bytecode (`AN-735`). `IDR-007` records this in detail: both of classic's own `FIO-004` evidence robots (`FileAttack`, `FileOutputStreamAttack`) depend on that block, not on path resolution, so neither can be ported as evidence that this design's resolver satisfies `FIO-004`. That criterion stays `@draft`.
+Classic also blocks a raw `java.io.FileOutputStream`/`FileInputStream` unconditionally on path — even one already confined to the robot's own data directory — through a JVM `SecurityManager` and, from classic 1.11.2 on, also by verifying and rewriting robot bytecode, which works on JDKs without one (`AN-735`). `IDR-007` records this in detail: both of classic's own `FIO-004` evidence robots (`FileAttack`, `FileOutputStreamAttack`) depend on that block, not on path resolution, so neither can be ported as evidence that this design's resolver satisfies `FIO-004`. That criterion stays `@draft`.
 
 ## Evidence
 

@@ -61,8 +61,8 @@ Feature: Robot file I/O sandboxing
     When the battle runs
     Then the attempt is confined exactly as classic confines it
     # Classic's own evidence (FileAttack, FileOutputStreamAttack) blocks both robots
-    # unconditionally on path, through a SecurityManager or, from Classic 1.11.2 on JDKs
-    # without one, by verifying and rewriting robot bytecode (AN-735). The bridge does
+    # unconditionally on path, through a SecurityManager and, from Classic 1.11.2 on, also
+    # by verifying and rewriting robot bytecode on every JDK (AN-735). The bridge does
     # neither yet. See IDR-007.
 
   @FIO-006

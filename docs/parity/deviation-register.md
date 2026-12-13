@@ -251,7 +251,7 @@ The order is open entries first, then deliberate, then closed.
 - Registry causes: none
 - Reproduction: deterministic
 - Users see: "raw Java file access"
-- Lesson: Classic replaced its SecurityManager with bytecode verification, rewriting and a thread count when JDKs dropped it, so a limit blamed on a removed mechanism needs checking against how the reference enforces it today.
+- Lesson: Classic added bytecode verification, rewriting and a thread count that work without a SecurityManager when JDKs dropped it, so a limit blamed on a removed mechanism needs checking against how the reference enforces it today.
 
 ### `opponent-identity-hidden` — Tank Royale hides opponents' real names
 

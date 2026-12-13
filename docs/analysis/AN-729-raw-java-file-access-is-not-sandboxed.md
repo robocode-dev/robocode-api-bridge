@@ -12,7 +12,7 @@ reversal-cost: low
 
 ## Finding and consumer
 
-Classic Robocode runs every robot under a `SecurityManager` that refuses file writes that do not go through `RobocodeFileOutputStream`, whatever the path. Its security policy also restricts the robot's threads, reflection and sockets; this analysis takes that part from the architecture overview, which scopes those gaps out, and does not probe it. `IDR-007` cites that scoping as context, but its decision covers only file writes. The bridge confines only the Classic file APIs: `getDataFile` and `getDataDirectory` resolve inside the robot's data directory, and the data quota and the five-stream limit apply to `RobocodeFileOutputStream`. A robot that opens `java.io.FileOutputStream` or `FileInputStream` directly, starts threads, uses reflection or opens sockets is not stopped. A robot that Classic would stop with an `AccessControlException` therefore runs on under the bridge.
+Classic Robocode refuses robot file writes that do not go through `RobocodeFileOutputStream`, whatever the path: up to 1.11.1 through a `SecurityManager`, and from 1.11.2 on, including the reference version, also by verifying and rewriting robot bytecode, which works on JDKs without one (`AN-735`). Its security policy also restricts the robot's threads, reflection and sockets; this analysis takes that part from the architecture overview, which scopes those gaps out, and does not probe it. `IDR-007` cites that scoping as context, but its decision covers only file writes. The bridge confines only the Classic file APIs: `getDataFile` and `getDataDirectory` resolve inside the robot's data directory, and the data quota and the five-stream limit apply to `RobocodeFileOutputStream`. A robot that opens `java.io.FileOutputStream` or `FileInputStream` directly, starts threads, uses reflection or opens sockets is not stopped. A robot that Classic would stop therefore runs on under the bridge.
 
 The consumer is the deviation register (`M-155`), which recorded this difference as deliberate under `IDR-007`; `AN-735` later found that Classic from 1.11.2 on enforces the sandbox without a `SecurityManager`, so the entry is now open, and the guide's compatibility limits, which tell users to run only jars they trust.
 
@@ -24,7 +24,7 @@ The bridge's confinement sits in `RobotData.resolve` and `RobotData.resolveAndCr
 
 ## Why it stays
 
-JDK 24 removed `SecurityManager`, and the bridge runs robots on current JDKs, so the mechanism Classic depends on is not available. A custom `FileSystemProvider` or bytecode instrumentation of robot jars could close part of the gap; `IDR-007` keeps that as separately scoped work.
+The bridge has not ported the mechanisms Classic uses from 1.11.2 on: verifying and rewriting robot bytecode, and counting robot threads every turn (`AN-735`). Those do not need a `SecurityManager`, so the gap is open rather than out of reach; porting them is separately scoped work, and until then `IDR-007` keeps `FIO-004` in draft.
 
 ## Limits
 
