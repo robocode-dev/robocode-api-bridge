@@ -4120,6 +4120,11 @@ claims:
       state: reserved
       prefix: CRIT
       component: "9"
+    - id: CRIT-010
+      kind: numeric
+      state: reserved
+      prefix: CRIT
+      component: "10"
     - id: DES-001
       kind: numeric
       state: reserved
@@ -5291,11 +5296,11 @@ high-water:
       state: reserved
       prefix: ROUTE
       component: "13"
-    - id: SBX-003
+    - id: SBX-004
       kind: numeric
       state: reserved
       prefix: SBX
-      component: "3"
+      component: "4"
     - id: SCORE-006
       kind: numeric
       state: reserved
