@@ -4170,6 +4170,11 @@ claims:
       state: reserved
       prefix: DES
       component: "9"
+    - id: DES-010
+      kind: numeric
+      state: reserved
+      prefix: DES
+      component: "10"
     - id: EVT-001
       kind: numeric
       state: reserved
@@ -5211,11 +5216,11 @@ high-water:
       state: reserved
       prefix: CH
       component: "44"
-    - id: CRIT-009
+    - id: CRIT-010
       kind: numeric
       state: reserved
       prefix: CRIT
-      component: "9"
+      component: "10"
     - id: DES-009
       kind: numeric
       state: reserved
