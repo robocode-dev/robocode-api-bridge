@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- The bridge now checks robot code the way Classic 1.12.0 does. A robot that uses something Classic forbids, such as a network socket, playing sound, another program or reflection on the bridge itself, is refused when it loads, and file access outside the robot's own directories is refused when the robot tries it. Such a robot is disabled with Classic's messages. Bridge 1.0.0 let robot code do all of this.
+
 ### Fixed
 
 - A team robot that falls three or more turns behind, for example during a long garbage-collection pause, now receives the team messages sent to it meanwhile, as in Classic. Bridge 1.0.0 lost them, because the Tank Royale Bot API discards events more than two turns old.
@@ -13,7 +17,9 @@
 
 - Most robots behave as in Classic, but not every robot behaves or scores exactly the same yet.
 - Tank Royale hides opponents' identities, so a robot that depends on an opponent's real name, class, package or version can behave differently.
-- The bridge does not sandbox raw Java file access, threads, reflection or sockets the way Classic does. Run jars you trust.
+- A robot that breaks Classic's security rules is disabled but keeps its energy, because Tank Royale does not let the bridge drain it as Classic does.
+- A few robots that the LiteRumble client still runs use something Classic 1.12.0 forbids, so the bridge refuses them as Classic 1.12.0 does.
+- The bridge does not yet limit how many threads a robot starts, as Classic does. Run jars you trust.
 - With Tank Royale 1.5.0 and older, a team message can be lost when the sending robot is too slow for a turn. Tank Royale 1.6.0 fixes this.
 - When a sender is late for a turn, Classic can lose one of its messages or deliver one twice. On Tank Royale 1.6.0 the bridge delivers each message once.
 - A robot that loads slowly can miss its first turn on Tank Royale, because Classic gives every robot extra time at the start of a round and Tank Royale does not.

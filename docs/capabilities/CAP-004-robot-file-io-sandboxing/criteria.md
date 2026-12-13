@@ -10,7 +10,7 @@ provenance: verified
 
 # CAP-004 — acceptance criteria
 
-`FIO-001`–`FIO-003` and `FIO-005` are proven by the resolver, quota, and stream work in `RobotData` and `RobocodeFileOutputStream`. `FIO-004` stays `@draft`: `IDR-007` records why, until the bridge confines raw file access the way classic does.
+`FIO-001`–`FIO-003` and `FIO-005` are proven by the resolver, quota, and stream work in `RobotData` and `RobocodeFileOutputStream`. `FIO-004` is proven by the robot code sandbox (`CAP-010`), which stops a raw file stream as Classic 1.12.0 does.
 
 ```gherkin
 Feature: Robot file I/O sandboxing
@@ -54,7 +54,7 @@ Feature: Robot file I/O sandboxing
     And a new stream can be opened after the earlier stream is closed
     # Evidence: FileStreamLimitConformanceTest, porting classic's RobotFileSystemManager.addStream rule.
 
-  @FIO-004 @draft
+  @FIO-004
   Scenario: A robot cannot read or write outside its data directory
     Test-type: Integration
     Given a robot that attempts to reach a file belonging to another robot or to the system
@@ -62,8 +62,9 @@ Feature: Robot file I/O sandboxing
     Then the attempt is confined exactly as classic confines it
     # Classic's own evidence (FileAttack, FileOutputStreamAttack) blocks both robots
     # unconditionally on path, through a SecurityManager and, from Classic 1.11.2 on, also
-    # by verifying and rewriting robot bytecode on every JDK (AN-735). The bridge does
-    # neither yet. See IDR-007.
+    # by verifying and rewriting robot bytecode on every JDK (AN-735). The bridge rewrites
+    # and checks robot code as Classic 1.12.0 does (CAP-010, IDR-012).
+    # Evidence: SandboxConformanceTest.
 
   @FIO-006
   Scenario: A missing data file follows the Classic version the robot was built for

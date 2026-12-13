@@ -1,11 +1,14 @@
 package dev.robocode.tankroyale.bridge;
 
+import dev.robocode.tankroyale.bridge.sandbox.RobotSandbox;
 import dev.robocode.tankroyale.botapi.BotException;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.ObjectInputStream;
+import java.io.ObjectStreamClass;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.Base64;
@@ -62,11 +65,35 @@ public final class BridgeTeamMessage implements Serializable {
         }
         try {
             var bytes = Base64.getDecoder().decode(payload);
-            try (var input = new ObjectInputStream(new ByteArrayInputStream(bytes))) {
+            try (var input = new RobotClassObjectInputStream(new ByteArrayInputStream(bytes))) {
                 return (Serializable) input.readObject();
             }
         } catch (IOException | ClassNotFoundException | ClassCastException exception) {
             throw new BotException("Could not deserialize team message: " + exception.getMessage());
+        }
+    }
+
+    /**
+     * Resolves a message's classes through the robot's class loader first, as the robot's own message classes are
+     * loaded only there, and through the bridge's for the bridge's own classes, such as {@link RoutedMessage}.
+     */
+    private static final class RobotClassObjectInputStream extends ObjectInputStream {
+
+        RobotClassObjectInputStream(InputStream in) throws IOException {
+            super(in);
+        }
+
+        @Override
+        protected Class<?> resolveClass(ObjectStreamClass desc) throws IOException, ClassNotFoundException {
+            ClassLoader robotClassLoader = RobotSandbox.get().findRobotClassLoader();
+            if (robotClassLoader != null) {
+                try {
+                    return Class.forName(desc.getName(), false, robotClassLoader);
+                } catch (ClassNotFoundException ignored) {
+                    // Not one of the robot's classes, nor one a robot may use: the bridge's own
+                }
+            }
+            return super.resolveClass(desc);
         }
     }
 

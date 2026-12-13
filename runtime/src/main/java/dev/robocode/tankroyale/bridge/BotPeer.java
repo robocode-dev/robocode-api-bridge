@@ -8,6 +8,8 @@ import dev.robocode.tankroyale.botapi.events.CustomEvent;
 import dev.robocode.tankroyale.botapi.events.HitByBulletEvent;
 import dev.robocode.tankroyale.botapi.events.RoundEndedEvent;
 import dev.robocode.tankroyale.botapi.events.SkippedTurnEvent;
+import dev.robocode.tankroyale.bridge.sandbox.DisabledRobot;
+import dev.robocode.tankroyale.bridge.sandbox.RobotSandbox;
 import robocode.*;
 import robocode.robotinterfaces.*;
 import robocode.robotinterfaces.peer.IJuniorRobotPeer;
@@ -54,6 +56,12 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private volatile IBasicEvents basicEvents;
     private volatile IAdvancedEvents advancedEvents;
     private boolean firstRobotInstanceUsed;
+
+    // Classic drains a robot's energy on its first security violation, which disables it for that round, and drains
+    // it every round when the robot's classes cannot be loaded. The bridge cannot set a bot's energy, so a disabled
+    // robot stops acting instead: it does not move, turn or fire for the rest of the round.
+    private volatile boolean disabledForRound;
+    private final boolean disabledEveryRound;
 
     private final IBot bot;
     private final Set<BulletPeer> firedBullets = Collections.newSetFromMap(new ConcurrentHashMap<>());
@@ -134,6 +142,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         log("BotPeer");
 
         this.robot = robot;
+        disabledEveryRound = robot instanceof DisabledRobot;
         bot = suppliedBot != null ? suppliedBot : createBotImpl(robot, botInfo);
 
         robot.setOut(System.out); // Redirect output to "our" System.out, which Tank Royale is overriding
@@ -200,7 +209,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     }
 
     private void init() {
-        RobotName.setName(robot.getClass().getSimpleName());
+        RobotName.setName(robot instanceof DisabledRobot
+                ? ((DisabledRobot) robot).getRobotSimpleName() : robot.getClass().getSimpleName());
+        RobotSandbox.get().setViolationHandler(message -> disabledForRound = true);
         setupEventPriorities();
     }
 
@@ -403,12 +414,29 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     /** Marks the start of the robot's run() in a round; package access lets unit tests drive it. */
     void beginRoundRun() {
         roundExecuted = false;
+        disabledForRound = false;
+    }
+
+    /** Whether the robot is disabled, so it does not act for the rest of the round; package access for unit tests. */
+    boolean isDisabled() {
+        return disabledEveryRound || disabledForRound;
+    }
+
+    // A disabled robot stands still: every distance and angle it has left is cleared before each turn is sent
+    private void stopActing() {
+        bot.setForward(0);
+        bot.setTurnRight(0);
+        bot.setTurnGunRight(0);
+        bot.setTurnRadarRight(0);
     }
 
     private void executeRobotTurn() {
         log("execute()");
         roundExecuted = true;
         beginExecution();
+        if (isDisabled()) {
+            stopActing();
+        }
         bot.go();
         endBlockingCall();
         dispatchPendingSelfTeamMessages(deliveredTurn);
@@ -1027,7 +1055,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     @Override
     public Bullet setFire(double power) {
         log("setFire()");
-        if (rejectNaNFirepower(power)) {
+        if (rejectNaNFirepower(power) || isDisabled()) {
             return null;
         }
         if (bot.setFire(power)) {
@@ -1712,12 +1740,21 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             prepareRobotForRound();
             dispatchInitialStatusEvent();
 
-            Runnable runnable = robot.getRobotRunnable();
+            if (disabledEveryRound) {
+                System.out.println("SYSTEM: Skipping robot: " + RobotSandbox.get().getRobotName());
+            }
+            Runnable runnable = disabledEveryRound ? null : robot.getRobotRunnable();
             if (runnable != null) {
                 BotPeer previousPeer = CURRENT_ROBOT_PEER.get();
                 CURRENT_ROBOT_PEER.set(BotPeer.this);
                 try {
                     runnable.run();
+                } catch (RuntimeException | Error e) {
+                    // A robot disabled by a security violation goes on standing still for the rest of the round,
+                    // whatever its code does with the SecurityException it got
+                    if (!isDisabled()) {
+                        throw e;
+                    }
                 } finally {
                     if (previousPeer == null) {
                         CURRENT_ROBOT_PEER.remove();
@@ -1746,6 +1783,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
          * round; every following round gets a new instance.
          */
         private void prepareRobotForRound() {
+            if (disabledEveryRound) {
+                return; // The robot's classes could not be loaded, so there is no robot to create
+            }
             if (!firstRobotInstanceUsed) {
                 firstRobotInstanceUsed = true;
                 // Conditions registered before the battle started (e.g. in setPeer) were cleared

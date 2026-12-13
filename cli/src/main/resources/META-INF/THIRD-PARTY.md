@@ -1,6 +1,6 @@
 # Third-party components
 
-The Robocode API bridge is distributed under the Apache License 2.0 in `META-INF/LICENSE`. The reproduced Classic Robocode API in the runtime (`robocode.*`) is derived from Classic Robocode, copyright Mathew A. Nelson and Robocode contributors, and keeps its Eclipse Public License 1.0 terms in `META-INF/LICENSE-EPL-1.0.txt`. The corresponding source is published as the `-sources.jar` of each artifact on Maven Central and in the bridge repository at https://github.com/robocode-dev/robocode-api-bridge. The bridge's `--version` output records the exact source revision.
+The Robocode API bridge is distributed under the Apache License 2.0 in `META-INF/LICENSE`. The reproduced Classic Robocode API in the runtime (`robocode.*`) and the robot sandbox classes copied or adapted from Classic's engine (in `dev.robocode.tankroyale.bridge.sandbox`, each saying so in its header) are derived from Classic Robocode, copyright Mathew A. Nelson and Robocode contributors, and keep its Eclipse Public License 1.0 terms in `META-INF/LICENSE-EPL-1.0.txt`. The corresponding source is published as the `-sources.jar` of each artifact on Maven Central and in the bridge repository at https://github.com/robocode-dev/robocode-api-bridge. The bridge's `--version` output records the exact source revision.
 
 The command includes Apache BCEL and its Commons Lang and Commons IO dependencies. Their original `META-INF/LICENSE` and `META-INF/NOTICE` files are kept under `META-INF/licenses/<library jar>/`.
 

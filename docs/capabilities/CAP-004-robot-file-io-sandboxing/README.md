@@ -2,7 +2,7 @@
 id: CAP-004
 type: capability
 status: active
-links: [G-001, C-005, IDR-007]
+links: [G-001, C-005, CAP-010, IDR-012]
 goal: G-001
 title: Robot file I/O sandboxing
 provenance: verified
@@ -22,8 +22,8 @@ Path confinement inside `getDataFile`/`getDataDirectory` — asterisks stripped,
 
 ## What it does not cover
 
-The rest of classic's sandbox, and, within file I/O itself, a raw `java.io` call that never goes through `getDataFile`. Classic blocks those unconditionally on path, with a JVM `SecurityManager` and, from 1.11.2 on, also by verifying and rewriting robot bytecode, which works on JDKs without one (`AN-735`); the bridge does neither. `IDR-007` records why `FIO-004` — the criterion that names this — stays `@draft` rather than closing on evidence a bridge probe cannot honestly produce. Threads, reflection, sockets, and other ambient authority are the same shape of gap and are likewise not promised here; the deviation register lists them as open.
+The mechanism that stops a raw `java.io` call that never goes through `getDataFile`. Classic blocks such a call unconditionally on path, with a JVM `SecurityManager` and, from 1.11.2 on, by rewriting and verifying robot bytecode, which works on JDKs without one (`AN-735`). The bridge does the latter as part of the robot code sandbox (`CAP-010`), which also covers reflection, sockets and Classic's other rules; `FIO-004` is this capability's criterion for the file case and is proven by that sandbox.
 
 ## Status
 
-`active`. `FIO-001`–`FIO-003`, `FIO-005` and `FIO-006` are proven; `FIO-004` remains `@draft` per `IDR-007`. `M-004` is the plan door, and `C-005` is the constraint these criteria discharge — partially: the redirection, quota, and stream-limit rules are machine-enforced, the raw-`java.io` case is not.
+`active`. `FIO-001`–`FIO-006` are proven, `FIO-004` through `CAP-010`'s sandbox. `M-004` is the plan door, and `C-005` is the constraint these criteria discharge.

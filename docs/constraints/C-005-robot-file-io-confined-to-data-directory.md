@@ -2,10 +2,10 @@
 id: C-005
 type: constraint
 status: active
-links: [CAP-004]
+links: [CAP-004, CAP-010]
 title: A robot reads and writes only inside its own data directory
 source: Classic Robocode's robot sandbox, which every rumble robot was written against
-enforcement: partial
+enforcement: machine
 provenance: verified
 ---
 
@@ -21,6 +21,4 @@ It is also a safety rule, and the safety and fidelity readings point the same wa
 
 Note which direction the parity argument runs here. `G-001` says classic is right by definition; the bridge is not free to be *more* permissive than classic because permissiveness looks harmless in a battle report. A robot that successfully writes outside its data directory produces no error at all, so nothing in the current instrument would ever report it.
 
-**Checked by:** `FileRedirectionConformanceTest` (`FIO-001`, `FIO-002`) and `FileQuotaConformanceTest` (`FIO-003`), run under `ARCH-003`'s conformance tier on both engines, for the redirection and quota rules `RobotData.getDataFile`/`getDataDirectory` and `RobocodeFileOutputStream` enforce.
-
-**Residual:** a raw `java.io.FileOutputStream`/`FileInputStream` call that never goes through `getDataFile` — classic blocks this unconditionally on path, with a `SecurityManager` and, from 1.11.2 on, also by verifying and rewriting robot bytecode on every JDK (`AN-735`), and the bridge does neither yet. `IDR-007` records why `FIO-004` stays open, and why the two classic test robots that would otherwise prove `FIO-004` cannot be ported as evidence here. Judgment holds this residual rule in the meanwhile, which in practice means it is not held: reviewers cannot see an unconfined raw write in a diff of robot bytecode they did not write.
+**Checked by:** `FileRedirectionConformanceTest` (`FIO-001`, `FIO-002`) and `FileQuotaConformanceTest` (`FIO-003`), run under `ARCH-003`'s conformance tier on both engines, for the redirection and quota rules `RobotData.getDataFile`/`getDataDirectory` and `RobocodeFileOutputStream` enforce; and `SandboxConformanceTest` (`FIO-004`) for a raw `java.io` call, which the robot code sandbox (`CAP-010`) rewrites into Classic's checked calls and refuses as Classic 1.12.0 does.

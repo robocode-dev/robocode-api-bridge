@@ -2,7 +2,7 @@
 id: DES-004
 type: design
 status: active
-links: [CAP-004, IDR-002, IDR-007, ARCH-002, C-005]
+links: [CAP-004, IDR-002, IDR-012, CAP-010, ARCH-002, C-005]
 title: Robot file I/O sandboxing — design
 provenance: verified
 ---
@@ -32,8 +32,8 @@ The quota is enforced at the same layer regardless of how a stream's path was ob
 
 ## What this design does not cover, and why
 
-Classic also blocks a raw `java.io.FileOutputStream`/`FileInputStream` unconditionally on path — even one already confined to the robot's own data directory — through a JVM `SecurityManager` and, from classic 1.11.2 on, also by verifying and rewriting robot bytecode, which works on JDKs without one (`AN-735`). `IDR-007` records this in detail: both of classic's own `FIO-004` evidence robots (`FileAttack`, `FileOutputStreamAttack`) depend on that block, not on path resolution, so neither can be ported as evidence that this design's resolver satisfies `FIO-004`. That criterion stays `@draft`.
+Classic also blocks a raw `java.io.FileOutputStream`/`FileInputStream` unconditionally on path — even one already confined to the robot's own data directory — through a JVM `SecurityManager` and, from classic 1.11.2 on, also by verifying and rewriting robot bytecode, which works on JDKs without one (`AN-735`). Both of classic's own `FIO-004` evidence robots (`FileAttack`, `FileOutputStreamAttack`) depend on that block, not on path resolution, so this design's resolver cannot satisfy `FIO-004` alone. The robot code sandbox (`CAP-010`) rewrites a robot's raw file streams into Classic's checked ones, which refuse them as Classic does, and `SandboxConformanceTest` proves `FIO-004` with both robots on both engines.
 
 ## Evidence
 
-`FileRedirectionConformanceTest` (`FIO-001`, `FIO-002`), `FileQuotaConformanceTest` (`FIO-003`), and `FileStreamLimitConformanceTest` (`FIO-005`) run probes on both engines under `ARCH-003`'s conformance tier, giving `C-005` machine enforcement for the redirection, quota, and stream-limit rules. The raw-`java.io` case `FIO-004` remains agent-judgment-held, as it was before this change.
+`FileRedirectionConformanceTest` (`FIO-001`, `FIO-002`), `FileQuotaConformanceTest` (`FIO-003`), and `FileStreamLimitConformanceTest` (`FIO-005`) run probes on both engines under `ARCH-003`'s conformance tier, giving `C-005` machine enforcement for the redirection, quota, and stream-limit rules. `SandboxConformanceTest` (`FIO-004`) covers the raw-`java.io` case through `CAP-010`.

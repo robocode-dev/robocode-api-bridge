@@ -244,14 +244,23 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: it is the missed first turn the guide already describes for slow-loading robots, here caused by a delay at the start of a later round, and no robot is known to fail from it
 - Lesson: A robot that misses its first turn still starts on time, so a late start needs a cause of its own rather than the missed turn's.
 
-### `raw-java-file-access-not-sandboxed` — Raw Java file, thread, reflection and socket access is not sandboxed
+### `robot-threads-not-limited` — The bridge does not limit a robot's threads as Classic does
 
 - Status: open
-- Analyses: AN-729, AN-735, AN-736
+- Analyses: AN-735, AN-736
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: "raw Java file access"
-- Lesson: Classic added bytecode verification, rewriting and a thread count that work without a SecurityManager when JDKs dropped it, so a limit blamed on a removed mechanism needs checking against how the reference enforces it today.
+- Users see: "how many threads a robot starts"
+- Lesson: Classic's sandbox counts a robot's threads every turn besides checking its classes, so porting the class checks alone leaves that part of the sandbox open.
+
+### `disabled-robot-keeps-energy` — A robot disabled for a security violation keeps its energy
+
+- Status: open
+- Analyses: AN-735
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: "keeps its energy"
+- Lesson: Tank Royale gives a bot no way to change its own energy, so a punishment Classic applies through energy can only be approximated by stopping the robot.
 
 ### `opponent-identity-hidden` — Tank Royale hides opponents' real names
 
@@ -262,6 +271,24 @@ The order is open entries first, then deliberate, then closed.
 - Decision: PDR-006, IDR-009
 - Users see: "an opponent's real name"
 - Lesson: A robot that keys its strategy on an opponent's identity depends on information Tank Royale deliberately withholds, so the bridge can only give it Classic-shaped aliases.
+
+### `classic-1-12-0-refuses-rumble-robots` — Robots that LiteRumble's Classic runs and Classic 1.12.0 refuses do not run
+
+- Status: deliberate
+- Analyses: AN-736
+- Registry causes: none
+- Reproduction: deterministic
+- Decision: IDR-012
+- Users see: "the LiteRumble client still runs"
+- Lesson: The rumble's client and the reference version can disagree about which robots may run, so following the reference is a choice about which of them the bridge matches.
+
+### `raw-java-file-access-not-sandboxed` — Raw Java file, reflection and socket access was not sandboxed
+
+- Status: closed
+- Analyses: AN-729, AN-735, AN-736
+- Registry causes: none
+- Closed by: CH-044, `SandboxConformanceTest.testFIO004_IntegrationPositive_RawFileAccessIsStoppedOnBothEngines`
+- Lesson: Classic added bytecode verification, rewriting and a thread count that work without a SecurityManager when JDKs dropped it, so a limit blamed on a removed mechanism needs checking against how the reference enforces it today.
 
 ### `gun-radar-turn-remaining-swapped` — Gun and radar turn-remaining were swapped in the robot status
 
