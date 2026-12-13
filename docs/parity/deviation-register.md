@@ -247,7 +247,7 @@ The order is open entries first, then deliberate, then closed.
 ### `raw-java-file-access-not-sandboxed` — Raw Java file, thread, reflection and socket access is not sandboxed
 
 - Status: open
-- Analyses: AN-729, AN-735
+- Analyses: AN-729, AN-735, AN-736
 - Registry causes: none
 - Reproduction: deterministic
 - Users see: "raw Java file access"
