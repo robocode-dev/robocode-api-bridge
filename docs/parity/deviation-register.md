@@ -190,6 +190,51 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: only the order and dates of skipped-turn events differ, and no robot is known to fail from it
 - Lesson: The differential observer found this the first time the bridge skipped a turn, so a probe has to meet a situation before any comparison can judge it.
 
+### `recovered-team-message-dated-one-turn-early` — A team message the bridge recovers for a stalled robot is dated one turn before Classic dates it
+
+- Status: open
+- Analyses: AN-733
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: only the message's time differs, it ages out at the same execution as in Classic, and no robot is known to fail from it
+- Lesson: A clock read before the wait for the next tick is a turn behind the one the robot then runs in, so a time taken there needs checking against Classic's.
+
+### `bot-api-team-message-timing` — A team message the Bot API delivers is dated and aged by its arrival rather than by the robot's execution
+
+- Status: open
+- Analyses: AN-733
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: it differs only for a robot one or two turns behind, and no robot is known to fail from it
+- Lesson: An exception that takes over only the messages the queue drops leaves the queue's own timing in place for every other message.
+
+### `interruptible-message-handler-holds-dropped-message` — An interruptible message handler is not restarted with a dropped team message
+
+- Status: open
+- Analyses: AN-733
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: it needs a message handler made interruptible that blocks while the robot stalls, and no robot is known to do so
+- Lesson: Classic's interruptible handlers restart on the next event of the same priority, so a rule about what may run inside a handler has to say which handlers it covers.
+
+### `recovered-team-message-tick-race` — A team message can be dated late when the robot executes while its tick is being recorded
+
+- Status: open
+- Analyses: AN-733
+- Registry causes: none
+- Reproduction: intermittent (cause: AN-733)
+- Users see: not user-facing: it needs a robot to execute in a narrow window and then stall again, and no robot is known to fail from it
+- Lesson: The Bot API stores a tick before telling the bridge about it, so anything the bridge records on that tick can be a moment behind the robot.
+
+### `self-sent-team-message-timing` — A message a robot sends itself is dated, aged, listed and nested differently from Classic
+
+- Status: open
+- Analyses: AN-733
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: it differs only for its time, its age, while it is pending, or when sent from inside a message handler, and no robot is known to fail from it
+- Lesson: A message the bridge delivers itself needs every property the queue would have given it, not only its arrival.
+
 ### `opponent-identity-hidden` — Tank Royale hides opponents' real names
 
 - Status: deliberate
