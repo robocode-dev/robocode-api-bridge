@@ -266,7 +266,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverConformanceTest.java",
-          "sha256": "7fddd8fad341f8c9528bd09cf111365fee519daade278e34866ed1b26a927592"
+          "sha256": "d7d17d8632fcabe6e91f46c73789518f16667c04cac6000881dba5fc03f81453"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RepeatVerdict.java",

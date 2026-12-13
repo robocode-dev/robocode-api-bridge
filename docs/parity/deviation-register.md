@@ -235,6 +235,15 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: it differs only for its time, its age, while it is pending, or when sent from inside a message handler, and no robot is known to fail from it
 - Lesson: A message the bridge delivers itself needs every property the queue would have given it, not only its arrival.
 
+### `round-thread-starts-after-second-turn` — A round begins at time 1 when the robot's round thread starts after Tank Royale's second turn
+
+- Status: open
+- Analyses: AN-734, AN-727
+- Registry causes: none
+- Reproduction: intermittent (cause: AN-734)
+- Users see: not user-facing: it is the missed first turn the guide already describes for slow-loading robots, here caused by a delay at the start of a later round, and no robot is known to fail from it
+- Lesson: A robot that misses its first turn still starts on time, so a late start needs a cause of its own rather than the missed turn's.
+
 ### `opponent-identity-hidden` — Tank Royale hides opponents' real names
 
 - Status: deliberate

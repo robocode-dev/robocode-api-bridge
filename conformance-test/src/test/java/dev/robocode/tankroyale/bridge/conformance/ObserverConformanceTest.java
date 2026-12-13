@@ -42,6 +42,7 @@ class ObserverConformanceTest extends ConformanceTestBase {
     private static final String WIN_OR_DEATH_EARLY = "win-or-death-before-final-status";
     private static final String ROUND_END_THREAD = "round-end-handlers-on-network-thread";
     private static final String SKIPPED_TURN_AFTER_STATUS = "skipped-turn-events-after-status";
+    private static final String ROUND_THREAD_STARTS_LATE = "round-thread-starts-after-second-turn";
 
     /**
      * The differences the register accounts for, first match first. Each row names an open entry
@@ -61,7 +62,11 @@ class ObserverConformanceTest extends ConformanceTestBase {
             new Accounted(ObserverComparison.Dimension.ARRIVAL, "Wi|De", WIN_OR_DEATH_EARLY),
             // Skipped-turn events follow the status and carry the skipped turn's own time (AN-732).
             new Accounted(ObserverComparison.Dimension.ORDER, "Sk/St", SKIPPED_TURN_AFTER_STATUS),
-            new Accounted(ObserverComparison.Dimension.ARRIVAL, "Sk", SKIPPED_TURN_AFTER_STATUS));
+            new Accounted(ObserverComparison.Dimension.ARRIVAL, "Sk", SKIPPED_TURN_AFTER_STATUS),
+            // A round whose thread starts after the second turn's tick begins at time 1 (AN-734); only
+            // that one-turn lag, against Classic's start at 0, is accounted for.
+            new Accounted(ObserverComparison.Dimension.TRANSITION, "start time",
+                    "Classic \\[0], bridge \\[(0, )?1]", ROUND_THREAD_STARTS_LATE));
 
     private long seed;
     /** Each Classic battle's record by seed and opponent, to show that another seed gave another battle. */
@@ -171,7 +176,8 @@ class ObserverConformanceTest extends ConformanceTestBase {
 
     private static String accountFor(ObserverComparison.Difference difference) {
         for (Accounted row : ACCOUNTED) {
-            if (row.dimension == difference.dimension && row.subject.matcher(difference.subject).matches()) {
+            if (row.dimension == difference.dimension && row.subject.matcher(difference.subject).matches()
+                    && (row.values == null || row.values.matcher(difference.describe()).find())) {
                 return row.entry;
             }
         }
@@ -206,11 +212,18 @@ class ObserverConformanceTest extends ConformanceTestBase {
     private static final class Accounted {
         final ObserverComparison.Dimension dimension;
         final Pattern subject;
+        /** What each engine showed, for a row that accounts for only some values; null for any. */
+        final Pattern values;
         final String entry;
 
         Accounted(ObserverComparison.Dimension dimension, String subject, String entry) {
+            this(dimension, subject, null, entry);
+        }
+
+        Accounted(ObserverComparison.Dimension dimension, String subject, String values, String entry) {
             this.dimension = dimension;
             this.subject = Pattern.compile(subject);
+            this.values = values == null ? null : Pattern.compile(": " + values + "$");
             this.entry = entry;
         }
     }
