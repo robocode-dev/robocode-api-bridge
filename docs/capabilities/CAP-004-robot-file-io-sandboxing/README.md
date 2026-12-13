@@ -22,7 +22,7 @@ Path confinement inside `getDataFile`/`getDataDirectory` — asterisks stripped,
 
 ## What it does not cover
 
-The rest of classic's sandbox, and, within file I/O itself, a raw `java.io` call that never goes through `getDataFile`. Classic blocks those unconditionally on path with a JVM `SecurityManager`, a mechanism JDK 24 removed and this bridge cannot reproduce; `IDR-007` records why `FIO-004` — the criterion that names this — stays `@draft` rather than closing on evidence a bridge probe cannot honestly produce. Threads, reflection, sockets, and other ambient authority are the same shape of gap and are likewise not promised here.
+The rest of classic's sandbox, and, within file I/O itself, a raw `java.io` call that never goes through `getDataFile`. Classic blocks those unconditionally on path, with a JVM `SecurityManager` and, from 1.11.2 on, also by verifying and rewriting robot bytecode, which works on JDKs without one (`AN-735`); the bridge does neither. `IDR-007` records why `FIO-004` — the criterion that names this — stays `@draft` rather than closing on evidence a bridge probe cannot honestly produce. Threads, reflection, sockets, and other ambient authority are the same shape of gap and are likewise not promised here; the deviation register lists them as open.
 
 ## Status
 

@@ -107,7 +107,9 @@ It also has a practical consequence for anyone writing a conformance test: an ex
 
 Classic Robocode's internals. The bridge reproduces observable behaviour and the API surface, not the implementation, and is free to reach the same behaviour by other means.
 
-The rest of classic's sandbox. `CAP-004` covers file I/O reached through `getDataFile`/`getDataDirectory` because that had an observed defect; a raw `java.io` call that bypasses that surface, along with threads, reflection, and sockets, are real gaps that are scoped out rather than forgotten (`IDR-007`).
+### Not here yet
+
+The rest of classic's sandbox. `CAP-004` covers file I/O reached through `getDataFile`/`getDataDirectory` because that had an observed defect; a raw `java.io` call that bypasses that surface, along with threads, reflection, and sockets, are open gaps that the bridge has not closed. Classic from 1.11.2 on closes them without needing a `SecurityManager`, by verifying and rewriting robot bytecode and counting robot threads (`AN-735`); the deviation register lists them as open, and `IDR-007` keeps `FIO-004` in draft until the bridge does the same.
 
 ## The documents
 

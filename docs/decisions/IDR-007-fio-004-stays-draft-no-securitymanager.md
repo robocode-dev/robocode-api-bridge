@@ -4,11 +4,11 @@ type: decision
 status: inferred
 author: agent
 accepted-by: []
-links: [CAP-004, C-005]
-title: FIO-004 stays @draft; classic's own evidence for it depends on a SecurityManager this bridge cannot have
+links: [CAP-004, C-005, AN-735]
+title: FIO-004 stays @draft until the bridge confines raw file access the way classic does
 ---
 
-# IDR-007 — `FIO-004` stays `@draft`; classic's own evidence for it depends on a `SecurityManager` this bridge cannot have
+# IDR-007 — `FIO-004` stays `@draft` until the bridge confines raw file access the way classic does
 
 ## Decision
 
@@ -23,11 +23,11 @@ Both `tested.robots.FileAttack` and `tested.robots.FileOutputStreamAttack` are a
 
 Reading `RobocodeSecurityPolicy.impliesRobotFileWrite`: the block is unconditional on path. `checkRobotFileStream()` only returns `true` for a write that originates from `ThreadManager.createRobotFileStream` — i.e., a `RobocodeFileOutputStream` construction — regardless of where that write lands; a raw `java.io.FileOutputStream`, confined path or not, is denied because it never goes through that gate. Building this probe against the bridge and running it on both engines (`compat-test`, both directions) confirms this empirically: classic throws the expected `AccessControlException`; the bridge, lacking any `SecurityManager`, does not, so the probe cannot serve as `FIO-004` evidence either way — succeeding on the bridge would not demonstrate confinement, and failing to reproduce classic's block is the exact gap this decision documents.
 
-This is the same removal `AGENTS.md` already records: JDK 24 removed `SecurityManager` outright, which is why classic itself needs an older JDK to run at all. `docs/architecture/README.md` independently scopes this class of gap out: "the rest of classic's sandbox... threads, reflection, and sockets are real gaps that are scoped out rather than forgotten." Blocking a raw `java.io` call irrespective of the path it targets is that same shape of gap, not a corner of the path-redirection work `CAP-004`'s design describes.
+JDK 24 removed `SecurityManager`. Classic from 1.11.2 on, including the reference version, enforces the same block without one, on every JDK: it rewrites the robot's construction of `FileOutputStream` and `FileWriter` into subclasses that stop the robot when it actually writes, and its `java.io.File` calls into checked ones ([AN-735](../analysis/AN-735-classic-sandbox-without-securitymanager.md)). The bridge does neither. Blocking a raw `java.io` call irrespective of the path it targets is therefore a gap of the same shape as the rest of classic's sandbox, which `docs/architecture/README.md` names as open, not a corner of the path-redirection work `CAP-004`'s design describes.
 
 ## Why this way
 
-Closing `FIO-004` without the mechanism it actually depends on would either narrow the criterion's wording to match what got built — misrepresenting what classic guarantees, since classic's promise is broader than "resolved paths are re-rooted" — or claim evidence a bridge probe cannot honestly produce. Leaving it `@draft` states the gap instead of hiding it inside a passing test. A future capability that adds a security-manager successor, a custom `FileSystemProvider`, or bytecode instrumentation of robot jars could close it; that is separately-scoped work, matching how threads/reflection/sockets are already held out of `CAP-004`.
+Closing `FIO-004` without the mechanism it actually depends on would either narrow the criterion's wording to match what got built — misrepresenting what classic guarantees, since classic's promise is broader than "resolved paths are re-rooted" — or claim evidence a bridge probe cannot honestly produce. Leaving it `@draft` states the gap instead of hiding it inside a passing test. Porting classic's bytecode verification and rewriting to the bridge's wrapper could close it; that is separately-scoped work, like the rest of classic's sandbox.
 
 ## Consequences
 
