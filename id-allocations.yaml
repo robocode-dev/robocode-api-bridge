@@ -4415,6 +4415,11 @@ claims:
       state: reserved
       prefix: IDR
       component: "11"
+    - id: IDR-012
+      kind: numeric
+      state: reserved
+      prefix: IDR
+      component: "12"
     - id: M-001
       kind: numeric
       state: reserved
@@ -5166,11 +5171,11 @@ high-water:
       state: reserved
       prefix: C
       component: "7"
-    - id: CAP-009
+    - id: CAP-010
       kind: numeric
       state: reserved
       prefix: CAP
-      component: "9"
+      component: "10"
     - id: CH-044
       kind: numeric
       state: reserved
