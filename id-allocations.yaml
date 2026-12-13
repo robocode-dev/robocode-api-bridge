@@ -5045,6 +5045,11 @@ claims:
       state: reserved
       prefix: SBX
       component: "1"
+    - id: SBX-002
+      kind: numeric
+      state: reserved
+      prefix: SBX
+      component: "2"
     - id: SCORE-001
       kind: numeric
       state: reserved
@@ -5276,6 +5281,11 @@ high-water:
       state: reserved
       prefix: ROUTE
       component: "13"
+    - id: SBX-001
+      kind: numeric
+      state: reserved
+      prefix: SBX
+      component: "1"
     - id: SCORE-006
       kind: numeric
       state: reserved
