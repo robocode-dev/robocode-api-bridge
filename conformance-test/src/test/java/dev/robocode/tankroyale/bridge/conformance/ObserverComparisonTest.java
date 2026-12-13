@@ -59,9 +59,23 @@ class ObserverComparisonTest {
 
         assertTrue(keys.contains("ORDER HB/HW"), keys::toString);
         assertTrue(keys.contains("ARRIVAL De"), keys::toString);
-        assertTrue(keys.contains("INVARIANT I3"), keys::toString);
+        assertTrue(keys.contains("INVARIANT I3 at round end"), keys::toString);
         assertTrue(keys.contains("TRANSITION terminal when the probe died"), keys::toString);
         assertFalse(keys.contains("ORDER Sc/St"), "an order both engines agree on is not reported: " + keys);
+    }
+
+    @Test
+    @DisplayName("HARN-011 positive: an invariant broken in mid-round is reported apart from one broken at the round's end")
+    void testHARN011_UnitPositive_ReportsAMidRoundInvariantBreakApartFromOneAtRoundEnd() {
+        String bridge = CLASSIC
+                + "\nOBS r=0 t=40 viol=I1 last=38 now=40 skipped=0"
+                + "\nOBS r=0 t=81 viol=I3 status=(1,2,3,4) getters=(1,2,-1,4)";
+
+        Set<String> keys = keys(ObserverComparison.failing(compare(CLASSIC, bridge)));
+
+        assertTrue(keys.contains("INVARIANT I1"), "a break before the round's last turn keeps the plain key: " + keys);
+        assertTrue(keys.contains("INVARIANT I3 at round end"), "a break at the round's last turn is marked: " + keys);
+        assertFalse(keys.contains("INVARIANT I1 at round end"), keys::toString);
     }
 
     @Test

@@ -258,15 +258,15 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverComparison.java",
-          "sha256": "0476b83bc7d9d9e50d153bb61c1931198b70011c3853d93830a25b858a00ec64"
+          "sha256": "0bc03b339cf836925e88c086da6418a304d6f351bae73a350c60dac1fa491f2d"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverComparisonTest.java",
-          "sha256": "74904ba0438017f58576866975b7798bd6e9583eb683a5d875ba6763f28e3635"
+          "sha256": "500d4f907f168e7f5b776beef83e8ff174a6dd189fcb613a3987bd6b3e65dc2e"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverConformanceTest.java",
-          "sha256": "4332a08fe2f870c7b9eb3a9ee8c0e1e8cef004ae3228f8275ef447170c9e6bbc"
+          "sha256": "7fddd8fad341f8c9528bd09cf111365fee519daade278e34866ed1b26a927592"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RepeatVerdict.java",
@@ -877,6 +877,13 @@
           "subject": "ObserverComparisonTest.testHARN011_UnitNegative_ReportsNothingForAgreementOrUnsharedSituations",
           "type": "Unit",
           "direction": "negative"
+        },
+        {
+          "id": "HARN-011",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverComparisonTest.java",
+          "subject": "ObserverComparisonTest.testHARN011_UnitPositive_ReportsAMidRoundInvariantBreakApartFromOneAtRoundEnd",
+          "type": "Unit",
+          "direction": "positive"
         },
         {
           "id": "HARN-011",

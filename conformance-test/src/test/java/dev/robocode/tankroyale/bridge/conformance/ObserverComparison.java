@@ -19,7 +19,9 @@ import java.util.stream.Collectors;
  * The two battles are different battles: Tank Royale has no seed, and positions diverge within
  * a few turns. So only what should agree whatever the positions are is compared: the order of
  * two events handled in the same turn, the delay between an event's time and the turn it is
- * handled in, invariants, and the shape of round and battle transitions. AN-731 measured this
+ * handled in, invariants, and the shape of round and battle transitions. An invariant broken at or
+ * after a round's last recorded turn is reported apart from one broken earlier in the round, so a
+ * known break after the round ends cannot hide a new one in mid-round. AN-731 measured this
  * on two sample robots before it was built and found it reported mostly real deviations.
  */
 final class ObserverComparison {
@@ -66,7 +68,20 @@ final class ObserverComparison {
     static final class Record {
         final List<Turn> turns = new ArrayList<>();
         final Map<Integer, Long> starts = new TreeMap<>();
-        final Set<String> violations = new TreeSet<>();
+        final List<Violation> violations = new ArrayList<>();
+    }
+
+    /** An invariant the probe saw broken, with the round and time it saw it. */
+    static final class Violation {
+        final String id;
+        final int round;
+        final long time;
+
+        Violation(String id, int round, long time) {
+            this.id = id;
+            this.round = round;
+            this.time = time;
+        }
     }
 
     /** A dimension and subject where the two records disagree, with what each engine showed. */
@@ -121,7 +136,7 @@ final class ObserverComparison {
             if (rest.startsWith("start")) {
                 record.starts.put(round, time);
             } else if (rest.startsWith("viol=")) {
-                record.violations.add(rest.substring("viol=".length()).split(" ")[0]);
+                record.violations.add(new Violation(rest.substring("viol=".length()).split(" ")[0], round, time));
             } else if (rest.startsWith("ev=")) {
                 List<Event> events = new ArrayList<>();
                 for (String item : rest.substring("ev=".length()).split(",")) {
@@ -202,8 +217,14 @@ final class ObserverComparison {
                 }
             }
         }
-        for (String violation : record.violations) {
-            add(f, Dimension.INVARIANT + " " + violation, "broken");
+        Map<Integer, Long> lastTurn = new TreeMap<>();
+        for (Turn turn : record.turns) {
+            lastTurn.merge(turn.round, turn.time, Math::max);
+        }
+        for (Violation violation : record.violations) {
+            Long last = lastTurn.get(violation.round);
+            boolean atRoundEnd = last != null && violation.time >= last;
+            add(f, Dimension.INVARIANT + " " + violation.id + (atRoundEnd ? " at round end" : ""), "broken");
         }
         for (long start : record.starts.values()) {
             add(f, Dimension.TRANSITION + " start time", String.valueOf(start));

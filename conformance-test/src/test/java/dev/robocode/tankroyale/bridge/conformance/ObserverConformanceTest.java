@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -53,15 +54,18 @@ class ObserverConformanceTest extends ConformanceTestBase {
             new Accounted(ObserverComparison.Dimension.ORDER, "(RE|BE)/\\w+|\\w+/(RE|BE)", ROUND_END_THREAD),
             new Accounted(ObserverComparison.Dimension.ARRIVAL, "RE|BE", ROUND_END_THREAD),
             new Accounted(ObserverComparison.Dimension.TRANSITION, "terminal when the probe .*", ROUND_END_THREAD),
-            new Accounted(ObserverComparison.Dimension.INVARIANT, "I1|I3", ROUND_END_THREAD),
+            // Only once the round has ended: a break earlier in the round is a new difference.
+            new Accounted(ObserverComparison.Dimension.INVARIANT, "(I1|I3) at round end", ROUND_END_THREAD),
             // A win or death is handled before the final turn's status, a turn early on the robot's clock.
-            new Accounted(ObserverComparison.Dimension.ORDER, "(Wi|De)/\\w+|\\w+/(Wi|De)", WIN_OR_DEATH_EARLY),
+            new Accounted(ObserverComparison.Dimension.ORDER, "De/St|St/Wi", WIN_OR_DEATH_EARLY),
             new Accounted(ObserverComparison.Dimension.ARRIVAL, "Wi|De", WIN_OR_DEATH_EARLY),
             // Skipped-turn events follow the status and carry the skipped turn's own time (AN-732).
             new Accounted(ObserverComparison.Dimension.ORDER, "Sk/St", SKIPPED_TURN_AFTER_STATUS),
             new Accounted(ObserverComparison.Dimension.ARRIVAL, "Sk", SKIPPED_TURN_AFTER_STATUS));
 
     private long seed;
+    /** Each Classic battle's record by seed and opponent, to show that another seed gave another battle. */
+    private final Map<String, String> classicBattles = new HashMap<>();
 
     @Override
     public void forgetOutcomes() {
@@ -75,18 +79,31 @@ class ObserverConformanceTest extends ConformanceTestBase {
         assertAccountedEntriesAreOpen();
         List<String> unaccounted = new ArrayList<>();
         for (String sample : SAMPLE_ROBOTS) {
-            List<ObserverComparison.Difference> differences = ObserverComparison.compare(
-                    record(Engine.CLASSIC, sample), record(Engine.BRIDGE, sample));
-            for (ObserverComparison.Difference difference : differences) {
-                String entry = difference.dimension.fails() ? accountFor(difference) : "listed only";
-                // The test report keeps what was compared, so a passing run still shows what it saw.
-                System.out.println("OBSERVER " + sample + " seed " + seed + " | " + difference.describe()
-                        + " | " + (entry == null ? "UNACCOUNTED" : entry));
-                if (entry == null) {
-                    unaccounted.add(sample + ": " + difference.describe());
-                }
+            unaccounted.addAll(unaccounted(sample, record(Engine.CLASSIC, sample), record(Engine.BRIDGE, sample), true));
+        }
+        assertAllAccounted(unaccounted);
+    }
+
+    /**
+     * The differences between two records that no open entry accounts for, each named with its
+     * opponent. With {@code report} set, every difference is printed with the entry that accounts
+     * for it, so the test report shows what a passing run saw.
+     */
+    private List<String> unaccounted(String sample, ObserverComparison.Record classic, ObserverComparison.Record bridge,
+                                     boolean report) {
+        List<String> unaccounted = new ArrayList<>();
+        for (ObserverComparison.Difference difference : ObserverComparison.compare(classic, bridge)) {
+            String entry = difference.dimension.fails() ? accountFor(difference) : "listed only";
+            if (report) System.out.println("OBSERVER " + sample + " seed " + seed + " | " + difference.describe()
+                    + " | " + (entry == null ? "UNACCOUNTED" : entry));
+            if (entry == null) {
+                unaccounted.add(sample + ": " + difference.describe());
             }
         }
+        return unaccounted;
+    }
+
+    private static void assertAllAccounted(List<String> unaccounted) {
         assertTrue(unaccounted.isEmpty(),
                 () -> "differences no open register entry accounts for: " + unaccounted);
     }
@@ -99,14 +116,14 @@ class ObserverConformanceTest extends ConformanceTestBase {
         ObserverComparison.Record bridge = record(Engine.BRIDGE, sample);
         delayOneScan(bridge);
 
-        List<String> unaccounted = new ArrayList<>();
-        for (ObserverComparison.Difference difference
-                : ObserverComparison.failing(ObserverComparison.compare(classic, bridge))) {
-            if (accountFor(difference) == null) unaccounted.add(difference.describe());
-        }
-        assertTrue(unaccounted.contains("ARRIVAL Sc: Classic [0], bridge [0, 1]"),
-                () -> "a scan delayed by one turn must be reported as unaccounted, with what each engine showed: "
-                        + unaccounted);
+        // The same path the positive case takes, so the failure it shows is the one the case gives.
+        AssertionError failure = assertThrows(AssertionError.class,
+                () -> assertAllAccounted(unaccounted(sample, classic, bridge, false)));
+
+        assertTrue(Pattern.compile(Pattern.quote(sample) + ": ARRIVAL Sc: Classic \\[[^\\]]*], bridge \\[[^\\]]*\\b1\\b")
+                        .matcher(failure.getMessage()).find(),
+                () -> "a scan delayed by one turn must fail the case with its opponent, dimension, subject and what each engine showed: "
+                        + failure.getMessage());
     }
 
     private ObserverComparison.Record record(Engine engine, String sample) {
@@ -115,7 +132,25 @@ class ObserverConformanceTest extends ConformanceTestBase {
                 () -> "the battle against " + sample + " did not complete on " + engine + " (" + outcome.summary() + ")");
         String console = outcome.consoles().stream().filter(c -> c.contains("OBS r=")).findFirst().orElse(null);
         assertNotNull(console, () -> "the probe recorded nothing against " + sample + " on " + engine);
+        if (engine == Engine.CLASSIC) assertAnotherSeedGaveAnotherBattle(sample, console);
         return ObserverComparison.parse(console);
+    }
+
+    /**
+     * Fails if this seed's Classic battle against {@code sample} recorded exactly what an earlier
+     * seed's did: then the repeats were one battle replayed, and could not show an intermittent
+     * difference.
+     */
+    private void assertAnotherSeedGaveAnotherBattle(String sample, String console) {
+        String battle = console.lines().filter(line -> line.contains("OBS r=")).map(String::trim)
+                .collect(java.util.stream.Collectors.joining("\n"));
+        classicBattles.put(sample + " seed " + seed, battle);
+        for (Map.Entry<String, String> earlier : classicBattles.entrySet()) {
+            if (earlier.getKey().startsWith(sample + " seed ") && !earlier.getKey().equals(sample + " seed " + seed)) {
+                assertTrue(!earlier.getValue().equals(battle),
+                        () -> "Classic's battle against " + sample + " with seed " + seed + " repeated " + earlier.getKey());
+            }
+        }
     }
 
     /** Moves the first scan handled alone after a status one turn later, as a late delivery would. */
