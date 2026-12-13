@@ -14,7 +14,7 @@ reversal-cost: low
 
 Classic Robocode runs every robot under a `SecurityManager` that refuses file writes that do not go through `RobocodeFileOutputStream`, whatever the path. Its security policy also restricts the robot's threads, reflection and sockets; this analysis takes that part from the architecture overview, which scopes those gaps out, and does not probe it. `IDR-007` cites that scoping as context, but its decision covers only file writes. The bridge confines only the Classic file APIs: `getDataFile` and `getDataDirectory` resolve inside the robot's data directory, and the data quota and the five-stream limit apply to `RobocodeFileOutputStream`. A robot that opens `java.io.FileOutputStream` or `FileInputStream` directly, starts threads, uses reflection or opens sockets is not stopped. A robot that Classic would stop with an `AccessControlException` therefore runs on under the bridge.
 
-The consumer is the deviation register (`M-155`), which records this difference as deliberate under `IDR-007`, and the guide's compatibility limits, which tell users to run only jars they trust.
+The consumer is the deviation register (`M-155`), which recorded this difference as deliberate under `IDR-007`; `AN-735` later found that Classic from 1.11.2 on enforces the sandbox without a `SecurityManager`, so the entry is now open, and the guide's compatibility limits, which tell users to run only jars they trust.
 
 ## Observation
 

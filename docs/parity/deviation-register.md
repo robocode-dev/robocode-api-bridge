@@ -244,6 +244,15 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: it is the missed first turn the guide already describes for slow-loading robots, here caused by a delay at the start of a later round, and no robot is known to fail from it
 - Lesson: A robot that misses its first turn still starts on time, so a late start needs a cause of its own rather than the missed turn's.
 
+### `raw-java-file-access-not-sandboxed` — Raw Java file, thread, reflection and socket access is not sandboxed
+
+- Status: open
+- Analyses: AN-729, AN-735
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: "raw Java file access"
+- Lesson: Classic replaced its SecurityManager with bytecode verification, rewriting and a thread count when JDKs dropped it, so a limit blamed on a removed mechanism needs checking against how the reference enforces it today.
+
 ### `opponent-identity-hidden` — Tank Royale hides opponents' real names
 
 - Status: deliberate
@@ -253,16 +262,6 @@ The order is open entries first, then deliberate, then closed.
 - Decision: PDR-006, IDR-009
 - Users see: "an opponent's real name"
 - Lesson: A robot that keys its strategy on an opponent's identity depends on information Tank Royale deliberately withholds, so the bridge can only give it Classic-shaped aliases.
-
-### `raw-java-file-access-not-sandboxed` — Raw Java file, thread, reflection and socket access is not sandboxed
-
-- Status: deliberate
-- Analyses: AN-729
-- Registry causes: none
-- Reproduction: deterministic
-- Decision: IDR-007
-- Users see: "raw Java file access"
-- Lesson: Classic's sandbox rests on a SecurityManager that current JDKs no longer have, so the bridge confines only the file APIs it implements.
 
 ### `gun-radar-turn-remaining-swapped` — Gun and radar turn-remaining were swapped in the robot status
 

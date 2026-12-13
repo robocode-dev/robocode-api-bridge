@@ -1,7 +1,7 @@
 ---
 id: CH-043-open-questions
 type: open-questions
-status: open
+status: resolved
 links: [CH-043]
 title: Direction for the sandbox scope decision
 ---
@@ -22,7 +22,7 @@ Options:
 
 On 2026-12-13 the maintainer chose option 1: `IDR-011` covers reflection and sockets only, and the thread limit becomes an open register entry, to be fixed in a later change with its own criterion.
 
-# Open: Classic enforces its whole sandbox without a SecurityManager
+# Resolved: Classic enforces its whole sandbox without a SecurityManager
 
 Checking that reflection and sockets need a `SecurityManager`, the agent found that they do not. Classic 1.11.2 (`f35392b24`, "Enforce robot sandbox on Java 24+", security advisory GHSA-h2ch-39mm-r68h) verifies a robot's bytecode before loading it (`RobotClassVerifier`): it allows only listed packages and denies listed members, among them every `setAccessible`, `FileOutputStream`'s constructors and the network classes. It also rewrites file calls so that each one checks the robot's access (`RobotClassRewriter`). The reference Classic, 1.12.0, has both. So the reason `IDR-011` was to give is false for reflection and sockets as well as threads, and the reason `IDR-007` gives for raw file access, that it needs a `SecurityManager` this bridge cannot have, is false for the reference version too. The bridge already rewrites robot bytecode in its wrapper.
 
@@ -30,3 +30,5 @@ Options:
 
 1. Record no decision. Mark the whole of `raw-java-file-access-not-sandboxed` open rather than deliberate, with `AN-735` recording how Classic enforces each part today, correct `IDR-007`'s reason, and leave porting Classic's verifier and rewriter to a later change. (Recommended.)
 2. Record `IDR-011` as a decision not to port Classic's verifier and rewriter, for a reason that holds, such as cost or the risk of rejecting robots Classic accepts, and keep the entry deliberate.
+
+On 2026-12-13 the maintainer chose option 1: no decision is recorded, the whole entry becomes open, `IDR-007`'s reason is corrected, and porting Classic's verifier and rewriter is left to a later change.
