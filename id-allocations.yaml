@@ -5040,6 +5040,11 @@ claims:
       state: reserved
       prefix: ROUTE
       component: "13"
+    - id: SBX-001
+      kind: numeric
+      state: reserved
+      prefix: SBX
+      component: "1"
     - id: SCORE-001
       kind: numeric
       state: reserved
@@ -5241,11 +5246,11 @@ high-water:
       state: reserved
       prefix: P
       component: "2"
-    - id: PDR-009
+    - id: PDR-010
       kind: numeric
       state: reserved
       prefix: PDR
-      component: "9"
+      component: "10"
     - id: PHY-009
       kind: numeric
       state: reserved
