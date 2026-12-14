@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
@@ -340,7 +341,7 @@ final class RobotWrapper {
         Files.createDirectories(botDir);
 
         createJsonFile(botDir, robotProps);
-        createJavaWrapper(botDir, className, robotClassAndVersion);
+        createJavaWrapper(botDir, className, robotClassAndVersion, robotProps.version, filename);
         createScriptFile(botDir, filename, ':', ".sh");
         createScriptFile(botDir, filename, ';', ".cmd");
         createTransformedClassFile(botDirPath, botDir, className);
@@ -420,29 +421,65 @@ final class RobotWrapper {
         }
     }
 
-    static void createJavaWrapper(Path botDir, String robotClass, String robotClassAndVersion) throws IOException {
+    static void createJavaWrapper(Path botDir, String robotClass, String robotClassAndVersion, String version,
+                                  String filename) throws IOException {
         File file = createOrOverwriteFile(botDir, JAVA_WRAPPER);
+
+        // Classic names a robot by its class and version, e.g. "sample.Corners 1.0"
+        String robotName = version == null || version.isBlank() ? robotClass : robotClass + " " + version.trim();
 
         try (var writer = new FileWriter(file)) {
             writer.write("import dev.robocode.tankroyale.bridge.BotPeer;\n" +
-                    "import dev.robocode.tankroyale.botapi.BotInfo;\n" +
-                    "import robocode.robotinterfaces.IBasicRobot;\n\n" +
+                    "import dev.robocode.tankroyale.bridge.sandbox.RobotLauncher;\n" +
+                    "import dev.robocode.tankroyale.botapi.BotInfo;\n\n" +
                     "public class Wrapper {\n" +
                     "\tpublic static void main(String[] args) throws Exception {\n" +
-                    "\t\t// Load the robot class. If the wrapper transformed the class to check robot energy\n" +
-                    "\t\t// in run(), the transformed class file in this bot\n" +
-                    "\t\t// directory shadows the one in the robot jar, as it comes first on the classpath.\n" +
-                    "\t\tClass<?> robotClass = Class.forName(\"" + robotClass + "\");\n" +
+                    "\t\t// Load the robot through the sandbox, which rewrites and verifies its classes as Classic does.\n" +
+                    "\t\t// If the wrapper transformed the class to check robot energy in run(), the transformed class\n" +
+                    "\t\t// file in this bot directory shadows the one in the robot jar, as it comes first.\n" +
+                    "\t\tvar robot = RobotLauncher.load(" + javaString(robotClass) + ", " + javaString(robotName) + ",\n" +
+                    "\t\t\t\t\".\", " + javaString(robotClassPath(robotClass, filename)) + ");\n" +
                     "\t\t\n" +
-                    "\t\tvar robot = (IBasicRobot) robotClass.getDeclaredConstructor().newInstance();\n" +
-                    "\t\t\n" +
-                    "\t\tvar peer = new BotPeer(robot, BotInfo.fromFile(\"" + robotClassAndVersion + ".json\"));\n" +
+                    "\t\tvar peer = new BotPeer(robot, BotInfo.fromFile(" + javaString(robotClassAndVersion + ".json") + "));\n" +
                     "\t\t// BotPeer attaches the peer after GameStarted supplies battlefield setup.\n" +
                     "\t\tpeer.start();\n" +
                     "\t}\n" +
                     "}"
             );
         }
+    }
+
+    /**
+     * The robot's own class path entry, relative to its bot directory, which comes after the bot directory itself.
+     * A robot in a jar has only its jar, next to the bot directory. A robot kept as class files has its package root:
+     * the bot directory sits beside the main class file, so the root is one directory up, and one more for each
+     * package level. Nothing else is on the robot's class path, so it cannot load or read other robots' files through
+     * a sibling bot directory.
+     */
+    static String robotClassPath(String robotClass, String filename) {
+        if (filename.toLowerCase(Locale.ROOT).endsWith(".jar")) {
+            return "../" + filename;
+        }
+        StringBuilder root = new StringBuilder("..");
+        for (int i = robotClass.indexOf('.'); i >= 0; i = robotClass.indexOf('.', i + 1)) {
+            root.append("/..");
+        }
+        return root.toString();
+    }
+
+    /** A Java string literal holding the text. */
+    static String javaString(String text) {
+        StringBuilder literal = new StringBuilder("\"");
+        for (char c : text.toCharArray()) {
+            if (c == '"' || c == '\\') {
+                literal.append('\\').append(c);
+            } else if (c < 0x20 || c > 0x7e) {
+                literal.append(String.format("\\u%04x", (int) c));
+            } else {
+                literal.append(c);
+            }
+        }
+        return literal.append('"').toString();
     }
 
     /**
@@ -493,7 +530,9 @@ final class RobotWrapper {
         File file = createOrOverwriteFile(botDir, botDir.getFileName() + fileExt);
 
         try (var writer = new FileWriter(file)) {
-            String classpath = "." + separator + ".." + separator + "../.." + separator + "../lib/*" + separator + "../" + filename;
+            // Only the bridge and its libraries are on the class path; the robot's classes are loaded through the
+            // sandbox's class loader, which the generated wrapper creates, so none can load around its checks
+            String classpath = "../lib/*";
             String javaCommand;
             if (fileExt.equalsIgnoreCase(".cmd")) {
                 javaCommand = "@echo off\r\nsetlocal DisableDelayedExpansion\r\ncd /d \"%~dp0\"\r\n"

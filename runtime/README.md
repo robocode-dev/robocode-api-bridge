@@ -4,7 +4,7 @@ The runtime reproduces the Classic Robocode API used by compiled Java robots and
 
 Use the [installation, first battle and troubleshooting guide](../guide/README.md) to run existing robots. The bridge's command installs this runtime into every bot root it generates. A JDK is required because generated bots start `Wrapper.java` as source; Classic Robocode itself is not required.
 
-The reproduced `robocode.*` sources are derived from Classic Robocode and keep its Eclipse Public License 1.0 ([`LICENSE-EPL-1.0.txt`](LICENSE-EPL-1.0.txt)); the rest of the bridge is Apache-2.0. Both licenses are in every published jar.
+The reproduced `robocode.*` sources and the robot sandbox classes in `dev.robocode.tankroyale.bridge.sandbox` that are copied or adapted from Classic's engine, each saying so in its header, are derived from Classic Robocode and keep its Eclipse Public License 1.0 ([`LICENSE-EPL-1.0.txt`](LICENSE-EPL-1.0.txt)); the rest of the bridge is Apache-2.0. Both licenses are in every published jar.
 
 ## Development
 

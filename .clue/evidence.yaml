@@ -77,6 +77,10 @@
           "sha256": "e5f990574c3026a8d74a1209c8ad2263079eece865392be6dd91deffb12a8cf8"
         },
         {
+          "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/RobotClassPathTest.java",
+          "sha256": "8ea4506e756380e4b2e38eb8ad8ca9cd3ec0b8d1209125567554043db984c910"
+        },
+        {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/RunLoopRewriteTest.java",
           "sha256": "56f281844e2d84fd01ed9cedab7f74d231954bee1b75af571a899a11223297a1"
         },
@@ -293,6 +297,10 @@
           "sha256": "43d841cd3ca322e09df65847c0a6489e8c938d4db56088cadb67e393fd112d0a"
         },
         {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SandboxConformanceTest.java",
+          "sha256": "dd1c81480e3371df06fa197c40a3eae2277b6b57e341eb55f4fc84220b6f7bd4"
+        },
+        {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SkippedTurnTelemetryConformanceTest.java",
           "sha256": "39ae1caf7ade3cf490e1403ab3a908cf596bad46bfedc285c557d647fe8531fd"
         },
@@ -363,6 +371,10 @@
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegisterTest.java",
           "sha256": "33feba013c23d10ffe6270b731933eb0f1fdeca10ef215620ffeba2ee4310cfd"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DisabledRobotTest.java",
+          "sha256": "23c5a4e4ac5f94f71b687a427dbcc71448be2b70dad4d1a613511235e696ee93"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
@@ -455,6 +467,14 @@
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
           "sha256": "bac065150e590693aa7fe8aee2b64dd72726856b517f9f050f6b94fb9b790383"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
+          "sha256": "87602238801670d43815d11482a7a84eac4f97cb6627acabb07207f65efa3700"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/SandboxTestAccess.java",
+          "sha256": "26c687c420f86f94c8cf258b6d2ecbf4d6ff11481849ddbc05ddbc3f69bf7e60"
         }
       ],
       "references": [
@@ -610,6 +630,20 @@
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/ReleaseArtifactTest.java",
           "subject": "ReleaseArtifactTest.testPKG006_IntegrationPositive_BuildsVersionedJarsWithLibrariesLicensesAndPublications",
           "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "SBX-003",
+          "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/RobotClassPathTest.java",
+          "subject": "RobotClassPathTest.testSBX003_UnitNegative_AJarRobotsClassPathHoldsOnlyItsOwnFiles",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SBX-003",
+          "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/RobotClassPathTest.java",
+          "subject": "RobotClassPathTest.testSBX003_UnitPositive_AClassFileRobotsClassPathIsItsPackageRoot",
+          "type": "Unit",
           "direction": "positive"
         },
         {
@@ -1001,6 +1035,34 @@
           "id": "EVT-012",
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RoundOutcomeEventsConformanceTest.java",
           "subject": "RoundOutcomeEventsConformanceTest.testEVT012_IntegrationPositive_WinningARoundReachesTheWinHandler",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "FIO-004",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SandboxConformanceTest.java",
+          "subject": "SandboxConformanceTest.testFIO004_IntegrationNegative_ADataFileWriteIsNotStopped",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "FIO-004",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SandboxConformanceTest.java",
+          "subject": "SandboxConformanceTest.testFIO004_IntegrationPositive_RawFileAccessIsStoppedOnBothEngines",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "SBX-004",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SandboxConformanceTest.java",
+          "subject": "SandboxConformanceTest.testSBX004_IntegrationNegative_AnHonestRobotIsNotStopped",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "SBX-004",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SandboxConformanceTest.java",
+          "subject": "SandboxConformanceTest.testSBX004_IntegrationPositive_AttackRobotsAreStoppedOnBothEngines",
           "type": "Integration",
           "direction": "positive"
         },
@@ -1491,6 +1553,48 @@
           "id": "HARN-009",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegisterTest.java",
           "subject": "DeviationRegisterTest.testHARN009_UnitPositive_RegisterAccountsForEveryAnalysisAndRegistryCauseAndAgreesWithTheLimits",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SBX-001",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DisabledRobotTest.java",
+          "subject": "DisabledRobotTest.testSBX001_UnitPositive_ARefusedRobotIsDisabledEveryRound",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SBX-003",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DisabledRobotTest.java",
+          "subject": "DisabledRobotTest.testSBX003_UnitNegative_ARobotWithoutAViolationActsAsItAsks",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SBX-003",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DisabledRobotTest.java",
+          "subject": "DisabledRobotTest.testSBX003_UnitNegative_ARobotWithoutAViolationMovesByBlockingCalls",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SBX-003",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DisabledRobotTest.java",
+          "subject": "DisabledRobotTest.testSBX003_UnitPositive_ADisabledRobotsBlockingCallsDoNotMoveIt",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SBX-003",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DisabledRobotTest.java",
+          "subject": "DisabledRobotTest.testSBX003_UnitPositive_AViolationDisablesTheRobotForTheRestOfTheRound",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SBX-003",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DisabledRobotTest.java",
+          "subject": "DisabledRobotTest.testSBX003_UnitPositive_AViolationWhileLoadingDisablesTheFirstRound",
           "type": "Unit",
           "direction": "positive"
         },
@@ -2240,6 +2344,97 @@
           "id": "TEAM-004",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
           "subject": "TeamOthersCountTest.testTEAM004_UnitPositive_OthersCountsLivingTeammatesAndFallsOnDeaths",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SBX-001",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
+          "subject": "RobotCodeSandboxTest.testSBX001_UnitNegative_LoadsAClassThatUsesOnlyWhatClassicAllows",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SBX-001",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
+          "subject": "RobotCodeSandboxTest.testSBX001_UnitNegative_TheLauncherCreatesAnAllowedRobot",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SBX-001",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
+          "subject": "RobotCodeSandboxTest.testSBX001_UnitPositive_RefusesAClassThatOpensASocket",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SBX-001",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
+          "subject": "RobotCodeSandboxTest.testSBX001_UnitPositive_RefusesAProcessAndTheBridgesOwnClasses",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SBX-001",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
+          "subject": "RobotCodeSandboxTest.testSBX001_UnitPositive_TheLauncherReplacesARefusedRobotWithADisabledOne",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SBX-002",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
+          "subject": "RobotCodeSandboxTest.testSBX002_UnitNegative_LeavesAClassWithoutSuchCallsUnchanged",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SBX-002",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
+          "subject": "RobotCodeSandboxTest.testSBX002_UnitPositive_LoadsARobotWithARawWriteItNeverRuns",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SBX-002",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
+          "subject": "RobotCodeSandboxTest.testSBX002_UnitPositive_PreparesOwnClassesAheadAndParentDirectoryClassesAsTheyLoad",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SBX-003",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
+          "subject": "RobotCodeSandboxTest.testSBX003_UnitNegative_DeniesADeniedJavaMemberAndMakingOneAccessibleByReflection",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SBX-003",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
+          "subject": "RobotCodeSandboxTest.testSBX003_UnitNegative_DeniesAccessOutsideAndRawWritesAndDisablesOnce",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SBX-003",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
+          "subject": "RobotCodeSandboxTest.testSBX003_UnitNegative_ResourcesStayInsideTheRobotsOwnFiles",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SBX-003",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
+          "subject": "RobotCodeSandboxTest.testSBX003_UnitPositive_AllowsFileAccessInsideTheRobotsOwnDirectories",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SBX-003",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
+          "subject": "RobotCodeSandboxTest.testSBX003_UnitPositive_EveryEntryOfTheRobotsJarIsReadable",
           "type": "Unit",
           "direction": "positive"
         }

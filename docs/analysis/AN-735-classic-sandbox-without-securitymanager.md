@@ -2,8 +2,8 @@
 id: AN-735
 type: analysis
 status: active
-links: [CAP-004, C-005, IDR-007, AN-729, REG-001]
-carried-by: [REG-001, IDR-007]
+links: [CAP-004, C-005, IDR-012, AN-729, REG-001]
+carried-by: [REG-001, IDR-012]
 title: Classic enforces its robot sandbox without a SecurityManager by verifying and rewriting robot bytecode and counting robot threads, which the bridge does not
 provenance: inferred
 reversal-cost: low

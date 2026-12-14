@@ -1892,6 +1892,28 @@ events:
     - {id: AN-735, kind: numeric, state: live, prefix: AN, component: "735"}
     - {id: AN-736, kind: numeric, state: reserved, prefix: AN, component: "736"}
     - {id: AN-736, kind: numeric, state: live, prefix: AN, component: "736"}
+    - {id: CH-044, kind: numeric, state: reserved, prefix: CH, component: "44"}
+    - {id: CAP-010, kind: numeric, state: reserved, prefix: CAP, component: "10"}
+    - {id: IDR-012, kind: numeric, state: reserved, prefix: IDR, component: "12"}
+    - {id: PDR-010, kind: numeric, state: reserved, prefix: PDR, component: "10"}
+    - {id: SBX-001, kind: numeric, state: reserved, prefix: SBX, component: "1"}
+    - {id: SBX-002, kind: numeric, state: reserved, prefix: SBX, component: "2"}
+    - {id: SBX-003, kind: numeric, state: reserved, prefix: SBX, component: "3"}
+    - {id: SBX-004, kind: numeric, state: reserved, prefix: SBX, component: "4"}
+    - {id: CH-044, kind: numeric, state: live, prefix: CH, component: "44"}
+    - {id: CH-044-tasks, kind: opaque, state: live}
+    - {id: CH-044-open-questions, kind: opaque, state: live}
+    - {id: CRIT-010, kind: numeric, state: reserved, prefix: CRIT, component: "10"}
+    - {id: DES-010, kind: numeric, state: reserved, prefix: DES, component: "10"}
+    - {id: CAP-010, kind: numeric, state: live, prefix: CAP, component: "10"}
+    - {id: CRIT-010, kind: numeric, state: live, prefix: CRIT, component: "10"}
+    - {id: DES-010, kind: numeric, state: live, prefix: DES, component: "10"}
+    - {id: SBX-001, kind: numeric, state: live, prefix: SBX, component: "1"}
+    - {id: SBX-002, kind: numeric, state: live, prefix: SBX, component: "2"}
+    - {id: SBX-003, kind: numeric, state: live, prefix: SBX, component: "3"}
+    - {id: SBX-004, kind: numeric, state: live, prefix: SBX, component: "4"}
+    - {id: IDR-012, kind: numeric, state: live, prefix: IDR, component: "12"}
+    - {id: PDR-010, kind: numeric, state: live, prefix: PDR, component: "10"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}

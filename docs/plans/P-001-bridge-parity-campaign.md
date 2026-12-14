@@ -73,7 +73,7 @@ They are bookkeeping rather than a second plan. A door closes when its criterion
 | M-119 | `FIO-001` | `FIO-001` is active, with evidence attributable to it. Work lands under M-004. | done |
 | M-120 | `FIO-002` | `FIO-002` is active, with evidence attributable to it. Work lands under M-004. | done |
 | M-121 | `FIO-003` | `FIO-003` is active, with evidence attributable to it. Work lands under M-004. | done |
-| M-122 | `FIO-004` | Dropped as a closeable door under `M-004`: `IDR-007` found that classic's own evidence for `FIO-004` depends on blocking raw file access, which the bridge does not do, so no evidence this door could gain would prove the criterion. `FIO-004` stays `@draft`. | dropped |
+| M-122 | `FIO-004` | Dropped as a closeable door under `M-004`: `IDR-007` found that classic's own evidence for `FIO-004` depends on blocking raw file access, which the bridge does not do, so no evidence this door could gain would prove the criterion. `FIO-004` stayed `@draft` until `IDR-012` superseded `IDR-007`: the bridge now sandboxes robot code as Classic 1.12.0 does, and `FIO-004` is proven. | dropped |
 | M-123 | `SCORE-001` | `SCORE-001` is active, with evidence attributable to it. Work lands under M-006. | todo |
 | M-124 | `SCORE-002` | `SCORE-002` is active, with evidence attributable to it. Work lands under M-001. | todo |
 | M-125 | `SCORE-003` | `SCORE-003` is active, with evidence attributable to it. Work lands under M-001. | todo |

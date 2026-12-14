@@ -79,7 +79,8 @@ The corpus splits the goal into promises. They are not arbitrary; each sits at a
 | `CAP-008` call-routing fidelity | The same boundary, the other axis: what happens to a *call*. Every peer method proven to reach the right Bot API call, with completeness enforced. |
 | `CAP-001` event dispatch parity | The path from server to robot: which events arrive, in what order, interruptible where. |
 | `CAP-002` physics and state parity | The same path, but about the values the events and status carry. |
-| `CAP-004` file I/O sandboxing | Inside the adapter, at the file wrappers. Implemented for the `getDataFile`-reached surface; the raw-`java.io` case is agent-held (`IDR-007`). |
+| `CAP-004` file I/O sandboxing | Inside the adapter, at the file wrappers: the `getDataFile`-reached surface. A raw `java.io` call is stopped by `CAP-010`. |
+| `CAP-010` robot code sandbox | Between the wrapper and the robot: the robot class loader rewrites and verifies every robot class with Classic 1.12.0's own code, and Classic's checked classes in `robocode.util` judge the calls it rewrote. |
 | `CAP-006` team robot support | Inside the wrapper and harness: one team jar becomes grouped per-member processes; wrapper, peer, and team-battle-staging are implemented. |
 | `CAP-005` score parity | The whole picture, end to end. Detects; does not localise. |
 | `CAP-007` the harness | The apparatus itself, which has been wrong in ways mistaken for the bridge being wrong. |
@@ -109,7 +110,7 @@ Classic Robocode's internals. The bridge reproduces observable behaviour and the
 
 ### Not here yet
 
-The rest of classic's sandbox. `CAP-004` covers file I/O reached through `getDataFile`/`getDataDirectory` because that had an observed defect; a raw `java.io` call that bypasses that surface, along with threads, reflection, and sockets, are open gaps that the bridge has not closed. Classic from 1.11.2 on closes them without needing a `SecurityManager`, by verifying and rewriting robot bytecode and counting robot threads (`AN-735`); the deviation register lists them as open, and `IDR-007` keeps `FIO-004` in draft until the bridge does the same.
+Classic's per-turn thread count. The robot code sandbox (`CAP-010`) brings Classic 1.12.0's class rewriting and verification, which stop raw file access, reflection, sockets and the rest of what Classic forbids, but not the count of a robot's threads, which Classic also enforces (`AN-735`); the deviation register lists it as open.
 
 ## The documents
 
