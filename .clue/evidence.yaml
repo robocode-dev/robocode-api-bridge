@@ -470,7 +470,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
-          "sha256": "5e129ce1c9cc8bec96b17576514c841937f449c76f42935136bfbd1b8d95a4ab"
+          "sha256": "87602238801670d43815d11482a7a84eac4f97cb6627acabb07207f65efa3700"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/SandboxTestAccess.java",

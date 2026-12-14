@@ -229,15 +229,27 @@ class RobotCodeSandboxTest {
 
         assertNull(loader.getResource("test/test.Other_1.0/Other.data/secret.txt"), "another robot's data");
         assertFalse(loader.getResources("test/test.Other_1.0/Other.data/secret.txt").hasMoreElements());
+        assertNull(loader.getResource("test/test.Other_1.0/Other.data/"), "another robot's data directory, which lists its files");
+        assertNull(loader.getResource("test/test.Other_1.0/Other.data"));
         // Windows and macOS find a file whatever the case of its name, and Windows drops a trailing dot, so the check
-        // goes by where the file is, not by the name the robot asked for
-        assertNull(loader.getResource("test/test.Other_1.0/Other.DATA/secret.txt"), "another robot's data, other case");
-        assertNull(loader.getResource("test/test.Other_1.0/Other.data./secret.txt"), "another robot's data, trailing dot");
-        assertFalse(loader.getResources("test/TEST.OTHER_1.0/OTHER.DATA/secret.txt").hasMoreElements());
+        // goes by where the file is, not by the name the robot asked for. A file system that tells the spellings apart
+        // finds nothing under them anyway, so these lookups prove the check only where a plain loader finds the file.
+        try (java.net.URLClassLoader plain = new java.net.URLClassLoader(new URL[] {root.toUri().toURL()}, null)) {
+            for (String variant : List.of("test/test.Other_1.0/Other.DATA/secret.txt",
+                    "test/test.Other_1.0/Other.data./secret.txt", "test/TEST.OTHER_1.0/OTHER.DATA/secret.txt",
+                    "test/test.Other_1.0/OTHER.DATA/")) {
+                if (plain.findResource(variant) != null) {
+                    assertNull(loader.getResource(variant), variant);
+                    assertFalse(loader.getResources(variant).hasMoreElements(), variant);
+                }
+            }
+        }
         // Classic's ResourceTraversalAttack asks for "/../": nothing above a class path entry is found
         assertNull(loader.getResource("../victim.txt"), "above the class path");
         assertNull(loader.getResource("test/../../victim.txt"));
         assertNotNull(loader.getResource("OwnBot.data/own.txt"), "the robot's own data directory");
+        assertNotNull(loader.getResource("OwnBot.data/"), "the robot's own data directory itself");
+        assertNotNull(loader.getResource("test/OwnBot.data/"), "the robot's own packaged data directory itself");
         assertNotNull(loader.getResource("test/OwnBot.data/packaged.txt"), "the data packaged with the robot's class");
         assertNotNull(loader.getResource("test/readme.txt"), "the robot's own class path");
     }

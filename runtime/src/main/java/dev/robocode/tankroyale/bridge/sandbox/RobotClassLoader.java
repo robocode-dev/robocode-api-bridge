@@ -307,15 +307,19 @@ public final class RobotClassLoader extends URLClassLoader {
         }
         int lastDot = robotClassName.lastIndexOf('.');
         String simpleName = robotClassName.substring(lastDot + 1);
-        for (URL entry : getURLs()) {
-            File root = classPathDirectory(entry);
+        URL[] entries = getURLs();
+        for (int i = 0; i < entries.length; i++) {
+            File root = classPathDirectory(entries[i]);
             if (root == null || !file.getPath().startsWith(root.getPath() + File.separator)) {
                 continue;
             }
-            File ownData = canonical(new File(root, simpleName + ".data"));
+            // The robot's own data directory is in its bot directory, the first entry; its packaged data is next to
+            // its main class
+            File ownData = i == 0 ? canonical(new File(root, simpleName + ".data")) : null;
             File ownPackagedData = canonical(new File(root, robotClassName.replace('.', File.separatorChar) + ".data"));
-            for (File directory = file.getParentFile(); directory != null && !directory.equals(root);
-                 directory = directory.getParentFile()) {
+            // A directory asked for is judged itself too, as the JDK lists a directory's files when it is opened
+            for (File directory = file.isDirectory() ? file : file.getParentFile();
+                 directory != null && !directory.equals(root); directory = directory.getParentFile()) {
                 if (directory.getName().toLowerCase(Locale.ROOT).endsWith(".data")
                         && !directory.equals(ownData) && !directory.equals(ownPackagedData)) {
                     return false;
