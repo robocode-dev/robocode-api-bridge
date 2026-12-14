@@ -44,7 +44,7 @@ Feature: Robot code sandbox
     And any other such call throws Classic's SecurityException with Classic's message, printed with "SYSTEM: "
     And the robot's first violation disables it for the rest of the round: it does not move, turn or fire, by setters or by blocking calls
     And a first violation while the robot loads, in its static initializer or constructor, disables it in the first round
-    And its class path holds only its own files, and a resource lookup finds nothing above it or in another robot's data directory
+    And its class path holds its bot directory and its jar, or the package root of a robot kept as class files, as on Classic, and a resource lookup finds nothing above it or in another robot's data directory
     # Classic drains the robot's energy instead, which the bridge cannot do on Tank Royale; the register
     # records the difference. Evidence: RobotCodeSandboxTest, DisabledRobotTest, RobotClassPathTest.
 

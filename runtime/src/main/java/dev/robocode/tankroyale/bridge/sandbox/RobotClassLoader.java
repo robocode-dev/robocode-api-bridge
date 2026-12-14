@@ -10,6 +10,7 @@
  */
 package dev.robocode.tankroyale.bridge.sandbox;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
@@ -23,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
@@ -268,44 +270,80 @@ public final class RobotClassLoader extends URLClassLoader {
 
     @Override
     public URL findResource(String name) {
-        return isOutsideRobotsOwnFiles(name) ? null : super.findResource(name);
+        URL url = super.findResource(name);
+        return url == null || isRobotsOwnResource(url) ? url : null;
     }
 
     @Override
     public Enumeration<URL> findResources(String name) throws IOException {
-        return isOutsideRobotsOwnFiles(name) ? Collections.emptyEnumeration() : super.findResources(name);
+        List<URL> own = new ArrayList<>();
+        for (Enumeration<URL> urls = super.findResources(name); urls.hasMoreElements(); ) {
+            URL url = urls.nextElement();
+            if (isRobotsOwnResource(url)) {
+                own.add(url);
+            }
+        }
+        return Collections.enumeration(own);
     }
 
     /**
-     * Whether a resource lies outside the robot's own files: above a class path entry, as Classic's
-     * ResourceTraversalAttack tries with "/../", or in another robot's data directory. A robot kept as class files has
-     * its package root on its class path, and that directory can hold other robots' bot directories with their data.
-     * Classic never lets a robot read outside its class path or in another robot's data directory. The robot's own
-     * data directory in its bot directory and the data packaged with its main class stay readable.
+     * Whether a resource found on the robot's class path is one the robot may read, judged by where it is on disk, as
+     * Classic judges a read by the file's canonical path, so the letter case or a trailing dot in the name cannot get
+     * around it. A robot kept as class files has its package root on its class path, and that directory can hold
+     * other robots' bot directories with their data, which Classic never lets a robot read. So a file in a directory
+     * named like a data directory is refused unless it is the robot's own: the data directory in its bot directory or
+     * the one packaged with its main class. A file outside every class path directory is refused too. An entry in the
+     * robot's jar is the robot's own, as on Classic.
      */
-    private boolean isOutsideRobotsOwnFiles(String name) {
-        String path = name.replace('\\', '/');
-        while (path.startsWith("/")) {
-            path = path.substring(1);
+    private boolean isRobotsOwnResource(URL url) {
+        if (!"file".equalsIgnoreCase(url.getProtocol())) {
+            return true;
         }
-        int lastDot = robotClassName.lastIndexOf('.');
-        String ownData = robotClassName.substring(lastDot + 1) + ".data/";
-        String ownPackagedData = robotClassName.replace('.', '/') + ".data/";
-        String[] segments = path.split("/");
-        for (String segment : segments) {
-            if (segment.equals("..")) {
-                return true;
-            }
-        }
-        if (path.startsWith(ownData) || path.startsWith(ownPackagedData)) {
+        File file;
+        try {
+            file = new File(url.toURI()).getCanonicalFile();
+        } catch (IOException | URISyntaxException | IllegalArgumentException e) {
             return false;
         }
-        for (String segment : segments) {
-            if (segment.endsWith(".data")) {
-                return true;
+        int lastDot = robotClassName.lastIndexOf('.');
+        String simpleName = robotClassName.substring(lastDot + 1);
+        for (URL entry : getURLs()) {
+            File root = classPathDirectory(entry);
+            if (root == null || !file.getPath().startsWith(root.getPath() + File.separator)) {
+                continue;
             }
+            File ownData = canonical(new File(root, simpleName + ".data"));
+            File ownPackagedData = canonical(new File(root, robotClassName.replace('.', File.separatorChar) + ".data"));
+            for (File directory = file.getParentFile(); directory != null && !directory.equals(root);
+                 directory = directory.getParentFile()) {
+                if (directory.getName().toLowerCase(Locale.ROOT).endsWith(".data")
+                        && !directory.equals(ownData) && !directory.equals(ownPackagedData)) {
+                    return false;
+                }
+            }
+            return true;
         }
         return false;
+    }
+
+    private static File classPathDirectory(URL entry) {
+        if (!"file".equalsIgnoreCase(entry.getProtocol())) {
+            return null;
+        }
+        try {
+            File directory = new File(entry.toURI()).getCanonicalFile();
+            return directory.isDirectory() ? directory : null;
+        } catch (IOException | URISyntaxException | IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private static File canonical(File file) {
+        try {
+            return file.getCanonicalFile();
+        } catch (IOException e) {
+            return file.getAbsoluteFile();
+        }
     }
 
     private ByteBuffer findLocalResource(String name) {

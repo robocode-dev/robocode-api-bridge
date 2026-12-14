@@ -229,11 +229,37 @@ class RobotCodeSandboxTest {
 
         assertNull(loader.getResource("test/test.Other_1.0/Other.data/secret.txt"), "another robot's data");
         assertFalse(loader.getResources("test/test.Other_1.0/Other.data/secret.txt").hasMoreElements());
-        assertNull(loader.getResource("../victim.txt"), "above the class path, as Classic's ResourceTraversalAttack tries");
+        // Windows and macOS find a file whatever the case of its name, and Windows drops a trailing dot, so the check
+        // goes by where the file is, not by the name the robot asked for
+        assertNull(loader.getResource("test/test.Other_1.0/Other.DATA/secret.txt"), "another robot's data, other case");
+        assertNull(loader.getResource("test/test.Other_1.0/Other.data./secret.txt"), "another robot's data, trailing dot");
+        assertFalse(loader.getResources("test/TEST.OTHER_1.0/OTHER.DATA/secret.txt").hasMoreElements());
+        // Classic's ResourceTraversalAttack asks for "/../": nothing above a class path entry is found
+        assertNull(loader.getResource("../victim.txt"), "above the class path");
         assertNull(loader.getResource("test/../../victim.txt"));
         assertNotNull(loader.getResource("OwnBot.data/own.txt"), "the robot's own data directory");
         assertNotNull(loader.getResource("test/OwnBot.data/packaged.txt"), "the data packaged with the robot's class");
         assertNotNull(loader.getResource("test/readme.txt"), "the robot's own class path");
+    }
+
+    @Test
+    @DisplayName("SBX-003 positive: every entry of the robot's own jar stays readable, data-named ones included")
+    void testSBX003_UnitPositive_EveryEntryOfTheRobotsJarIsReadable() throws Exception {
+        Path jar = temp.resolve("team.jar");
+        try (java.util.zip.ZipOutputStream out = new java.util.zip.ZipOutputStream(Files.newOutputStream(jar))) {
+            for (String entry : List.of("weights.data", "test/Other.data/x.txt", "test/OwnBot.data/y.txt")) {
+                out.putNextEntry(new java.util.zip.ZipEntry(entry));
+                out.write(entry.getBytes(StandardCharsets.UTF_8));
+                out.closeEntry();
+            }
+        }
+        // Closing the loader releases the jar, which Windows would otherwise keep from being deleted
+        try (RobotClassLoader loader = new RobotClassLoader(new URL[] {jar.toUri().toURL()},
+                getClass().getClassLoader(), "test.OwnBot")) {
+            assertNotNull(loader.findResource("weights.data"), "a jar entry named like a data directory");
+            assertNotNull(loader.findResource("test/Other.data/x.txt"), "a team mate's packaged data in the shared jar");
+            assertNotNull(loader.findResource("test/OwnBot.data/y.txt"));
+        }
     }
 
     @Test

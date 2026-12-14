@@ -470,7 +470,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
-          "sha256": "9f96759abfffa45eec494c2d015d051bcb54261ddd44e5f58856fc7375cd5720"
+          "sha256": "5e129ce1c9cc8bec96b17576514c841937f449c76f42935136bfbd1b8d95a4ab"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/SandboxTestAccess.java",
@@ -2428,6 +2428,13 @@
           "id": "SBX-003",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
           "subject": "RobotCodeSandboxTest.testSBX003_UnitPositive_AllowsFileAccessInsideTheRobotsOwnDirectories",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SBX-003",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
+          "subject": "RobotCodeSandboxTest.testSBX003_UnitPositive_EveryEntryOfTheRobotsJarIsReadable",
           "type": "Unit",
           "direction": "positive"
         }
