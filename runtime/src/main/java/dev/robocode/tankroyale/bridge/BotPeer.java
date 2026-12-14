@@ -61,6 +61,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     // it every round when the robot's classes cannot be loaded. The bridge cannot set a bot's energy, so a disabled
     // robot stops acting instead: it does not move, turn or fire for the rest of the round.
     private volatile boolean disabledForRound;
+    private volatile boolean disabledInFirstRound;
     private final boolean disabledEveryRound;
 
     private final IBot bot;
@@ -211,7 +212,10 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private void init() {
         RobotName.setName(robot instanceof DisabledRobot
                 ? ((DisabledRobot) robot).getRobotSimpleName() : robot.getClass().getSimpleName());
-        RobotSandbox.get().setViolationHandler(message -> disabledForRound = true);
+        RobotSandbox sandbox = RobotSandbox.get();
+        sandbox.setViolationHandler(message -> disabledForRound = true);
+        // A robot that broke the sandbox while it was loaded and created is disabled in the first round
+        disabledInFirstRound = sandbox.takePendingPunishment();
         setupEventPriorities();
     }
 
@@ -414,7 +418,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     /** Marks the start of the robot's run() in a round; package access lets unit tests drive it. */
     void beginRoundRun() {
         roundExecuted = false;
-        disabledForRound = false;
+        disabledForRound = disabledInFirstRound;
+        disabledInFirstRound = false;
     }
 
     /** Whether the robot is disabled, so it does not act for the rest of the round; package access for unit tests. */
@@ -428,6 +433,16 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         bot.setTurnRight(0);
         bot.setTurnGunRight(0);
         bot.setTurnRadarRight(0);
+    }
+
+    // A disabled robot's blocking move or turn does not start: it spends one turn standing still instead, so a
+    // robot that goes on calling ahead() or turnRight() after its violation still lets the battle go on
+    private boolean standStillIfDisabled() {
+        if (!isDisabled()) {
+            return false;
+        }
+        executeRobotTurn();
+        return true;
     }
 
     private void executeRobotTurn() {
@@ -1012,24 +1027,36 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     @Override
     public void move(double distance) {
         log("move()");
+        if (standStillIfDisabled()) {
+            return;
+        }
         bot.forward(distance);
     }
 
     @Override
     public void turnBody(double radians) {
         log("turnBody()");
+        if (standStillIfDisabled()) {
+            return;
+        }
         bot.turnRight(toDegrees(radians));
     }
 
     @Override
     public void turnGun(double radians) {
         log("turnGun()");
+        if (standStillIfDisabled()) {
+            return;
+        }
         bot.turnGunRight(toDegrees(radians));
     }
 
     @Override
     public void turnRadar(double radians) {
         log("turnRadar()");
+        if (standStillIfDisabled()) {
+            return;
+        }
         if (hitWallHandlerActive) {
             hitWallHandlerBlocked = true;
         }
@@ -1726,6 +1753,11 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             // A blocking call advances turns through go() without returning to execute(), so the
             // robot's execution and the delivery of dropped team messages are noted here too.
             beginExecution();
+            // The Bot API's blocking calls send their turns here, so a robot disabled by a violation in an event
+            // handler during a blocking move stands still too: the cleared move ends after this turn
+            if (isDisabled()) {
+                stopActing();
+            }
             super.go();
             endBlockingCall();
         }

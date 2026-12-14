@@ -76,6 +76,37 @@ class RobotCodeSandboxTest {
     }
 
     @Test
+    @DisplayName("SBX-001 positive: the launcher keeps a robot whose main class is refused in the battle as a disabled robot")
+    void testSBX001_UnitPositive_TheLauncherReplacesARefusedRobotWithADisabledOne() throws Exception {
+        compile(Map.of("test/SocketBot.java",
+                "package test; public class SocketBot extends robocode.Robot {\n"
+                        + "  public void run() { try { new java.net.Socket(\"localhost\", 1).close(); } catch (Exception e) { } }\n"
+                        + "}"));
+
+        Object robot = RobotLauncher.load("test.SocketBot", "test.SocketBot 1.0", classes.toString());
+
+        assertInstanceOf(DisabledRobot.class, robot);
+        String output = console.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("SYSTEM: Preventing test.SocketBot from being loaded: "), output);
+        assertTrue(output.contains("SYSTEM: Could not load test.SocketBot 1.0 : "), output);
+    }
+
+    @Test
+    @DisplayName("SBX-001 negative: the launcher creates a robot whose classes use only what Classic allows")
+    void testSBX001_UnitNegative_TheLauncherCreatesAnAllowedRobot() throws Exception {
+        compile(Map.of("test/QuietBot.java",
+                "package test; public class QuietBot extends robocode.Robot {\n"
+                        + "  public void run() { ahead(100); }\n"
+                        + "}"));
+
+        Object robot = RobotLauncher.load("test.QuietBot", "test.QuietBot 1.0", classes.toString());
+
+        assertEquals("test.QuietBot", robot.getClass().getName());
+        assertTrue(robot.getClass().getClassLoader() instanceof RobotClassLoader, "the robot is loaded through the sandbox");
+        assertFalse(console.toString(StandardCharsets.UTF_8).contains("SYSTEM:"), console.toString());
+    }
+
+    @Test
     @DisplayName("SBX-001 positive: a robot class that starts a process or reaches the bridge is refused")
     void testSBX001_UnitPositive_RefusesAProcessAndTheBridgesOwnClasses() throws Exception {
         RobotClassLoader loader = load(Map.of(
@@ -180,6 +211,30 @@ class RobotCodeSandboxTest {
     }
 
     // SBX-003
+
+    @Test
+    @DisplayName("SBX-003 negative: a robot's resource lookups cannot reach above its class path or into another robot's data")
+    void testSBX003_UnitNegative_ResourcesStayInsideTheRobotsOwnFiles() throws Exception {
+        // A robot kept as class files: its bot directory, then its package root, which also holds another robot's
+        // bot directory with its data, and a file in the package root's parent
+        Path root = Files.createDirectories(temp.resolve("robots"));
+        Path botDir = Files.createDirectories(root.resolve("test/test.OwnBot_1.0"));
+        Files.writeString(Files.createDirectories(botDir.resolve("OwnBot.data")).resolve("own.txt"), "own");
+        Files.writeString(Files.createDirectories(root.resolve("test/test.Other_1.0/Other.data")).resolve("secret.txt"), "secret");
+        Files.writeString(Files.createDirectories(root.resolve("test/OwnBot.data")).resolve("packaged.txt"), "packaged");
+        Files.writeString(temp.resolve("victim.txt"), "victim");
+        Files.writeString(root.resolve("test/readme.txt"), "readme");
+        RobotClassLoader loader = new RobotClassLoader(new URL[] {botDir.toUri().toURL(), root.toUri().toURL()},
+                getClass().getClassLoader(), "test.OwnBot");
+
+        assertNull(loader.getResource("test/test.Other_1.0/Other.data/secret.txt"), "another robot's data");
+        assertFalse(loader.getResources("test/test.Other_1.0/Other.data/secret.txt").hasMoreElements());
+        assertNull(loader.getResource("../victim.txt"), "above the class path, as Classic's ResourceTraversalAttack tries");
+        assertNull(loader.getResource("test/../../victim.txt"));
+        assertNotNull(loader.getResource("OwnBot.data/own.txt"), "the robot's own data directory");
+        assertNotNull(loader.getResource("test/OwnBot.data/packaged.txt"), "the data packaged with the robot's class");
+        assertNotNull(loader.getResource("test/readme.txt"), "the robot's own class path");
+    }
 
     @Test
     @DisplayName("SBX-003 positive: file changes and reads inside the robot's own directories are allowed")

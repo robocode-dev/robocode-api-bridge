@@ -5,7 +5,8 @@
  * which accompanies this distribution, and is available at
  * https://robocode.sourceforge.io/license/epl-v10.html
  *
- * Copied from Classic Robocode 1.12.0 into the Robocode API bridge. It stays under the Eclipse Public License v1.0.
+ * Copied unchanged from Classic Robocode 1.12.0 into the Robocode API bridge.
+ * It stays under the Eclipse Public License v1.0.
  */
 package robocode.util;
 

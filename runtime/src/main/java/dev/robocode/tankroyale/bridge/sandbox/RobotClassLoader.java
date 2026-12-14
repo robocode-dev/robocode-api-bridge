@@ -20,6 +20,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -262,6 +264,48 @@ public final class RobotClassLoader extends URLClassLoader {
 
         RobotSandbox.get().punishSecurityViolation(message);
         return new ClassNotFoundException(message, cause);
+    }
+
+    @Override
+    public URL findResource(String name) {
+        return isOutsideRobotsOwnFiles(name) ? null : super.findResource(name);
+    }
+
+    @Override
+    public Enumeration<URL> findResources(String name) throws IOException {
+        return isOutsideRobotsOwnFiles(name) ? Collections.emptyEnumeration() : super.findResources(name);
+    }
+
+    /**
+     * Whether a resource lies outside the robot's own files: above a class path entry, as Classic's
+     * ResourceTraversalAttack tries with "/../", or in another robot's data directory. A robot kept as class files has
+     * its package root on its class path, and that directory can hold other robots' bot directories with their data.
+     * Classic never lets a robot read outside its class path or in another robot's data directory. The robot's own
+     * data directory in its bot directory and the data packaged with its main class stay readable.
+     */
+    private boolean isOutsideRobotsOwnFiles(String name) {
+        String path = name.replace('\\', '/');
+        while (path.startsWith("/")) {
+            path = path.substring(1);
+        }
+        int lastDot = robotClassName.lastIndexOf('.');
+        String ownData = robotClassName.substring(lastDot + 1) + ".data/";
+        String ownPackagedData = robotClassName.replace('.', '/') + ".data/";
+        String[] segments = path.split("/");
+        for (String segment : segments) {
+            if (segment.equals("..")) {
+                return true;
+            }
+        }
+        if (path.startsWith(ownData) || path.startsWith(ownPackagedData)) {
+            return false;
+        }
+        for (String segment : segments) {
+            if (segment.endsWith(".data")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private ByteBuffer findLocalResource(String name) {

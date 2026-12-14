@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
@@ -437,7 +438,7 @@ final class RobotWrapper {
                     "\t\t// If the wrapper transformed the class to check robot energy in run(), the transformed class\n" +
                     "\t\t// file in this bot directory shadows the one in the robot jar, as it comes first.\n" +
                     "\t\tvar robot = RobotLauncher.load(" + javaString(robotClass) + ", " + javaString(robotName) + ",\n" +
-                    "\t\t\t\t\".\", \"..\", \"../..\", " + javaString("../" + filename) + ");\n" +
+                    "\t\t\t\t\".\", " + javaString(robotClassPath(robotClass, filename)) + ");\n" +
                     "\t\t\n" +
                     "\t\tvar peer = new BotPeer(robot, BotInfo.fromFile(" + javaString(robotClassAndVersion + ".json") + "));\n" +
                     "\t\t// BotPeer attaches the peer after GameStarted supplies battlefield setup.\n" +
@@ -446,6 +447,24 @@ final class RobotWrapper {
                     "}"
             );
         }
+    }
+
+    /**
+     * The robot's own class path entry, relative to its bot directory, which comes after the bot directory itself.
+     * A robot in a jar has only its jar, next to the bot directory. A robot kept as class files has its package root:
+     * the bot directory sits beside the main class file, so the root is one directory up, and one more for each
+     * package level. Nothing else is on the robot's class path, so it cannot load or read other robots' files through
+     * a sibling bot directory.
+     */
+    static String robotClassPath(String robotClass, String filename) {
+        if (filename.toLowerCase(Locale.ROOT).endsWith(".jar")) {
+            return "../" + filename;
+        }
+        StringBuilder root = new StringBuilder("..");
+        for (int i = robotClass.indexOf('.'); i >= 0; i = robotClass.indexOf('.', i + 1)) {
+            root.append("/..");
+        }
+        return root.toString();
     }
 
     /** A Java string literal holding the text. */

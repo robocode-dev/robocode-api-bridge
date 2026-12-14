@@ -31,7 +31,7 @@ Following 1.11.1, the rumble's version, would keep every rumble robot running, b
 
 ## Consequences
 
-The robots Classic 1.12.0 refuses and LiteRumble's Classic runs do not run on the bridge. Their refusals are of the kind the sandbox exists for: `zh.UnderDog`, for one, plays sound through `javax.sound`, which would sound on the machine of whoever runs the battle. The deviation register lists these robots as a deliberate difference under this decision. A robot is disabled rather than drained, because Tank Royale gives a bot no way to set its energy; the register lists that as an open difference. Classic's per-turn thread limit is not part of this decision's change and stays open in the register.
+The robots Classic 1.12.0 refuses and LiteRumble's Classic runs do not run on the bridge. Their refusals are of the kind the sandbox exists for: `zh.UnderDog`, for one, plays sound through `javax.sound`, which would sound on the machine of whoever runs the battle. The deviation register records their refusal as a deliberate difference under this decision, and `AN-736` names the robots. A robot is disabled rather than drained, because Tank Royale gives a bot no way to set its energy; the register lists that as an open difference. Classic's per-turn thread limit is not part of this decision's change and stays open in the register.
 
 ## Approval
 

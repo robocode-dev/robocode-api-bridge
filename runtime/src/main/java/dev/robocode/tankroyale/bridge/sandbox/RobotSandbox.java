@@ -38,7 +38,10 @@ public final class RobotSandbox {
     private volatile ClassLoader robotClassLoader;
     private volatile File writableDirectory;
     private volatile File readableDirectory;
-    private volatile Consumer<String> violationHandler = message -> { };
+    private volatile Consumer<String> violationHandler;
+    // A punishing violation that came before any handler was set, while the robot's classes were loaded and the robot
+    // was created; Classic punishes it like any other
+    private volatile boolean pendingPunishment;
 
     private final Set<String> securityViolations = new HashSet<>();
 
@@ -73,6 +76,16 @@ public final class RobotSandbox {
         this.violationHandler = violationHandler;
     }
 
+    /**
+     * Whether the robot's first security violation came before a handler was set, as when its static initializer or
+     * constructor breaks the sandbox while it loads. The answer is given once.
+     */
+    public boolean takePendingPunishment() {
+        boolean pending = pendingPunishment;
+        pendingPunishment = false;
+        return pending;
+    }
+
     /** Forgets the robot and its violations; package access for unit tests, which share the one sandbox. */
     void reset() {
         synchronized (securityViolations) {
@@ -82,7 +95,8 @@ public final class RobotSandbox {
         robotClassLoader = null;
         writableDirectory = null;
         readableDirectory = null;
-        violationHandler = message -> { };
+        violationHandler = null;
+        pendingPunishment = false;
     }
 
     /** The number of distinct security violations so far. */
@@ -207,7 +221,12 @@ public final class RobotSandbox {
         System.out.println("SYSTEM: " + message);
 
         if (first) {
-            violationHandler.accept(message);
+            Consumer<String> handler = violationHandler;
+            if (handler != null) {
+                handler.accept(message);
+            } else {
+                pendingPunishment = true;
+            }
         }
     }
 

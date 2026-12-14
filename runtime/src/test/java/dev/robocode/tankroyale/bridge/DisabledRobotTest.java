@@ -58,6 +58,58 @@ class DisabledRobotTest {
     }
 
     @Test
+    @DisplayName("SBX-003 positive: a disabled robot's blocking moves and turns do not start; each spends a turn standing still")
+    void testSBX003_UnitPositive_ADisabledRobotsBlockingCallsDoNotMoveIt() {
+        RecordingBot bot = RecordingBot.create();
+        BotPeer peer = new BotPeer(new StubRobot(), bot.asBot());
+        peer.beginRoundRun();
+
+        RobotSandbox.get().punishSecurityViolation("Preventing test.Bot from access: x.");
+        bot.clear();
+        peer.move(100);
+        peer.turnBody(Math.PI / 2);
+        peer.turnGun(Math.PI / 4);
+        peer.turnRadar(Math.PI);
+
+        List<String> calls = bot.calls().stream().map(Object::toString).collect(Collectors.toList());
+        assertTrue(calls.stream().noneMatch(call -> call.startsWith("forward") || call.startsWith("turnRight")
+                || call.startsWith("turnGunRight") || call.startsWith("turnRadarRight")), calls.toString());
+        assertEquals(4, calls.stream().filter("go[]"::equals).count(), "each call spends one turn: " + calls);
+        assertTrue(calls.indexOf("setForward[0.0]") < calls.indexOf("go[]"), calls.toString());
+    }
+
+    @Test
+    @DisplayName("SBX-003 positive: a violation while the robot loads, in its static initializer or constructor, disables it in the first round")
+    void testSBX003_UnitPositive_AViolationWhileLoadingDisablesTheFirstRound() {
+        // The launcher creates the robot before its peer exists, so no handler is set yet
+        RobotSandbox.get().punishSecurityViolation("Preventing test.Bot from access: (\"java.lang.reflect.ReflectPermission\").");
+
+        BotPeer peer = new BotPeer(new StubRobot(), RecordingBot.create().asBot());
+        peer.beginRoundRun();
+        assertTrue(peer.isDisabled(), "the load-time violation disables the robot in the first round");
+
+        peer.beginRoundRun();
+        assertFalse(peer.isDisabled(), "Classic drains the energy once, so the next round starts normally");
+    }
+
+    @Test
+    @DisplayName("SBX-003 negative: a robot without a violation's blocking moves and turns go to the Bot API")
+    void testSBX003_UnitNegative_ARobotWithoutAViolationMovesByBlockingCalls() {
+        RecordingBot bot = RecordingBot.create();
+        BotPeer peer = new BotPeer(new StubRobot(), bot.asBot());
+        peer.beginRoundRun();
+        bot.clear();
+
+        peer.move(100);
+        peer.turnBody(Math.PI / 2);
+
+        List<String> calls = bot.calls().stream().map(Object::toString).collect(Collectors.toList());
+        assertTrue(calls.contains("forward[100.0]"), calls.toString());
+        assertTrue(calls.contains("turnRight[90.0]"), calls.toString());
+        assertFalse(calls.contains("go[]"), "the Bot API's blocking call sends its own turns: " + calls);
+    }
+
+    @Test
     @DisplayName("SBX-003 negative: a robot without a violation moves and fires as it asks")
     void testSBX003_UnitNegative_ARobotWithoutAViolationActsAsItAsks() {
         RecordingBot bot = RecordingBot.create().returning("setFire", true);

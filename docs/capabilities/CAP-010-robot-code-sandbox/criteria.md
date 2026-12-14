@@ -42,14 +42,16 @@ Feature: Robot code sandbox
     When it changes or reads a file, opens a raw file stream, or uses reflection
     Then a change directly in its data directory, a read there or under its root package directory, and reflection on its own classes are allowed
     And any other such call throws Classic's SecurityException with Classic's message, printed with "SYSTEM: "
-    And the robot's first violation disables it for the rest of the round: it does not move, turn or fire
+    And the robot's first violation disables it for the rest of the round: it does not move, turn or fire, by setters or by blocking calls
+    And a first violation while the robot loads, in its static initializer or constructor, disables it in the first round
+    And its class path holds only its own files, and a resource lookup finds nothing above it or in another robot's data directory
     # Classic drains the robot's energy instead, which the bridge cannot do on Tank Royale; the register
-    # records the difference. Evidence: RobotCodeSandboxTest, DisabledRobotTest.
+    # records the difference. Evidence: RobotCodeSandboxTest, DisabledRobotTest, RobotClassPathTest.
 
   @SBX-004
-  Scenario: Classic's own attack robots are stopped on the bridge as they are on Classic
+  Scenario: Classic's own socket and reflection attack robots are stopped on the bridge as they are on Classic
     Test-type: Integration
-    Given Classic's attack robots from its test suite, such as SocketAttack and ReflectionAttack
+    Given Classic's attack robots SocketAttack and ReflectionAttack from its test suite
     When each runs a battle on both engines
     Then each is reported as stopped on both engines
     And a robot that writes only through its data file is not stopped on either engine

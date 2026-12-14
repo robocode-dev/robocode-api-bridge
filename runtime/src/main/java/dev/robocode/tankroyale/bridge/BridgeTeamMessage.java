@@ -74,8 +74,10 @@ public final class BridgeTeamMessage implements Serializable {
     }
 
     /**
-     * Resolves a message's classes through the robot's class loader first, as the robot's own message classes are
-     * loaded only there, and through the bridge's for the bridge's own classes, such as {@link RoutedMessage}.
+     * Resolves a message's classes through the robot's class loader, as the robot's own message classes are loaded
+     * only there, and through the bridge's only for the bridge's own envelope classes, such as {@link RoutedMessage},
+     * and primitive types. A message cannot name any other class of the bridge or the libraries it uses, as the robot
+     * class loader keeps them out of the robot's reach.
      */
     private static final class RobotClassObjectInputStream extends ObjectInputStream {
 
@@ -89,11 +91,17 @@ public final class BridgeTeamMessage implements Serializable {
             if (robotClassLoader != null) {
                 try {
                     return Class.forName(desc.getName(), false, robotClassLoader);
-                } catch (ClassNotFoundException ignored) {
-                    // Not one of the robot's classes, nor one a robot may use: the bridge's own
+                } catch (ClassNotFoundException e) {
+                    if (!isBridgeEnvelopeOrPrimitive(desc.getName())) {
+                        throw e;
+                    }
                 }
             }
             return super.resolveClass(desc);
+        }
+
+        private static boolean isBridgeEnvelopeOrPrimitive(String name) {
+            return name.indexOf('.') < 0 || name.startsWith(BridgeTeamMessage.class.getName());
         }
     }
 
