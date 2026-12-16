@@ -374,7 +374,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DisabledRobotTest.java",
-          "sha256": "23c5a4e4ac5f94f71b687a427dbcc71448be2b70dad4d1a613511235e696ee93"
+          "sha256": "35c744464b2d046af7d3a9a96c93d3d9aaaf06de606c1f8ae9449ec7d12a1cd0"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
@@ -1580,6 +1580,13 @@
         {
           "id": "SBX-003",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DisabledRobotTest.java",
+          "subject": "DisabledRobotTest.testSBX003_UnitNegative_ATurnSentByABlockingMoveLeavesARobotWithoutAViolationMoving",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SBX-003",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DisabledRobotTest.java",
           "subject": "DisabledRobotTest.testSBX003_UnitPositive_ADisabledRobotsBlockingCallsDoNotMoveIt",
           "type": "Unit",
           "direction": "positive"
@@ -1588,6 +1595,13 @@
           "id": "SBX-003",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DisabledRobotTest.java",
           "subject": "DisabledRobotTest.testSBX003_UnitPositive_AViolationDisablesTheRobotForTheRestOfTheRound",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SBX-003",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DisabledRobotTest.java",
+          "subject": "DisabledRobotTest.testSBX003_UnitPositive_AViolationDuringABlockingMoveStopsItAtTheNextTurn",
           "type": "Unit",
           "direction": "positive"
         },

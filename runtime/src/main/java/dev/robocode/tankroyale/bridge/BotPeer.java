@@ -445,6 +445,26 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         return true;
     }
 
+    /**
+     * Prepares every turn the bot sends through go(), which the Bot API's blocking calls also use; package access
+     * lets unit tests drive it without a server.
+     */
+    void prepareTurnSentByGo() {
+        // Blocking Bot API calls advance turns internally. Flush here so messages
+        // queued by the robot or an event handler reach the very next turn too.
+        flushTeamMessages();
+        roundExecuted = true;
+        beginTurnAdvance();
+        // A blocking call advances turns through go() without returning to execute(), so the
+        // robot's execution and the delivery of dropped team messages are noted here too.
+        beginExecution();
+        // The Bot API's blocking calls send their turns here, so a robot disabled by a violation in an event
+        // handler during a blocking move stands still too: the cleared move ends after this turn
+        if (isDisabled()) {
+            stopActing();
+        }
+    }
+
     private void executeRobotTurn() {
         log("execute()");
         roundExecuted = true;
@@ -1745,19 +1765,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
         @Override
         public void go() {
-            // Blocking Bot API calls advance turns internally. Flush here so messages
-            // queued by the robot or an event handler reach the very next turn too.
-            flushTeamMessages();
-            roundExecuted = true;
-            beginTurnAdvance();
-            // A blocking call advances turns through go() without returning to execute(), so the
-            // robot's execution and the delivery of dropped team messages are noted here too.
-            beginExecution();
-            // The Bot API's blocking calls send their turns here, so a robot disabled by a violation in an event
-            // handler during a blocking move stands still too: the cleared move ends after this turn
-            if (isDisabled()) {
-                stopActing();
-            }
+            prepareTurnSentByGo();
             super.go();
             endBlockingCall();
         }

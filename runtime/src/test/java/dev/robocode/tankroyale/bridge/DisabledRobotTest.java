@@ -93,6 +93,39 @@ class DisabledRobotTest {
     }
 
     @Test
+    @DisplayName("SBX-003 positive: a violation during a blocking move stops the robot at the next turn the move sends")
+    void testSBX003_UnitPositive_AViolationDuringABlockingMoveStopsItAtTheNextTurn() {
+        RecordingBot bot = RecordingBot.create();
+        BotPeer peer = new BotPeer(new StubRobot(), bot.asBot());
+        peer.beginRoundRun();
+        // The Bot API's blocking forward() has started and sends its turns through go(); an event handler then breaks
+        // the sandbox before the next turn
+        RobotSandbox.get().punishSecurityViolation("Preventing test.Bot from access: x.");
+        bot.clear();
+
+        peer.prepareTurnSentByGo();
+
+        List<String> calls = bot.calls().stream().map(Object::toString).collect(Collectors.toList());
+        assertTrue(calls.containsAll(List.of(
+                "setForward[0.0]", "setTurnRight[0.0]", "setTurnGunRight[0.0]", "setTurnRadarRight[0.0]")), calls.toString());
+    }
+
+    @Test
+    @DisplayName("SBX-003 negative: a turn a blocking move sends leaves a robot without a violation moving")
+    void testSBX003_UnitNegative_ATurnSentByABlockingMoveLeavesARobotWithoutAViolationMoving() {
+        RecordingBot bot = RecordingBot.create();
+        BotPeer peer = new BotPeer(new StubRobot(), bot.asBot());
+        peer.beginRoundRun();
+        bot.clear();
+
+        peer.prepareTurnSentByGo();
+
+        List<String> calls = bot.calls().stream().map(Object::toString).collect(Collectors.toList());
+        assertTrue(calls.stream().noneMatch(call -> call.startsWith("setForward") || call.startsWith("setTurn")),
+                calls.toString());
+    }
+
+    @Test
     @DisplayName("SBX-003 negative: a robot without a violation's blocking moves and turns go to the Bot API")
     void testSBX003_UnitNegative_ARobotWithoutAViolationMovesByBlockingCalls() {
         RecordingBot bot = RecordingBot.create();
