@@ -2,7 +2,7 @@
 id: CRIT-010
 type: criteria
 status: active
-links: [CAP-010]
+links: [CAP-010, IDR-013]
 title: Robot code sandbox — acceptance criteria
 ac-prefix: SBX
 provenance: inferred
@@ -55,5 +55,27 @@ Feature: Robot code sandbox
     When each runs a battle on both engines
     Then each is reported as stopped on both engines
     And a robot that writes only through its data file is not stopped on either engine
+    # Evidence: SandboxConformanceTest.
+
+  @SBX-005
+  Scenario: A robot with more than five threads besides its run thread is stopped as Classic 1.12.0 stops it
+    Test-type: Unit
+    Given a robot whose run thread passes the robot's class loader to every thread the robot starts, including those started while the robot is created
+    When it sends a turn, by execute() or by a blocking call
+    Then a robot with more than five such threads besides its run thread is stopped with Classic's message, "Robots are only allowed to create up to 5 threads!", printed with "SYSTEM: ", and those threads are interrupted
+    And a robot with five such threads is not stopped
+    And threads that do not carry the robot's class loader, and the Bot API's HttpClient threads, are not counted
+    And the robot's threads from an earlier round are interrupted when the next round starts and are not counted again
+    # Classic counts the threads of the robot's own thread group; the Bot API owns the bridge's robot thread and its
+    # group, so the bridge counts by the class loader mark instead (IDR-013). Evidence: RobotThreadLimitTest,
+    # RobotCodeSandboxTest.
+
+  @SBX-006
+  Scenario: Classic's thread limit attack robot is stopped on the bridge as it is on Classic
+    Test-type: Integration
+    Given Classic's test robots ThreadLimitAttack, which starts ten threads, and ThreadsWithinLimit, which starts three
+    When each runs a battle on both engines
+    Then ThreadLimitAttack is reported as having too many threads on both engines
+    And ThreadsWithinLimit is not stopped on either engine and its threads finish their work
     # Evidence: SandboxConformanceTest.
 ```

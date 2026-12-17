@@ -2,7 +2,7 @@
 id: CAP-010
 type: capability
 status: active
-links: [G-001, CAP-004, C-005, IDR-012, PDR-010, ARCH-002, AN-735, AN-736]
+links: [G-001, CAP-004, C-005, IDR-012, IDR-013, PDR-010, ARCH-002, AN-735, AN-736]
 goal: G-001
 title: Robot code sandbox
 provenance: inferred
@@ -21,12 +21,13 @@ The bridge used to load robots from the system class path, where a robot could w
 
 - Loading every robot class through the robot class loader, which rewrites and then verifies it as Classic does, and keeps the bridge's own classes and libraries out of the robot's reach.
 - Classic's checked classes in `robocode.util`, with the checks behind them: a robot may change files only directly in its data directory, read files only there or under its root package directory, and use reflection only on its own classes or on members Classic's verifier allows.
+- Classic's per-turn thread limit, which stops a robot with more than five threads besides its run thread. The Bot API owns the thread the robot runs on and its thread group, so the bridge tells the robot's threads apart by the class loader they inherit from it (`IDR-013`).
 - Classic's response to a violation: a `SYSTEM:` message, a `SecurityException` to the robot, and a disabled robot.
 
 ## What it does not cover
 
-Classic's per-turn thread limit, which stops a robot with more than five threads besides its run thread. The deviation register lists it as open, and a later change brings it.
+Draining a disabled robot's energy, as Classic does. Tank Royale gives a bot no way to set its energy, and the deviation register lists the difference as open.
 
 ## Status
 
-`active`. `SBX-001` to `SBX-004` are proven. The code copied from Classic keeps its EPL 1.0 license (`PDR-010`).
+`active`. `SBX-001` to `SBX-006` are proven. The code copied from Classic keeps its EPL 1.0 license (`PDR-010`).

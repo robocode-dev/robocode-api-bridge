@@ -4,7 +4,7 @@ type: decision
 status: inferred
 author: agent
 accepted-by: []
-links: [CAP-010, CAP-004, C-005, REG-001, AN-735, AN-736]
+links: [CAP-010, CAP-004, C-005, REG-001, AN-735, AN-736, IDR-013]
 supersedes: [IDR-007]
 title: The bridge sandboxes robot code by Classic 1.12.0's rules, with no exceptions
 ---
@@ -31,7 +31,7 @@ Following 1.11.1, the rumble's version, would keep every rumble robot running, b
 
 ## Consequences
 
-The robots Classic 1.12.0 refuses and LiteRumble's Classic runs do not run on the bridge. Their refusals are of the kind the sandbox exists for: `zh.UnderDog`, for one, plays sound through `javax.sound`, which would sound on the machine of whoever runs the battle. The deviation register records their refusal as a deliberate difference under this decision, and `AN-736` names the robots. A robot is disabled rather than drained, because Tank Royale gives a bot no way to set its energy; the register lists that as an open difference. Classic's per-turn thread limit is not part of this decision's change and stays open in the register.
+The robots Classic 1.12.0 refuses and LiteRumble's Classic runs do not run on the bridge. Their refusals are of the kind the sandbox exists for: `zh.UnderDog`, for one, plays sound through `javax.sound`, which would sound on the machine of whoever runs the battle. The deviation register records their refusal as a deliberate difference under this decision, and `AN-736` names the robots. A robot is disabled rather than drained, because Tank Royale gives a bot no way to set its energy; the register lists that as an open difference. Classic's per-turn thread limit came in a later change, which counts the robot's threads as `IDR-013` describes.
 
 ## Approval
 

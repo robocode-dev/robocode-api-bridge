@@ -18,6 +18,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Member;
 import java.lang.reflect.Method;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -36,6 +37,7 @@ public final class RobotSandbox {
 
     private volatile String robotName = "robot";
     private volatile ClassLoader robotClassLoader;
+    private volatile RobotThreads robotThreads;
     private volatile File writableDirectory;
     private volatile File readableDirectory;
     private volatile Consumer<String> violationHandler;
@@ -64,6 +66,7 @@ public final class RobotSandbox {
     public void install(String robotName, ClassLoader robotClassLoader, File writableDirectory, File readableDirectory) {
         this.robotName = robotName;
         this.robotClassLoader = robotClassLoader;
+        this.robotThreads = new RobotThreads(robotClassLoader);
         this.writableDirectory = writableDirectory;
         this.readableDirectory = readableDirectory;
     }
@@ -93,10 +96,42 @@ public final class RobotSandbox {
         }
         robotName = "robot";
         robotClassLoader = null;
+        robotThreads = null;
         writableDirectory = null;
         readableDirectory = null;
         violationHandler = null;
         pendingPunishment = false;
+    }
+
+    /**
+     * Makes the current thread the robot's run thread for a new round, as Classic's run thread: it gets the robot's class
+     * loader as its context class loader, which every thread the robot starts inherits, and the robot's threads from
+     * earlier rounds are interrupted and no longer counted.
+     */
+    public void beginRobotRound() {
+        RobotThreads threads = robotThreads;
+        if (threads != null) {
+            threads.beginRound();
+        }
+    }
+
+    /**
+     * Classic's per-turn thread count: a robot with more than five threads besides its run thread is punished for a
+     * security violation, and those threads are interrupted.
+     */
+    public void checkThreadCount() {
+        RobotThreads threads = robotThreads;
+        if (threads == null) {
+            return;
+        }
+        List<Thread> overLimit = threads.threadsOverLimit();
+        if (overLimit.isEmpty()) {
+            return;
+        }
+        punishSecurityViolation(RobotThreads.TOO_MANY_THREADS);
+        for (Thread thread : overLimit) {
+            thread.interrupt();
+        }
     }
 
     /** The number of distinct security violations so far. */

@@ -298,7 +298,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SandboxConformanceTest.java",
-          "sha256": "dd1c81480e3371df06fa197c40a3eae2277b6b57e341eb55f4fc84220b6f7bd4"
+          "sha256": "e1c11ed35c6fc9e96e536b6e5dabb867f670d9147cb4bf705bc8337e0e9784aa"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SkippedTurnTelemetryConformanceTest.java",
@@ -445,6 +445,10 @@
           "sha256": "75970ae73e7dc75cd373b2823cbb0e7d5d019b0ae0d3ba22263617a760811dfb"
         },
         {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RobotThreadLimitTest.java",
+          "sha256": "1ad51bbb41ab8f78d79fa783b4d16d9b59a55b20da4d129c55ba55ddffc57edf"
+        },
+        {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ScannedRobotEventMapperTest.java",
           "sha256": "20109191c2e77449ed60aaf542f613edabad193da98b13593696f0138a225d80"
         },
@@ -470,7 +474,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
-          "sha256": "87602238801670d43815d11482a7a84eac4f97cb6627acabb07207f65efa3700"
+          "sha256": "c8124d921d0bb56a5f1ab67c69bf505d086e59a50814033b59e3807acead47f3"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/SandboxTestAccess.java",
@@ -1063,6 +1067,20 @@
           "id": "SBX-004",
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SandboxConformanceTest.java",
           "subject": "SandboxConformanceTest.testSBX004_IntegrationPositive_AttackRobotsAreStoppedOnBothEngines",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "SBX-006",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SandboxConformanceTest.java",
+          "subject": "SandboxConformanceTest.testSBX006_IntegrationNegative_ThreadsWithinTheLimitAreNotStopped",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "SBX-006",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SandboxConformanceTest.java",
+          "subject": "SandboxConformanceTest.testSBX006_IntegrationPositive_TheThreadLimitAttackIsStoppedOnBothEngines",
           "type": "Integration",
           "direction": "positive"
         },
@@ -2033,6 +2051,41 @@
           "direction": "positive"
         },
         {
+          "id": "SBX-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RobotThreadLimitTest.java",
+          "subject": "RobotThreadLimitTest.testSBX005_UnitNegative_FiveThreadsAreAllowed",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SBX-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RobotThreadLimitTest.java",
+          "subject": "RobotThreadLimitTest.testSBX005_UnitNegative_ThreadsOfAnEarlierRoundAreNotCountedAgain",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SBX-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RobotThreadLimitTest.java",
+          "subject": "RobotThreadLimitTest.testSBX005_UnitNegative_ThreadsWithoutTheMarkAndHttpClientThreadsAreNotCounted",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SBX-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RobotThreadLimitTest.java",
+          "subject": "RobotThreadLimitTest.testSBX005_UnitPositive_SixThreadsStopTheRobotAndAreInterrupted",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SBX-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RobotThreadLimitTest.java",
+          "subject": "RobotThreadLimitTest.testSBX005_UnitPositive_TooManyThreadsStopTheRobotBeforeItsNextTurn",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
           "id": "API-007",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ScannedRobotEventMapperTest.java",
           "subject": "ScannedRobotEventMapperTest.testAPI007_UnitNegative_PreservesVisibleClassicTargetName",
@@ -2449,6 +2502,13 @@
           "id": "SBX-003",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
           "subject": "RobotCodeSandboxTest.testSBX003_UnitPositive_EveryEntryOfTheRobotsJarIsReadable",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "SBX-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
+          "subject": "RobotCodeSandboxTest.testSBX005_UnitPositive_ThreadsStartedWhileTheRobotIsCreatedAreCounted",
           "type": "Unit",
           "direction": "positive"
         }

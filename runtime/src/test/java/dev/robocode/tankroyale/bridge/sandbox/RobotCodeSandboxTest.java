@@ -23,8 +23,9 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Acceptance evidence for SBX-001, SBX-002 and SBX-003: robot classes are rewritten and verified as Classic 1.12.0
- * does when they load, and the rewritten calls are checked as Classic checks them.
+ * Acceptance evidence for SBX-001, SBX-002, SBX-003 and SBX-005: robot classes are rewritten and verified as Classic
+ * 1.12.0 does when they load, the rewritten calls are checked as Classic checks them, and threads a robot starts while
+ * it is created count as its own.
  * <p>
  * Each test compiles small robot classes, loads them through the bridge's {@link RobotClassLoader}, and observes
  * what loads, what is refused, what a rewritten call does when it runs, and what the sandbox reports.
@@ -104,6 +105,49 @@ class RobotCodeSandboxTest {
         assertEquals("test.QuietBot", robot.getClass().getName());
         assertTrue(robot.getClass().getClassLoader() instanceof RobotClassLoader, "the robot is loaded through the sandbox");
         assertFalse(console.toString(StandardCharsets.UTF_8).contains("SYSTEM:"), console.toString());
+    }
+
+    @Test
+    @DisplayName("SBX-005 positive: threads a robot starts while the launcher creates it count as the robot's in its first round")
+    void testSBX005_UnitPositive_ThreadsStartedWhileTheRobotIsCreatedAreCounted() throws Exception {
+        compile(Map.of("test/ThreadyBot.java",
+                "package test; public class ThreadyBot extends robocode.Robot {\n"
+                        + "  public ThreadyBot() {\n"
+                        + "    for (int i = 0; i < 6; i++) {\n"
+                        + "      Thread t = new Thread(new Runnable() { public void run() {\n"
+                        + "        try { Thread.sleep(Long.MAX_VALUE); } catch (InterruptedException e) { }\n"
+                        + "      } });\n"
+                        + "      t.setDaemon(true);\n"
+                        + "      t.start();\n"
+                        + "    }\n"
+                        + "  }\n"
+                        + "}"));
+        ClassLoader testLoader = new java.net.URLClassLoader(new URL[0]);
+        java.util.concurrent.atomic.AtomicReference<Object> loaderAfterLoad = new java.util.concurrent.atomic.AtomicReference<>();
+        java.util.concurrent.atomic.AtomicReference<Throwable> failure = new java.util.concurrent.atomic.AtomicReference<>();
+
+        // The wrapper creates the robot on its main thread, and the Bot API's thread, in the same group, runs round 1
+        Thread main = new Thread(new ThreadGroup("robot-main"), () -> {
+            try {
+                Thread.currentThread().setContextClassLoader(testLoader);
+                RobotLauncher.load("test.ThreadyBot", "test.ThreadyBot 1.0", classes.toString());
+                loaderAfterLoad.set(Thread.currentThread().getContextClassLoader());
+                Thread runThread = new Thread(() -> {
+                    RobotSandbox.get().beginRobotRound();
+                    RobotSandbox.get().checkThreadCount();
+                }, "run");
+                runThread.start();
+                runThread.join();
+            } catch (Throwable t) {
+                failure.set(t);
+            }
+        }, "main");
+        main.start();
+        main.join(10000);
+
+        assertNull(failure.get(), () -> String.valueOf(failure.get()));
+        assertSame(testLoader, loaderAfterLoad.get(), "the launcher gives the creating thread its own class loader back");
+        assertEquals(List.of("Robots are only allowed to create up to 5 threads!"), violations);
     }
 
     @Test

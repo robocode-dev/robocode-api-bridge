@@ -458,6 +458,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         // A blocking call advances turns through go() without returning to execute(), so the
         // robot's execution and the delivery of dropped team messages are noted here too.
         beginExecution();
+        // Classic counts the robot's threads as each turn begins, blocking calls' turns included
+        RobotSandbox.get().checkThreadCount();
         // The Bot API's blocking calls send their turns here, so a robot disabled by a violation in an event
         // handler during a blocking move stands still too: the cleared move ends after this turn
         if (isDisabled()) {
@@ -469,6 +471,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         log("execute()");
         roundExecuted = true;
         beginExecution();
+        RobotSandbox.get().checkThreadCount();
         if (isDisabled()) {
             stopActing();
         }
@@ -1776,6 +1779,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
             stopThread = false;
             beginRoundRun();
+            // As Classic's run thread, this thread passes the robot's class loader to every thread the robot starts,
+            // which is how the robot's threads are counted
+            RobotSandbox.get().beginRobotRound();
 
             prepareRobotForRound();
             dispatchInitialStatusEvent();
