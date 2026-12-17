@@ -1914,6 +1914,13 @@ events:
     - {id: SBX-004, kind: numeric, state: live, prefix: SBX, component: "4"}
     - {id: IDR-012, kind: numeric, state: live, prefix: IDR, component: "12"}
     - {id: PDR-010, kind: numeric, state: live, prefix: PDR, component: "10"}
+    - {id: CH-045, kind: numeric, state: reserved, prefix: CH, component: "45"}
+    - {id: SBX-005, kind: numeric, state: reserved, prefix: SBX, component: "5"}
+    - {id: SBX-006, kind: numeric, state: reserved, prefix: SBX, component: "6"}
+    - {id: IDR-013, kind: numeric, state: reserved, prefix: IDR, component: "13"}
+    - {id: CH-045, kind: numeric, state: live, prefix: CH, component: "45"}
+    - {id: CH-045-tasks, kind: opaque, state: live}
+    - {id: CH-045-open-questions, kind: opaque, state: live}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}
