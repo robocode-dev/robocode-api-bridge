@@ -90,7 +90,7 @@ Feature: The compatibility harness
   @HARN-009
   Scenario: The deviation register accounts for every known difference from Classic and agrees with the user-facing limits
     Test-type: Unit
-    Given the deviation register, the active analyses, the parity registry, the guide's compatibility limits and the changelog's unreleased known limitations
+    Given the deviation register, the active analyses, the parity registry, the guide's compatibility limits and the known limitations of the changelog's newest entry, the Unreleased entry or, while a release is prepared, its dated entry
     When the register is checked
     Then every entry has a status of open, closed or deliberate, at least one analysis and a one-sentence lesson
     And a closed entry names the change and the test that closed it, and a deliberate entry names its decision

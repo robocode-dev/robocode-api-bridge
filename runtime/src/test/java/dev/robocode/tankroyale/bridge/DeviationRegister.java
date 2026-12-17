@@ -338,8 +338,22 @@ final class DeviationRegister {
         }
         return new Sources(active, changes, decisions, ObservableSurfaceMap.testsIn(root), causes, undiagnosed,
                 section(Files.readString(root.resolve("guide/README.md")), "## Compatibility limits", "## "),
-                section(section(Files.readString(root.resolve("CHANGELOG.md")), "## [Unreleased]", "## ["),
-                        "### Known limitations", "### "));
+                changelogLimits(Files.readString(root.resolve("CHANGELOG.md"))));
+    }
+
+    /**
+     * The known limitations of the changelog's newest entry: the Unreleased entry between releases, and the dated entry
+     * of the version being released while a release is prepared, which takes the Unreleased entry's place at the top.
+     */
+    static String changelogLimits(String changelog) {
+        String text = changelog.replace("\r\n", "\n");
+        int start = text.indexOf("\n## ");
+        if (start < 0) return "";
+        int headingEnd = text.indexOf('\n', start + 1);
+        if (headingEnd < 0) return "";
+        int end = text.indexOf("\n## ", headingEnd);
+        String newestEntry = end < 0 ? text.substring(headingEnd) : text.substring(headingEnd, end);
+        return section(newestEntry, "### Known limitations", "### ");
     }
 
     /** The text after a heading line up to the next heading that starts with {@code next}, or empty. */
