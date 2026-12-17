@@ -1921,6 +1921,9 @@ events:
     - {id: CH-045, kind: numeric, state: live, prefix: CH, component: "45"}
     - {id: CH-045-tasks, kind: opaque, state: live}
     - {id: CH-045-open-questions, kind: opaque, state: live}
+    - {id: SBX-005, kind: numeric, state: live, prefix: SBX, component: "5"}
+    - {id: SBX-006, kind: numeric, state: live, prefix: SBX, component: "6"}
+    - {id: IDR-013, kind: numeric, state: live, prefix: IDR, component: "13"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}

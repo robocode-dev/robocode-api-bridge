@@ -80,7 +80,7 @@ The corpus splits the goal into promises. They are not arbitrary; each sits at a
 | `CAP-001` event dispatch parity | The path from server to robot: which events arrive, in what order, interruptible where. |
 | `CAP-002` physics and state parity | The same path, but about the values the events and status carry. |
 | `CAP-004` file I/O sandboxing | Inside the adapter, at the file wrappers: the `getDataFile`-reached surface. A raw `java.io` call is stopped by `CAP-010`. |
-| `CAP-010` robot code sandbox | Between the wrapper and the robot: the robot class loader rewrites and verifies every robot class with Classic 1.12.0's own code, and Classic's checked classes in `robocode.util` judge the calls it rewrote. |
+| `CAP-010` robot code sandbox | Between the wrapper and the robot: the robot class loader rewrites and verifies every robot class with Classic 1.12.0's own code, and Classic's checked classes in `robocode.util` judge the calls it rewrote. Before each turn the robot's threads are counted, told apart by the class loader they inherit from the robot's thread (`IDR-013`). |
 | `CAP-006` team robot support | Inside the wrapper and harness: one team jar becomes grouped per-member processes; wrapper, peer, and team-battle-staging are implemented. |
 | `CAP-005` score parity | The whole picture, end to end. Detects; does not localise. |
 | `CAP-007` the harness | The apparatus itself, which has been wrong in ways mistaken for the bridge being wrong. |
@@ -107,10 +107,6 @@ It also has a practical consequence for anyone writing a conformance test: an ex
 ### What is deliberately not here
 
 Classic Robocode's internals. The bridge reproduces observable behaviour and the API surface, not the implementation, and is free to reach the same behaviour by other means.
-
-### Not here yet
-
-Classic's per-turn thread count. The robot code sandbox (`CAP-010`) brings Classic 1.12.0's class rewriting and verification, which stop raw file access, reflection, sockets and the rest of what Classic forbids, but not the count of a robot's threads, which Classic also enforces (`AN-735`); the deviation register lists it as open.
 
 ## The documents
 

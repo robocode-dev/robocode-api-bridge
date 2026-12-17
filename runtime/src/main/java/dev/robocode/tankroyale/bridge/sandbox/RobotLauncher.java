@@ -46,6 +46,11 @@ public final class RobotLauncher {
         loader.prepareClasses();
 
         int violationsBefore = sandbox.getViolationCount();
+        // Classic creates the robot on its run thread, so a thread its static initializer or constructor starts is
+        // counted as the robot's: it carries the robot's class loader here too
+        Thread thread = Thread.currentThread();
+        ClassLoader contextClassLoader = thread.getContextClassLoader();
+        thread.setContextClassLoader(loader);
         try {
             Class<?> robotClass = Class.forName(robotClassName, true, loader);
             return (IBasicRobot) robotClass.getDeclaredConstructor().newInstance();
@@ -58,6 +63,8 @@ public final class RobotLauncher {
             e.printStackTrace(new PrintWriter(trace));
             System.out.print(trace);
             return new DisabledRobot(simpleName);
+        } finally {
+            thread.setContextClassLoader(contextClassLoader);
         }
     }
 

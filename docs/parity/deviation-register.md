@@ -244,15 +244,6 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: it is the missed first turn the guide already describes for slow-loading robots, here caused by a delay at the start of a later round, and no robot is known to fail from it
 - Lesson: A robot that misses its first turn still starts on time, so a late start needs a cause of its own rather than the missed turn's.
 
-### `robot-threads-not-limited` — The bridge does not limit a robot's threads as Classic does
-
-- Status: open
-- Analyses: AN-735, AN-736
-- Registry causes: none
-- Reproduction: deterministic
-- Users see: "how many threads a robot starts"
-- Lesson: Classic's sandbox counts a robot's threads every turn besides checking its classes, so porting the class checks alone leaves that part of the sandbox open.
-
 ### `disabled-robot-keeps-energy` — A robot disabled for a security violation keeps its energy
 
 - Status: open
@@ -281,6 +272,14 @@ The order is open entries first, then deliberate, then closed.
 - Decision: IDR-012
 - Users see: "the LiteRumble client still runs"
 - Lesson: The rumble's client and the reference version can disagree about which robots may run, so following the reference is a choice about which of them the bridge matches.
+
+### `robot-threads-not-limited` — The bridge did not limit a robot's threads as Classic does
+
+- Status: closed
+- Analyses: AN-735, AN-736
+- Registry causes: none
+- Closed by: CH-045, `RobotThreadLimitTest.testSBX005_UnitPositive_SixThreadsStopTheRobotAndAreInterrupted`, `SandboxConformanceTest.testSBX006_IntegrationPositive_TheThreadLimitAttackIsStoppedOnBothEngines`
+- Lesson: Classic's sandbox counts a robot's threads every turn besides checking its classes, so porting the class checks alone leaves that part of the sandbox open.
 
 ### `raw-java-file-access-not-sandboxed` — Raw Java file, reflection and socket access was not sandboxed
 

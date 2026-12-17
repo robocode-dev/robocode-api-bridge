@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Acceptance evidence for SBX-004 and FIO-004: Classic's own attack robots from its test suite are stopped on the
- * bridge as they are on Classic, and a robot that does nothing forbidden is not.
+ * Acceptance evidence for SBX-004, SBX-006 and FIO-004: Classic's own attack robots from its test suite are stopped on
+ * the bridge as they are on Classic, and a robot that does nothing forbidden is not.
  * <p>
  * Classic reports a security violation by printing "SYSTEM: Preventing" and the robot's name to the robot's console,
  * whether its SecurityManager or, from 1.11.2 on, its class rewriting and verification stopped the robot; the bridge
@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SandboxConformanceTest extends ConformanceTestBase {
 
     private static final String PREVENTING = "SYSTEM: Preventing ";
+    private static final String TOO_MANY_THREADS = "SYSTEM: Robots are only allowed to create up to 5 threads!";
 
     @Test
     @DisplayName("SBX-004: Classic's socket and reflection attack robots are stopped on both engines")
@@ -47,6 +48,31 @@ class SandboxConformanceTest extends ConformanceTestBase {
     @DisplayName("FIO-004 negative: a write through RobocodeFileOutputStream in the data directory is not stopped")
     void testFIO004_IntegrationNegative_ADataFileWriteIsNotStopped() {
         assertNotStopped("tested.robots.FileWriteSize");
+    }
+
+    @Test
+    @DisplayName("SBX-006: Classic's thread limit attack robot is stopped on both engines")
+    void testSBX006_IntegrationPositive_TheThreadLimitAttackIsStoppedOnBothEngines() {
+        String robot = "tested.robots.ThreadLimitAttack";
+        assertOnBothEngines(robot, (outcome, engine) ->
+                assertTrue(outcome.anyConsoleContains(TOO_MANY_THREADS),
+                        () -> robot + " was not stopped for its threads on " + engine + " (" + outcome.summary() + ")\n"
+                                + String.join("\n---\n", outcome.consoles())));
+    }
+
+    @Test
+    @DisplayName("SBX-006 negative: a robot that starts three threads is not stopped on either engine")
+    void testSBX006_IntegrationNegative_ThreadsWithinTheLimitAreNotStopped() {
+        String robot = "tested.robots.ThreadsWithinLimit";
+        assertOnBothEngines(robot, (outcome, engine) -> {
+            assertTrue(outcome.completed(), () -> "the battle did not complete on " + engine + " (" + outcome.summary() + ")");
+            assertFalse(outcome.anyConsoleContains(TOO_MANY_THREADS) || outcome.anyConsoleContains(PREVENTING),
+                    () -> robot + " was stopped on " + engine + " (" + outcome.summary() + ")\n"
+                            + String.join("\n---\n", outcome.consoles()));
+            assertTrue(outcome.anyConsoleContains("Threads OK"),
+                    () -> robot + "'s threads did not finish their work on " + engine + " (" + outcome.summary() + ")\n"
+                            + String.join("\n---\n", outcome.consoles()));
+        });
     }
 
     /**

@@ -2,7 +2,7 @@
 id: DES-010
 type: design
 status: active
-links: [CAP-010, IDR-012, PDR-010, ARCH-002, AN-735, AN-736]
+links: [CAP-010, IDR-012, IDR-013, PDR-010, ARCH-002, AN-735, AN-736]
 title: Robot code sandbox — design
 provenance: inferred
 reversal-cost: low
@@ -29,6 +29,14 @@ The rewritten calls go to Classic's checked classes in `robocode.util`, which ar
 A robot loaded from a jar has no root package directory under the bridge, because the bridge does not unpack jars as Classic's robot cache does, so such a robot may read only its data directory. A robot loaded from a class directory may read under the directory of its main class's first package.
 
 Classic lets a robot stop only the threads of its own thread group. The bridge runs one robot per JVM, so a robot may stop a thread of its calling thread's group, where the threads it starts are.
+
+## The thread limit
+
+Classic counts the threads in the robot's own thread group as each turn begins, and a robot with more than five besides its run thread is punished for a security violation with "Robots are only allowed to create up to 5 threads!" and has those threads interrupted. On the bridge the robot runs on the thread the Bot API starts each round, in the JVM's main group next to the Bot API's HttpClient threads, and the Bot API refuses a turn sent from another thread, so the robot cannot have a group of its own (`IDR-013`).
+
+`RobotThreads`, adapted from Classic's `RobotThreadManager`, counts by a mark instead. At the start of each round the run thread gets the robot's class loader as its context class loader, as Classic's run thread does, and `RobotLauncher` gives it to the thread that creates the robot while it creates it. Every thread inherits its creator's context class loader, so every thread the robot starts carries the mark, and the verifier refuses a robot class that reads or changes it. Before each turn the robot sends, through `execute()` or a blocking call's `go()`, the sandbox counts the live threads in the run thread's group that carry the mark, leaving out the run thread and threads named as the JDK's HttpClient names its threads, which on JDK 11 and 17 can inherit the mark from a send on the robot's thread. More than five is a violation, punished as any other.
+
+Classic interrupts a robot's threads when its round ends and gives the robot a new thread group, so threads that outlive a round never count again. The bridge interrupts them when the next round starts, and leaves out those that still run. Threads the robot starts while it is created for the first round belong to that round.
 
 ## A violation disables the robot
 
