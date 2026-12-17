@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.1.0] - 2026-12-17 - Classic's robot sandbox and team message fixes
 
 ### Added
 
