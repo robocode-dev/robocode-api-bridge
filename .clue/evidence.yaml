@@ -446,7 +446,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RobotThreadLimitTest.java",
-          "sha256": "1ad51bbb41ab8f78d79fa783b4d16d9b59a55b20da4d129c55ba55ddffc57edf"
+          "sha256": "30d0f5804e6c0329e510a3a7b1e604387620adbb83c7227b0bcc652ffb2ee0bf"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ScannedRobotEventMapperTest.java",
@@ -2054,6 +2054,13 @@
           "id": "SBX-005",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RobotThreadLimitTest.java",
           "subject": "RobotThreadLimitTest.testSBX005_UnitNegative_FiveThreadsAreAllowed",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "SBX-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RobotThreadLimitTest.java",
+          "subject": "RobotThreadLimitTest.testSBX005_UnitNegative_TheNextRoundsRunThreadIsNotCountedBeforeItsRoundStarts",
           "type": "Unit",
           "direction": "negative"
         },

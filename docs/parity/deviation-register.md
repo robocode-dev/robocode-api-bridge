@@ -276,7 +276,7 @@ The order is open entries first, then deliberate, then closed.
 ### `robot-threads-not-limited` — The bridge did not limit a robot's threads as Classic does
 
 - Status: closed
-- Analyses: AN-735, AN-736
+- Analyses: AN-735, AN-736, AN-737
 - Registry causes: none
 - Closed by: CH-045, `RobotThreadLimitTest.testSBX005_UnitPositive_SixThreadsStopTheRobotAndAreInterrupted`, `SandboxConformanceTest.testSBX006_IntegrationPositive_TheThreadLimitAttackIsStoppedOnBothEngines`
 - Lesson: Classic's sandbox counts a robot's threads every turn besides checking its classes, so porting the class checks alone leaves that part of the sandbox open.

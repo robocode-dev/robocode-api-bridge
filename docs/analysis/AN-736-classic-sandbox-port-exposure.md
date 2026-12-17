@@ -42,7 +42,7 @@ Checking every class in a jar was rejected: jars that bundle libraries would be 
 
 ## What was not established
 
-Whether `zh.UnderDog`, `morbid.MorbidPriest` and `inonit.robocode.javascript.MyFirstRobot` run on Classic 1.11.1 today, where only the `SecurityManager` judges them, was not checked. If they do, a faithful port takes from the bridge robots that LiteRumble's Classic still runs, and the port needs a decision on that. Whether any robot exceeds Classic's thread limit, and whether the flagged file and reflection calls run in battles, was not measured.
+Whether `zh.UnderDog`, `morbid.MorbidPriest` and `inonit.robocode.javascript.MyFirstRobot` run on Classic 1.11.1 today, where only the `SecurityManager` judges them, was not checked. If they do, a faithful port takes from the bridge robots that LiteRumble's Classic still runs, and the port needs a decision on that. Whether the flagged file and reflection calls run in battles was not measured. Whether any robot exceeds Classic's thread limit was measured later, by `AN-737`: none of the robots that start threads does.
 
 ## Evidence
 

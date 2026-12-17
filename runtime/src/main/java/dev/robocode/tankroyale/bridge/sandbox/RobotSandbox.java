@@ -115,6 +115,14 @@ public final class RobotSandbox {
         }
     }
 
+    /** Ends the robot's round; until the next round starts, the robot's threads are not counted. */
+    public void endRobotRound() {
+        RobotThreads threads = robotThreads;
+        if (threads != null) {
+            threads.endRound();
+        }
+    }
+
     /**
      * Classic's per-turn thread count: a robot with more than five threads besides its run thread is punished for a
      * security violation, and those threads are interrupted.

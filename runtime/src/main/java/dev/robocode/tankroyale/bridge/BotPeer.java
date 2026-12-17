@@ -410,6 +410,15 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         executeRobotTurn();
     }
 
+    /**
+     * The round has ended: the robot's thread is asked to stop, and the robot's threads are not counted until the next
+     * round starts; package access for unit tests.
+     */
+    void endRound() {
+        RobotSandbox.get().endRobotRound();
+        robot.stopThread();
+    }
+
     /** Marks a turn advance, after which one status may be delivered; package access for unit tests. */
     void beginTurnAdvance() {
         statusDeliveredThisAdvance = false;
@@ -1992,7 +2001,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                     ((IBasicEvents3) basicEvents).onRoundEnded(event);
                 }
             } finally {
-                robot.stopThread();
+                BotPeer.this.endRound();
             }
         }
 

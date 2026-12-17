@@ -183,6 +183,25 @@ class RobotThreadLimitTest {
         assertTrue(newRound.stream().allMatch(Thread::isAlive));
     }
 
+    @Test
+    @DisplayName("SBX-005 negative: between a round's end and the next round's start, a thread the Bot API starts for the next round is not counted")
+    void testSBX005_UnitNegative_TheNextRoundsRunThreadIsNotCountedBeforeItsRoundStarts() throws Exception {
+        BotPeer peer = new BotPeer(new StubRobot(), RecordingBot.create().asBot());
+        onRunThread(() -> {
+            peer.beginRoundRun();
+            RobotSandbox.get().beginRobotRound();
+            startSleepers(5);
+            peer.endRound();
+            // On JDK 11 and 17 the Bot API's next run thread can inherit the robot's class loader before its round starts
+            start(sleeper("Thread-next"));
+            RobotSandbox.get().checkThreadCount();
+            return null;
+        });
+
+        assertFalse(peer.isDisabled(), "the robot with five threads of its own is not stopped at the round's end");
+        assertFalse(console.toString(StandardCharsets.UTF_8).contains(TOO_MANY), console::toString);
+    }
+
     // A run thread for one round, in the test's group; it stays alive until the test ends, as the run thread does
     // during its round
     private <T> T onRunThread(Callable<T> work) throws Exception {

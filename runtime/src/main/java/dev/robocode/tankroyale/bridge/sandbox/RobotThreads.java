@@ -25,7 +25,8 @@ import java.util.WeakHashMap;
  * a turn sent from any other thread, so the robot cannot have a group of its own. The robot's threads are told apart by
  * the mark Classic also gives them: the robot's run thread has the robot's class loader as its context class loader,
  * and every thread inherits its creator's. Classic's verifier refuses a robot class that reads or changes a context
- * class loader, so a robot cannot remove the mark.
+ * class loader, so a robot cannot change the mark of a thread it has. From JDK 19 on, a thread created without
+ * inheriting thread locals gets the system class loader instead, so such a thread escapes the count.
  */
 final class RobotThreads {
 
@@ -41,8 +42,11 @@ final class RobotThreads {
 
     private final ClassLoader robotClassLoader;
     private volatile Thread runThread;
-    // Threads of earlier rounds: Classic interrupts them when a round ends and gives the robot a new thread group, so
-    // they never count again
+    // Whether the run thread's round is on. Between a round's end and the next round's start the Bot API starts the next
+    // run thread, which on JDK 11 and 17 can carry the robot's mark before it is the run thread, so nothing is counted
+    private volatile boolean roundOn;
+    // Threads of earlier rounds: Classic interrupts them when a round ends and, when any outlives the round, moves the
+    // robot to a new thread group, so they never count again
     private final Set<Thread> earlierThreads = Collections.newSetFromMap(new WeakHashMap<>());
 
     RobotThreads(ClassLoader robotClassLoader) {
@@ -59,6 +63,7 @@ final class RobotThreads {
         thread.setContextClassLoader(robotClassLoader);
         boolean firstRound = runThread == null;
         runThread = thread;
+        roundOn = true;
         if (firstRound) {
             return; // threads the robot started while it was created for the first round belong to that round
         }
@@ -71,13 +76,18 @@ final class RobotThreads {
         }
     }
 
+    /** Ends the run thread's round, as the round ends; the next round's run thread is not counted before it starts. */
+    void endRound() {
+        roundOn = false;
+    }
+
     /**
      * Counts the robot's threads besides its run thread, and returns them when there are more than Classic allows, or
-     * an empty list when there are not.
+     * an empty list when there are not or no round is on.
      */
     List<Thread> threadsOverLimit() {
         Thread thread = runThread;
-        if (thread == null) {
+        if (thread == null || !roundOn) {
             return Collections.emptyList();
         }
         List<Thread> threads = robotThreads(thread);
