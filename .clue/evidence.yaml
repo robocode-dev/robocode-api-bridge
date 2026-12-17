@@ -366,11 +366,11 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegister.java",
-          "sha256": "f7e6335b297d2981c7c3c84d418763f1841d890e5cc58f541b1539b3a3961726"
+          "sha256": "41a3ca6bb7d0d53a6edd50b4edf4344624b7fcac7b5d9d33a638f4335d880c7a"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegisterTest.java",
-          "sha256": "33feba013c23d10ffe6270b731933eb0f1fdeca10ef215620ffeba2ee4310cfd"
+          "sha256": "5ce012b5f4e210ff1377a951f5348c74115b41ffa981b9fa654135b2f01ebc63"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DisabledRobotTest.java",
@@ -1542,6 +1542,13 @@
         {
           "id": "HARN-009",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegisterTest.java",
+          "subject": "DeviationRegisterTest.testHARN009_UnitNegative_DoesNotReadTheKnownLimitationsOfAnOlderEntry",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "HARN-009",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegisterTest.java",
           "subject": "DeviationRegisterTest.testHARN009_UnitNegative_ReportsAMissingOrMalformedReproductionAndAnUncitedCause",
           "type": "Unit",
           "direction": "negative"
@@ -1566,6 +1573,13 @@
           "subject": "DeviationRegisterTest.testHARN009_UnitNegative_ReportsMissingStrayMalformedAndInconsistentEntries",
           "type": "Unit",
           "direction": "negative"
+        },
+        {
+          "id": "HARN-009",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DeviationRegisterTest.java",
+          "subject": "DeviationRegisterTest.testHARN009_UnitPositive_ReadsTheKnownLimitationsOfTheChangelogsNewestEntry",
+          "type": "Unit",
+          "direction": "positive"
         },
         {
           "id": "HARN-009",

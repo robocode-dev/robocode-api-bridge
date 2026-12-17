@@ -26,7 +26,7 @@ class DeviationRegisterTest {
         assertFalse(sources.activeAnalyses().isEmpty(), "no active analysis was found, so none could be checked");
         assertFalse(sources.registryCauses().isEmpty(), "no registry diagnosis was found, so none could be checked");
         assertFalse(sources.guideLimits().isBlank(), "the guide has no Compatibility limits section");
-        assertFalse(sources.changelogLimits().isBlank(), "the changelog's Unreleased section has no Known limitations");
+        assertFalse(sources.changelogLimits().isBlank(), "the changelog's newest entry has no Known limitations");
         assertTrue(sources.tests().contains("DeviationRegisterTest.testHARN009_UnitPositive_RegisterAccountsForEveryAnalysisAndRegistryCauseAndAgreesWithTheLimits"),
                 "the repository's tests were not found, so no named test could be checked");
         assertTrue(problems.isEmpty(), "The deviation register disagrees with its sources:\n" + String.join("\n", problems));
@@ -277,5 +277,30 @@ class DeviationRegisterTest {
 
         assertEquals(List.of("the register has no Entries section with entries"),
                 DeviationRegister.problems("# REG-001\n\nNo sections yet.", sources));
+    }
+
+    @Test
+    void testHARN009_UnitPositive_ReadsTheKnownLimitationsOfTheChangelogsNewestEntry() {
+        String dated = "# Changelog\n\n## [1.1.0] - 2026-12-17 - A release\n\n### Fixed\n\n- A fix.\n\n"
+                + "### Known limitations\n\n- A limit of 1.1.0.\n\n## [1.0.0] - 2026-12-05 - First\n\n"
+                + "### Known limitations\n\n- A limit of 1.0.0.\n";
+        String unreleased = "# Changelog\n\n## [Unreleased]\n\n### Known limitations\n\n- A coming limit.\n\n"
+                + "## [1.0.0] - 2026-12-05 - First\n\n### Known limitations\n\n- A limit of 1.0.0.\n";
+
+        assertEquals("- A limit of 1.1.0.", DeviationRegister.changelogLimits(dated).trim(),
+                "a release being prepared states its limits in its dated entry");
+        assertEquals("- A coming limit.", DeviationRegister.changelogLimits(unreleased).trim());
+        assertEquals("- A coming limit.", DeviationRegister.changelogLimits(unreleased.replace("\n", "\r\n")).trim(),
+                "a changelog checked out with Windows line endings is read too");
+    }
+
+    @Test
+    void testHARN009_UnitNegative_DoesNotReadTheKnownLimitationsOfAnOlderEntry() {
+        String withoutLimits = "# Changelog\n\n## [1.1.0] - 2026-12-17 - A release\n\n### Fixed\n\n- A fix.\n\n"
+                + "## [1.0.0] - 2026-12-05 - First\n\n### Known limitations\n\n- A limit of 1.0.0.\n";
+
+        assertEquals("", DeviationRegister.changelogLimits(withoutLimits),
+                "an older release's limits do not count as stated for the newest entry");
+        assertEquals("", DeviationRegister.changelogLimits("# Changelog\n\nNo entries yet.\n"));
     }
 }
