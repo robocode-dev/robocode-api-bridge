@@ -4435,6 +4435,11 @@ claims:
       state: reserved
       prefix: IDR
       component: "12"
+    - id: IDR-013
+      kind: numeric
+      state: reserved
+      prefix: IDR
+      component: "13"
     - id: M-001
       kind: numeric
       state: reserved
@@ -5316,11 +5321,11 @@ high-water:
       state: reserved
       prefix: ROUTE
       component: "13"
-    - id: SBX-005
+    - id: SBX-006
       kind: numeric
       state: reserved
       prefix: SBX
-      component: "5"
+      component: "6"
     - id: SCORE-006
       kind: numeric
       state: reserved
