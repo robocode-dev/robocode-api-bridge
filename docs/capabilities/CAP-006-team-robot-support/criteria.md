@@ -75,7 +75,7 @@ Feature: Team robot support
     Given a team robot that stalled while team messages from several turns arrived
     And the Bot API's queue now holds only the newest of them
     When the Bot API dispatches one of those messages
-    Then the robot first receives, in the order they arrived, every older message the queue dropped, each once and each with the same time
+    Then the robot first receives, in the order they arrived, every older message the queue dropped, each once, and those that arrived during the stall each with the same time
     And a message the queue still holds is left to the Bot API, and a message that arrived after the dispatched one waits for the robot's next execution
     And a message Classic would already have discarded as old is still not delivered
     # Classic loads all the messages that arrived since the robot's last execution at its next execution and

@@ -202,7 +202,7 @@ The order is open entries first, then deliberate, then closed.
 ### `recovered-team-message-dated-by-dispatched-message` — A team message recovered for a stalled robot before a newer one is dated by the newer one's turn
 
 - Status: open
-- Analyses: AN-738
+- Analyses: AN-733, AN-738
 - Registry causes: none
 - Reproduction: deterministic
 - Users see: not user-facing: only the message's time differs, it is delivered at once and in the order it was sent, and no robot is known to fail from it

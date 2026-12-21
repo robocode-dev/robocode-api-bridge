@@ -105,8 +105,8 @@ final class HeldTeamMessages {
      * stalled. A held message that arrived at {@code dispatchedTurn} or earlier is therefore taken back
      * even though the robot has not executed since. One that arrived since the robot's last execution
      * is stamped with {@code dispatchedTurn}, the turn the dispatched message carries. Classic would
-     * date it at the robot's next execution, which comes no earlier, so this dates it earlier than
-     * Classic does (the deviation register's {@code recovered-team-message-dated-by-dispatched-message});
+     * date it at the robot's next execution, which comes no earlier, so this dates it no later than
+     * Classic does, and typically earlier (the deviation register's {@code recovered-team-message-dated-by-dispatched-message});
      * {@code dispatchedTurn} is the latest date that keeps it no later than the dispatched message's.
      * A message that arrived later still waits for the robot's next execution. Ageing keeps measuring
      * the robot's own clock, {@code turn}.
