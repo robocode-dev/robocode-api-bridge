@@ -290,6 +290,14 @@ The order is open entries first, then deliberate, then closed.
 - Closed by: CH-047, `HeldTeamMessagesTest.testTEAM005_UnitPositive_RecoveredMessagesComeBeforeTheNewestOnesTheBotApiDispatches`
 - Lesson: A message the bridge recovers must come before every message the Bot API's queue still holds, not only before the next one the queue dispatches.
 
+### `recovered-team-message-overtakes-dispatched-one` — A recovered team message newer than the one the Bot API dispatched could come before it
+
+- Status: closed
+- Analyses: AN-739
+- Registry causes: none
+- Closed by: `1df890e`, `HeldTeamMessagesTest.testTEAM005_UnitNegative_ARecoveredMessageNewerThanTheDispatchedOneWaitsForIt`
+- Lesson: A rule that orders recovered messages against the dispatched one has to compare them with the dispatched message's turn, because the robot's own turn can already be past it.
+
 ### `robot-threads-not-limited` — The bridge did not limit a robot's threads as Classic does
 
 - Status: closed

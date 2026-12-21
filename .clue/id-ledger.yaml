@@ -1938,6 +1938,8 @@ events:
     - {id: CH-047-open-questions, kind: opaque, state: live}
     - {id: TEAM-005, kind: numeric, state: reserved, prefix: TEAM, component: "5"}
     - {id: TEAM-005, kind: numeric, state: live, prefix: TEAM, component: "5"}
+    - {id: AN-739, kind: numeric, state: reserved, prefix: AN, component: "739"}
+    - {id: AN-739, kind: numeric, state: live, prefix: AN, component: "739"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}
