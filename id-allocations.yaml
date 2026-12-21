@@ -3705,6 +3705,11 @@ claims:
       state: reserved
       prefix: AN
       component: "738"
+    - id: AN-739
+      kind: numeric
+      state: reserved
+      prefix: AN
+      component: "739"
     - id: API-001
       kind: numeric
       state: reserved
@@ -5361,8 +5366,8 @@ high-water:
       state: reserved
       prefix: TASKS
       component: "12"
-    - id: TEAM-004
+    - id: TEAM-005
       kind: numeric
       state: reserved
       prefix: TEAM
-      component: "4"
+      component: "5"
