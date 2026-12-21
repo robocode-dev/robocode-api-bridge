@@ -77,4 +77,6 @@ Tier 2 **skips** rather than fails when the environment is absent, so a clean ch
 
 **The rumble collection is read-only** (`C-007`). Jars are staged and run, never rewritten; their bytecode and bundled sources may be read for debugging. A modified jar produces results indistinguishable from real ones, which is worse than a missing one.
 
+**Closing a solved issue names its release.** When closing an issue as solved, or answering that it is solved, name and link the release that first shipped the fix or feature, so the reader knows which version to upgrade to. If no published release contains it yet, say that it is unreleased.
+
 <!-- A convention that binds every change also registers as a constraint artifact in docs/constraints/ (enforcement: agent until a machine holds it, partial once one holds part of it, human when none ever can) — prose here is the readable carrier, the register is the inventory. Repo-local conventions extend the methodology, never override it — when a rule here would contradict a skill, that conflict is an open question for a human, not a silent choice. -->
