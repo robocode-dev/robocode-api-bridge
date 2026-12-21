@@ -103,10 +103,13 @@ final class HeldTeamMessages {
      * last execution in one step at its next execution and delivers them in order, but the Bot API's
      * dispatch loop reaches its newest messages first while the robot is still in the handler where it
      * stalled. A held message that arrived at {@code dispatchedTurn} or earlier is therefore taken back
-     * even though the robot has not executed since, and is stamped with {@code dispatchedTurn}, the
-     * turn the dispatched message carries and the newest turn Classic could give any of them. A message
-     * that arrived later still waits for the robot's next execution. Ageing keeps measuring the
-     * robot's own clock, {@code turn}.
+     * even though the robot has not executed since. One that arrived since the robot's last execution
+     * is stamped with {@code dispatchedTurn}, the turn the dispatched message carries. Classic would
+     * date it at the robot's next execution, which comes no earlier, so this dates it earlier than
+     * Classic does (the deviation register's {@code recovered-team-message-dated-by-dispatched-message});
+     * {@code dispatchedTurn} is the latest date that keeps it no later than the dispatched message's.
+     * A message that arrived later still waits for the robot's next execution. Ageing keeps measuring
+     * the robot's own clock, {@code turn}.
      */
     synchronized Held takeNextDropped(Supplier<? extends Collection<? extends BotEvent>> readQueue, int turn,
                                       int dispatchedTurn) {
@@ -120,8 +123,10 @@ final class HeldTeamMessages {
                 continue;
             }
             if (held.loadTurn == null) {
-                // Not yet stamped by an execution: Classic has not queued a message from a later
-                // tick yet, while one from this tick or earlier it queues at this turn.
+                // Not yet stamped by an execution. One from this tick or earlier Classic queues at
+                // this turn, so it is stamped with the robot's turn. One from a later tick Classic has
+                // not queued yet: it waits, unless the Bot API is dispatching a message of its turn or
+                // newer, which it must not overtake, and then it is stamped with dispatchedTurn.
                 if (held.event.getTurnNumber() > Math.max(turn, dispatchedTurn)) continue;
                 held.loadTurn = held.event.getTurnNumber() > turn ? dispatchedTurn : turn;
             }

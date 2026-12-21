@@ -199,6 +199,15 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: only the message's time differs, it ages out at the same execution as in Classic, and no robot is known to fail from it
 - Lesson: A clock read before the wait for the next tick is a turn behind the one the robot then runs in, so a time taken there needs checking against Classic's.
 
+### `recovered-team-message-dated-by-dispatched-message` — A team message recovered for a stalled robot before a newer one is dated by the newer one's turn
+
+- Status: open
+- Analyses: AN-738
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: only the message's time differs, it is delivered at once and in the order it was sent, and no robot is known to fail from it
+- Lesson: A date chosen to keep recovered messages in order can differ from the date Classic gives them, so the choice needs checking against Classic like any other time.
+
 ### `bot-api-team-message-timing` — A team message the Bot API delivers is dated and aged by its arrival rather than by the robot's execution
 
 - Status: open

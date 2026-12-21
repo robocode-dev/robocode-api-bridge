@@ -1029,7 +1029,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * Delivers, in arrival order, the team messages the Bot API's event queue discarded before
      * dispatching them, as Classic delivers them after a stall: each at the time Classic queued it,
      * at the robot's first execution after it arrived, and none Classic would have discarded by now
-     * as two turns old. They are older than any message still queued, so this runs before the next
+     * as two turns old. Before a team message the Bot API dispatches, the overload taking its turn
+     * also delivers the older ones that arrived since the robot's last execution, dated by that turn
+     * rather than by an execution. They are older than any message still queued, so this runs before the next
      * message the Bot API dispatches. They are taken one at a time, so a message handler that makes
      * a blocking call cannot have a later dropped message overtaken by one taken in the same batch,
      * and each runs as a message the queue dispatched, so its handler is never entered again by a
