@@ -384,7 +384,8 @@ final class ConformanceHarness {
                 Json.stringArray(json, "errors"),
                 score,
                 Json.scalar(json, "fatal"),
-                Json.object(json, "skipped_turn_telemetry"));
+                Json.object(json, "skipped_turn_telemetry"),
+                Json.scalar(json, "runner_version"));
     }
 
     /** Starts a daemon thread that drains a pipe to EOF into {@code sink}. */

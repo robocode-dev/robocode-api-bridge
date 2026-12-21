@@ -44,6 +44,8 @@ Feature: Team robot support
     # a broadcast and directed message sent by a status handler while movement remains active.
     # StalledReceiverTeamMessageConformanceTest.testTEAM002_IntegrationPositive_StalledReceiverGetsEveryMessage
     # proves that a receiver which falls three or more turns behind still receives every message (AN-725).
+    # With a Tank Royale 1.5.0 or older runner it tolerates a round in which only a late sender's messages were
+    # lost, the server fault the register holds as tank-royale-team-message-lost-on-late-turn (AN-723, AN-738).
     # HeldTeamMessagesTest.testTEAM002_UnitNegative_DiscardsAHeldMessageTwoOfTheRobotsTurnsAfterLoading,
     # testTEAM002_UnitNegative_PeerDiscardsADroppedMessageClassicWouldHaveAged, and
     # testTEAM002_UnitNegative_PeerAgesADroppedMessageInsideAStatusPriorityHandler prove that a recovered

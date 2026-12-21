@@ -35,6 +35,7 @@ import subprocess
 import sys
 import threading
 import time
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -1943,6 +1944,19 @@ def package_test_team_jar(class_dir: Path, team_class, source_dir: Path, out_dir
     return jar_path, None
 
 
+def runner_version(runner_jar):
+    """The Tank Royale release a runner jar was built as, from its manifest, or None when unreadable."""
+    try:
+        with zipfile.ZipFile(runner_jar) as jar:
+            manifest = jar.read("META-INF/MANIFEST.MF").decode("utf-8", "replace")
+    except (OSError, KeyError, zipfile.BadZipFile):
+        return None
+    for line in manifest.splitlines():
+        if line.startswith("Implementation-Version:"):
+            return line.split(":", 1)[1].strip() or None
+    return None
+
+
 def run_conformance(opts):
     """Runs one robot on one engine and prints the result, including each participant's
     console output, as JSON on stdout.
@@ -2048,6 +2062,7 @@ def run_conformance(opts):
         if opts.enemy_class:
             staging_dirs.append(WORK_DIR / "tr-bots-enemy")
         result["consoles"] = collect_bot_consoles(staging_dirs)
+        result["runner_version"] = runner_version(opts.runner_jar)
     if "skipped_turn_telemetry" not in result:
         result["skipped_turn_telemetry"] = {
             "status": "unavailable" if opts.capture_skipped_turns else "disabled",
