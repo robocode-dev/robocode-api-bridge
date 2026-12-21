@@ -974,7 +974,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private void dispatchHeldTeamMessagesBefore(BotEvent nextEvent) {
         int priority = bot.getEventPriority((Class) nextEvent.getClass());
         if (priority <= messagePriority()) {
-            dispatchDroppedTeamMessages();
+            // A message the Bot API dispatches comes after every older message the bridge recovers.
+            dispatchDroppedTeamMessages(nextEvent instanceof TeamMessageEvent
+                    ? nextEvent.getTurnNumber() : Integer.MIN_VALUE);
         }
         if (priority <= MESSAGE_EVENT_PRIORITY) {
             dispatchPendingSelfTeamMessages(nextEvent.getTurnNumber());
@@ -1027,18 +1029,29 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * Delivers, in arrival order, the team messages the Bot API's event queue discarded before
      * dispatching them, as Classic delivers them after a stall: each at the time Classic queued it,
      * at the robot's first execution after it arrived, and none Classic would have discarded by now
-     * as two turns old. They are older than any message still queued, so this runs before the next
+     * as two turns old. Before a team message the Bot API dispatches, the overload taking its turn
+     * also delivers the older ones that arrived since the robot's last execution, dated by that turn
+     * rather than by an execution. They are older than any message still queued, so this runs before the next
      * message the Bot API dispatches. They are taken one at a time, so a message handler that makes
      * a blocking call cannot have a later dropped message overtaken by one taken in the same batch,
      * and each runs as a message the queue dispatched, so its handler is never entered again by a
      * later message or a lower event.
      */
     private void dispatchDroppedTeamMessages() {
+        dispatchDroppedTeamMessages(Integer.MIN_VALUE);
+    }
+
+    /**
+     * @param dispatchedTurn the turn of the team message the Bot API is about to dispatch, which every
+     *                       older message goes before even if the robot has not executed since it arrived,
+     *                       or {@code Integer.MIN_VALUE} when no message is being dispatched
+     */
+    private void dispatchDroppedTeamMessages(int dispatchedTurn) {
         if (!teamMessagesHeld || !(robot instanceof ITeamEvents)) return;
         while (true) {
             int turn = robotTurn();
             if (turn < 0) return; // the robot has not executed in this round, so Classic has queued nothing
-            var held = heldTeamMessages.takeNextDropped(queuedEvents, turn);
+            var held = heldTeamMessages.takeNextDropped(queuedEvents, turn, dispatchedTurn);
             if (held == null) return;
             long time = IBotToRobotStatusMapper.toRobocodeTime(held.loadTurn);
             List<robocode.MessageEvent> events;

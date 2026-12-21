@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- A team robot that falls three or more turns behind now receives the team messages that reach it meanwhile in the order they were sent, as in Classic. On a heavily loaded machine the newest could arrive before the older ones.
+
 ### Known limitations
 
 - Most robots behave as in Classic, but not every robot behaves or scores exactly the same yet.
@@ -15,7 +19,6 @@
 - When the last robots destroy each other in the same turn, Tank Royale can tell both that they won the round.
 - Tank Royale 1.4.0 can report one bullet's outcome more than once, and can let a robot scan an opponent before that turn's damage is applied. Tank Royale 1.5.0 fixes both.
 - A team whose members are packaged in other jars cannot be imported yet.
-- A team robot that falls three or more turns behind on a heavily loaded machine can receive the newest of the team messages that reach it meanwhile before the older ones, where Classic delivers them in the order they were sent.
 
 ## [1.1.0] - 2026-12-17 - Classic's robot sandbox and team message fixes
 
