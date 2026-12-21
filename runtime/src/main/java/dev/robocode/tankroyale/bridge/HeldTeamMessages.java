@@ -108,8 +108,8 @@ final class HeldTeamMessages {
      * date it at the robot's next execution, which comes no earlier, so this dates it no later than
      * Classic does, and typically earlier (the deviation register's {@code recovered-team-message-dated-by-dispatched-message});
      * {@code dispatchedTurn} is the latest date that keeps it no later than the dispatched message's.
-     * A message that arrived later still waits for the robot's next execution. Ageing keeps measuring
-     * the robot's own clock, {@code turn}.
+     * A message that arrived later waits until the dispatched message has been delivered, even one the
+     * robot's execution has already loaded. Ageing keeps measuring the robot's own clock, {@code turn}.
      */
     synchronized Held takeNextDropped(Supplier<? extends Collection<? extends BotEvent>> readQueue, int turn,
                                       int dispatchedTurn) {
@@ -122,6 +122,9 @@ final class HeldTeamMessages {
                 iterator.remove();
                 continue;
             }
+            // A message newer than the one the Bot API is dispatching comes after it, even when the
+            // robot has executed since both arrived and the queue dropped the newer one meanwhile (AN-739).
+            if (held.event.getTurnNumber() > dispatchedTurn && dispatchedTurn != Integer.MIN_VALUE) continue;
             if (held.loadTurn == null) {
                 // Not yet stamped by an execution. One from this tick or earlier Classic queues at
                 // this turn, so it is stamped with the robot's turn. One from a later tick Classic has

@@ -402,7 +402,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
-          "sha256": "e8d7213181b8893a58aa6e7c9a76ce50596268413589ebc21ca21c92a09537c1"
+          "sha256": "f48c9f167f128fc403d2562eb546db1296b21d82506afcdd94990ea9a1e4892a"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/IBotToRobotStatusMapperTest.java",
@@ -1886,6 +1886,13 @@
           "id": "TEAM-005",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
           "subject": "HeldTeamMessagesTest.testTEAM005_UnitNegative_AMessageClassicHasAgedIsStillDiscarded",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testTEAM005_UnitNegative_ARecoveredMessageNewerThanTheDispatchedOneWaitsForIt",
           "type": "Unit",
           "direction": "negative"
         },

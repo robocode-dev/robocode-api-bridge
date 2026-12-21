@@ -430,6 +430,36 @@ class HeldTeamMessagesTest {
     }
 
     @Test
+    @DisplayName("a recovered message newer than the one the Bot API dispatches waits for it, even when the robot has executed since")
+    void testTEAM005_UnitNegative_ARecoveredMessageNewerThanTheDispatchedOneWaitsForIt() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = new BotPeer(robot, bot.asBot());
+        bot.named(12, "sender").returning("getTurnNumber", 40).returning("getEventPriority", 75);
+        peer.recordArrivedTick(tick(0));
+        peer.beginExecution(); // the robot executes at turn 40 and stalls
+        var queued = new ArrayList<BotEvent>();
+        for (int turn = 41; turn <= 52; turn++) {
+            var message = message("m" + turn, turn);
+            queued.add(message);
+            bot.returning("getEvents", List.copyOf(queued));
+            peer.recordArrivedTick(tick(turn, message));
+        }
+        // The robot executes again at turn 52, which loads every message so far, while the Bot API still
+        // holds m50. Before the queue dispatches it, the queue drops m51 and m52 as well (AN-739).
+        bot.returning("getTurnNumber", 52);
+        peer.beginExecution();
+        bot.returning("getEvents", List.of(queued.get(9)));
+
+        peer.dispatchTeamMessageEvent((TeamMessageEvent) queued.get(9));
+        peer.execute();
+
+        assertEquals(List.of("m41", "m42", "m43", "m44", "m45", "m46", "m47", "m48", "m49", "m50", "m51", "m52"),
+                robot.received().stream().map(received -> received.substring(0, received.indexOf('@'))).toList(),
+                "a message newer than the one being dispatched must not overtake it");
+    }
+
+    @Test
     @DisplayName("a message that arrived after the dispatched one waits, and a message the queue still holds is left to the Bot API")
     void testTEAM005_UnitNegative_NewerAndStillQueuedMessagesAreLeftAlone() {
         var bot = RecordingBot.create();
