@@ -226,6 +226,24 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: it needs a message handler made interruptible that blocks while the robot stalls, and no robot is known to do so
 - Lesson: Classic's interruptible handlers restart on the next event of the same priority, so a rule about what may run inside a handler has to say which handlers it covers.
 
+### `newer-event-before-recovered-team-messages` — A newer event that is not a team message can reach a stalled robot before its recovered team messages
+
+- Status: open
+- Analyses: AN-741
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: only the order of a scan or similar event and older team messages after a stall differs, every message still arrives, and no robot is known to fail from it
+- Lesson: Recovering messages ahead of one kind of event leaves every other kind of event to be checked against Classic's order too.
+
+### `recovered-team-message-siblings-not-pending` — A recovered team message's handler does not see the other recovered messages as pending
+
+- Status: open
+- Analyses: AN-741
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: only the pending-event lists inside such a handler differ, the messages are still delivered right after, and no robot is known to fail from it
+- Lesson: Delivering a message early also has to change what the robot sees as queued, or the delivery and the event lists disagree.
+
 ### `recovered-team-message-tick-race` — A team message can be dated late when the robot executes while its tick is being recorded
 
 - Status: open
