@@ -5220,6 +5220,11 @@ claims:
       state: reserved
       prefix: TEAM
       component: "4"
+    - id: TEAM-005
+      kind: numeric
+      state: reserved
+      prefix: TEAM
+      component: "5"
 high-water:
     - id: ADR-003
       kind: numeric
@@ -5251,11 +5256,11 @@ high-water:
       state: reserved
       prefix: CAP
       component: "10"
-    - id: CH-046
+    - id: CH-047
       kind: numeric
       state: reserved
       prefix: CH
-      component: "46"
+      component: "47"
     - id: CRIT-010
       kind: numeric
       state: reserved
