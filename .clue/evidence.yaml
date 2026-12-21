@@ -402,7 +402,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
-          "sha256": "a0d7e08e59407903ddabb532c3f1e169ff6a3e8b61d9de93175e6725d001d240"
+          "sha256": "e8d7213181b8893a58aa6e7c9a76ce50596268413589ebc21ca21c92a09537c1"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/IBotToRobotStatusMapperTest.java",
@@ -1881,6 +1881,34 @@
           "subject": "HeldTeamMessagesTest.testTEAM002_UnitNegative_PeerDiscardsADroppedMessageClassicWouldHaveAged",
           "type": "Unit",
           "direction": "negative"
+        },
+        {
+          "id": "TEAM-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testTEAM005_UnitNegative_AMessageClassicHasAgedIsStillDiscarded",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testTEAM005_UnitNegative_NewerAndStillQueuedMessagesAreLeftAlone",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testTEAM005_UnitPositive_AMessageQueuedAtTheLastExecutionStillGoesBeforeTheNewestOne",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-005",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testTEAM005_UnitPositive_RecoveredMessagesComeBeforeTheNewestOnesTheBotApiDispatches",
+          "type": "Unit",
+          "direction": "positive"
         },
         {
           "id": "API-005",

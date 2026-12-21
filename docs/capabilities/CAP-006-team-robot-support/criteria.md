@@ -68,4 +68,17 @@ Feature: Team robot support
     Then both count every other living robot, teammates included, and fall by one for each death
     And neither the robot's own death nor a death reported twice lowers the count
     # The register's classic-others-count-includes-teammates entry.
+
+  @TEAM-005
+  Scenario: A recovered team message is delivered before every newer message the Bot API dispatches
+    Test-type: Unit
+    Given a team robot that stalled while team messages from several turns arrived
+    And the Bot API's queue now holds only the newest of them
+    When the Bot API dispatches one of those messages
+    Then the robot first receives, in the order they arrived, every older message the queue dropped, each once and each with the same time
+    And a message the queue still holds is left to the Bot API, and a message that arrived after the dispatched one waits for the robot's next execution
+    And a message Classic would already have discarded as old is still not delivered
+    # Classic loads all the messages that arrived since the robot's last execution at its next execution and
+    # delivers them in order. The Bot API's dispatch loop carries on with the newest messages while the robot
+    # is still in the handler where it stalled, so the bridge delivers the older ones first (AN-738).
 ```

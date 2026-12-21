@@ -402,6 +402,114 @@ class HeldTeamMessagesTest {
     }
 
     @Test
+    @DisplayName("the older messages the queue dropped are delivered, in order and alike, before the newest one the Bot API dispatches")
+    void testTEAM005_UnitPositive_RecoveredMessagesComeBeforeTheNewestOnesTheBotApiDispatches() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = new BotPeer(robot, bot.asBot());
+        bot.named(12, "sender").returning("getTurnNumber", 40).returning("getEventPriority", 75);
+        peer.recordArrivedTick(tick(0)); // installs the stub's dispatch context
+        peer.beginExecution(); // the robot executes at turn 40 and stalls in a handler of that turn
+        var queued = new ArrayList<BotEvent>();
+        for (int turn = 41; turn <= 46; turn++) {
+            var message = message("m" + turn, turn);
+            queued.add(message);
+            bot.returning("getEvents", List.copyOf(queued));
+            peer.recordArrivedTick(tick(turn, message));
+        }
+        // The Bot API's queue has dropped everything more than two turns old, as it does while the robot stalls.
+        bot.returning("getEvents", List.of(queued.get(4), queued.get(5)));
+
+        peer.dispatchTeamMessageEvent((TeamMessageEvent) queued.get(4));
+        peer.dispatchTeamMessageEvent((TeamMessageEvent) queued.get(5));
+
+        assertEquals(List.of("m41@44", "m42@44", "m43@44", "m44@44", "m45@44", "m46@45"), robot.received(),
+                "Classic loads every message at the robot's next execution and delivers them in the order they arrived");
+        peer.execute();
+        assertEquals(6, robot.received().size(), "a message is delivered only once");
+    }
+
+    @Test
+    @DisplayName("a message that arrived after the dispatched one waits, and a message the queue still holds is left to the Bot API")
+    void testTEAM005_UnitNegative_NewerAndStillQueuedMessagesAreLeftAlone() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = new BotPeer(robot, bot.asBot());
+        bot.named(12, "sender").returning("getTurnNumber", 40).returning("getEventPriority", 75);
+        peer.recordArrivedTick(tick(0));
+        peer.beginExecution();
+        var dropped = message("dropped", 41);
+        var stillQueued = message("still queued", 44);
+        var dispatched = message("dispatched", 45);
+        var newer = message("newer", 46);
+        bot.returning("getEvents", List.of(dropped, stillQueued, dispatched, newer));
+        peer.recordArrivedTick(tick(41, dropped));
+        peer.recordArrivedTick(tick(44, stillQueued));
+        peer.recordArrivedTick(tick(45, dispatched));
+        peer.recordArrivedTick(tick(46, newer));
+        // The queue holds the message still to come and the dispatched one; the newer one is gone from it.
+        bot.returning("getEvents", List.of(stillQueued, dispatched));
+
+        peer.dispatchTeamMessageEvent(dispatched);
+
+        assertEquals(List.of("dropped@44", "dispatched@44"), robot.received(),
+                "the Bot API dispatches the one it still holds itself, and the newer one is not queued yet in Classic");
+        bot.returning("getTurnNumber", 47).returning("getEvents", List.of(stillQueued));
+        peer.execute();
+        assertEquals(List.of("dropped@44", "dispatched@44", "newer@46"), robot.received(),
+                "the newer message arrives at the robot's next execution");
+    }
+
+    @Test
+    @DisplayName("a recovered message Classic would already have discarded as old is not delivered with the newest one")
+    void testTEAM005_UnitNegative_AMessageClassicHasAgedIsStillDiscarded() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = new BotPeer(robot, bot.asBot());
+        var aged = message("aged", 41);
+        bot.returning("getEvents", List.of(aged));
+        peer.recordArrivedTick(tick(41, aged));
+        bot.named(12, "sender").returning("getTurnNumber", 41).returning("getEventPriority", 75);
+        var status = message("status stand-in", 41);
+
+        // Blocking calls inside a status handler are executions: Classic queues the message at turn 41 and
+        // has discarded it by turn 43.
+        peer.dispatchContext().runAs(status, 99, () -> {
+            peer.execute();
+            bot.returning("getEvents", List.of()).returning("getTurnNumber", 43);
+            peer.execute();
+        });
+        var newest = message("newest", 45);
+        bot.returning("getEvents", List.of(newest));
+        peer.recordArrivedTick(tick(45, newest));
+
+        peer.dispatchTeamMessageEvent(newest);
+
+        assertEquals(List.of("newest@44"), robot.received(), "Classic never delivers a message it discarded as old");
+    }
+
+    @Test
+    @DisplayName("a message Classic queued at the robot's last execution is still delivered before the newest one, as the robot's own clock has not moved")
+    void testTEAM005_UnitPositive_AMessageQueuedAtTheLastExecutionStillGoesBeforeTheNewestOne() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = new BotPeer(robot, bot.asBot());
+        var earlier = message("earlier", 41);
+        bot.returning("getEvents", List.of(earlier));
+        peer.recordArrivedTick(tick(41, earlier));
+        bot.named(12, "sender").returning("getTurnNumber", 42).returning("getEventPriority", 75);
+        peer.beginExecution(); // the robot executes at turn 42, where Classic queues the message, and then stalls
+        var newest = message("newest", 45);
+        bot.returning("getEvents", List.of(newest));
+        peer.recordArrivedTick(tick(45, newest));
+
+        peer.dispatchTeamMessageEvent(newest);
+
+        assertEquals(List.of("earlier@41", "newest@44"), robot.received(),
+                "Classic ages a message by the robot's own turns, so the turn of the newest message does not discard it");
+    }
+
+    @Test
     @DisplayName("the robot's message list shows a dropped message Classic has queued, without consuming it")
     void testROUTE008_UnitPositive_MessageListShowsDroppedMessagesWithoutConsumingThem() {
         var bot = RecordingBot.create();

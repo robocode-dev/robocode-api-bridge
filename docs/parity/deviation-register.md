@@ -226,15 +226,6 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: it needs a robot to execute in a narrow window and then stall again, and no robot is known to fail from it
 - Lesson: The Bot API stores a tick before telling the bridge about it, so anything the bridge records on that tick can be a moment behind the robot.
 
-### `stalled-receiver-team-messages-out-of-order` — A team robot that stalls gets the newest team messages before the older ones the bridge recovers
-
-- Status: open
-- Analyses: AN-738, AN-725
-- Registry causes: none
-- Reproduction: intermittent (cause: AN-738)
-- Users see: "before the older ones, where Classic delivers them in the order they were sent"
-- Lesson: A message the bridge recovers must come before every message the Bot API's queue still holds, not only before the next one the queue dispatches.
-
 ### `self-sent-team-message-timing` — A message a robot sends itself is dated, aged, listed and nested differently from Classic
 
 - Status: open
@@ -281,6 +272,14 @@ The order is open entries first, then deliberate, then closed.
 - Decision: IDR-012
 - Users see: "the LiteRumble client still runs"
 - Lesson: The rumble's client and the reference version can disagree about which robots may run, so following the reference is a choice about which of them the bridge matches.
+
+### `stalled-receiver-team-messages-out-of-order` — A team robot that stalls got the newest team messages before the older ones the bridge recovers
+
+- Status: closed
+- Analyses: AN-738, AN-725
+- Registry causes: none
+- Closed by: CH-047, `HeldTeamMessagesTest.testTEAM005_UnitPositive_RecoveredMessagesComeBeforeTheNewestOnesTheBotApiDispatches`
+- Lesson: A message the bridge recovers must come before every message the Bot API's queue still holds, not only before the next one the queue dispatches.
 
 ### `robot-threads-not-limited` — The bridge did not limit a robot's threads as Classic does
 
