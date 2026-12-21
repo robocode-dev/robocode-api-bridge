@@ -666,4 +666,4 @@ The score difference is within the noise band or below the confirmation threshol
 
 The analysis records a method, a tool, an inventory or a release check and describes no difference between the engines.
 
-- Analyses: AN-001, AN-003, AN-004, AN-010, AN-013, AN-016, AN-700, AN-717, AN-719, AN-720
+- Analyses: AN-001, AN-003, AN-004, AN-010, AN-013, AN-016, AN-700, AN-717, AN-719, AN-720, AN-740
