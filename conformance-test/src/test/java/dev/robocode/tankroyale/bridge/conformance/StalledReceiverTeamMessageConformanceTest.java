@@ -31,12 +31,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * which a loaded machine triggers (AN-738). With such a runner a late-sender round that only lost messages is
  * tolerated, as long as at least one round was complete. A late-sender round that repeated a message, or received
  * every message but out of order, is still a failure, and with a newer or unknown runner every late-sender round is.
+ * The same fault can take the sender's end marker, so the receiver never reports the round (AN-739). With such a
+ * runner a missing report is tolerated in a round for which a sender reported being late after its end marker.
  */
 class StalledReceiverTeamMessageConformanceTest extends ConformanceTestBase {
 
     /** Short enough that the receiver's 60 ms stall spans many Tank Royale turns. */
     private static final int TANK_ROYALE_TURN_TIMEOUT_MICROS = 5_000;
     private static final Pattern SKIPPED = Pattern.compile("StallOk:round=\\d+:received=\\d+:sent=\\d+:skipped=(\\d+)");
+    private static final Pattern LATE_AFTER_END = Pattern.compile("StallSenderLateAfterEnd:round=(\\d+)");
+    private static final Pattern REPORT_ROUND = Pattern.compile("Stall(?:Ok|SenderLate|Lost):round=(\\d+)");
     private static final Pattern SENDER_LATE = Pattern.compile("StallSenderLate:round=\\d+:received=(\\d+):sent=(\\d+)");
 
     @Test
@@ -59,7 +63,8 @@ class StalledReceiverTeamMessageConformanceTest extends ConformanceTestBase {
                                 () -> "no round was complete on " + engine + ", so the probe proved nothing: "
                                         + markers(outcome, "Stall"));
                         // Both teams hold a receiver, and each reports once per round.
-                        assertEquals(2 * configuredRounds(), complete + knownServerLoss,
+                        int lostEndMarkers = knownLostEndMarkers(outcome);
+                        assertEquals(2 * configuredRounds(), complete + knownServerLoss + lostEndMarkers,
                                 () -> "a receiver did not report on " + engine + ": " + markers(outcome, "Stall"));
                     } else {
                         assertTrue(complete > 0,
@@ -90,6 +95,33 @@ class StalledReceiverTeamMessageConformanceTest extends ConformanceTestBase {
             if (matcher.find() && Integer.parseInt(matcher.group(1)) < Integer.parseInt(matcher.group(2))) rounds++;
         }
         return rounds;
+    }
+
+    /**
+     * The missing receiver reports explained by Tank Royale 1.5.0 and older dropping a late sender's end marker:
+     * only with such a runner, and in each round no more than the senders that reported being late after it.
+     */
+    private static int knownLostEndMarkers(BattleOutcome outcome) {
+        if (!outcome.runnerAtMost(1, 5, 0)) return 0;
+        int[] reports = new int[configuredRounds()];
+        int[] lateAfterEnd = new int[configuredRounds()];
+        countPerRound(markers(outcome, "StallSenderLateAfterEnd:"), LATE_AFTER_END, lateAfterEnd);
+        countPerRound(markers(outcome, "Stall"), REPORT_ROUND, reports);
+        int explained = 0;
+        for (int round = 0; round < reports.length; round++) {
+            explained += Math.min(Math.max(0, 2 - reports[round]), lateAfterEnd[round]);
+        }
+        return explained;
+    }
+
+    private static void countPerRound(List<String> lines, Pattern pattern, int[] counts) {
+        for (String line : lines) {
+            Matcher matcher = pattern.matcher(line);
+            if (matcher.find()) {
+                int round = Integer.parseInt(matcher.group(1));
+                if (round < counts.length) counts[round]++;
+            }
+        }
     }
 
     private static List<String> markers(BattleOutcome outcome, String marker) {

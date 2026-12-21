@@ -170,7 +170,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/stallteams/StallSender.java",
-          "sha256": "1f75c4cc5e3bf37344152c454998a024fc1a983b47af622f8b8f7ab7f54fc815"
+          "sha256": "f05bb4de64f267c4739547d69d2e216822d9b669a650d7267895e1ea8d873871"
         },
         {
           "path": "compat-test/conformance-robots/conformance/stallteams/StallTeam.team",
@@ -310,7 +310,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/StalledReceiverTeamMessageConformanceTest.java",
-          "sha256": "d49bf77c22ffb63553635c8e7751edbf38f391f96d5a01b273a388d2d08d1f30"
+          "sha256": "3b06db9a5179c3ae7ee77d3deb98723fb13b3aac2b4267bc29c73cca43a82842"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/TeamSupportConformanceTest.java",
