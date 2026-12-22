@@ -1045,7 +1045,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * @param nextEvent the event the Bot API is about to dispatch, which every message that arrived by its turn
      *                  goes before even if the robot has not executed since, or {@code null} when there is none.
      *                  Before a team message only those go, to keep the messages in order. Before any other
-     *                  event so does every message the robot's own execution has loaded, as in Classic
+     *                  event so does every message the robot's own execution has loaded
      */
     private void dispatchDroppedTeamMessages(BotEvent nextEvent) {
         if (!teamMessagesHeld || !(robot instanceof ITeamEvents)) return;

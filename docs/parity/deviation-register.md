@@ -202,7 +202,7 @@ The order is open entries first, then deliberate, then closed.
 ### `recovered-team-message-dated-by-dispatched-message` — A team message recovered for a stalled robot before a newer event is dated by that event's turn
 
 - Status: open
-- Analyses: AN-733, AN-738
+- Analyses: AN-733, AN-738, AN-741
 - Registry causes: none
 - Reproduction: deterministic
 - Users see: not user-facing: only the message's time differs, it is delivered at once and in the order it was sent, and no robot is known to fail from it
@@ -226,23 +226,23 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: it needs a message handler made interruptible that blocks while the robot stalls, and no robot is known to do so
 - Lesson: Classic's interruptible handlers restart on the next event of the same priority, so a rule about what may run inside a handler has to say which handlers it covers.
 
-### `stalled-robot-events-in-turn-order` — After a stall an event can come before a recovered team message that arrived after it
+### `stalled-robot-keeps-outdated-events` — After a stall a robot still gets recent events that Classic discards, and one can come before a later recovered team message
 
 - Status: open
 - Analyses: AN-741
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: only the order of a scan or similar event and a team message from a later turn differs after a stall, every message still arrives, and no robot is known to fail from it
-- Lesson: Classic orders a stalled robot's events by priority alone because it dates them all alike, so any engine that keeps each event's own turn orders them differently.
+- Users see: not user-facing: after a stall the robot can get a scan or similar event up to two turns old that Classic would have discarded, possibly before a team message from a later turn, every message still arrives, and no robot is known to fail from it
+- Lesson: Classic clears a robot's waiting non-critical events when it was not woken for a turn but keeps its team messages, so what a robot gets after a stall has to be checked for each kind of event.
 
-### `event-behind-recovered-messages-not-pending` — A recovered team message's handler does not see the event waiting behind it as pending
+### `event-behind-recovered-messages-not-pending` — The event waiting behind a recovered team message is not pending, cannot be cleared and does not age
 
 - Status: open
 - Analyses: AN-741
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: only the pending-event lists inside such a handler differ, the event is still delivered right after, and no robot is known to fail from it
-- Lesson: An event taken out of the queue to be dispatched is pending to nobody while something else is delivered ahead of it.
+- Users see: not user-facing: the message's handler does not see the event in the pending lists and cannot clear it, and if the handler makes a blocking call the event arrives after it, with its own time but possibly many turns old, where Classic would discard it, and no robot is known to fail from it
+- Lesson: An event taken out of the queue to be dispatched escapes the queue's lists, clearing and age check while something else is delivered ahead of it.
 
 ### `recovered-team-message-tick-race` — A team message can be dated late when the robot executes while its tick is being recorded
 

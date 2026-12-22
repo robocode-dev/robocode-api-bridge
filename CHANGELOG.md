@@ -5,7 +5,7 @@
 ### Fixed
 
 - A team robot that falls three or more turns behind now receives the team messages that reach it meanwhile in the order they were sent, as in Classic. On a heavily loaded machine the newest could arrive before the older ones.
-- Such a robot also receives those messages before a scan or another event of lower priority from a later turn, and while it handles one of them, `getMessageEvents()` lists the others still to come, as in Classic.
+- Such a robot also receives those messages before a scan or another event of lower priority from a later turn. While it handles one of them, `getMessageEvents()` lists the others that arrived by that turn, as in Classic.
 
 ### Known limitations
 
