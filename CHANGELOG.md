@@ -16,6 +16,7 @@
 - With Tank Royale 1.5.0 and older, a team message can be lost when the sending robot is too slow for a turn. Tank Royale 1.6.0 fixes this.
 - When a sender is late for a turn, Classic can lose one of its messages or deliver one twice. On Tank Royale 1.6.0 the bridge delivers each message once.
 - A robot that loads slowly can miss its first turn on Tank Royale, because Classic gives every robot extra time at the start of a round and Tank Royale does not.
+- When a robot calls `scan()` in `onScannedRobot`, or calls `setInterruptible(true)`, Classic lets a newer event interrupt the handler. On Tank Royale the robot finishes handling the old event first.
 - If every participant in a battle scores zero, Tank Royale gives every row rank zero.
 - When the last robots destroy each other in the same turn, Tank Royale can tell both that they won the round.
 - Tank Royale 1.4.0 can report one bullet's outcome more than once, and can let a robot scan an opponent before that turn's damage is applied. Tank Royale 1.5.0 fixes both.

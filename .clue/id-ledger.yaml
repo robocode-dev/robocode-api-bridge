@@ -1952,6 +1952,10 @@ events:
     - {id: TEAM-007, kind: numeric, state: reserved, prefix: TEAM, component: "7"}
     - {id: TEAM-006, kind: numeric, state: live, prefix: TEAM, component: "6"}
     - {id: TEAM-007, kind: numeric, state: live, prefix: TEAM, component: "7"}
+    - {id: AN-742, kind: numeric, state: reserved, prefix: AN, component: "742"}
+    - {id: CH-049, kind: numeric, state: reserved, prefix: CH, component: "49"}
+    - {id: TEAM-008, kind: numeric, state: reserved, prefix: TEAM, component: "8"}
+    - {id: AN-742, kind: numeric, state: live, prefix: AN, component: "742"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}
@@ -1984,3 +1988,5 @@ high-water:
     - {id: CH-032, kind: numeric, state: reserved, prefix: CH, component: "32"}
     - {id: CH-033, kind: numeric, state: reserved, prefix: CH, component: "33"}
     - {id: M-157, kind: numeric, state: reserved, prefix: M, component: "157"}
+    - {id: CH-049, kind: numeric, state: reserved, prefix: CH, component: "49"}
+    - {id: TEAM-008, kind: numeric, state: reserved, prefix: TEAM, component: "8"}
