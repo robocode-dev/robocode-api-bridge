@@ -34,13 +34,21 @@ final class HeldTeamMessages {
     /** How many turns Classic keeps a queued event before discarding it undelivered. */
     static final int CLASSIC_EVENT_AGE = 2;
 
-    /** A held message and the turn Classic would have queued it, or null before the robot executed. */
+    /** A held message and the turns it is aged from and dated by. */
     static final class Held {
         final TeamMessageEvent event;
+        /** The turn Classic would have queued it, which its age is measured from, or null before the robot executed. */
         Integer loadTurn;
+        /** The turn it was dated by when it became due before the robot executed, or null. */
+        Integer earlyTurn;
 
         Held(TeamMessageEvent event) {
             this.event = event;
+        }
+
+        /** The turn the robot sees as the message's time, which never changes once set, or null before that. */
+        Integer dateTurn() {
+            return earlyTurn != null ? earlyTurn : loadTurn;
         }
 
         boolean isAgedAt(int turn) {
@@ -94,27 +102,34 @@ final class HeldTeamMessages {
      *                  itself never discards an event the Bot API was still going to dispatch
      */
     synchronized Held takeNextDropped(Supplier<? extends Collection<? extends BotEvent>> readQueue, int turn) {
-        return takeNextDropped(readQueue, turn, Integer.MIN_VALUE);
+        return takeNextDropped(readQueue, turn, turn);
     }
 
     /**
-     * As {@link #takeNextDropped(Supplier, int)}, for a team message the Bot API is dispatching now,
-     * whose turn is {@code dispatchedTurn}. Classic loads every message that arrived since the robot's
-     * last execution in one step at its next execution and delivers them in order, but the Bot API's
-     * dispatch loop reaches its newest messages first while the robot is still in the handler where it
-     * stalled. A held message that arrived at {@code dispatchedTurn} or earlier is therefore taken back
-     * even though the robot has not executed since. One that arrived since the robot's last execution
-     * is stamped with {@code dispatchedTurn}, the turn the dispatched message carries. Classic would
-     * date it at the robot's next execution, which comes no earlier, so this dates it no later than
-     * Classic does, and typically earlier (the deviation register's {@code recovered-team-message-dated-by-dispatched-message});
-     * {@code dispatchedTurn} is the latest date that keeps it no later than the dispatched message's.
-     * A message that arrived later waits until the dispatched message has been delivered, even one the
-     * robot's execution has already loaded. Ageing keeps measuring the robot's own clock, {@code turn}.
+     * As {@link #takeNextDropped(Supplier, int)}, before an event the Bot API is dispatching now: takes
+     * messages that arrived by turn {@code arrivedBy}, even though the robot has not executed since. Classic
+     * loads every message that arrived since the robot's last execution in one step at its next execution and
+     * delivers them in order, but the Bot API's dispatch loop carries on with later turns while the robot is
+     * still in the handler where it stalled (AN-738, AN-741).
+     *
+     * <p>All those messages are dated {@code arrivedBy} before the first is taken, so the ones still held are
+     * listed as pending meanwhile. Classic would date them at the robot's next execution, which comes no
+     * earlier, so this dates them no later than Classic does, and typically earlier (the deviation register's
+     * {@code recovered-team-message-dated-by-dispatched-message}). The date does not start their ageing, which
+     * keeps measuring the robot's own clock, {@code turn}: they age from its next execution, as in Classic.
+     *
+     * @param arrivedBy the latest turn a message may have arrived in to be taken. One that arrived later waits,
+     *                  even one the robot's execution has already loaded (AN-739)
      */
     synchronized Held takeNextDropped(Supplier<? extends Collection<? extends BotEvent>> readQueue, int turn,
-                                      int dispatchedTurn) {
+                                      int arrivedBy) {
         if (undispatched.isEmpty()) return null;
         Set<BotEvent> stillQueued = identitySet(readQueue.get());
+        for (Held held : undispatched) {
+            int arrived = held.event.getTurnNumber();
+            // Also one still queued, because the queue can drop it while an earlier message is handled.
+            if (held.dateTurn() == null && arrived > turn && arrived <= arrivedBy) held.earlyTurn = arrivedBy;
+        }
         for (Iterator<Held> iterator = undispatched.iterator(); iterator.hasNext(); ) {
             Held held = iterator.next();
             if (stillQueued.contains(held.event)) continue;
@@ -122,17 +137,8 @@ final class HeldTeamMessages {
                 iterator.remove();
                 continue;
             }
-            // A message newer than the one the Bot API is dispatching comes after it, even when the
-            // robot has executed since both arrived and the queue dropped the newer one meanwhile (AN-739).
-            if (held.event.getTurnNumber() > dispatchedTurn && dispatchedTurn != Integer.MIN_VALUE) continue;
-            if (held.loadTurn == null) {
-                // Not yet stamped by an execution. One from this tick or earlier Classic queues at
-                // this turn, so it is stamped with the robot's turn. One from a later tick Classic has
-                // not queued yet: it waits, unless the Bot API is dispatching a message of its turn or
-                // newer, which it must not overtake, and then it is stamped with dispatchedTurn.
-                if (held.event.getTurnNumber() > Math.max(turn, dispatchedTurn)) continue;
-                held.loadTurn = held.event.getTurnNumber() > turn ? dispatchedTurn : turn;
-            }
+            if (held.event.getTurnNumber() > arrivedBy) continue;
+            if (held.dateTurn() == null) held.loadTurn = turn;
             iterator.remove();
             return held;
         }
@@ -141,7 +147,7 @@ final class HeldTeamMessages {
 
     /**
      * The dropped messages Classic would list as pending at {@code turn}: queued by Classic, that
-     * is loaded, and not yet aged. They stay held for delivery.
+     * is loaded, or dated because they are being delivered now, and not yet aged. They stay held for delivery.
      */
     synchronized List<Held> peekDropped(Supplier<? extends Collection<? extends BotEvent>> readQueue, int turn) {
         if (undispatched.isEmpty()) return List.of();
@@ -150,7 +156,7 @@ final class HeldTeamMessages {
         for (Held held : undispatched) {
             if (stillQueued.contains(held.event)) continue;
             if (held.loadTurn == null && held.event.getTurnNumber() <= turn) held.loadTurn = turn;
-            if (held.loadTurn != null && !held.isAgedAt(turn)) dropped.add(held);
+            if (held.dateTurn() != null && !held.isAgedAt(turn)) dropped.add(held);
         }
         return dropped;
     }

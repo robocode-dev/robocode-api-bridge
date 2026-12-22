@@ -402,7 +402,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
-          "sha256": "f48c9f167f128fc403d2562eb546db1296b21d82506afcdd94990ea9a1e4892a"
+          "sha256": "04e7f78fb6619f0e820f032e1016226e22cee514b8d2bbd9380c52eb488ef3c4"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/IBotToRobotStatusMapperTest.java",
@@ -1914,6 +1914,55 @@
           "id": "TEAM-005",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
           "subject": "HeldTeamMessagesTest.testTEAM005_UnitPositive_RecoveredMessagesComeBeforeTheNewestOnesTheBotApiDispatches",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-006",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testTEAM006_UnitNegative_AnEventOfHigherPriorityGoesFirst",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-006",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testTEAM006_UnitNegative_QueuedAndLaterMessagesAreLeftAlone",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-006",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testTEAM006_UnitPositive_ALoadedMessageNewerThanTheEventStillComesFirst",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-006",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testTEAM006_UnitPositive_RecoveredMessagesComeBeforeANewerEventOfAnotherType",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-007",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testTEAM007_UnitNegative_LaterAndAgedMessagesAreNotPending",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-007",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testTEAM007_UnitPositive_ABlockingHandlerDoesNotLoseTheOtherRecoveredMessages",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-007",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
+          "subject": "HeldTeamMessagesTest.testTEAM007_UnitPositive_TheOtherRecoveredMessagesArePendingInTheHandler",
           "type": "Unit",
           "direction": "positive"
         },

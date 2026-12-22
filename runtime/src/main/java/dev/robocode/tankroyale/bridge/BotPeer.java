@@ -549,17 +549,12 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private void dispatchAsQueuedMessage(TeamMessageEvent message, robocode.MessageEvent event) {
-        activeSelfTeamMessageEvents.add(event);
-        try {
-            Runnable handler = () -> dispatchRobotCallback(() -> ((ITeamEvents) robot).onMessageReceived(event));
-            var context = dispatchContext;
-            if (context == null) {
-                handler.run();
-            } else {
-                context.runAs(message, messagePriority(), handler);
-            }
-        } finally {
-            activeSelfTeamMessageEvents.remove(event);
+        Runnable handler = () -> dispatchRobotCallback(() -> ((ITeamEvents) robot).onMessageReceived(event));
+        var context = dispatchContext;
+        if (context == null) {
+            handler.run();
+        } else {
+            context.runAs(message, messagePriority(), handler);
         }
     }
 
@@ -974,9 +969,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private void dispatchHeldTeamMessagesBefore(BotEvent nextEvent) {
         int priority = bot.getEventPriority((Class) nextEvent.getClass());
         if (priority <= messagePriority()) {
-            // A message the Bot API dispatches comes after every older message the bridge recovers.
-            dispatchDroppedTeamMessages(nextEvent instanceof TeamMessageEvent
-                    ? nextEvent.getTurnNumber() : Integer.MIN_VALUE);
+            // The event comes after every message the bridge recovers that arrived by its turn.
+            dispatchDroppedTeamMessages(nextEvent);
         }
         if (priority <= MESSAGE_EVENT_PRIORITY) {
             dispatchPendingSelfTeamMessages(nextEvent.getTurnNumber());
@@ -1012,7 +1006,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     /**
      * The held team messages the Bot API's queue dropped that Classic would list as pending: queued
-     * at the robot's last execution and not yet two turns old, each at the time Classic queued it.
+     * at the robot's last execution and not yet two turns old, or about to be delivered along with the
+     * one being handled, each at the time it is delivered with.
      * Reading them leaves them held for delivery.
      */
     private List<robocode.Event> droppedTeamMessageEvents(List<BotEvent> queueSnapshot) {
@@ -1020,7 +1015,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         int turn = robotTurn();
         List<robocode.Event> events = new ArrayList<>();
         for (var held : heldTeamMessages.peekDropped(() -> queueSnapshot, turn)) {
-            events.addAll(MessageEventMapper.map(held.event, bot, IBotToRobotStatusMapper.toRobocodeTime(held.loadTurn)));
+            events.addAll(MessageEventMapper.map(held.event, bot, IBotToRobotStatusMapper.toRobocodeTime(held.dateTurn())));
         }
         return events;
     }
@@ -1029,8 +1024,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * Delivers, in arrival order, the team messages the Bot API's event queue discarded before
      * dispatching them, as Classic delivers them after a stall: each at the time Classic queued it,
      * at the robot's first execution after it arrived, and none Classic would have discarded by now
-     * as two turns old. Before a team message the Bot API dispatches, the overload taking its turn
-     * also delivers the older ones that arrived since the robot's last execution, dated by that turn
+     * as two turns old. Before an event the Bot API dispatches, the overload taking that event
+     * also delivers the ones that arrived by its turn since the robot's last execution, dated by that turn
      * rather than by an execution. They are older than any message still queued, so this runs before the next
      * message the Bot API dispatches. They are taken one at a time, so a message handler that makes
      * a blocking call cannot have a later dropped message overtaken by one taken in the same batch,
@@ -1038,22 +1033,26 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * later message or a lower event.
      */
     private void dispatchDroppedTeamMessages() {
-        dispatchDroppedTeamMessages(Integer.MIN_VALUE);
+        dispatchDroppedTeamMessages(null);
     }
 
     /**
-     * @param dispatchedTurn the turn of the team message the Bot API is about to dispatch, which every
-     *                       older message goes before even if the robot has not executed since it arrived,
-     *                       or {@code Integer.MIN_VALUE} when no message is being dispatched
+     * @param nextEvent the event the Bot API is about to dispatch, which every message that arrived by its turn
+     *                  goes before even if the robot has not executed since, or {@code null} when there is none.
+     *                  Before a team message only those go, to keep the messages in order. Before any other
+     *                  event so does every message the robot's own execution has loaded
      */
-    private void dispatchDroppedTeamMessages(int dispatchedTurn) {
+    private void dispatchDroppedTeamMessages(BotEvent nextEvent) {
         if (!teamMessagesHeld || !(robot instanceof ITeamEvents)) return;
         while (true) {
             int turn = robotTurn();
             if (turn < 0) return; // the robot has not executed in this round, so Classic has queued nothing
-            var held = heldTeamMessages.takeNextDropped(queuedEvents, turn, dispatchedTurn);
+            int arrivedBy = nextEvent == null ? turn
+                    : nextEvent instanceof TeamMessageEvent ? nextEvent.getTurnNumber()
+                    : Math.max(turn, nextEvent.getTurnNumber());
+            var held = heldTeamMessages.takeNextDropped(queuedEvents, turn, arrivedBy);
             if (held == null) return;
-            long time = IBotToRobotStatusMapper.toRobocodeTime(held.loadTurn);
+            long time = IBotToRobotStatusMapper.toRobocodeTime(held.dateTurn());
             List<robocode.MessageEvent> events;
             try {
                 events = MessageEventMapper.map(held.event, bot, time);

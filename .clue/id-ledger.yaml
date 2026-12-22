@@ -1944,6 +1944,14 @@ events:
     - {id: AN-740, kind: numeric, state: live, prefix: AN, component: "740"}
     - {id: AN-741, kind: numeric, state: reserved, prefix: AN, component: "741"}
     - {id: AN-741, kind: numeric, state: live, prefix: AN, component: "741"}
+    - {id: CH-048, kind: numeric, state: reserved, prefix: CH, component: "48"}
+    - {id: CH-048, kind: numeric, state: live, prefix: CH, component: "48"}
+    - {id: CH-048-tasks, kind: opaque, state: live}
+    - {id: CH-048-open-questions, kind: opaque, state: live}
+    - {id: TEAM-006, kind: numeric, state: reserved, prefix: TEAM, component: "6"}
+    - {id: TEAM-007, kind: numeric, state: reserved, prefix: TEAM, component: "7"}
+    - {id: TEAM-006, kind: numeric, state: live, prefix: TEAM, component: "6"}
+    - {id: TEAM-007, kind: numeric, state: live, prefix: TEAM, component: "7"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}

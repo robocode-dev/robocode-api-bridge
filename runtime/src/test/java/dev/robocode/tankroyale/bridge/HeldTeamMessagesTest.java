@@ -1,7 +1,9 @@
 package dev.robocode.tankroyale.bridge;
 
 import dev.robocode.tankroyale.botapi.BaseBot;
+import dev.robocode.tankroyale.botapi.BulletState;
 import dev.robocode.tankroyale.botapi.events.BotEvent;
+import dev.robocode.tankroyale.botapi.events.BulletHitWallEvent;
 import dev.robocode.tankroyale.botapi.events.TeamMessageEvent;
 import dev.robocode.tankroyale.botapi.events.TickEvent;
 import org.junit.jupiter.api.DisplayName;
@@ -540,6 +542,142 @@ class HeldTeamMessagesTest {
     }
 
     @Test
+    @DisplayName("the messages the queue dropped are delivered before an event of another type from a later turn")
+    void testTEAM006_UnitPositive_RecoveredMessagesComeBeforeANewerEventOfAnotherType() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = stalledPeer(bot, robot, 41, 42, 43);
+        bot.returning("getEvents", List.of());
+
+        peer.dispatchBulletMissedEvent(bulletMissed(45));
+
+        assertEquals(List.of("m41@44", "m42@44", "m43@44", "bulletMissed@44"), robot.received(),
+                "Classic delivers the messages of a stall before any later event of lower priority");
+        peer.execute();
+        assertEquals(4, robot.received().size(), "a message is delivered only once");
+    }
+
+    @Test
+    @DisplayName("a message the robot has already loaded goes before an event of another type even when it is newer than the event")
+    void testTEAM006_UnitPositive_ALoadedMessageNewerThanTheEventStillComesFirst() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = stalledPeer(bot, robot, 41, 46);
+        bot.returning("getTurnNumber", 47).returning("getEvents", List.of());
+        peer.beginExecution();
+
+        peer.dispatchBulletMissedEvent(bulletMissed(45));
+
+        assertEquals(List.of("m41@46", "m46@46", "bulletMissed@44"), robot.received(),
+                "only another team message makes a loaded message wait");
+    }
+
+    @Test
+    @DisplayName("before an event of another type a queued message is left to the Bot API and one from a later turn waits")
+    void testTEAM006_UnitNegative_QueuedAndLaterMessagesAreLeftAlone() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = stalledPeer(bot, robot, 41, 45, 46);
+        var stillQueued = queuedMessage(bot, 45);
+        bot.returning("getEvents", List.of(stillQueued));
+
+        peer.dispatchBulletMissedEvent(bulletMissed(45));
+
+        assertEquals(List.of("m41@44", "bulletMissed@44"), robot.received());
+        bot.returning("getTurnNumber", 47);
+        peer.execute();
+        assertEquals(List.of("m41@44", "bulletMissed@44", "m46@46"), robot.received(),
+                "the later one arrives at the robot's next execution");
+    }
+
+    @Test
+    @DisplayName("an event of higher priority than a message does not wait for the messages the queue dropped")
+    void testTEAM006_UnitNegative_AnEventOfHigherPriorityGoesFirst() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = stalledPeer(bot, robot, 41);
+        bot.returning("getEvents", List.of());
+        var priorities = new ArrayList<>(List.of(90, 75)); // the event's, then a message's
+        bot.onCall("getEventPriority", () -> bot.returning("getEventPriority", priorities.remove(0)));
+
+        peer.dispatchBulletMissedEvent(bulletMissed(45));
+
+        assertEquals(List.of("bulletMissed@44"), robot.received(), "an event of higher priority does not wait for the messages the bridge recovers");
+    }
+
+    @Test
+    @DisplayName("while a recovered message is handled the robot sees the others delivered with it as pending")
+    void testTEAM007_UnitPositive_TheOtherRecoveredMessagesArePendingInTheHandler() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = stalledPeer(bot, robot, 41, 42, 43, 45);
+        var dispatched = queuedMessage(bot, 45);
+        bot.returning("getEvents", List.of(queuedMessage(bot, 43), dispatched));
+        List<String> pending = new ArrayList<>();
+        robot.blockingOn("m41", () -> {
+            bot.returning("getEvents", List.of()); // the queue drops m43 too while the handler runs
+            peer.getMessageEvents().forEach(event -> pending.add(event.getMessage() + "@" + event.getTime()));
+        });
+
+        peer.dispatchTeamMessageEvent(dispatched);
+
+        assertEquals(List.of("m42@44", "m43@44"), pending, "Classic loads them together and takes out the one it dispatches, so only the rest are queued");
+        assertEquals(List.of("m41@44", "m41 returned", "m42@44", "m43@44", "m45@44"), robot.received(),
+                "and they are delivered with the time they were listed with");
+    }
+
+    @Test
+    @DisplayName("a blocking call in a recovered message's handler does not lose the others, which age from the robot's next execution")
+    void testTEAM007_UnitPositive_ABlockingHandlerDoesNotLoseTheOtherRecoveredMessages() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = stalledPeer(bot, robot, 41, 42, 45);
+        var dispatched = queuedMessage(bot, 45);
+        bot.returning("getEvents", List.of());
+        robot.blockingOn("m41", () -> {
+            for (int turn = 50; turn <= 51; turn++) {
+                bot.returning("getTurnNumber", turn);
+                peer.execute();
+            }
+        });
+
+        peer.dispatchTeamMessageEvent(dispatched);
+
+        assertEquals(List.of("m41@44", "m41 returned", "m42@44", "m45@44"), robot.received(),
+                "the date it was given must not count as the start of its age");
+    }
+
+    @Test
+    @DisplayName("a message from a later turn is not listed as pending, and one that aged out during the handler is neither listed nor delivered")
+    void testTEAM007_UnitNegative_LaterAndAgedMessagesAreNotPending() {
+        var bot = RecordingBot.create();
+        var robot = new TeamStubRobot();
+        var peer = stalledPeer(bot, robot, 41, 42, 45, 46);
+        var dispatched = queuedMessage(bot, 45);
+        bot.returning("getEvents", List.of());
+        List<List<Object>> pending = new ArrayList<>();
+        Runnable list = () -> {
+            List<Object> messages = new ArrayList<>();
+            peer.getMessageEvents().forEach(event -> messages.add(event.getMessage()));
+            pending.add(messages);
+        };
+        robot.blockingOn("m41", () -> {
+            list.run();
+            for (int turn = 50; turn <= 52; turn++) {
+                bot.returning("getTurnNumber", turn);
+                peer.execute();
+            }
+            list.run();
+        });
+
+        peer.dispatchTeamMessageEvent(dispatched);
+
+        assertEquals(List.of(List.of("m42"), List.of()), pending);
+        assertEquals(List.of("m41@44", "m41 returned", "m45@44"), robot.received(),
+                "Classic discards a message two of the robot's turns after it queued it");
+    }
+
+    @Test
     @DisplayName("the robot's message list shows a dropped message Classic has queued, without consuming it")
     void testROUTE008_UnitPositive_MessageListShowsDroppedMessagesWithoutConsumingThem() {
         var bot = RecordingBot.create();
@@ -644,6 +782,32 @@ class HeldTeamMessagesTest {
         return new TeamMessageEvent(turn, text, 12);
     }
 
+    /** A peer whose robot executed at turn 40 and stalled, while a message arrived in each of the given turns. */
+    private static BotPeer stalledPeer(RecordingBot bot, TeamStubRobot robot, int... turns) {
+        var peer = new BotPeer(robot, bot.asBot());
+        bot.named(12, "sender").returning("getTurnNumber", 40).returning("getEventPriority", 75);
+        peer.recordArrivedTick(tick(0)); // installs the stub's dispatch context
+        peer.beginExecution();
+        List<BotEvent> queued = new ArrayList<>();
+        for (int turn : turns) {
+            var message = message("m" + turn, turn);
+            queued.add(message);
+            bot.returning("getEvents", List.copyOf(queued));
+            peer.recordArrivedTick(tick(turn, message));
+        }
+        return peer;
+    }
+
+    /** The message of a turn that the stub's queue holds. */
+    private static TeamMessageEvent queuedMessage(RecordingBot bot, int turn) {
+        return (TeamMessageEvent) bot.asBot().getEvents().stream()
+                .filter(event -> event.getTurnNumber() == turn).findFirst().orElseThrow();
+    }
+
+    private static BulletHitWallEvent bulletMissed(int turn) {
+        return new BulletHitWallEvent(turn, new BulletState(42, 7, 2.5, 100, 470, 90, null));
+    }
+
     private static TickEvent tick(int turn, BotEvent... events) {
         Collection<BotEvent> list = List.of(events);
         return new TickEvent(turn, 1, null, List.of(), list);
@@ -683,7 +847,13 @@ class HeldTeamMessagesTest {
 
         @Override
         public IBasicEvents getBasicEventListener() {
-            return (IBasicEvents) silent(IBasicEvents.class);
+            return (IBasicEvents) Proxy.newProxyInstance(IBasicEvents.class.getClassLoader(),
+                    new Class<?>[] { IBasicEvents.class }, (proxy, method, args) -> {
+                        if (method.getName().equals("onBulletMissed")) {
+                            received.add("bulletMissed@" + ((robocode.BulletMissedEvent) args[0]).getTime());
+                        }
+                        return null;
+                    });
         }
 
         @Override
