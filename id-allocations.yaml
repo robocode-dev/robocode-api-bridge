@@ -4120,6 +4120,11 @@ claims:
       state: reserved
       prefix: CH
       component: "48"
+    - id: CH-049
+      kind: numeric
+      state: reserved
+      prefix: CH
+      component: "49"
     - id: CRIT-001
       kind: numeric
       state: reserved
@@ -5391,8 +5396,8 @@ high-water:
       state: reserved
       prefix: TASKS
       component: "12"
-    - id: TEAM-006
+    - id: TEAM-007
       kind: numeric
       state: reserved
       prefix: TEAM
-      component: "6"
+      component: "7"
