@@ -244,6 +244,15 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: the message's handler does not see the event in the pending lists and cannot clear it, and if the handler makes a blocking call the event arrives after it, with its own time but possibly many turns old, where Classic would discard it unless it is critical, and no robot is known to fail from it
 - Lesson: An event taken out of the queue to be dispatched escapes the queue's lists, clearing and age check while something else is delivered ahead of it.
 
+### `same-turn-team-messages-not-pending` — Team messages a teammate sent in one turn are not pending in each other's handlers
+
+- Status: open
+- Analyses: AN-741
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: every message still arrives in order, but the handler of the first does not see the rest in the pending lists and cannot clear them, and if it makes a blocking call they arrive after it however old they are, and no robot is known to fail from it
+- Lesson: Packing several messages into one event also packs their place in the queue, so listing, clearing and ageing have to be checked for each message.
+
 ### `recovered-team-message-tick-race` — A team message can be dated late when the robot executes while its tick is being recorded
 
 - Status: open
@@ -330,7 +339,7 @@ The order is open entries first, then deliberate, then closed.
 - Analyses: AN-741
 - Registry causes: none
 - Closed by: CH-048, `HeldTeamMessagesTest.testTEAM007_UnitPositive_TheOtherRecoveredMessagesArePendingInTheHandler`
-- Lesson: A test that filters out an unexpected entry hides a difference it could have reported.
+- Lesson: An event being handled is no longer pending in Classic, so a message the bridge delivers itself has to leave the pending lists before its handler runs.
 
 ### `recovered-team-message-siblings-not-pending` — A recovered team message's handler did not see the other recovered messages as pending
 
