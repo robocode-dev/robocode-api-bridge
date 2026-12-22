@@ -241,7 +241,7 @@ The order is open entries first, then deliberate, then closed.
 - Analyses: AN-741
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: the message's handler does not see the event in the pending lists and cannot clear it, and if the handler makes a blocking call the event arrives after it, with its own time but possibly many turns old, where Classic would discard it, and no robot is known to fail from it
+- Users see: not user-facing: the message's handler does not see the event in the pending lists and cannot clear it, and if the handler makes a blocking call the event arrives after it, with its own time but possibly many turns old, where Classic would discard it unless it is critical, and no robot is known to fail from it
 - Lesson: An event taken out of the queue to be dispatched escapes the queue's lists, clearing and age check while something else is delivered ahead of it.
 
 ### `recovered-team-message-tick-race` — A team message can be dated late when the robot executes while its tick is being recorded
@@ -323,6 +323,14 @@ The order is open entries first, then deliberate, then closed.
 - Registry causes: none
 - Closed by: CH-048, `HeldTeamMessagesTest.testTEAM006_UnitPositive_RecoveredMessagesComeBeforeANewerEventOfAnotherType`
 - Lesson: Recovering messages ahead of one kind of event leaves every other kind of event to be checked against Classic's order too.
+
+### `recovered-team-message-pending-in-own-handler` — A recovered team message was listed as pending inside its own handler
+
+- Status: closed
+- Analyses: AN-741
+- Registry causes: none
+- Closed by: CH-048, `HeldTeamMessagesTest.testTEAM007_UnitPositive_TheOtherRecoveredMessagesArePendingInTheHandler`
+- Lesson: A test that filters out an unexpected entry hides a difference it could have reported.
 
 ### `recovered-team-message-siblings-not-pending` — A recovered team message's handler did not see the other recovered messages as pending
 

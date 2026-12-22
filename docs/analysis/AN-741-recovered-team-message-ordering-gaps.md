@@ -36,3 +36,5 @@ CH-048 closes both differences above. Preparing it showed two smaller ones behin
 ## Repairs
 
 This analysis first sketched one repair for each difference: pass the turn of any dispatched event at or below message priority, and stamp every dropped message up to that turn as loaded before delivering the first. CH-048 corrected both. The turn of an event that is not a team message must not hold back messages the robot has already loaded, and the early stamp must not start a message's ageing, or a handler that blocks past it loses the rest. The two smaller differences are left as they are.
+
+CH-048 also repairs a third difference its review found: `getMessageEvents()` and `getAllEvents()` listed a recovered message as pending inside its own handler (`BotPeer.dispatchAsQueuedMessage`). Classic takes an event out of the queue before dispatching it (`EventManager.processEvents`), as the Bot API does, so neither lists it. A message a robot sends itself is still listed while its handler runs, as [AN-733](AN-733-team-message-timing-residues.md) records.

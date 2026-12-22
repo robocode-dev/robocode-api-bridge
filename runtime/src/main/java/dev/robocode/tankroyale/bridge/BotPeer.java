@@ -549,17 +549,12 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private void dispatchAsQueuedMessage(TeamMessageEvent message, robocode.MessageEvent event) {
-        activeSelfTeamMessageEvents.add(event);
-        try {
-            Runnable handler = () -> dispatchRobotCallback(() -> ((ITeamEvents) robot).onMessageReceived(event));
-            var context = dispatchContext;
-            if (context == null) {
-                handler.run();
-            } else {
-                context.runAs(message, messagePriority(), handler);
-            }
-        } finally {
-            activeSelfTeamMessageEvents.remove(event);
+        Runnable handler = () -> dispatchRobotCallback(() -> ((ITeamEvents) robot).onMessageReceived(event));
+        var context = dispatchContext;
+        if (context == null) {
+            handler.run();
+        } else {
+            context.runAs(message, messagePriority(), handler);
         }
     }
 

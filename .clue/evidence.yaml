@@ -402,7 +402,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
-          "sha256": "2e98de29c919f33a8c074ebed4076465f66002fb5d734970a5e781699358f68f"
+          "sha256": "04e7f78fb6619f0e820f032e1016226e22cee514b8d2bbd9380c52eb488ef3c4"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/IBotToRobotStatusMapperTest.java",

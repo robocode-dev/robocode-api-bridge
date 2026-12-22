@@ -102,6 +102,6 @@ Feature: Team robot support
     When it reads its pending events in that handler
     Then the others that go before the same dispatched event are listed, each with the time it is later delivered with
     And a blocking call in the handler does not lose them until the robot has executed as many turns as Classic keeps a queued message
-    And a message from a later turn that the robot has not loaded is not listed
+    And neither the message being handled nor a message from a later turn that the robot has not loaded is listed
     # Classic loads them in one step, so the handler of the first sees the rest in the queue (AN-741).
 ```

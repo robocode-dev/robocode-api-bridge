@@ -552,7 +552,7 @@ class HeldTeamMessagesTest {
         peer.dispatchBulletMissedEvent(bulletMissed(45));
 
         assertEquals(List.of("m41@44", "m42@44", "m43@44", "bulletMissed@44"), robot.received(),
-                "Classic loads them at the same execution, where a message has the higher priority");
+                "Classic delivers the messages of a stall before any later event of lower priority");
         peer.execute();
         assertEquals(4, robot.received().size(), "a message is delivered only once");
     }
@@ -602,7 +602,7 @@ class HeldTeamMessagesTest {
 
         peer.dispatchBulletMissedEvent(bulletMissed(45));
 
-        assertEquals(List.of("bulletMissed@44"), robot.received(), "Classic orders events of one execution by priority");
+        assertEquals(List.of("bulletMissed@44"), robot.received(), "an event of higher priority does not wait for the messages the bridge recovers");
     }
 
     @Test
@@ -616,13 +616,12 @@ class HeldTeamMessagesTest {
         List<String> pending = new ArrayList<>();
         robot.blockingOn("m41", () -> {
             bot.returning("getEvents", List.of()); // the queue drops m43 too while the handler runs
-            peer.getMessageEvents().stream().filter(event -> !"m41".equals(event.getMessage()))
-                    .forEach(event -> pending.add(event.getMessage() + "@" + event.getTime()));
+            peer.getMessageEvents().forEach(event -> pending.add(event.getMessage() + "@" + event.getTime()));
         });
 
         peer.dispatchTeamMessageEvent(dispatched);
 
-        assertEquals(List.of("m42@44", "m43@44"), pending, "Classic loads them together, so the rest are queued");
+        assertEquals(List.of("m42@44", "m43@44"), pending, "Classic loads them together and takes out the one it dispatches, so only the rest are queued");
         assertEquals(List.of("m41@44", "m41 returned", "m42@44", "m43@44", "m45@44"), robot.received(),
                 "and they are delivered with the time they were listed with");
     }
@@ -660,7 +659,6 @@ class HeldTeamMessagesTest {
         Runnable list = () -> {
             List<Object> messages = new ArrayList<>();
             peer.getMessageEvents().forEach(event -> messages.add(event.getMessage()));
-            messages.remove("m41"); // the one being handled
             pending.add(messages);
         };
         robot.blockingOn("m41", () -> {
