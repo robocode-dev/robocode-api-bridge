@@ -84,4 +84,24 @@ Feature: Team robot support
     # Classic loads all the messages that arrived since the robot's last execution at its next execution and
     # delivers them in order. The Bot API's dispatch loop carries on with the newest messages while the robot
     # is still in the handler where it stalled, so the bridge delivers the older ones first (AN-738).
+
+  @TEAM-006
+  Scenario: A recovered team message is delivered before a newer event of another type
+    Test-type: Unit
+    Given a team robot that stalled while team messages arrived that the Bot API's queue has dropped
+    When the Bot API dispatches an event that is not a team message, of message priority or lower
+    Then the robot first receives every dropped message that arrived by that event's turn or that its own execution has loaded, in the order they arrived, each once
+    And a message the queue still holds is left to the Bot API, and a later message the robot has not loaded waits
+    And an event of higher priority than a message does not wait for the dropped messages
+    # Classic gives everything it loads at one execution the same time and orders it by priority (AN-741).
+
+  @TEAM-007
+  Scenario: The team messages recovered together are pending until each is delivered
+    Test-type: Unit
+    Given a team robot that is handling the first of several recovered team messages from the same stall
+    When it reads its pending events in that handler
+    Then the others that go before the same dispatched event are listed, each with the time it is later delivered with
+    And a blocking call in the handler does not lose them until the robot has executed as many turns as Classic keeps a queued message
+    And a message from a later turn that the robot has not loaded is not listed
+    # Classic loads them in one step, so the handler of the first sees the rest in the queue (AN-741).
 ```

@@ -199,7 +199,7 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: only the message's time differs, it ages out at the same execution as in Classic, and no robot is known to fail from it
 - Lesson: A clock read before the wait for the next tick is a turn behind the one the robot then runs in, so a time taken there needs checking against Classic's.
 
-### `recovered-team-message-dated-by-dispatched-message` — A team message recovered for a stalled robot before a newer one is dated by the newer one's turn
+### `recovered-team-message-dated-by-dispatched-message` — A team message recovered for a stalled robot before a newer event is dated by that event's turn
 
 - Status: open
 - Analyses: AN-733, AN-738
@@ -226,23 +226,23 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: it needs a message handler made interruptible that blocks while the robot stalls, and no robot is known to do so
 - Lesson: Classic's interruptible handlers restart on the next event of the same priority, so a rule about what may run inside a handler has to say which handlers it covers.
 
-### `newer-event-before-recovered-team-messages` — A newer event that is not a team message can reach a stalled robot before its recovered team messages
+### `stalled-robot-events-in-turn-order` — After a stall an event can come before a recovered team message that arrived after it
 
 - Status: open
 - Analyses: AN-741
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: only the order of a scan or similar event and older team messages after a stall differs, every message still arrives, and no robot is known to fail from it
-- Lesson: Recovering messages ahead of one kind of event leaves every other kind of event to be checked against Classic's order too.
+- Users see: not user-facing: only the order of a scan or similar event and a team message from a later turn differs after a stall, every message still arrives, and no robot is known to fail from it
+- Lesson: Classic orders a stalled robot's events by priority alone because it dates them all alike, so any engine that keeps each event's own turn orders them differently.
 
-### `recovered-team-message-siblings-not-pending` — A recovered team message's handler does not see the other recovered messages as pending
+### `event-behind-recovered-messages-not-pending` — A recovered team message's handler does not see the event waiting behind it as pending
 
 - Status: open
 - Analyses: AN-741
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: only the pending-event lists inside such a handler differ, the messages are still delivered right after, and no robot is known to fail from it
-- Lesson: Delivering a message early also has to change what the robot sees as queued, or the delivery and the event lists disagree.
+- Users see: not user-facing: only the pending-event lists inside such a handler differ, the event is still delivered right after, and no robot is known to fail from it
+- Lesson: An event taken out of the queue to be dispatched is pending to nobody while something else is delivered ahead of it.
 
 ### `recovered-team-message-tick-race` — A team message can be dated late when the robot executes while its tick is being recorded
 
@@ -315,6 +315,22 @@ The order is open entries first, then deliberate, then closed.
 - Registry causes: none
 - Closed by: `1df890e`, `HeldTeamMessagesTest.testTEAM005_UnitNegative_ARecoveredMessageNewerThanTheDispatchedOneWaitsForIt`
 - Lesson: A rule that orders recovered messages against the dispatched one has to compare them with the dispatched message's turn, because the robot's own turn can already be past it.
+
+### `newer-event-before-recovered-team-messages` — A newer event that is not a team message could reach a stalled robot before its recovered team messages
+
+- Status: closed
+- Analyses: AN-741
+- Registry causes: none
+- Closed by: CH-048, `HeldTeamMessagesTest.testTEAM006_UnitPositive_RecoveredMessagesComeBeforeANewerEventOfAnotherType`
+- Lesson: Recovering messages ahead of one kind of event leaves every other kind of event to be checked against Classic's order too.
+
+### `recovered-team-message-siblings-not-pending` — A recovered team message's handler did not see the other recovered messages as pending
+
+- Status: closed
+- Analyses: AN-741
+- Registry causes: none
+- Closed by: CH-048, `HeldTeamMessagesTest.testTEAM007_UnitPositive_TheOtherRecoveredMessagesArePendingInTheHandler`
+- Lesson: Delivering a message early also has to change what the robot sees as queued, or the delivery and the event lists disagree.
 
 ### `robot-threads-not-limited` — The bridge did not limit a robot's threads as Classic does
 

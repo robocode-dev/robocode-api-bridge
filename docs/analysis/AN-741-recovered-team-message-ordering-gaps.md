@@ -26,6 +26,13 @@ The analysis was made on 2026-12-22 by reading code, with the bridge at `27a7933
 
 Neither difference was reproduced in a battle. Both follow from the code whenever their conditions hold, so the register marks them deterministic. Both need a robot that has stalled for three turns or more, and the first also needs its teammates to stop sending while another event of the right priority arrives. No robot is known to fail from either: a robot would have to depend on the order of a scan and older team messages after a stall, or inspect its pending message events inside a message handler after a stall.
 
-## Not done
+## Two smaller differences behind these
 
-The bridge was not changed. The first difference could be closed by passing the turn of any dispatched event at or below message priority, which changes how the bridge keeps IDR-001's exception; the second by stamping every dropped message up to the dispatched turn as loaded before delivering the first. Each needs its own change and a unit test that forces the situation.
+CH-048 closes both differences above. Preparing it showed two smaller ones behind them, read from the same code and equally deterministic:
+
+- **Events keep the Bot API's turn order.** Classic gives everything it loads at one execution the same time and then orders it by priority, so at the default priorities every message goes before every scan. The Bot API dispatches queued events turn by turn, and the bridge recovers messages in step with it, so a scan of an earlier turn still comes before a recovered message that arrived after it, unless the robot's own execution has already loaded that message. Delivering the later message first would give it a date before its own arrival or put events out of date order.
+- **The pending lists leave out what waits behind the recovered messages.** The Bot API takes an event out of its queue before dispatching it, so while the bridge delivers the recovered messages that go before it, `getAllEvents()` does not list that event. Nor does it list a message of a later turn that the queue drops meanwhile. Classic lists both.
+
+## Repairs
+
+This analysis first sketched one repair for each difference: pass the turn of any dispatched event at or below message priority, and stamp every dropped message up to that turn as loaded before delivering the first. CH-048 corrected both. The turn of an event that is not a team message must not hold back messages the robot has already loaded, and the early stamp must not start a message's ageing, or a handler that blocks past it loses the rest. The two smaller differences are left as they are.
