@@ -244,14 +244,14 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: the message's handler does not see the event in the pending lists and cannot clear it, and if the handler makes a blocking call the event arrives after it, with its own time but possibly many turns old, where Classic would discard it unless it is critical, and no robot is known to fail from it
 - Lesson: An event taken out of the queue to be dispatched escapes the queue's lists, clearing and age check while something else is delivered ahead of it.
 
-### `same-turn-team-messages-not-pending` — Team messages a teammate sent in one turn are not pending in each other's handlers
+### `same-turn-team-messages-not-pending` — Team messages a teammate sent in one turn are not pending in each other's handlers, and an interrupted handler can lose the rest
 
 - Status: open
 - Analyses: AN-741
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: every message still arrives in order, but the handler of the first does not see the rest in the pending lists and cannot clear them, and if it makes a blocking call they arrive after it however old they are, and no robot is known to fail from it
-- Lesson: Packing several messages into one event also packs their place in the queue, so listing, clearing and ageing have to be checked for each message.
+- Users see: not user-facing: the handler of the first message does not see the rest in the pending lists and cannot clear them, if it makes a blocking call they arrive after it however old they are, and if it was made interruptible and another event of the same priority interrupts that call, the rest are lost when the Bot API dispatched them, and no robot is known to fail from it
+- Lesson: Packing several messages into one event also packs their place in the queue, so listing, clearing, ageing and interruption have to be checked for each message.
 
 ### `recovered-team-message-tick-race` — A team message can be dated late when the robot executes while its tick is being recorded
 
