@@ -253,13 +253,13 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: the message's handler does not see the event in the pending lists and cannot clear it, and if the handler makes a blocking call the event arrives after it, with its own time but possibly many turns old, where Classic would discard it unless it is critical, and no robot is known to fail from it
 - Lesson: An event taken out of the queue to be dispatched escapes the queue's lists, clearing and age check while something else is delivered ahead of it.
 
-### `recovered-team-message-aged-one-turn-late` — A recovered team message from a turn of its own can outlive Classic's by one turn
+### `recovered-team-message-aged-one-turn-late` — A recovered team message can outlive Classic's by a turn or more
 
 - Status: open
 - Analyses: AN-741
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: after a stall, when the handler of one recovered message makes a blocking call of exactly two turns, a message from another turn that was recovered with it is still pending and delivered where Classic has discarded it, and no robot is known to fail from it
+- Users see: not user-facing: after a stall, when an earlier handler makes a blocking call of exactly two turns, or is busy for some turns before it makes one, a message sent alone in its turn is still pending and delivered where Classic has discarded it, and so in rare cases is one of several sent in one turn if the robot has given its status event a lower priority than messages, and no robot is known to fail from it
 - Lesson: The turn of the robot's latest execution is not the turn the robot has reached, so an age has to be measured with both ends on the same clock.
 
 ### `status-before-waiting-team-message` — A blocking call in a message handler runs onStatus while an older message still waits

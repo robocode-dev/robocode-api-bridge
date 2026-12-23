@@ -42,7 +42,10 @@ final class HeldTeamMessages {
         Integer loadTurn;
         /** The turn it was dated by when it became due before the robot executed, or null. */
         Integer earlyTurn;
-        /** For a packed event and the messages from it, the robot's turn their age is measured from, once known. */
+        /**
+         * For a packed event and the messages from it, {@link HeldTeamMessages#turnsWaited} when Classic would have
+         * queued them, which alone tells their age; null before that and for every other message.
+         */
         Integer agedFrom;
 
         Held(TeamMessageEvent event) {
@@ -57,12 +60,12 @@ final class HeldTeamMessages {
         /**
          * Whether Classic would have discarded it.
          *
-         * @param turn      the turn of the robot's latest execution
-         * @param robotTurn the turn the robot has reached, which is the next one once that execution has returned
+         * @param turn        the turn of the robot's latest execution
+         * @param turnsWaited the turns the robot has kept messages waiting
          */
-        boolean isAgedAt(int turn, int robotTurn) {
-            return loadTurn != null && turn >= loadTurn + CLASSIC_EVENT_AGE
-                    || agedFrom != null && robotTurn >= agedFrom + CLASSIC_EVENT_AGE;
+        boolean isAgedAt(int turn, int turnsWaited) {
+            if (agedFrom != null) return turnsWaited >= agedFrom + CLASSIC_EVENT_AGE;
+            return loadTurn != null && turn >= loadTurn + CLASSIC_EVENT_AGE;
         }
     }
 
@@ -70,8 +73,14 @@ final class HeldTeamMessages {
     /** How many times the messages have been forgotten, so that none is put back that was in reach of the last time. */
     private int clears;
     private int rounds;
-    /** The turn the robot has reached in this round, as {@link #robotReached} tells. */
+    /** The turn the robot has reached in this round, as {@link #turnReached} and {@link #executionBegins} tell. */
     private int robotTurn = -1;
+    /**
+     * How many turns the robot has kept messages waiting, by blocking calls inside handlers of message priority or
+     * higher. Classic delivers every message it has queued before the robot leaves its handlers, so only these turns
+     * make a message older, and not those in which the robot is busy outside them.
+     */
+    private int turnsWaited;
 
     /**
      * Records the team messages of a tick that has just arrived, in their tick order, keeping
@@ -90,6 +99,10 @@ final class HeldTeamMessages {
         }
     }
 
+    private static boolean isPacked(TeamMessageEvent event) {
+        return event.getMessage() instanceof TeamMessageBatch;
+    }
+
     /**
      * Notes that the robot executes at {@code turn}, the tick whose events the Bot API is about to
      * dispatch: every message that arrived by that tick and has no load turn yet is one Classic now
@@ -105,8 +118,8 @@ final class HeldTeamMessages {
     /**
      * Ticks off a message the Bot API dispatched through its event queue.
      *
-     * @return the robot's turn from which the messages packed in it age: the one in which Classic would have queued
-     *         them, which is the turn the robot is in unless an earlier handler has made blocking calls since
+     * @return the turns waited from which the messages packed in it age: those when Classic would have queued them,
+     *         which are fewer than now if an earlier handler has made blocking calls since
      */
     synchronized int markDispatched(TeamMessageEvent event) {
         for (Iterator<Held> iterator = undispatched.iterator(); iterator.hasNext(); ) {
@@ -114,27 +127,49 @@ final class HeldTeamMessages {
             if (held.event == event) {
                 iterator.remove();
                 if (held.agedFrom != null) return held.agedFrom;
-                if (held.loadTurn != null) return held.loadTurn;
                 break;
             }
         }
-        return robotTurnFrom(event);
+        return turnsWaited;
     }
 
     /**
-     * Notes the turn the robot has reached. Classic measures an event's age by it. It is a turn ahead of the robot's
-     * latest execution as soon as that execution has brought the next turn, so inside a handler too.
+     * Notes that the robot executes at {@code turn}, a later one than it had reached if it was busy meanwhile.
+     *
+     * @param messagesWait whether it does so inside a handler of message priority or higher, which keeps messages
+     *                     waiting, so that the turns the robot has moved on make them older
      */
-    synchronized void robotReached(int turn) {
-        robotTurn = Math.max(robotTurn, turn);
+    synchronized void executionBegins(int turn, boolean messagesWait) {
+        startAges();
+        moveOnTo(turn, messagesWait);
     }
 
     /**
-     * The turn the robot is in when {@code event} has come to it. The turn's tick has told it, unless the robot has
-     * raised the priority of messages above the tick's.
+     * Notes that the robot's wait for a turn is over and that it has reached {@code turn}. Classic queues every
+     * message that has arrived by now.
+     *
+     * @param sentTurn     the turn the robot sent before it waited. If it has reached a later one already, a handler
+     *                     has executed in between, so there was nothing to wait for and the robot has not moved on
+     * @param messagesWait as for {@link #executionBegins}
      */
-    private int robotTurnFrom(TeamMessageEvent event) {
-        return Math.max(event.getTurnNumber(), robotTurn);
+    synchronized void turnReached(int turn, int sentTurn, boolean messagesWait) {
+        if (robotTurn <= sentTurn) moveOnTo(turn, messagesWait);
+        startAges();
+    }
+
+    private void moveOnTo(int turn, boolean messagesWait) {
+        if (turn <= robotTurn) return;
+        if (messagesWait && robotTurn >= 0) turnsWaited += turn - robotTurn;
+        robotTurn = turn;
+    }
+
+    /** Starts the age of the packed events that have arrived by the turn the robot has reached. */
+    private void startAges() {
+        for (Held held : undispatched) {
+            if (held.agedFrom == null && isPacked(held.event) && held.event.getTurnNumber() <= robotTurn) {
+                held.agedFrom = turnsWaited;
+            }
+        }
     }
 
     /** Forgets every message and the robot's turn, because a new round starts. */
@@ -160,7 +195,7 @@ final class HeldTeamMessages {
      *
      * @param loadTurn    the turn Classic would have queued them, or null when the robot has not executed since
      * @param earlyTurn   the turn to date them by instead, or null
-     * @param agedFrom    the robot's turn from which their age is measured, by the turn the robot has reached
+     * @param agedFrom    the turns waited from which their age is measured
      * @param clearsAtDue {@link #clears()} when the packed event was due. Nothing is held when the messages have been
      *                    forgotten since, because the robot cleared its events or a round started
      */
@@ -214,22 +249,18 @@ final class HeldTeamMessages {
         for (Held held : undispatched) {
             int arrived = held.event.getTurnNumber();
             // Also one still queued, because the queue can drop it while an earlier message is handled.
-            // Classic queues all of them now, so a packed event ages while earlier messages are handled.
-            if (held.agedFrom == null && held.event.getMessage() instanceof TeamMessageBatch
-                    && arrived <= Math.max(turn, arrivedBy)) {
-                held.agedFrom = robotTurnFrom(held.event);
-            }
             if (held.dateTurn() == null && arrived > turn && arrived <= arrivedBy) held.earlyTurn = arrivedBy;
         }
         for (Iterator<Held> iterator = undispatched.iterator(); iterator.hasNext(); ) {
             Held held = iterator.next();
             if (stillQueued.contains(held.event)) continue;
-            if (held.isAgedAt(turn, robotTurn)) {
+            if (held.isAgedAt(turn, turnsWaited)) {
                 iterator.remove();
                 continue;
             }
             if (held.event.getTurnNumber() > arrivedBy) continue;
             if (held.dateTurn() == null) held.loadTurn = turn;
+            if (held.agedFrom == null && isPacked(held.event)) held.agedFrom = turnsWaited;
             iterator.remove();
             return held;
         }
@@ -247,7 +278,7 @@ final class HeldTeamMessages {
         for (Held held : undispatched) {
             if (stillQueued.contains(held.event)) continue;
             if (held.loadTurn == null && held.event.getTurnNumber() <= turn) held.loadTurn = turn;
-            if (held.dateTurn() != null && !held.isAgedAt(turn, robotTurn)) dropped.add(held);
+            if (held.dateTurn() != null && !held.isAgedAt(turn, turnsWaited)) dropped.add(held);
         }
         return dropped;
     }

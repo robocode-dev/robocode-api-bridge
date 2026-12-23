@@ -6,8 +6,10 @@ import dev.robocode.tankroyale.botapi.BotState;
 import dev.robocode.tankroyale.botapi.GameSetup;
 import dev.robocode.tankroyale.botapi.TeamMessageBatch;
 import dev.robocode.tankroyale.botapi.events.BotEvent;
+import dev.robocode.tankroyale.botapi.events.CustomEvent;
 import dev.robocode.tankroyale.botapi.events.TeamMessageEvent;
 import dev.robocode.tankroyale.botapi.events.TickEvent;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import robocode.MessageEvent;
@@ -25,10 +27,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * The messages a teammate sent in one turn arrive packed in one Bot API message, and the robot must still see each as
@@ -45,6 +49,10 @@ class TeamMessagesOfOneTurnTest {
     private final List<String> trace = new ArrayList<>();
     private final Map<String, Runnable> handlers = new HashMap<>();
     private final Map<Integer, BotEvent[]> incoming = new HashMap<>();
+    private Runnable customHandler;
+    private RuntimeException statusFailure;
+    /** How many turns arrive while the robot waits for the next one. */
+    private int turnsPerWait = 1;
     private int turn;
     private final QueueBot bot = new QueueBot();
     private final BotPeer peer = new BotPeer(new TeamStubRobot(), bot);
@@ -52,7 +60,13 @@ class TeamMessagesOfOneTurnTest {
     TeamMessagesOfOneTurnTest() {
         bot.call("setMyId", Integer.class, MY_ID);
         bot.call("setGameSetup", GameSetup.class, new GameSetup("classic", 800, 600, 10, 0.1, 450, 30000, 1000000));
+        bot.call("setTeammateIds", Set.class, Set.of(TEAMMATE, OTHER_TEAMMATE));
         arrive(9);
+    }
+
+    @AfterEach
+    void everyStatusEventWasDispatched() {
+        assertNull(statusFailure);
     }
 
     @Test
@@ -361,6 +375,137 @@ class TeamMessagesOfOneTurnTest {
                 "a was already due, which the register records, but b was still waiting");
     }
 
+    @Test
+    @DisplayName("messages age while a custom event's handler blocks before the first of them")
+    void testTEAM008_UnitNegative_MessagesAgeBehindACustomEvent() {
+        customEventAt(10, () -> execute(1));
+        handlers.put("a", () -> execute(1));
+        arrives(10, packed(10, "a", "b"));
+
+        execute(2);
+
+        assertEquals(List.of("custom", "custom ended", "a", "a ended"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("recovered messages age while a custom event's handler blocks before the first of them")
+    void testTEAM008_UnitNegative_RecoveredMessagesAgeBehindACustomEvent() {
+        customEventAt(14, () -> execute(1));
+        handlers.put("a", () -> execute(1));
+        execute(1);
+        arrive(11, packed(11, "a", "b"));
+        for (int next = 12; next <= 14; next++) arrive(next);
+
+        execute(1);
+
+        assertEquals(List.of("custom", "custom ended", "a", "a ended"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("recovered messages are still there when only a custom event's handler has blocked for a turn")
+    void testTEAM008_UnitPositive_RecoveredMessagesArriveAfterACustomEventBlockedForATurn() {
+        customEventAt(14, () -> execute(1));
+        execute(1);
+        arrive(11, packed(11, "a", "b"));
+        for (int next = 12; next <= 14; next++) arrive(next);
+
+        execute(1);
+
+        assertEquals(List.of("custom", "custom ended", "a", "b"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("messages the robot has already loaded age while an older message's handler stalls and then blocks")
+    void testTEAM008_UnitNegative_MessagesAgeBehindADispatchedMessageOfAnOlderTurn() {
+        handlers.put("older", () -> {
+            for (int next = 13; next <= 15; next++) arrive(next); // the queue discards the messages of turn 12
+            execute(1);
+        });
+        execute(1);
+        turnsPerWait = 2; // the robot wakes in turn 12, with the messages of both turns
+        arrives(11, message(11, "older", OTHER_TEAMMATE));
+        arrives(12, packed(12, "a", "b"));
+
+        execute(1);
+
+        assertEquals(List.of("older", "older ended"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("messages do not age while an earlier handler is slow without executing")
+    void testTEAM008_UnitPositive_MessagesDoNotAgeWhileAHandlerIsSlow() {
+        handlers.put("blocks", () -> execute(2)); // the first brings the messages of turn 12 along
+        handlers.put("slow", () -> {
+            for (int i = 0; i < 2; i++) arrive(turn + 1);
+        });
+        execute(1);
+        arrives(12, packed(12, "a", "b"));
+        arrive(11, message(11, "blocks", OTHER_TEAMMATE), message(11, "slow", OTHER_TEAMMATE));
+
+        execute(1);
+
+        assertEquals(List.of("blocks", "blocks ended", "slow", "slow ended", "a", "b"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("messages that came during a handler's blocking call are kept when the robot is busy after it")
+    void testTEAM008_UnitPositive_MessagesDoNotAgeOutsideTheHandlers() {
+        handlers.put("blocks", () -> execute(2));
+        arrives(10, message(10, "blocks", OTHER_TEAMMATE));
+        arrives(12, packed(12, "a", "b"));
+        execute(1);
+        for (int i = 0; i < 3; i++) arrive(turn + 1); // the queue discards the messages as old
+
+        execute(1);
+
+        assertEquals(List.of("blocks", "blocks ended", "a", "b"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("messages are kept when the robot wakes turns behind and handles messages before its status")
+    void testTEAM008_UnitPositive_MessagesArriveWhenTheStatusComesAfterThem() {
+        int statusPriority = bot.priorityOf(TickEvent.class);
+        bot.setPriorityOf(TickEvent.class, 5);
+        handlers.put("a", () -> {
+            turnsPerWait = 1;
+            execute(1);
+        });
+        arrives(10, packed(10, "a", "b"));
+        turnsPerWait = 3; // the robot wakes two turns after the message's
+
+        try {
+            execute(1);
+        } finally {
+            bot.setPriorityOf(TickEvent.class, statusPriority); // the Bot API keeps it for every bot
+        }
+
+        assertEquals(List.of("a", "a ended", "b"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("messages are kept while a slow handler that does not execute lets turns pass")
+    void testTEAM008_UnitPositive_MessagesArriveAfterASlowHandler() {
+        handlers.put("a", () -> {
+            for (int i = 0; i < 4; i++) arrive(turn + 1);
+        });
+        arrives(10, packed(10, "a", "b", "c"));
+
+        execute(1);
+
+        assertEquals(List.of("a@9", "a ended", "b@9", "c@9"), trace);
+    }
+
+    /** The robot has a custom event whose condition is true in one turn. */
+    private void customEventAt(int customTurn, Runnable handler) {
+        customHandler = handler;
+        peer.addCustomEvent(new robocode.Condition("custom") {
+            @Override
+            public boolean test() {
+                return turn == customTurn;
+            }
+        });
+    }
+
     private List<String> pending() {
         return peer.getMessageEvents().stream()
                 .map(event -> event.getMessage() + "@" + event.getTime()).collect(Collectors.toList());
@@ -440,16 +585,42 @@ class TeamMessagesOfOneTurnTest {
         /** What the bridge's bot and the Bot API do in go(), with the next turn arriving while it waits. */
         @Override
         public void go() {
-            peer.prepareTurnSentByGo();
+            peer.sendTurn(this::sendAndWait);
+        }
+
+        private void sendAndWait() {
+            int sent = turn;
+            dispatch(sent);
+            // A turn that arrived meanwhile, in a handler's blocking call or beside a slow one, ends the wait at once.
+            for (int i = 0; i < turnsPerWait && (i > 0 || turn == sent); i++) {
+                arrive(turn + 1, incoming.getOrDefault(turn + 1, new BotEvent[0]));
+            }
             dispatch(turn);
-            arrive(turn + 1, incoming.getOrDefault(turn + 1, new BotEvent[0]));
-            dispatch(turn);
-            peer.endBlockingCall();
+        }
+
+        @Override
+        public void onCustomEvent(CustomEvent event) {
+            peer.dispatchCustomEvent(event);
         }
 
         @Override
         public void onTick(TickEvent event) {
-            peer.dispatchStatusEvent(event);
+            try {
+                peer.dispatchStatusEvent(event);
+            } catch (RuntimeException failure) {
+                statusFailure = failure; // the Bot API would only print it
+                throw failure;
+            }
+        }
+
+        @SuppressWarnings({"rawtypes", "unchecked"})
+        int priorityOf(Class event) {
+            return getEventPriority(event);
+        }
+
+        @SuppressWarnings({"rawtypes", "unchecked"})
+        void setPriorityOf(Class event, int priority) {
+            setEventPriority(event, priority);
         }
 
         void call(String name, Class<?> parameterType, Object argument) {
@@ -491,7 +662,15 @@ class TeamMessagesOfOneTurnTest {
 
         @Override
         public IAdvancedEvents getAdvancedEventListener() {
-            return silent(IAdvancedEvents.class);
+            return (IAdvancedEvents) Proxy.newProxyInstance(IAdvancedEvents.class.getClassLoader(),
+                    new Class<?>[] { IAdvancedEvents.class }, (proxy, method, args) -> {
+                        if (method.getName().equals("onCustomEvent")) {
+                            trace.add("custom");
+                            customHandler.run();
+                            trace.add("custom ended");
+                        }
+                        return null;
+                    });
         }
 
         @Override

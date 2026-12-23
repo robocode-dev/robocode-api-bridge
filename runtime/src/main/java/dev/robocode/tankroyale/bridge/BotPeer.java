@@ -117,6 +117,11 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private volatile BotApiTickHook.DispatchContext dispatchContext;
     /** The Tank Royale turn of the robot's latest execution in this round, or -1 before the first. */
     private volatile int executionTurn = -1;
+    /** Whether the turn the innermost {@link #sendTurn} waits for is still to be noted, and the turn it sent. */
+    private volatile boolean awaitingTurn;
+    private volatile int sentTurn = -1;
+    /** Whether the innermost {@link #sendTurn} is made in a handler that keeps messages waiting. */
+    private volatile boolean messagesWait;
 
     @SuppressWarnings("unused")
     public BotPeer(IBasicRobot robot, BotInfo botInfo) {
@@ -177,6 +182,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * unless the robot has cleared them or they have grown old by then (TEAM-008).
      */
     void dispatchTeamMessageEvent(TeamMessageEvent teamMessageEvent) {
+        noteTurnReached(teamMessageEvent);
         int clears = heldTeamMessages.clears();
         int round = heldTeamMessages.rounds();
         int arrived = teamMessageEvent.getTurnNumber();
@@ -504,6 +510,32 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         }
     }
 
+    /**
+     * Sends a turn with the Bot API's {@code go}, around which the peer does its own part. A handler can send turns
+     * of its own meanwhile, before or after this one's wait, so what is known of the wait is kept for each call.
+     * Package access lets unit tests drive it without a server.
+     */
+    void sendTurn(Runnable go) {
+        int round = heldTeamMessages.rounds();
+        boolean outerAwaitingTurn = awaitingTurn;
+        int outerSentTurn = sentTurn;
+        boolean outerMessagesWait = messagesWait;
+        prepareTurnSentByGo();
+        sentTurn = executionTurn;
+        awaitingTurn = true;
+        messagesWait = !isBelowMessagePriority();
+        try {
+            go.run();
+            endBlockingCall();
+        } finally {
+            if (heldTeamMessages.rounds() == round) {
+                awaitingTurn = outerAwaitingTurn;
+                sentTurn = outerSentTurn;
+                messagesWait = outerMessagesWait;
+            }
+        }
+    }
+
     private void executeRobotTurn() {
         log("execute()");
         roundExecuted = true;
@@ -532,7 +564,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             return; // Before the first tick nothing can be held.
         }
         executionTurn = turn;
-        heldTeamMessages.robotReached(turn);
+        heldTeamMessages.executionBegins(turn, !isBelowMessagePriority());
         heldTeamMessages.markLoaded(turn);
     }
 
@@ -542,16 +574,28 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * or higher, where Classic delivers none. Package access lets unit tests drive it.
      */
     void endBlockingCall() {
-        if (!statusDeliveredThisAdvance) {
-            // An older event holds back the turn's tick, so nothing else has told the turn the robot has reached.
-            try {
-                heldTeamMessages.robotReached(bot.getTurnNumber());
-            } catch (RuntimeException noCurrentTick) {
-                // The round is over.
-            }
-        }
+        noteTurnReached();
         if (isBelowMessagePriority()) {
             dispatchDroppedTeamMessages();
+        }
+    }
+
+    /**
+     * Notes the turn the robot has reached if {@code event} is the first to show that its wait is over: a turn sent
+     * dispatches the events up to that turn, and only then waits for a later one. The turn is noted once per
+     * wait, because the Bot API's turn also moves on while a slow handler does not execute.
+     */
+    private void noteTurnReached(BotEvent event) {
+        if (event.getTurnNumber() > sentTurn) noteTurnReached();
+    }
+
+    private void noteTurnReached() {
+        if (!awaitingTurn) return;
+        try {
+            heldTeamMessages.turnReached(bot.getTurnNumber(), sentTurn, messagesWait);
+            awaitingTurn = false;
+        } catch (RuntimeException noCurrentTick) {
+            // The round is over.
         }
     }
 
@@ -645,7 +689,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     void dispatchStatusEvent(TickEvent tickEvent) {
         log("-> onStatus");
-        heldTeamMessages.robotReached(bot.getTurnNumber());
+        noteTurnReached(tickEvent);
 
         if (tickEvent.getBotState() != null) {
             deliveredEnemyCount = tickEvent.getBotState().getEnemyCount();
@@ -936,8 +980,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         dispatchRobotCallback(() -> basicEvents.onBulletHitBullet(robocodeEvent));
     }
 
-    private void dispatchCustomEvent(BotEvent botEvent) {
+    void dispatchCustomEvent(BotEvent botEvent) {
         log("-> onCustomEvent");
+        noteTurnReached(botEvent);
 
         var customEvent = (CustomEvent) botEvent;
         Condition trCondition = customEvent.getCondition();
@@ -1004,6 +1049,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private void dispatchHeldTeamMessagesBefore(BotEvent nextEvent) {
+        noteTurnReached(nextEvent);
         int priority = bot.getEventPriority((Class) nextEvent.getClass());
         if (priority <= messagePriority()) {
             // The event comes after every message the bridge recovers that arrived by its turn.
@@ -1841,9 +1887,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
         @Override
         public void go() {
-            prepareTurnSentByGo();
-            super.go();
-            endBlockingCall();
+            sendTurn(super::go);
         }
 
         @Override
@@ -2039,6 +2083,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             }
             heldTeamMessages.startRound();
             executionTurn = -1;
+            awaitingTurn = false;
             activeSelfTeamMessageEvents.clear();
             firedBullets.clear();
             mappedBullets.clear();
