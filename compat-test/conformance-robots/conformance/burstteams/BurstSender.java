@@ -10,7 +10,7 @@ public class BurstSender extends TeamRobot {
     public void run() {
         // Let every member subscribe before measuring delivery, as in TeamLeader.
         turnRadarRight(360);
-        for (String burst : new String[] { "list", "clear", "short", "long" }) {
+        for (String burst : new String[] { "list", "clear", "short", "two", "long" }) {
             try {
                 for (int i = 1; i <= 3; i++) broadcastMessage(burst + i);
             } catch (IOException exception) {

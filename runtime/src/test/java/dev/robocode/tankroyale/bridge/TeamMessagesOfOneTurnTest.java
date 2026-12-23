@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * The messages a teammate sent in one turn arrive packed in one Bot API message, and the robot must still see each as
@@ -42,19 +43,23 @@ class TeamMessagesOfOneTurnTest {
 
     private final List<String> trace = new ArrayList<>();
     private final Map<String, Runnable> handlers = new HashMap<>();
+    private final Map<Integer, BotEvent[]> incoming = new HashMap<>();
+    private int turn;
     private final QueueBot bot = new QueueBot();
     private final BotPeer peer = new BotPeer(new TeamStubRobot(), bot);
 
     TeamMessagesOfOneTurnTest() {
         bot.call("setMyId", Integer.class, MY_ID);
+        arrive(9);
     }
 
     @Test
     @DisplayName("the first message's handler sees the others of its turn as pending, and they arrive after it")
     void testTEAM008_UnitPositive_TheOthersArePendingInTheFirstHandler() {
         handlers.put("a", () -> trace.add("pending " + pending()));
+        arrives(10, packed(10, "a", "b", "c"));
 
-        playTurn(10, packed(10, "a", "b", "c"));
+        execute(1);
 
         assertEquals(List.of("a@9", "pending [b@9, c@9]", "a ended", "b@9", "c@9"), trace);
     }
@@ -64,8 +69,9 @@ class TeamMessagesOfOneTurnTest {
     void testTEAM008_UnitNegative_AMessageIsNotPendingOnceItIsHandled() {
         handlers.put("b", () -> trace.add("pending " + pending()));
         handlers.put("c", () -> trace.add("pending " + pending()));
+        arrives(10, packed(10, "a", "b", "c"));
 
-        playTurn(10, packed(10, "a", "b", "c"));
+        execute(1);
 
         assertEquals(List.of("a@9", "b@9", "pending [c@9]", "b ended", "c@9", "pending []", "c ended"), trace);
     }
@@ -74,36 +80,63 @@ class TeamMessagesOfOneTurnTest {
     @DisplayName("a robot that clears its events in the first handler does not get the others")
     void testTEAM008_UnitNegative_ClearedMessagesDoNotArrive() {
         handlers.put("a", peer::clearAllEvents);
+        arrives(10, packed(10, "a", "b", "c"));
 
-        playTurn(10, packed(10, "a", "b", "c"));
-        playTurn(11);
+        execute(3);
 
         assertEquals(List.of("a@9", "a ended"), trace);
     }
 
     @Test
-    @DisplayName("the others outlive a short blocking call in the first handler, and come before a newer message")
+    @DisplayName("the others outlive one blocking turn in the first handler, and come before a newer message")
     void testTEAM008_UnitPositive_TheOthersArriveAfterAShortBlockingCall() {
-        handlers.put("a", () -> playTurn(11, message(11, "next turn", OTHER_TEAMMATE)));
+        handlers.put("a", () -> {
+            execute(1);
+            trace.add("pending " + pending());
+        });
+        arrives(10, packed(10, "a", "b", "c"));
+        arrives(11, message(11, "next turn", OTHER_TEAMMATE));
 
-        playTurn(10, packed(10, "a", "b", "c"));
-        playTurn(12);
+        execute(3);
 
-        assertEquals(List.of("a@9", "a ended", "b@9", "c@9", "next turn@10"), trace);
+        assertEquals(List.of("a@9", "pending [next turn@10, b@9, c@9]", "a ended", "b@9", "c@9", "next turn@10"), trace);
     }
 
     @Test
-    @DisplayName("the others are discarded when the first handler blocks for longer than Classic keeps a message")
+    @DisplayName("the others are discarded when the first handler blocks for the two turns Classic keeps a message")
     void testTEAM008_UnitNegative_AgedMessagesDoNotArrive() {
         handlers.put("a", () -> {
-            for (int turn = 11; turn <= 12; turn++) playTurn(turn);
+            execute(2);
             trace.add("pending " + pending());
         });
+        arrives(10, packed(10, "a", "b", "c"));
 
-        playTurn(10, packed(10, "a", "b", "c"));
-        playTurn(14);
+        execute(3);
 
         assertEquals(List.of("a@9", "pending []", "a ended"), trace);
+    }
+
+    @Test
+    @DisplayName("the others are discarded after two blocking turns also when they are due as an execution begins")
+    void testTEAM008_UnitNegative_MessagesDueAsAnExecutionBeginsAge() {
+        handlers.put("a", () -> execute(2));
+        arrive(10, packed(10, "a", "b"));
+
+        execute(2);
+
+        assertEquals(List.of("a@9", "a ended"), trace);
+    }
+
+    @Test
+    @DisplayName("the others grow old while another teammate's message holds back the turn's status event")
+    void testTEAM008_UnitNegative_MessagesAgeWhileAnotherTeammatesMessageWaits() {
+        handlers.put("a", () -> execute(2));
+        arrives(10, packed(10, "a", "b"), message(10, "other", OTHER_TEAMMATE));
+
+        execute(1);
+
+        assertEquals("a@9", trace.get(0));
+        assertFalse(trace.contains("b@9"), trace::toString);
     }
 
     @Test
@@ -111,11 +144,12 @@ class TeamMessagesOfOneTurnTest {
     void testTEAM008_UnitPositive_TheOthersArriveWhenTheFirstHandlerIsInterrupted() {
         handlers.put("a", () -> {
             peer.setInterruptible(true);
-            playTurn(11); // the queue still holds the other teammate's message, which interrupts this handler
+            execute(1); // the queue still holds the other teammate's message, which interrupts this handler
         });
-        handlers.put("b", () -> dispatch(11));
+        handlers.put("b", () -> dispatch(turn));
+        arrives(10, packed(10, "a", "b", "c"), message(10, "other", OTHER_TEAMMATE));
 
-        playTurn(10, packed(10, "a", "b", "c"), message(10, "other", OTHER_TEAMMATE));
+        execute(1);
 
         assertEquals(List.of("a@9", "b@9", "b ended", "c@9", "other@9"), trace,
                 "a is cut short and the rest follow in order, and b is not interruptible because a was");
@@ -127,8 +161,9 @@ class TeamMessagesOfOneTurnTest {
         handlers.put("a", () -> {
             throw new IllegalStateException("the robot's own error");
         });
+        arrives(10, packed(10, "a", "b"));
 
-        silently(() -> playTurn(10, packed(10, "a", "b")));
+        silently(() -> execute(1));
 
         assertEquals(List.of("a@9", "b@9"), trace);
     }
@@ -136,7 +171,9 @@ class TeamMessagesOfOneTurnTest {
     @Test
     @DisplayName("messages of two teammates keep their order")
     void testTEAM008_UnitPositive_TeammatesKeepTheirOrder() {
-        playTurn(10, packed(10, "a", "b"), message(10, "other", OTHER_TEAMMATE));
+        arrives(10, packed(10, "a", "b"), message(10, "other", OTHER_TEAMMATE));
+
+        execute(1);
 
         assertEquals(List.of("a@9", "b@9", "other@9"), trace);
     }
@@ -145,62 +182,91 @@ class TeamMessagesOfOneTurnTest {
     @DisplayName("a message for another teammate is neither pending nor delivered")
     void testTEAM008_UnitNegative_AMessageForAnotherTeammateDoesNothing() throws IOException {
         handlers.put("mine", () -> trace.add("pending " + pending()));
-
-        playTurn(10, packed(10, BridgeTeamMessage.forRecipient(MY_ID + 1, "first other"),
+        arrives(10, packed(10, BridgeTeamMessage.forRecipient(MY_ID + 1, "first other"),
                 BridgeTeamMessage.forRecipient(MY_ID, "mine"), BridgeTeamMessage.forRecipient(MY_ID + 1, "last other")));
 
+        execute(1);
+
         assertEquals(List.of("mine@9", "pending []", "mine ended"), trace);
+    }
+
+    @Test
+    @DisplayName("a message that cannot be decoded is left out of the pending ones, and the rest arrive")
+    void testTEAM008_UnitPositive_AnUndecodableMessageDoesNotDisturbTheOthers() {
+        handlers.put("a", () -> trace.add("pending " + pending()));
+        arrives(10, packed(10, "a", new BridgeTeamMessage(), "c")); // an empty envelope
+
+        silently(() -> execute(1));
+
+        assertEquals(List.of("a@9", "pending [c@9]", "a ended", "c@9"), trace);
     }
 
     @Test
     @DisplayName("messages the bridge recovers after a stall are pending in each other's handlers too")
     void testTEAM008_UnitPositive_RecoveredMessagesOfOneTurnArePending() {
         handlers.put("a", () -> trace.add("pending " + pending()));
-        playTurn(9);
-        arrive(10, packed(10, "a", "b", "c"));
-        for (int turn = 11; turn <= 14; turn++) arrive(turn);
+        execute(1);
+        stallWhileArriving(packed(11, "a", "b", "c"));
 
-        dispatch(14); // the robot executes again, and the queue discards the message as old
-        peer.endBlockingCall();
+        execute(1); // the queue discards the message as old
 
         assertEquals(List.of("a@13", "pending [b@13, c@13]", "a ended", "b@13", "c@13"), trace);
     }
 
     @Test
-    @DisplayName("recovered messages of one turn can be cleared and grow old in the first one's handler")
-    void testTEAM008_UnitNegative_RecoveredMessagesOfOneTurnAgeOneByOne() {
-        handlers.put("a", () -> {
-            playTurn(15);
-            playTurn(16);
-        });
-        handlers.put("clearing", peer::clearAllEvents);
-        playTurn(9);
-        arrive(10, packed(10, "a", "b"));
-        for (int turn = 11; turn <= 14; turn++) arrive(turn);
-        dispatch(14);
-        peer.endBlockingCall();
-        arrive(17, packed(17, "clearing", "d"));
-        for (int turn = 18; turn <= 21; turn++) arrive(turn);
-        dispatch(21);
-        peer.endBlockingCall();
+    @DisplayName("recovered messages of one turn survive one blocking turn in the first one's handler, and not two")
+    void testTEAM008_UnitNegative_RecoveredMessagesOfOneTurnAge() {
+        handlers.put("short", () -> execute(1));
+        handlers.put("long", () -> execute(2));
+        execute(1);
+        stallWhileArriving(packed(11, "short", "kept"));
+        execute(1);
+        stallWhileArriving(packed(turn + 1, "long", "aged"));
+        execute(1);
 
-        assertEquals(List.of("a@13", "a ended", "clearing@20", "clearing ended"), trace);
+        assertEquals(List.of("short", "short ended", "kept", "long", "long ended"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("recovered messages of one turn can be cleared in the first one's handler")
+    void testTEAM008_UnitNegative_ClearedRecoveredMessagesDoNotArrive() {
+        handlers.put("a", peer::clearAllEvents);
+        execute(1);
+        stallWhileArriving(packed(11, "a", "b"));
+
+        execute(3);
+
+        assertEquals(List.of("a", "a ended"), withoutTimes());
     }
 
     @Test
     @DisplayName("messages are not carried past a clearing that happens while an older recovered message is handled")
-    void testTEAM008_UnitNegative_NothingIsPutBackAfterTheEventsWereCleared() {
+    void testTEAM008_UnitNegative_NothingIsHeldAfterTheEventsWereCleared() {
         handlers.put("old", peer::clearAllEvents);
-        playTurn(9);
-        arrive(10, message(10, "old", TEAMMATE));
-        for (int turn = 11; turn <= 13; turn++) arrive(turn);
+        execute(1);
+        arrive(11, message(11, "old", TEAMMATE));
+        for (int next = 12; next <= 13; next++) arrive(next);
         arrive(14, packed(14, "a", "b"));
 
-        dispatch(14);
-        playTurn(15);
+        execute(2);
 
-        assertEquals(List.of("old@13", "old ended", "a@13"), trace,
+        assertEquals(List.of("old", "old ended", "a"), withoutTimes(),
                 "a was already due, and b is among the events the robot cleared");
+    }
+
+    @Test
+    @DisplayName("the others grow old while an older recovered message is handled before the first")
+    void testTEAM008_UnitNegative_MessagesAgeBehindAnOlderRecoveredMessage() {
+        handlers.put("old", () -> execute(4));
+        execute(1);
+        arrive(11, message(11, "old", TEAMMATE));
+        for (int next = 12; next <= 13; next++) arrive(next);
+        arrive(14, packed(14, "a", "b"));
+
+        execute(2);
+
+        assertEquals(List.of("old", "old ended", "a"), withoutTimes(),
+                "a was already due, which the register records, but b was still waiting");
     }
 
     private List<String> pending() {
@@ -208,14 +274,29 @@ class TeamMessagesOfOneTurnTest {
                 .map(event -> event.getMessage() + "@" + event.getTime()).collect(Collectors.toList());
     }
 
-    /** A turn arrives, and the robot executes and gets its events. */
-    private void playTurn(int turn, BotEvent... events) {
-        arrive(turn, events);
-        dispatch(turn);
+    private List<String> withoutTimes() {
+        return trace.stream().map(entry -> entry.replaceAll("@\\d+", "")).collect(Collectors.toList());
+    }
+
+    /** The events a later turn brings when the robot's execution waits for it. */
+    private void arrives(int turn, BotEvent... events) {
+        incoming.put(turn, events);
+    }
+
+    /** The robot executes as it does in a battle, in its run or in a handler: each time it waits for the next turn. */
+    private void execute(int times) {
+        for (int i = 0; i < times; i++) bot.go();
+    }
+
+    /** The next turn brings a message, and three more turns pass while the robot does not execute. */
+    private void stallWhileArriving(TeamMessageEvent message) {
+        arrive(turn + 1, message);
+        for (int i = 0; i < 3; i++) arrive(turn + 1);
     }
 
     /** A turn arrives as the Bot API receives it: its events are queued before the turn is announced. */
     private void arrive(int turn, BotEvent... events) {
+        this.turn = turn;
         var state = new BotState(false, 100, 50, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
                 null, null, null, null, null, null, null, false);
         var tick = new TickEvent(turn, 1, state, List.of(), List.of(events));
@@ -232,7 +313,6 @@ class TeamMessagesOfOneTurnTest {
     }
 
     private void dispatch(int turn) {
-        peer.beginExecution();
         bot.call("dispatchEvents", int.class, turn);
     }
 
@@ -263,6 +343,21 @@ class TeamMessagesOfOneTurnTest {
         @Override
         public void onTeamMessage(TeamMessageEvent event) {
             peer.dispatchTeamMessageEvent(event);
+        }
+
+        /** What the bridge's bot and the Bot API do in go(), with the next turn arriving while it waits. */
+        @Override
+        public void go() {
+            peer.prepareTurnSentByGo();
+            dispatch(turn);
+            arrive(turn + 1, incoming.getOrDefault(turn + 1, new BotEvent[0]));
+            dispatch(turn);
+            peer.endBlockingCall();
+        }
+
+        @Override
+        public void onTick(TickEvent event) {
+            peer.dispatchStatusEvent(event);
         }
 
         void call(String name, Class<?> parameterType, Object argument) {

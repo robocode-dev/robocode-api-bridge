@@ -110,11 +110,11 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/burstteams/BurstReceiver.java",
-          "sha256": "3e3344bc6b0bfcbdc549c96d0a018c6bcda090fe4f8aec4d116d9d0ceed7efd8"
+          "sha256": "29d89dafcb59bebcff2974b74336d09c79f2d408c0f5902661e8e131c311200a"
         },
         {
           "path": "compat-test/conformance-robots/conformance/burstteams/BurstSender.java",
-          "sha256": "eaf954dd96d347095c893a69d53aaafc68232511d82bfd0dc82f4cb02b9bd248"
+          "sha256": "7ef82f23df1782d24f5caef6e799f674bce53965bbd4d07b34567f6e63b7db0f"
         },
         {
           "path": "compat-test/conformance-robots/conformance/burstteams/BurstTeam.team",
@@ -226,7 +226,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/BurstTeamMessageConformanceTest.java",
-          "sha256": "55a68ac02f544d60c73c8474ebb9ae1cae138d475a7a92eb12fe4c2e96edfb03"
+          "sha256": "1044bef1f8ffcbb851847a0ee3f0db443d9c35b212daaf9ff9990467dac24189"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ConformanceHarness.java",
@@ -486,7 +486,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
-          "sha256": "2caffc277f4d63b8f4dacca83646c212c2558763f29e029c48a8ad90784f8d88"
+          "sha256": "5781c2d615695f074f372e1dad62dfab3351423f34b51d11e7df6f3706bbbfdf"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
@@ -2563,16 +2563,51 @@
         {
           "id": "TEAM-008",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
-          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitNegative_NothingIsPutBackAfterTheEventsWereCleared",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitNegative_ClearedRecoveredMessagesDoNotArrive",
           "type": "Unit",
           "direction": "negative"
         },
         {
           "id": "TEAM-008",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
-          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitNegative_RecoveredMessagesOfOneTurnAgeOneByOne",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitNegative_MessagesAgeBehindAnOlderRecoveredMessage",
           "type": "Unit",
           "direction": "negative"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitNegative_MessagesAgeWhileAnotherTeammatesMessageWaits",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitNegative_MessagesDueAsAnExecutionBeginsAge",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitNegative_NothingIsHeldAfterTheEventsWereCleared",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitNegative_RecoveredMessagesOfOneTurnAge",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitPositive_AnUndecodableMessageDoesNotDisturbTheOthers",
+          "type": "Unit",
+          "direction": "positive"
         },
         {
           "id": "TEAM-008",

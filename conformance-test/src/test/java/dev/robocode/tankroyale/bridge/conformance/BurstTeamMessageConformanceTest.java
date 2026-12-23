@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** One teammate sends three messages in a turn. The handler of the first lists, clears or outlives the others. */
 class BurstTeamMessageConformanceTest extends ConformanceTestBase {
@@ -18,6 +18,7 @@ class BurstTeamMessageConformanceTest extends ConformanceTestBase {
             " list1+list2+list3. list2 list3",
             " clear1.",
             " short1 took 1. short2 short3",
+            " two1 took 2.",
             " long1 took 3.");
 
     @Test
@@ -26,14 +27,17 @@ class BurstTeamMessageConformanceTest extends ConformanceTestBase {
                 "compat-test", "conformance-robots", "conformance", "burstteams"));
         assertOnBothEnginesTeam("conformance.burstteams.BurstTeam", source, (outcome, engine) -> {
             assertFalse(outcome.anyConsoleContains("BurstError:"), () -> "a message could not be sent on " + engine);
-            assumeFalse(outcome.anyConsoleContains("BurstSkipped:"),
-                    "a skipped turn changes what is pending on either engine");
+            List<String> accounts = outcome.consoles().stream().flatMap(String::lines).map(String::strip)
+                    .filter(line -> line.startsWith("Burst")).collect(Collectors.toList());
+            assertEquals(List.of(), accounts.stream().filter(line -> line.startsWith("Burst:"))
+                            .filter(line -> !BURSTS.contains(line.substring("Burst:".length()))).collect(Collectors.toList()),
+                    () -> "accounts Classic does not give on " + engine + " (" + outcome.summary() + ")");
+            // A skipped turn can disturb a burst or, when the sender is late, lose it on the way
+            boolean skipped = outcome.anyConsoleContains("BurstSkipped:");
             for (String burst : BURSTS) {
-                assertEquals(2 * configuredRounds(), outcome.consoles().stream()
-                                .flatMap(String::lines).filter(line -> line.trim().equals("Burst:" + burst)).count(),
-                        () -> "expected '" + burst + "' on " + engine + " (" + outcome.summary() + "): "
-                                + outcome.consoles().stream().flatMap(String::lines)
-                                .filter(line -> line.contains("Burst")).collect(Collectors.toList()));
+                long count = accounts.stream().filter(("Burst:" + burst)::equals).count();
+                assertTrue(skipped ? count > 0 : count == 2L * configuredRounds(),
+                        () -> "'" + burst + "' came " + count + " times on " + engine + " (" + outcome.summary() + "): " + accounts);
             }
         });
     }

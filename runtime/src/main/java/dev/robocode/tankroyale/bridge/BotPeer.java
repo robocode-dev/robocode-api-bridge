@@ -178,19 +178,22 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      */
     void dispatchTeamMessageEvent(TeamMessageEvent teamMessageEvent) {
         int clears = heldTeamMessages.clears();
-        var held = heldTeamMessages.markDispatched(teamMessageEvent);
+        int round = heldTeamMessages.rounds();
+        int arrived = teamMessageEvent.getTurnNumber();
+        // The turn's tick comes before its messages, unless the robot has raised the priority of messages above it.
+        int dueTurn = Math.max(arrived, heldTeamMessages.robotTurn());
+        heldTeamMessages.markDispatched(teamMessageEvent);
         dispatchHeldTeamMessagesBefore(teamMessageEvent);
         var messages = unpack(teamMessageEvent);
-        int turn = robotTurn();
-        if (messages.size() == 1 || !teamMessagesHeld || turn < 0) {
+        if (messages.size() == 1 || !teamMessagesHeld || robotTurn() < 0) {
             dispatchMessageEvent(teamMessageEvent);
             return;
         }
-        int arrived = teamMessageEvent.getTurnNumber();
-        Integer loadTurn = held != null ? held.loadTurn : arrived <= turn ? (Integer) turn : null;
-        heldTeamMessages.holdFirst(messages.subList(1, messages.size()), loadTurn, arrived, clears);
+        heldTeamMessages.holdFirst(messages.subList(1, messages.size()), null, arrived, dueTurn, clears);
         dispatchByBridge(messages.get(0), arrived);
-        dispatchDroppedTeamMessages(teamMessageEvent);
+        if (heldTeamMessages.rounds() == round) {
+            dispatchDroppedTeamMessages(teamMessageEvent);
+        }
     }
 
     /**
@@ -531,6 +534,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             return; // Before the first tick nothing can be held.
         }
         executionTurn = turn;
+        heldTeamMessages.robotReached(turn);
         heldTeamMessages.markLoaded(turn);
     }
 
@@ -540,6 +544,14 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * or higher, where Classic delivers none. Package access lets unit tests drive it.
      */
     void endBlockingCall() {
+        if (!statusDeliveredThisAdvance) {
+            // An older event holds back the turn's tick, so nothing else has told the turn the robot has reached.
+            try {
+                heldTeamMessages.robotReached(bot.getTurnNumber());
+            } catch (RuntimeException noCurrentTick) {
+                // The round is over.
+            }
+        }
         if (isBelowMessagePriority()) {
             dispatchDroppedTeamMessages();
         }
@@ -635,6 +647,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     void dispatchStatusEvent(TickEvent tickEvent) {
         log("-> onStatus");
+        heldTeamMessages.robotReached(bot.getTurnNumber());
 
         if (tickEvent.getBotState() != null) {
             deliveredEnemyCount = tickEvent.getBotState().getEnemyCount();
@@ -1041,7 +1054,12 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         int turn = robotTurn();
         List<robocode.Event> events = new ArrayList<>();
         for (var held : heldTeamMessages.peekDropped(() -> queueSnapshot, turn)) {
-            events.addAll(MessageEventMapper.map(held.event, bot, IBotToRobotStatusMapper.toRobocodeTime(held.dateTurn())));
+            try {
+                events.addAll(MessageEventMapper.map(
+                        held.event, bot, IBotToRobotStatusMapper.toRobocodeTime(held.dateTurn())));
+            } catch (RuntimeException undecodable) {
+                // Classic never queues such a message. It is reported when it is due.
+            }
         }
         return events;
     }
@@ -1081,7 +1099,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             if (held == null) return;
             var messages = unpack(held.event);
             // The loop takes the others next, unless the first one's handler clears them or outlives them.
-            heldTeamMessages.holdFirst(messages.subList(1, messages.size()), held.loadTurn, held.earlyTurn, clears);
+            heldTeamMessages.holdFirst(messages.subList(1, messages.size()), held.loadTurn, held.earlyTurn,
+                    Math.max(held.event.getTurnNumber(), heldTeamMessages.robotTurn()), clears);
             dispatchByBridge(messages.get(0), held.dateTurn());
         }
     }
@@ -2019,7 +2038,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             synchronized (pendingSelfTeamMessages) {
                 pendingSelfTeamMessages.clear();
             }
-            heldTeamMessages.clear();
+            heldTeamMessages.startRound();
             executionTurn = -1;
             activeSelfTeamMessageEvents.clear();
             firedBullets.clear();

@@ -41,6 +41,8 @@ final class HeldTeamMessages {
         Integer loadTurn;
         /** The turn it was dated by when it became due before the robot executed, or null. */
         Integer earlyTurn;
+        /** The robot's turn when the packed event this message came in was due, or null for any other message. */
+        Integer dueTurn;
 
         Held(TeamMessageEvent event) {
             this.event = event;
@@ -51,14 +53,24 @@ final class HeldTeamMessages {
             return earlyTurn != null ? earlyTurn : loadTurn;
         }
 
-        boolean isAgedAt(int turn) {
-            return loadTurn != null && turn >= loadTurn + CLASSIC_EVENT_AGE;
+        /**
+         * Whether Classic would have discarded it.
+         *
+         * @param turn      the turn of the robot's latest execution
+         * @param robotTurn the turn the robot has reached, which is the next one once that execution has returned
+         */
+        boolean isAgedAt(int turn, int robotTurn) {
+            return loadTurn != null && turn >= loadTurn + CLASSIC_EVENT_AGE
+                    || dueTurn != null && robotTurn >= dueTurn + CLASSIC_EVENT_AGE;
         }
     }
 
     private final List<Held> undispatched = new ArrayList<>();
     /** How many times the messages have been forgotten, so that none is put back that was in reach of the last time. */
     private int clears;
+    private int rounds;
+    /** The turn the robot has reached in this round, as {@link #robotReached} tells. */
+    private int robotTurn = -1;
 
     /**
      * Records the team messages of a tick that has just arrived, in their tick order, keeping
@@ -89,20 +101,34 @@ final class HeldTeamMessages {
         }
     }
 
+    /** Ticks off a message the Bot API dispatched through its event queue. */
+    synchronized void markDispatched(TeamMessageEvent event) {
+        undispatched.removeIf(held -> held.event == event);
+    }
+
     /**
-     * Ticks off a message the Bot API dispatched through its event queue.
-     *
-     * @return the message as it was held, or null when it was not
+     * Notes the turn the robot has reached. Classic measures an event's age by it. It is a turn ahead of the robot's
+     * latest execution as soon as that execution has brought the next turn, so inside a handler too.
      */
-    synchronized Held markDispatched(TeamMessageEvent event) {
-        for (Iterator<Held> iterator = undispatched.iterator(); iterator.hasNext(); ) {
-            Held held = iterator.next();
-            if (held.event == event) {
-                iterator.remove();
-                return held;
-            }
-        }
-        return null;
+    synchronized void robotReached(int turn) {
+        robotTurn = Math.max(robotTurn, turn);
+    }
+
+    /** The turn the robot has reached in this round, or -1. */
+    synchronized int robotTurn() {
+        return robotTurn;
+    }
+
+    /** Forgets every message and the robot's turn, because a new round starts. */
+    synchronized void startRound() {
+        clear();
+        rounds++;
+        robotTurn = -1;
+    }
+
+    /** Counts the rounds started, so that a handler that outlives its round can be told apart. */
+    synchronized int rounds() {
+        return rounds;
     }
 
     /** Counts how often the messages have been forgotten, for {@link #holdFirst}. */
@@ -116,16 +142,19 @@ final class HeldTeamMessages {
      *
      * @param loadTurn    the turn Classic would have queued them, or null when the robot has not executed since
      * @param earlyTurn   the turn to date them by instead, or null
+     * @param dueTurn     the robot's turn when the packed event was due, which their age is measured from
      * @param clearsAtDue {@link #clears()} when the packed event was due. Nothing is held when the messages have been
      *                    forgotten since, because the robot cleared its events or a round started
      */
-    synchronized void holdFirst(List<TeamMessageEvent> messages, Integer loadTurn, Integer earlyTurn, int clearsAtDue) {
+    synchronized void holdFirst(List<TeamMessageEvent> messages, Integer loadTurn, Integer earlyTurn, int dueTurn,
+                                int clearsAtDue) {
         if (clears != clearsAtDue) return;
         List<Held> rest = new ArrayList<>();
         for (TeamMessageEvent message : messages) {
             Held held = new Held(message);
             held.loadTurn = loadTurn;
             held.earlyTurn = earlyTurn;
+            held.dueTurn = dueTurn;
             rest.add(held);
         }
         undispatched.addAll(0, rest);
@@ -172,7 +201,7 @@ final class HeldTeamMessages {
         for (Iterator<Held> iterator = undispatched.iterator(); iterator.hasNext(); ) {
             Held held = iterator.next();
             if (stillQueued.contains(held.event)) continue;
-            if (held.isAgedAt(turn)) {
+            if (held.isAgedAt(turn, robotTurn)) {
                 iterator.remove();
                 continue;
             }
@@ -195,7 +224,7 @@ final class HeldTeamMessages {
         for (Held held : undispatched) {
             if (stillQueued.contains(held.event)) continue;
             if (held.loadTurn == null && held.event.getTurnNumber() <= turn) held.loadTurn = turn;
-            if (held.dateTurn() != null && !held.isAgedAt(turn)) dropped.add(held);
+            if (held.dateTurn() != null && !held.isAgedAt(turn, robotTurn)) dropped.add(held);
         }
         return dropped;
     }
