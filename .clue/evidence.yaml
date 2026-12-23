@@ -109,6 +109,18 @@
           "sha256": "2ef9b976c0d56295c16ae5c4c99eac5e244133b2db0d5ab87a97903ba9c6fae7"
         },
         {
+          "path": "compat-test/conformance-robots/conformance/burstteams/BurstReceiver.java",
+          "sha256": "3e3344bc6b0bfcbdc549c96d0a018c6bcda090fe4f8aec4d116d9d0ceed7efd8"
+        },
+        {
+          "path": "compat-test/conformance-robots/conformance/burstteams/BurstSender.java",
+          "sha256": "eaf954dd96d347095c893a69d53aaafc68232511d82bfd0dc82f4cb02b9bd248"
+        },
+        {
+          "path": "compat-test/conformance-robots/conformance/burstteams/BurstTeam.team",
+          "sha256": "65bcd9b24046916b852eccc1c50f2a1a7934458295b6e203fb48af6b0aaeb952"
+        },
+        {
           "path": "compat-test/conformance-robots/conformance/observer/ObserverProbe.java",
           "sha256": "bfaccb6b47c23ba481ad4c63cb23317d80b79260099d3edff0a33e76866c8558"
         },
@@ -211,6 +223,10 @@
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/BlockingTeamMessageConformanceTest.java",
           "sha256": "84677440afa19de011dc78394e17942a491038bf5cc7db545b49160154fedb7b"
+        },
+        {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/BurstTeamMessageConformanceTest.java",
+          "sha256": "55a68ac02f544d60c73c8474ebb9ae1cae138d475a7a92eb12fe4c2e96edfb03"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ConformanceHarness.java",
@@ -467,6 +483,10 @@
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
           "sha256": "a65d2c6fda67018dbb2e77575a7c0c5f2a66da8632d180dada61d9b88cf8cc03"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "sha256": "2caffc277f4d63b8f4dacca83646c212c2558763f29e029c48a8ad90784f8d88"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
@@ -766,6 +786,13 @@
           "id": "TEAM-002",
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/BlockingTeamMessageConformanceTest.java",
           "subject": "BlockingTeamMessageConformanceTest.testTEAM002_IntegrationPositive_DeliversAtTheNextTurnDuringBlockingCalls",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-002",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/BurstTeamMessageConformanceTest.java",
+          "subject": "BurstTeamMessageConformanceTest.testTEAM002_IntegrationPositive_EachMessageOfOneTurnIsQueuedOnItsOwn",
           "type": "Integration",
           "direction": "positive"
         },
@@ -2502,6 +2529,90 @@
           "id": "ROUTE-010",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
           "subject": "TeamAndJuniorPeerRoutingTest.testROUTE010_UnitPositive_RoutesTheJuniorTurnAndMove",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitNegative_AMessageForAnotherTeammateDoesNothing",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitNegative_AMessageIsNotPendingOnceItIsHandled",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitNegative_AgedMessagesDoNotArrive",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitNegative_ClearedMessagesDoNotArrive",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitNegative_NothingIsPutBackAfterTheEventsWereCleared",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitNegative_RecoveredMessagesOfOneTurnAgeOneByOne",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitPositive_RecoveredMessagesOfOneTurnArePending",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitPositive_TeammatesKeepTheirOrder",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitPositive_TheOthersArePendingInTheFirstHandler",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitPositive_TheOthersArriveAfterAShortBlockingCall",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitPositive_TheOthersArriveWhenTheFirstHandlerIsInterrupted",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitPositive_TheOthersArriveWhenTheFirstHandlerThrows",
           "type": "Unit",
           "direction": "positive"
         },

@@ -47,6 +47,8 @@ Feature: Team robot support
     # With a Tank Royale 1.5.0 or older runner it tolerates a round in which only a late sender's messages were
     # lost, the server fault the register holds as tank-royale-team-message-lost-on-late-turn (AN-723, AN-738),
     # and a missing report in a round whose sender was late right after its end marker, which that fault also explains (AN-739).
+    # BurstTeamMessageConformanceTest.testTEAM002_IntegrationPositive_EachMessageOfOneTurnIsQueuedOnItsOwn
+    # proves that both engines list, clear, keep and discard the messages of one turn alike in the first one's handler.
     # HeldTeamMessagesTest.testTEAM002_UnitNegative_DiscardsAHeldMessageTwoOfTheRobotsTurnsAfterLoading,
     # testTEAM002_UnitNegative_PeerDiscardsADroppedMessageClassicWouldHaveAged, and
     # testTEAM002_UnitNegative_PeerAgesADroppedMessageInsideAStatusPriorityHandler prove that a recovered
@@ -104,5 +106,17 @@ Feature: Team robot support
     And a blocking call in the handler does not lose them until the robot has executed as many turns as Classic keeps a queued message
     And neither the message being handled nor a message from a later turn that the queue has dropped and the robot has not loaded is listed
     # Classic loads them in one step, so the handler of the first sees the rest in the queue (AN-741).
-    # Messages one teammate sent in the same turn are the register's same-turn-team-messages-not-pending entry.
+    # Messages one teammate sent in the same turn are TEAM-008.
+
+  @TEAM-008
+  Scenario: Each team message a teammate sent in one turn is pending until it is delivered
+    Test-type: Unit
+    Given a team robot that is handling the first of several messages one teammate sent in the same turn
+    When its handler reads the pending events, clears them, makes a blocking call, throws or is interrupted
+    Then the others are listed as pending, each with the time it is later delivered with, and a message is no longer listed once it is being handled
+    And the others are delivered in the order they were sent, before any newer message, also when the handler threw or was interrupted
+    And they are not delivered once the robot has cleared its events or has executed as many turns as Classic keeps a queued message
+    And the same holds when the bridge recovers the messages for a robot that stalled
+    # Classic queues every message as an event of its own. A teammate's bridge packs the messages of one turn into
+    # one Bot API message, so the receiving bridge has to take them apart again (AN-741).
 ```

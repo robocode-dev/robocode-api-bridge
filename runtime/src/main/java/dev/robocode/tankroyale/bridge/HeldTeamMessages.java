@@ -57,6 +57,8 @@ final class HeldTeamMessages {
     }
 
     private final List<Held> undispatched = new ArrayList<>();
+    /** How many times the messages have been forgotten, so that none is put back that was in reach of the last time. */
+    private int clears;
 
     /**
      * Records the team messages of a tick that has just arrived, in their tick order, keeping
@@ -87,9 +89,46 @@ final class HeldTeamMessages {
         }
     }
 
-    /** Ticks off a message the Bot API dispatched through its event queue. */
-    synchronized void markDispatched(TeamMessageEvent event) {
-        undispatched.removeIf(held -> held.event == event);
+    /**
+     * Ticks off a message the Bot API dispatched through its event queue.
+     *
+     * @return the message as it was held, or null when it was not
+     */
+    synchronized Held markDispatched(TeamMessageEvent event) {
+        for (Iterator<Held> iterator = undispatched.iterator(); iterator.hasNext(); ) {
+            Held held = iterator.next();
+            if (held.event == event) {
+                iterator.remove();
+                return held;
+            }
+        }
+        return null;
+    }
+
+    /** Counts how often the messages have been forgotten, for {@link #holdFirst}. */
+    synchronized int clears() {
+        return clears;
+    }
+
+    /**
+     * Holds the messages that were packed behind the first in one event, before every other message. The Bot API's
+     * queue does not have them, so each is listed, aged and taken as a message the queue dropped.
+     *
+     * @param loadTurn    the turn Classic would have queued them, or null when the robot has not executed since
+     * @param earlyTurn   the turn to date them by instead, or null
+     * @param clearsAtDue {@link #clears()} when the packed event was due. Nothing is held when the messages have been
+     *                    forgotten since, because the robot cleared its events or a round started
+     */
+    synchronized void holdFirst(List<TeamMessageEvent> messages, Integer loadTurn, Integer earlyTurn, int clearsAtDue) {
+        if (clears != clearsAtDue) return;
+        List<Held> rest = new ArrayList<>();
+        for (TeamMessageEvent message : messages) {
+            Held held = new Held(message);
+            held.loadTurn = loadTurn;
+            held.earlyTurn = earlyTurn;
+            rest.add(held);
+        }
+        undispatched.addAll(0, rest);
     }
 
     /**
@@ -163,6 +202,7 @@ final class HeldTeamMessages {
 
     /** Forgets every message, as when the robot clears its events or a round starts. */
     synchronized void clear() {
+        clears++;
         undispatched.clear();
     }
 

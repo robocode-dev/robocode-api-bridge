@@ -1,0 +1,5 @@
+#Robocode Robot Team
+team.members=conformance.burstteams.BurstSender,conformance.burstteams.BurstReceiver
+team.version=1.0
+team.author.name=Robocode
+team.description=Several team messages sent in one turn

@@ -171,10 +171,37 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         }
     }
 
-    /** A team message the Bot API's queue dispatches; package access lets unit tests drive it. */
+    /**
+     * A team message the Bot API's queue dispatches; package access lets unit tests drive it. Classic queues every
+     * message on its own, so the messages packed behind the first are held while its handler runs, and follow it
+     * unless the robot has cleared them or they have grown old by then (TEAM-008).
+     */
     void dispatchTeamMessageEvent(TeamMessageEvent teamMessageEvent) {
-        heldTeamMessages.markDispatched(teamMessageEvent);
-        dispatchMessageEvent(teamMessageEvent);
+        int clears = heldTeamMessages.clears();
+        var held = heldTeamMessages.markDispatched(teamMessageEvent);
+        dispatchHeldTeamMessagesBefore(teamMessageEvent);
+        var messages = unpack(teamMessageEvent);
+        int turn = robotTurn();
+        if (messages.size() == 1 || !teamMessagesHeld || turn < 0) {
+            dispatchMessageEvent(teamMessageEvent);
+            return;
+        }
+        int arrived = teamMessageEvent.getTurnNumber();
+        Integer loadTurn = held != null ? held.loadTurn : arrived <= turn ? (Integer) turn : null;
+        heldTeamMessages.holdFirst(messages.subList(1, messages.size()), loadTurn, arrived, clears);
+        dispatchByBridge(messages.get(0), arrived);
+        dispatchDroppedTeamMessages(teamMessageEvent);
+    }
+
+    /**
+     * The messages in an event, each as an event of its own. A teammate's bridge packs the messages its robot sent in
+     * one turn into one Bot API message (see {@link #flushTeamMessages()}).
+     */
+    private static List<TeamMessageEvent> unpack(TeamMessageEvent event) {
+        if (!(event.getMessage() instanceof TeamMessageBatch)) return List.of(event);
+        return ((TeamMessageBatch) event.getMessage()).getMessages().stream()
+                .map(message -> new TeamMessageEvent(event.getTurnNumber(), message, event.getSenderId()))
+                .collect(Collectors.toList());
     }
 
     /** Test seam: the dispatch context the peer delivers its own messages in. */
@@ -947,13 +974,12 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                 && exception.getMessage().contains("tick has not occurred yet");
     }
 
-    private void dispatchMessageEvent(BotEvent botEvent) {
-        dispatchHeldTeamMessagesBefore(botEvent);
+    private void dispatchMessageEvent(TeamMessageEvent botEvent) {
         log("-> onMessageReceived");
         if (!(robot instanceof ITeamEvents)) {
             return;
         }
-        var robocodeEvents = MessageEventMapper.map((TeamMessageEvent) botEvent, bot);
+        var robocodeEvents = MessageEventMapper.map(botEvent, bot);
         for (var robocodeEvent : robocodeEvents) {
             dispatchRobotCallback(() -> ((ITeamEvents) robot).onMessageReceived(robocodeEvent));
         }
@@ -1050,21 +1076,29 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             int arrivedBy = nextEvent == null ? turn
                     : nextEvent instanceof TeamMessageEvent ? nextEvent.getTurnNumber()
                     : Math.max(turn, nextEvent.getTurnNumber());
+            int clears = heldTeamMessages.clears();
             var held = heldTeamMessages.takeNextDropped(queuedEvents, turn, arrivedBy);
             if (held == null) return;
-            long time = IBotToRobotStatusMapper.toRobocodeTime(held.dateTurn());
-            List<robocode.MessageEvent> events;
-            try {
-                events = MessageEventMapper.map(held.event, bot, time);
-            } catch (RuntimeException undecodable) {
-                // As the Bot API's own dispatch does for a message it delivers: report it and go on,
-                // rather than let it escape into the robot's run() from a blocking call.
-                undecodable.printStackTrace();
-                continue;
-            }
-            for (var event : events) {
-                dispatchAsQueuedMessage(held.event, event);
-            }
+            var messages = unpack(held.event);
+            // The loop takes the others next, unless the first one's handler clears them or outlives them.
+            heldTeamMessages.holdFirst(messages.subList(1, messages.size()), held.loadTurn, held.earlyTurn, clears);
+            dispatchByBridge(messages.get(0), held.dateTurn());
+        }
+    }
+
+    /** Delivers a message as one the Bot API's queue dispatched, dated by the given turn. */
+    private void dispatchByBridge(TeamMessageEvent message, int dateTurn) {
+        List<robocode.MessageEvent> events;
+        try {
+            events = MessageEventMapper.map(message, bot, IBotToRobotStatusMapper.toRobocodeTime(dateTurn));
+        } catch (RuntimeException undecodable) {
+            // As the Bot API's own dispatch does for a message it delivers: report it and go on,
+            // rather than let it escape into the robot's run() from a blocking call.
+            undecodable.printStackTrace();
+            return;
+        }
+        for (var event : events) {
+            dispatchAsQueuedMessage(message, event);
         }
     }
 
