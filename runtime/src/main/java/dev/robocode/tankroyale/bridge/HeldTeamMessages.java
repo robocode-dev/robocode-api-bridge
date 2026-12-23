@@ -41,8 +41,8 @@ final class HeldTeamMessages {
         Integer loadTurn;
         /** The turn it was dated by when it became due before the robot executed, or null. */
         Integer earlyTurn;
-        /** The robot's turn when the packed event this message came in was due, or null for any other message. */
-        Integer dueTurn;
+        /** For a message that came in a packed event, the robot's turn from which its age is measured too, else null. */
+        Integer agedFrom;
 
         Held(TeamMessageEvent event) {
             this.event = event;
@@ -61,7 +61,7 @@ final class HeldTeamMessages {
          */
         boolean isAgedAt(int turn, int robotTurn) {
             return loadTurn != null && turn >= loadTurn + CLASSIC_EVENT_AGE
-                    || dueTurn != null && robotTurn >= dueTurn + CLASSIC_EVENT_AGE;
+                    || agedFrom != null && robotTurn >= agedFrom + CLASSIC_EVENT_AGE;
         }
     }
 
@@ -101,9 +101,20 @@ final class HeldTeamMessages {
         }
     }
 
-    /** Ticks off a message the Bot API dispatched through its event queue. */
-    synchronized void markDispatched(TeamMessageEvent event) {
-        undispatched.removeIf(held -> held.event == event);
+    /**
+     * Ticks off a message the Bot API dispatched through its event queue.
+     *
+     * @return the turn Classic would have queued it, or null when the robot has not executed since it arrived
+     */
+    synchronized Integer markDispatched(TeamMessageEvent event) {
+        for (Iterator<Held> iterator = undispatched.iterator(); iterator.hasNext(); ) {
+            Held held = iterator.next();
+            if (held.event == event) {
+                iterator.remove();
+                return held.loadTurn;
+            }
+        }
+        return null;
     }
 
     /**
@@ -142,11 +153,11 @@ final class HeldTeamMessages {
      *
      * @param loadTurn    the turn Classic would have queued them, or null when the robot has not executed since
      * @param earlyTurn   the turn to date them by instead, or null
-     * @param dueTurn     the robot's turn when the packed event was due, which their age is measured from
+     * @param agedFrom    the robot's turn from which their age is measured, by the turn the robot has reached
      * @param clearsAtDue {@link #clears()} when the packed event was due. Nothing is held when the messages have been
      *                    forgotten since, because the robot cleared its events or a round started
      */
-    synchronized void holdFirst(List<TeamMessageEvent> messages, Integer loadTurn, Integer earlyTurn, int dueTurn,
+    synchronized void holdFirst(List<TeamMessageEvent> messages, Integer loadTurn, Integer earlyTurn, int agedFrom,
                                 int clearsAtDue) {
         if (clears != clearsAtDue) return;
         List<Held> rest = new ArrayList<>();
@@ -154,7 +165,7 @@ final class HeldTeamMessages {
             Held held = new Held(message);
             held.loadTurn = loadTurn;
             held.earlyTurn = earlyTurn;
-            held.dueTurn = dueTurn;
+            held.agedFrom = agedFrom;
             rest.add(held);
         }
         undispatched.addAll(0, rest);

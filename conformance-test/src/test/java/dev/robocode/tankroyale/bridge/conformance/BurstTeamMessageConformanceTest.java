@@ -36,7 +36,8 @@ class BurstTeamMessageConformanceTest extends ConformanceTestBase {
             boolean skipped = outcome.anyConsoleContains("BurstSkipped:");
             for (String burst : BURSTS) {
                 long count = accounts.stream().filter(("Burst:" + burst)::equals).count();
-                assertTrue(skipped ? count > 0 : count == 2L * configuredRounds(),
+                long sent = 2L * configuredRounds();
+                assertTrue(count == sent || skipped && count > 0 && count < sent,
                         () -> "'" + burst + "' came " + count + " times on " + engine + " (" + outcome.summary() + "): " + accounts);
             }
         });

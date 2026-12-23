@@ -180,16 +180,18 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         int clears = heldTeamMessages.clears();
         int round = heldTeamMessages.rounds();
         int arrived = teamMessageEvent.getTurnNumber();
-        // The turn's tick comes before its messages, unless the robot has raised the priority of messages above it.
-        int dueTurn = Math.max(arrived, heldTeamMessages.robotTurn());
-        heldTeamMessages.markDispatched(teamMessageEvent);
+        // Classic queues the messages as the robot reaches their turn, and an earlier handler can have made blocking
+        // calls since. If not, that is the turn the robot is in, which the turn's tick has told unless the robot has
+        // raised the priority of messages above it.
+        Integer loadTurn = heldTeamMessages.markDispatched(teamMessageEvent);
+        int agedFrom = loadTurn != null ? loadTurn : Math.max(arrived, heldTeamMessages.robotTurn());
         dispatchHeldTeamMessagesBefore(teamMessageEvent);
         var messages = unpack(teamMessageEvent);
         if (messages.size() == 1 || !teamMessagesHeld || robotTurn() < 0) {
             dispatchMessageEvent(teamMessageEvent);
             return;
         }
-        heldTeamMessages.holdFirst(messages.subList(1, messages.size()), null, arrived, dueTurn, clears);
+        heldTeamMessages.holdFirst(messages.subList(1, messages.size()), null, arrived, agedFrom, clears);
         dispatchByBridge(messages.get(0), arrived);
         if (heldTeamMessages.rounds() == round) {
             dispatchDroppedTeamMessages(teamMessageEvent);
@@ -1501,7 +1503,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         }
         var events = AllEventsMapper.map(botEvents, bot, currentRobotStatus.get());
         events.addAll(activeSelfTeamMessageEvents);
-        events.addAll(droppedTeamMessageEvents(queueSnapshot));
+        // Classic lists the oldest event first, and these are older than what the queue still holds.
+        events.addAll(0, droppedTeamMessageEvents(queueSnapshot));
         return events;
     }
 

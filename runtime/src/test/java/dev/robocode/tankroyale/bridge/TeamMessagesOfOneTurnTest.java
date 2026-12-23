@@ -3,6 +3,7 @@ package dev.robocode.tankroyale.bridge;
 import dev.robocode.tankroyale.botapi.Bot;
 import dev.robocode.tankroyale.botapi.BotInfo;
 import dev.robocode.tankroyale.botapi.BotState;
+import dev.robocode.tankroyale.botapi.GameSetup;
 import dev.robocode.tankroyale.botapi.TeamMessageBatch;
 import dev.robocode.tankroyale.botapi.events.BotEvent;
 import dev.robocode.tankroyale.botapi.events.TeamMessageEvent;
@@ -50,6 +51,7 @@ class TeamMessagesOfOneTurnTest {
 
     TeamMessagesOfOneTurnTest() {
         bot.call("setMyId", Integer.class, MY_ID);
+        bot.call("setGameSetup", GameSetup.class, new GameSetup("classic", 800, 600, 10, 0.1, 450, 30000, 1000000));
         arrive(9);
     }
 
@@ -99,7 +101,7 @@ class TeamMessagesOfOneTurnTest {
 
         execute(3);
 
-        assertEquals(List.of("a@9", "pending [next turn@10, b@9, c@9]", "a ended", "b@9", "c@9", "next turn@10"), trace);
+        assertEquals(List.of("a@9", "pending [b@9, c@9, next turn@10]", "a ended", "b@9", "c@9", "next turn@10"), trace);
     }
 
     @Test
@@ -137,6 +139,46 @@ class TeamMessagesOfOneTurnTest {
 
         assertEquals("a@9", trace.get(0));
         assertFalse(trace.contains("b@9"), trace::toString);
+    }
+
+    @Test
+    @DisplayName("the others age from the turn they arrived in when another handler blocks before the first is due")
+    void testTEAM008_UnitNegative_MessagesAgeWhileTheyAllWaitBehindAnotherHandler() {
+        handlers.put("other", () -> execute(1));
+        handlers.put("a", () -> {
+            trace.add("pending " + pending());
+            execute(1);
+            trace.add("pending " + pending());
+        });
+        arrives(10, message(10, "other", OTHER_TEAMMATE), packed(10, "a", "b", "c"));
+
+        execute(2);
+
+        assertEquals(List.of("other@9", "other ended", "a@9", "pending [b@9, c@9]", "pending []", "a ended"), trace);
+    }
+
+    @Test
+    @DisplayName("the others age while an earlier message of the same turn, packed too, has a blocking handler")
+    void testTEAM008_UnitNegative_MessagesAgeBehindAnotherTeammatesPackedMessages() {
+        handlers.put("x2", () -> execute(1));
+        handlers.put("a", () -> execute(1));
+        arrives(10, new TeamMessageEvent(10, new TeamMessageBatch(List.of("x1", "x2")), OTHER_TEAMMATE),
+                packed(10, "a", "b"));
+
+        execute(2);
+
+        assertEquals(List.of("x1", "x2", "x2 ended", "a", "a ended"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("the others are still there when only the handler before the first has blocked for a turn")
+    void testTEAM008_UnitPositive_TheOthersArriveAfterAnotherHandlerBlockedForATurn() {
+        handlers.put("other", () -> execute(1));
+        arrives(10, message(10, "other", OTHER_TEAMMATE), packed(10, "a", "b", "c"));
+
+        execute(2);
+
+        assertEquals(List.of("other", "other ended", "a", "b", "c"), withoutTimes());
     }
 
     @Test
