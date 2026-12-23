@@ -1,5 +1,6 @@
 package dev.robocode.tankroyale.bridge;
 
+import dev.robocode.tankroyale.botapi.TeamMessageBatch;
 import dev.robocode.tankroyale.botapi.events.BotEvent;
 import dev.robocode.tankroyale.botapi.events.TeamMessageEvent;
 
@@ -41,7 +42,7 @@ final class HeldTeamMessages {
         Integer loadTurn;
         /** The turn it was dated by when it became due before the robot executed, or null. */
         Integer earlyTurn;
-        /** For a message that came in a packed event, the robot's turn from which its age is measured too, else null. */
+        /** For a packed event and the messages from it, the robot's turn their age is measured from, once known. */
         Integer agedFrom;
 
         Held(TeamMessageEvent event) {
@@ -104,17 +105,20 @@ final class HeldTeamMessages {
     /**
      * Ticks off a message the Bot API dispatched through its event queue.
      *
-     * @return the turn Classic would have queued it, or null when the robot has not executed since it arrived
+     * @return the robot's turn from which the messages packed in it age: the one in which Classic would have queued
+     *         them, which is the turn the robot is in unless an earlier handler has made blocking calls since
      */
-    synchronized Integer markDispatched(TeamMessageEvent event) {
+    synchronized int markDispatched(TeamMessageEvent event) {
         for (Iterator<Held> iterator = undispatched.iterator(); iterator.hasNext(); ) {
             Held held = iterator.next();
             if (held.event == event) {
                 iterator.remove();
-                return held.loadTurn;
+                if (held.agedFrom != null) return held.agedFrom;
+                if (held.loadTurn != null) return held.loadTurn;
+                break;
             }
         }
-        return null;
+        return robotTurnFrom(event);
     }
 
     /**
@@ -125,9 +129,12 @@ final class HeldTeamMessages {
         robotTurn = Math.max(robotTurn, turn);
     }
 
-    /** The turn the robot has reached in this round, or -1. */
-    synchronized int robotTurn() {
-        return robotTurn;
+    /**
+     * The turn the robot is in when {@code event} has come to it. The turn's tick has told it, unless the robot has
+     * raised the priority of messages above the tick's.
+     */
+    private int robotTurnFrom(TeamMessageEvent event) {
+        return Math.max(event.getTurnNumber(), robotTurn);
     }
 
     /** Forgets every message and the robot's turn, because a new round starts. */
@@ -157,7 +164,7 @@ final class HeldTeamMessages {
      * @param clearsAtDue {@link #clears()} when the packed event was due. Nothing is held when the messages have been
      *                    forgotten since, because the robot cleared its events or a round started
      */
-    synchronized void holdFirst(List<TeamMessageEvent> messages, Integer loadTurn, Integer earlyTurn, int agedFrom,
+    synchronized void holdFirst(List<TeamMessageEvent> messages, Integer loadTurn, Integer earlyTurn, Integer agedFrom,
                                 int clearsAtDue) {
         if (clears != clearsAtDue) return;
         List<Held> rest = new ArrayList<>();
@@ -207,6 +214,11 @@ final class HeldTeamMessages {
         for (Held held : undispatched) {
             int arrived = held.event.getTurnNumber();
             // Also one still queued, because the queue can drop it while an earlier message is handled.
+            // Classic queues all of them now, so a packed event ages while earlier messages are handled.
+            if (held.agedFrom == null && held.event.getMessage() instanceof TeamMessageBatch
+                    && arrived <= Math.max(turn, arrivedBy)) {
+                held.agedFrom = robotTurnFrom(held.event);
+            }
             if (held.dateTurn() == null && arrived > turn && arrived <= arrivedBy) held.earlyTurn = arrivedBy;
         }
         for (Iterator<Held> iterator = undispatched.iterator(); iterator.hasNext(); ) {

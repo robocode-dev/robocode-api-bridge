@@ -180,11 +180,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         int clears = heldTeamMessages.clears();
         int round = heldTeamMessages.rounds();
         int arrived = teamMessageEvent.getTurnNumber();
-        // Classic queues the messages as the robot reaches their turn, and an earlier handler can have made blocking
-        // calls since. If not, that is the turn the robot is in, which the turn's tick has told unless the robot has
-        // raised the priority of messages above it.
-        Integer loadTurn = heldTeamMessages.markDispatched(teamMessageEvent);
-        int agedFrom = loadTurn != null ? loadTurn : Math.max(arrived, heldTeamMessages.robotTurn());
+        int agedFrom = heldTeamMessages.markDispatched(teamMessageEvent);
         dispatchHeldTeamMessagesBefore(teamMessageEvent);
         var messages = unpack(teamMessageEvent);
         if (messages.size() == 1 || !teamMessagesHeld || robotTurn() < 0) {
@@ -1102,7 +1098,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             var messages = unpack(held.event);
             // The loop takes the others next, unless the first one's handler clears them or outlives them.
             heldTeamMessages.holdFirst(messages.subList(1, messages.size()), held.loadTurn, held.earlyTurn,
-                    Math.max(held.event.getTurnNumber(), heldTeamMessages.robotTurn()), clears);
+                    held.agedFrom, clears);
             dispatchByBridge(messages.get(0), held.dateTurn());
         }
     }

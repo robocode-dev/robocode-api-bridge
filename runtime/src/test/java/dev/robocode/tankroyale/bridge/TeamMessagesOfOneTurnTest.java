@@ -270,6 +270,56 @@ class TeamMessagesOfOneTurnTest {
     }
 
     @Test
+    @DisplayName("recovered messages of one turn age while an older recovered message is handled, before a dispatched one")
+    void testTEAM008_UnitNegative_RecoveredMessagesAgeBehindAnOlderRecoveredMessage() {
+        handlers.put("old", () -> execute(1));
+        handlers.put("a", () -> execute(1));
+        execute(1);
+        arrive(11, message(11, "old", OTHER_TEAMMATE));
+        arrive(12, packed(12, "a", "b"));
+        arrive(13);
+        arrive(14);
+        arrive(15, message(15, "next", OTHER_TEAMMATE));
+
+        execute(1);
+
+        assertEquals(List.of("old", "old ended", "a", "a ended", "next"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("recovered messages of one turn age behind an older one of the same turn, with no event after them")
+    void testTEAM008_UnitNegative_RecoveredMessagesAgeBehindAnotherOfTheirTurn() {
+        handlers.put("old", () -> execute(1));
+        handlers.put("a", () -> {
+            trace.add("pending " + pending());
+            execute(1);
+        });
+        execute(1);
+        arrive(11, message(11, "old", OTHER_TEAMMATE), packed(11, "a", "b"));
+        for (int next = 12; next <= 14; next++) arrive(next);
+
+        execute(1);
+
+        assertEquals(List.of("old", "old ended", "a", "pending [b]", "a ended"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("recovered messages of one turn are still there when only an older one's handler has blocked for a turn")
+    void testTEAM008_UnitPositive_RecoveredMessagesArriveAfterAnOlderOneBlockedForATurn() {
+        handlers.put("old", () -> execute(1));
+        execute(1);
+        arrive(11, message(11, "old", OTHER_TEAMMATE));
+        arrive(12, packed(12, "a", "b"));
+        arrive(13);
+        arrive(14);
+        arrive(15, message(15, "next", OTHER_TEAMMATE));
+
+        execute(1);
+
+        assertEquals(List.of("old", "old ended", "a", "b", "next"), withoutTimes());
+    }
+
+    @Test
     @DisplayName("recovered messages of one turn can be cleared in the first one's handler")
     void testTEAM008_UnitNegative_ClearedRecoveredMessagesDoNotArrive() {
         handlers.put("a", peer::clearAllEvents);

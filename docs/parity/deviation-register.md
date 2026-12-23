@@ -214,7 +214,7 @@ The order is open entries first, then deliberate, then closed.
 - Analyses: AN-733
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: it differs only for a robot one or two turns behind, and no robot is known to fail from it
+- Users see: not user-facing: it differs only for a robot one or two turns behind, or whose earlier handler makes blocking calls while the message waits, and no robot is known to fail from it
 - Lesson: An exception that takes over only the messages the queue drops leaves the queue's own timing in place for every other message.
 
 ### `interruptible-message-handler-holds-dropped-message` — An interruptible message handler is not restarted with a dropped team message
