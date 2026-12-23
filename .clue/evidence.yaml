@@ -486,7 +486,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
-          "sha256": "81d20c9ba8c58e3c73b1a393fac1ccc03f5339534cfa7fbc6586aac2951a0d4b"
+          "sha256": "b1a571d170d0dcf34ceca22dffdffe861fb7496b344e5fcff3d925192714f8c4"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
@@ -2612,6 +2612,20 @@
         {
           "id": "TEAM-008",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitNegative_RecoveredMessagesAgeBehindAnOlderRecoveredMessage",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitNegative_RecoveredMessagesAgeBehindAnotherOfTheirTurn",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
           "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitNegative_RecoveredMessagesOfOneTurnAge",
           "type": "Unit",
           "direction": "negative"
@@ -2620,6 +2634,13 @@
           "id": "TEAM-008",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
           "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitPositive_AnUndecodableMessageDoesNotDisturbTheOthers",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitPositive_RecoveredMessagesArriveAfterAnOlderOneBlockedForATurn",
           "type": "Unit",
           "direction": "positive"
         },
