@@ -486,7 +486,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
-          "sha256": "f2d686136be93d8c9600daba7474d61a24ae827d7f767900a056b7d380cd7faf"
+          "sha256": "757357e14f643f11d4996013296a040c6ca1e4223535ab3162dc95b8f843d3d2"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
@@ -2640,6 +2640,13 @@
         {
           "id": "TEAM-008",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitPositive_AnInterruptibleHandlersTurnsDoNotAgeThem",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
           "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitPositive_AnOlderRecoveredMessagesBlockingCallDoesNotAgeThem",
           "type": "Unit",
           "direction": "positive"
@@ -2788,6 +2795,13 @@
           "id": "TEAM-008",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
           "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitPositive_TheOthersSurviveAnOlderRecoveredMessagesBlockingCalls",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-008",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM008_UnitPositive_TheRobotsOwnMessageInsideTheFirstHandlerDoesNotAgeThem",
           "type": "Unit",
           "direction": "positive"
         },
