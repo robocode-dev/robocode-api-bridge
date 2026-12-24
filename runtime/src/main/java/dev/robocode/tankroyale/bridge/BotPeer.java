@@ -583,16 +583,28 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     /**
      * Notes the turn the robot has reached if {@code event} is the first to show that its wait is over: a turn sent
      * dispatches the events up to that turn, and only then waits for a later one. The turn is noted once per
-     * wait, because the Bot API's turn also moves on while a slow handler does not execute.
+     * wait, because the Bot API's turn also moves on while a slow handler does not execute. A later event only makes
+     * the messages due that have arrived by its turn meanwhile.
      */
     private void noteTurnReached(BotEvent event) {
-        if (event.getTurnNumber() > sentTurn) noteTurnReached();
+        if (event.getTurnNumber() <= sentTurn) return;
+        if (awaitingTurn) {
+            noteTurnReached();
+            return;
+        }
+        try {
+            heldTeamMessages.eventDispatched(event.getTurnNumber(), bot.getTurnNumber());
+        } catch (RuntimeException noCurrentTick) {
+            // The round is over.
+        }
     }
 
     private void noteTurnReached() {
         if (!awaitingTurn) return;
         try {
-            heldTeamMessages.turnReached(bot.getTurnNumber(), sentTurn, messagesWait);
+            int turn = bot.getTurnNumber();
+            if (turn <= sentTurn) return; // a skipped turn's event can come before the tick that ends the wait
+            heldTeamMessages.turnReached(turn, sentTurn, messagesWait);
             awaitingTurn = false;
         } catch (RuntimeException noCurrentTick) {
             // The round is over.
@@ -924,8 +936,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         dispatchRobotCallback(() -> basicEvents.onRobotDeath(robocodeEvent));
     }
 
-    private void dispatchSkippedTurnEvent(BotEvent botEvent) {
+    void dispatchSkippedTurnEvent(BotEvent botEvent) {
         log("-> onSkippedTurn");
+        noteTurnReached(); // The server dates the event by the turn before, so its turn does not tell.
         var skippedTurnEvent = (SkippedTurnEvent) botEvent;
         if (SKIPPED_TURN_TELEMETRY_ENABLED) {
             String record = "BRIDGE_SKIPPED_TURN botId=" + bot.getMyId()

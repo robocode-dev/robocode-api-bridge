@@ -259,7 +259,7 @@ The order is open entries first, then deliberate, then closed.
 - Analyses: AN-741
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: after a stall, when an earlier handler makes a blocking call of exactly two turns, or is busy for some turns before it makes one, a message sent alone in its turn is still pending and delivered where Classic has discarded it, and so in rare cases is one of several sent in one turn if the robot has given its status event a lower priority than messages, and no robot is known to fail from it
+- Users see: not user-facing: after a stall, when an earlier handler makes a blocking call of exactly two turns, or is busy for some turns before it makes one, a message sent alone in its turn is still pending and delivered where Classic has discarded it, and so in rare cases is one of several sent in one turn, if the robot is turns behind when it arrives, or has given its status event a lower priority than messages, and the blocking handler before it belongs to an event of an older turn, a skipped turn or a custom event, and no robot is known to fail from it
 - Lesson: The turn of the robot's latest execution is not the turn the robot has reached, so an age has to be measured with both ends on the same clock.
 
 ### `status-before-waiting-team-message` — A blocking call in a message handler runs onStatus while an older message still waits

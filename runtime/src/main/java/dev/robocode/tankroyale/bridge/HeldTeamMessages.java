@@ -140,7 +140,7 @@ final class HeldTeamMessages {
      *                     waiting, so that the turns the robot has moved on make them older
      */
     synchronized void executionBegins(int turn, boolean messagesWait) {
-        startAges();
+        startAges(robotTurn, robotTurn);
         moveOnTo(turn, messagesWait);
     }
 
@@ -154,20 +154,40 @@ final class HeldTeamMessages {
      */
     synchronized void turnReached(int turn, int sentTurn, boolean messagesWait) {
         if (robotTurn <= sentTurn) moveOnTo(turn, messagesWait);
-        startAges();
+        startAges(turn, turn);
+    }
+
+    /**
+     * Notes that the Bot API dispatches an event of {@code eventTurn} after {@link #turnReached} was noted for the
+     * wait it belongs to. The messages that have arrived by that turn meanwhile are due with it.
+     *
+     * @param turn the latest turn that has arrived, which is later if a handler has been slow
+     */
+    synchronized void eventDispatched(int eventTurn, int turn) {
+        startAges(eventTurn, turn);
     }
 
     private void moveOnTo(int turn, boolean messagesWait) {
         if (turn <= robotTurn) return;
         if (messagesWait && robotTurn >= 0) turnsWaited += turn - robotTurn;
         robotTurn = turn;
+        for (Held held : undispatched) {
+            // Slow turns that turned out to keep no message waiting have not been added, so no age starts ahead.
+            if (held.agedFrom != null) held.agedFrom = Math.min(held.agedFrom, turnsWaited);
+        }
     }
 
-    /** Starts the age of the packed events that have arrived by the turn the robot has reached. */
-    private void startAges() {
+    /**
+     * Starts the age of the packed events that arrived by {@code arrivedBy} and are due now, in {@code turn}. The turns
+     * in which a handler has been slow since the robot last moved on are added to {@link #turnsWaited} only when it
+     * executes again. They make the messages that waited through them older, but not those that become due after
+     * them, so the age of these starts that many turns ahead.
+     */
+    private void startAges(int arrivedBy, int turn) {
+        int slowTurns = robotTurn < 0 ? 0 : Math.max(0, turn - robotTurn);
         for (Held held : undispatched) {
-            if (held.agedFrom == null && isPacked(held.event) && held.event.getTurnNumber() <= robotTurn) {
-                held.agedFrom = turnsWaited;
+            if (held.agedFrom == null && isPacked(held.event) && held.event.getTurnNumber() <= arrivedBy) {
+                held.agedFrom = turnsWaited + slowTurns;
             }
         }
     }

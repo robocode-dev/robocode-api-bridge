@@ -7,6 +7,7 @@ import dev.robocode.tankroyale.botapi.GameSetup;
 import dev.robocode.tankroyale.botapi.TeamMessageBatch;
 import dev.robocode.tankroyale.botapi.events.BotEvent;
 import dev.robocode.tankroyale.botapi.events.CustomEvent;
+import dev.robocode.tankroyale.botapi.events.SkippedTurnEvent;
 import dev.robocode.tankroyale.botapi.events.TeamMessageEvent;
 import dev.robocode.tankroyale.botapi.events.TickEvent;
 import org.junit.jupiter.api.AfterEach;
@@ -50,6 +51,7 @@ class TeamMessagesOfOneTurnTest {
     private final Map<String, Runnable> handlers = new HashMap<>();
     private final Map<Integer, BotEvent[]> incoming = new HashMap<>();
     private Runnable customHandler;
+    private Runnable skippedTurnHandler = () -> { };
     private RuntimeException statusFailure;
     /** How many turns arrive while the robot waits for the next one. */
     private int turnsPerWait = 1;
@@ -451,7 +453,7 @@ class TeamMessagesOfOneTurnTest {
     @DisplayName("messages that came during a handler's blocking call are kept when the robot is busy after it")
     void testTEAM008_UnitPositive_MessagesDoNotAgeOutsideTheHandlers() {
         handlers.put("blocks", () -> execute(2));
-        arrives(10, message(10, "blocks", OTHER_TEAMMATE));
+        arrive(10, message(10, "blocks", OTHER_TEAMMATE)); // handled before the robot would wait for a turn
         arrives(12, packed(12, "a", "b"));
         execute(1);
         for (int i = 0; i < 3; i++) arrive(turn + 1); // the queue discards the messages as old
@@ -493,6 +495,124 @@ class TeamMessagesOfOneTurnTest {
         execute(1);
 
         assertEquals(List.of("a@9", "a ended", "b@9", "c@9"), trace);
+    }
+
+    @Test
+    @DisplayName("messages age while the handler of a skipped turn blocks before the first of them")
+    void testTEAM008_UnitNegative_MessagesAgeBehindASkippedTurn() {
+        skippedTurnHandler = () -> execute(1);
+        handlers.put("a", () -> execute(1));
+        arrives(10, new SkippedTurnEvent(9), packed(10, "a", "b")); // the server dates it by the turn before
+
+        execute(2);
+
+        assertEquals(List.of("skipped", "skipped ended", "a", "a ended"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("messages are still there when only the handler of a skipped turn has blocked for a turn")
+    void testTEAM008_UnitPositive_MessagesArriveAfterASkippedTurnBlockedForATurn() {
+        skippedTurnHandler = () -> execute(1);
+        arrives(10, new SkippedTurnEvent(9), packed(10, "a", "b"));
+
+        execute(2);
+
+        assertEquals(List.of("skipped", "skipped ended", "a", "b"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("messages that came while a handler was slow after its own blocking call survive one blocking turn")
+    void testTEAM008_UnitPositive_TurnsBeforeMessagesAreDueDoNotAgeThem() {
+        handlers.put("blocks", () -> {
+            execute(1);
+            arrive(12, packed(12, "a", "b"));
+        });
+        handlers.put("a", () -> execute(1));
+        arrive(10, message(10, "blocks", OTHER_TEAMMATE)); // handled before the robot would wait for a turn
+
+        execute(1);
+
+        assertEquals(List.of("blocks", "blocks ended", "a", "a ended", "b"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("messages that came while a handler was slow after its own blocking call age behind another message")
+    void testTEAM008_UnitNegative_MessagesFromASlowTurnAgeBehindAnotherMessage() {
+        handlers.put("blocks", () -> {
+            execute(1);
+            arrive(12, message(12, "other", OTHER_TEAMMATE), packed(12, "a", "b"));
+        });
+        handlers.put("other", () -> execute(1));
+        handlers.put("a", () -> execute(1));
+        arrive(10, message(10, "blocks", OTHER_TEAMMATE)); // handled before the robot would wait for a turn
+
+        execute(1);
+
+        assertEquals(List.of("blocks", "blocks ended", "other", "other ended", "a", "a ended"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("messages that came while a handler was slow without executing survive one blocking turn")
+    void testTEAM008_UnitPositive_MessagesFromASlowHandlersTurnsAreDueAfterThem() {
+        handlers.put("slow", () -> {
+            arrive(11);
+            arrive(12, packed(12, "a", "b"));
+        });
+        handlers.put("a", () -> execute(1));
+        arrive(10, message(10, "slow", OTHER_TEAMMATE)); // handled before the robot would wait for a turn
+
+        execute(1);
+
+        assertEquals(List.of("slow", "slow ended", "a", "a ended", "b"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("messages that came while a handler was slow without executing age behind another message")
+    void testTEAM008_UnitNegative_MessagesFromASlowHandlersTurnsAgeBehindAnotherMessage() {
+        handlers.put("slow", () -> arrive(11, message(11, "other", OTHER_TEAMMATE), packed(11, "a", "b")));
+        handlers.put("other", () -> execute(1));
+        handlers.put("a", () -> execute(1));
+        arrive(10, message(10, "slow", OTHER_TEAMMATE)); // handled before the robot would wait for a turn
+
+        execute(1);
+
+        assertEquals(List.of("slow", "slow ended", "other", "other ended", "a", "a ended"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("messages that came while a handler was slow after a skipped turn's event survive one blocking turn")
+    void testTEAM008_UnitPositive_TurnsAfterASkippedTurnDoNotAgeMessagesDueAfterThem() {
+        skippedTurnHandler = () -> {
+            skippedTurnHandler = () -> { }; // the second skipped turn's event does not block
+            execute(1);
+        };
+        handlers.put("slow", () -> arrive(12, packed(12, "a", "b")));
+        handlers.put("a", () -> execute(1));
+        arrive(10, new SkippedTurnEvent(8), new SkippedTurnEvent(9), message(10, "slow", OTHER_TEAMMATE));
+
+        execute(1);
+
+        assertEquals(List.of("skipped", "skipped ended", "skipped", "skipped ended", "slow", "slow ended",
+                "a", "a ended", "b"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("messages are not kept longer because a handler was slow before the robot got back to its run")
+    void testTEAM008_UnitNegative_SlowTurnsBeforeMessagesAreDueDoNotKeepThemLonger() {
+        handlers.put("blocks", () -> {
+            execute(1);
+            arrive(12, message(12, "slow", OTHER_TEAMMATE), packed(12, "a", "b"));
+        });
+        handlers.put("slow", () -> {
+            for (int i = 0; i < 3; i++) arrive(turn + 1);
+            pending(); // the queue discards the messages as old when the robot reads its events
+        });
+        handlers.put("a", () -> execute(2));
+        arrive(10, message(10, "blocks", OTHER_TEAMMATE));
+
+        execute(2);
+
+        assertEquals(List.of("blocks", "blocks ended", "slow", "slow ended", "a", "a ended"), withoutTimes());
     }
 
     /** The robot has a custom event whose condition is true in one turn. */
@@ -604,6 +724,11 @@ class TeamMessagesOfOneTurnTest {
         }
 
         @Override
+        public void onSkippedTurn(SkippedTurnEvent event) {
+            peer.dispatchSkippedTurnEvent(event);
+        }
+
+        @Override
         public void onTick(TickEvent event) {
             try {
                 peer.dispatchStatusEvent(event);
@@ -668,6 +793,10 @@ class TeamMessagesOfOneTurnTest {
                             trace.add("custom");
                             customHandler.run();
                             trace.add("custom ended");
+                        } else if (method.getName().equals("onSkippedTurn")) {
+                            trace.add("skipped");
+                            skippedTurnHandler.run();
+                            trace.add("skipped ended");
                         }
                         return null;
                     });
