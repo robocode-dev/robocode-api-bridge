@@ -117,8 +117,10 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private volatile BotApiTickHook.DispatchContext dispatchContext;
     /** The Tank Royale turn of the robot's latest execution in this round, or -1 before the first. */
     private volatile int executionTurn = -1;
-    /** The messages sent with the one whose handler the bridge is running, or null when it runs none of them. */
+    /** The messages sent with the one whose handler is the innermost robot callback, or null when it is another. */
     private volatile HeldTeamMessages.Batch handledBatch;
+    /** What {@link #handledBatch} is in the robot callback that is about to run, which takes it. */
+    private HeldTeamMessages.Batch batchOfNextCallback;
 
     @SuppressWarnings("unused")
     public BotPeer(IBasicRobot robot, BotInfo botInfo) {
@@ -966,6 +968,11 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * exceptions, so this boundary restores the observable classic behavior for the bridge.
      */
     private void dispatchRobotCallback(Runnable callback) {
+        // Any callback the bridge runs inside a message handler, such as the robot's message to itself, is another
+        // handler, whose turns do not count against the messages that wait behind that message.
+        var outerBatch = handledBatch;
+        handledBatch = batchOfNextCallback;
+        batchOfNextCallback = null;
         try {
             callback.run();
         } catch (Exception exception) {
@@ -974,6 +981,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                 return;
             }
             exception.printStackTrace();
+        } finally {
+            handledBatch = outerBatch;
         }
     }
 
@@ -1122,14 +1131,10 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             undecodable.printStackTrace();
             return;
         }
-        var outerBatch = handledBatch;
-        handledBatch = batch;
-        try {
-            for (var event : events) {
-                dispatchAsQueuedMessage(message, event);
-            }
-        } finally {
-            handledBatch = outerBatch;
+        for (var event : events) {
+            if (batch != null) batch.handlerStarts();
+            batchOfNextCallback = batch;
+            dispatchAsQueuedMessage(message, event);
         }
     }
 
@@ -1401,6 +1406,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     @Override
     public void setInterruptible(boolean interruptible) {
         log("setInterruptible()");
+        var batch = handledBatch;
+        if (batch != null) batch.setInterruptible(interruptible);
         try {
             bot.setInterruptible(interruptible);
         } catch (NullPointerException ignore) {

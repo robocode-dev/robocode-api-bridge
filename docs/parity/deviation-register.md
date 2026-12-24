@@ -262,13 +262,13 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: after a stall, when an earlier handler makes a blocking call of exactly two turns, or is busy for some turns before it makes one, a recovered message is still pending and delivered where Classic has discarded it, and no robot is known to fail from it
 - Lesson: The turn of the robot's latest execution is not the turn the robot has reached, so an age has to be measured with both ends on the same clock.
 
-### `same-turn-team-message-not-aged-by-other-handlers` — A team message sent with others in one turn is not made older by other handlers' blocking calls
+### `same-turn-team-message-not-aged-by-other-handlers` — A team message sent with others in one turn is made older only by the turns the handlers of those messages send
 
 - Status: open
 - Analyses: AN-741
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: when a teammate sent several messages in one turn, and the handler of another event makes a blocking call before or while they are handled, the messages behind the first are still pending and delivered where Classic has discarded them as two turns old. Blocking calls in the handlers of those messages themselves discard them as in Classic. No robot is known to fail from it
+- Users see: not user-facing: when a teammate sent several messages in one turn, the messages behind the first can still be pending and delivered where Classic has discarded them as two turns old. That happens when the handler of another event makes a blocking call while they wait, when the handler of one of them is busy for some turns before its blocking call, or when the robot has made that handler interruptible. Only the turns sent by the handlers of those messages themselves discard them. No robot is known to fail from it
 - Lesson: An age can only be counted the way Classic counts it where the bridge runs the same handlers at the same moments, so the bridge counts where it is sure and otherwise keeps the message.
 
 ### `recovered-team-message-aged-before-it-could-be-delivered` — A team message that arrives while a slow handler runs can be lost when the robot then stalls

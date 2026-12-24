@@ -616,6 +616,40 @@ class TeamMessagesOfOneTurnTest {
                 "c", "c ended", "d"), withoutTimes());
     }
 
+    @Test
+    @DisplayName("a blocking call in the handler of the robot's message to itself does not lose the others")
+    void testTEAM008_UnitPositive_TheRobotsOwnMessageInsideTheFirstHandlerDoesNotAgeThem() {
+        handlers.put("a", () -> {
+            try {
+                peer.sendMessage(peer.getName(), "self");
+            } catch (IOException failure) {
+                throw new AssertionError(failure);
+            }
+            peer.execute(); // the robot's own call, after which the peer delivers the robot's message to itself
+        });
+        handlers.put("self", peer::execute);
+        arrives(10, packed(10, "a", "b"));
+
+        execute(4);
+
+        assertEquals(List.of("a", "self", "self ended", "a ended", "b"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("the others are not discarded for the turns of a first handler the robot has made interruptible")
+    void testTEAM008_UnitPositive_AnInterruptibleHandlersTurnsDoNotAgeThem() {
+        handlers.put("a", () -> {
+            peer.setInterruptible(true);
+            execute(2);
+        });
+        arrives(10, packed(10, "a", "b"));
+
+        execute(1);
+
+        assertEquals(List.of("a", "a ended", "b"), withoutTimes(),
+                "Classic restarts the handler with b, which the bridge delivers when the handler ends");
+    }
+
     /** The robot has a custom event whose condition is true in one turn. */
     private void customEventAt(int customTurn, Runnable handler) {
         customHandler = handler;

@@ -66,16 +66,28 @@ final class HeldTeamMessages {
 
     /**
      * The messages one teammate sent in one turn, which arrive packed in one event. While the handler of one of them
-     * runs, the ones behind it wait, and each turn it sends makes them older, as Classic's clock does. The bridge
-     * counts only those turns. Turns sent by any other handler are left out, though some of them make the messages
-     * older in Classic: the bridge runs other handlers at other moments than Classic does, so counting them could
-     * discard a message Classic delivers, while leaving them out can only keep one a little longer.
+     * runs, the ones behind it wait, and each turn it sends makes them older. The bridge counts only those turns.
+     * Classic's clock also counts the turns any other handler sends and the turns a handler is busy without sending
+     * one, but the bridge runs other handlers at other moments than Classic does, so counting those could discard a
+     * message Classic delivers, while leaving them out can only keep one longer. Nor does it count the turns of a
+     * handler the robot has made interruptible: Classic would have restarted that handler with the next message,
+     * which the bridge delivers when the handler ends instead.
      */
     static final class Batch {
         private int turnsSent;
+        private boolean interruptible;
+
+        /** The handler of one of the messages starts, which is not interruptible until the robot makes it so. */
+        synchronized void handlerStarts() {
+            interruptible = false;
+        }
+
+        synchronized void setInterruptible(boolean interruptible) {
+            this.interruptible = interruptible;
+        }
 
         synchronized void turnSent() {
-            turnsSent++;
+            if (!interruptible) turnsSent++;
         }
 
         synchronized boolean isAged() {
