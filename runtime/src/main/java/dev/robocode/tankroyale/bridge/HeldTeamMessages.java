@@ -41,6 +41,8 @@ final class HeldTeamMessages {
         Integer loadTurn;
         /** The turn it was dated by when it became due before the robot executed, or null. */
         Integer earlyTurn;
+        /** For a message that was packed with others in one event, what tells its age; null for every other. */
+        Batch batch;
 
         Held(TeamMessageEvent event) {
             this.event = event;
@@ -51,12 +53,52 @@ final class HeldTeamMessages {
             return earlyTurn != null ? earlyTurn : loadTurn;
         }
 
+        /**
+         * Whether Classic would have discarded it.
+         *
+         * @param turn the turn of the robot's latest execution
+         */
         boolean isAgedAt(int turn) {
+            if (batch != null) return batch.isAged();
             return loadTurn != null && turn >= loadTurn + CLASSIC_EVENT_AGE;
         }
     }
 
+    /**
+     * The messages one teammate sent in one turn, which arrive packed in one event. While the handler of one of them
+     * runs, the ones behind it wait, and each turn it sends makes them older. The bridge counts only those turns.
+     * Classic's clock also counts the turns any other handler sends and the turns a handler is busy without sending
+     * one, but the bridge runs other handlers at other moments than Classic does, so counting those could discard a
+     * message Classic delivers, while leaving them out can only keep one longer. Nor does it count the turns of a
+     * handler the robot has made interruptible: Classic would have restarted that handler with the next message,
+     * which the bridge delivers when the handler ends instead.
+     */
+    static final class Batch {
+        private int turnsSent;
+        private boolean interruptible;
+
+        /** The handler of one of the messages starts, which is not interruptible until the robot makes it so. */
+        synchronized void handlerStarts() {
+            interruptible = false;
+        }
+
+        synchronized void setInterruptible(boolean interruptible) {
+            this.interruptible = interruptible;
+        }
+
+        synchronized void turnSent() {
+            if (!interruptible) turnsSent++;
+        }
+
+        synchronized boolean isAged() {
+            return turnsSent >= CLASSIC_EVENT_AGE;
+        }
+    }
+
     private final List<Held> undispatched = new ArrayList<>();
+    /** How many times the messages have been forgotten, so that none is put back that was in reach of the last time. */
+    private int clears;
+    private int rounds;
 
     /**
      * Records the team messages of a tick that has just arrived, in their tick order, keeping
@@ -90,6 +132,46 @@ final class HeldTeamMessages {
     /** Ticks off a message the Bot API dispatched through its event queue. */
     synchronized void markDispatched(TeamMessageEvent event) {
         undispatched.removeIf(held -> held.event == event);
+    }
+
+    /** Forgets every message, because a new round starts. */
+    synchronized void startRound() {
+        clear();
+        rounds++;
+    }
+
+    /** Counts the rounds started, so that a handler that outlives its round can be told apart. */
+    synchronized int rounds() {
+        return rounds;
+    }
+
+    /** Counts how often the messages have been forgotten, for {@link #holdFirst}. */
+    synchronized int clears() {
+        return clears;
+    }
+
+    /**
+     * Holds the messages that were packed behind the first in one event, before every other message. The Bot API's
+     * queue does not have them, so each is listed, aged and taken as a message the queue dropped.
+     *
+     * @param loadTurn    the turn Classic would have queued them, or null when the robot has not executed since
+     * @param earlyTurn   the turn to date them by instead, or null
+     * @param batch       what tells their age
+     * @param clearsAtDue {@link #clears()} when the packed event was due. Nothing is held when the messages have been
+     *                    forgotten since, because the robot cleared its events or a round started
+     */
+    synchronized void holdFirst(List<TeamMessageEvent> messages, Integer loadTurn, Integer earlyTurn, Batch batch,
+                                int clearsAtDue) {
+        if (clears != clearsAtDue) return;
+        List<Held> rest = new ArrayList<>();
+        for (TeamMessageEvent message : messages) {
+            Held held = new Held(message);
+            held.loadTurn = loadTurn;
+            held.earlyTurn = earlyTurn;
+            held.batch = batch;
+            rest.add(held);
+        }
+        undispatched.addAll(0, rest);
     }
 
     /**
@@ -163,6 +245,7 @@ final class HeldTeamMessages {
 
     /** Forgets every message, as when the robot clears its events or a round starts. */
     synchronized void clear() {
+        clears++;
         undispatched.clear();
     }
 

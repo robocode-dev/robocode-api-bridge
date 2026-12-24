@@ -214,7 +214,7 @@ The order is open entries first, then deliberate, then closed.
 - Analyses: AN-733
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: it differs only for a robot one or two turns behind, and no robot is known to fail from it
+- Users see: not user-facing: it differs only for a robot one or two turns behind, or whose earlier handler makes blocking calls while the message waits, and no robot is known to fail from it
 - Lesson: An exception that takes over only the messages the queue drops leaves the queue's own timing in place for every other message.
 
 ### `interruptible-message-handler-holds-dropped-message` — An interruptible message handler is not restarted with a dropped team message
@@ -223,7 +223,7 @@ The order is open entries first, then deliberate, then closed.
 - Analyses: AN-733
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: it needs a message handler made interruptible that blocks while the robot stalls, and no robot is known to do so
+- Users see: not user-facing: it needs a message handler made interruptible that makes a blocking call while the robot stalls, or while other messages the same teammate sent in that turn wait, and no robot is known to do so
 - Lesson: Classic's interruptible handlers restart on the next event of the same priority, so a rule about what may run inside a handler has to say which handlers it covers.
 
 ### `interruptible-handler-not-interrupted` — A newer event does not interrupt an interruptible handler
@@ -253,14 +253,41 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: the message's handler does not see the event in the pending lists and cannot clear it, and if the handler makes a blocking call the event arrives after it, with its own time but possibly many turns old, where Classic would discard it unless it is critical, and no robot is known to fail from it
 - Lesson: An event taken out of the queue to be dispatched escapes the queue's lists, clearing and age check while something else is delivered ahead of it.
 
-### `same-turn-team-messages-not-pending` — Team messages a teammate sent in one turn are not pending in each other's handlers, and a handler interrupted in a turn without a status event loses the rest
+### `recovered-team-message-aged-one-turn-late` — A recovered team message can outlive Classic's by a turn or more
 
 - Status: open
-- Analyses: AN-741, AN-742
+- Analyses: AN-741
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: the handler of the first message does not see the rest in the pending lists and cannot clear them, if it makes a blocking call they arrive after it however old they are, and if it was made interruptible, the Bot API dispatched the messages, and an event of the same priority interrupts that call in a turn that brings no status event, the rest are lost, and no robot is known to fail from it
-- Lesson: Packing several messages into one event also packs their place in the queue, so listing, clearing, ageing and interruption have to be checked for each message.
+- Users see: not user-facing: after a stall, when an earlier handler makes a blocking call of exactly two turns, or is busy for some turns before it makes one, a recovered message is still pending and delivered where Classic has discarded it, and no robot is known to fail from it
+- Lesson: The turn of the robot's latest execution is not the turn the robot has reached, so an age has to be measured with both ends on the same clock.
+
+### `same-turn-team-message-not-aged-by-other-handlers` — A team message sent with others in one turn is made older only by the turns the handlers of those messages send
+
+- Status: open
+- Analyses: AN-741
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: when a teammate sent several messages in one turn, the messages behind the first can still be pending and delivered where Classic has discarded them as two turns old. That happens when the handler of another event makes a blocking call while they wait, when the handler of one of them is busy for some turns before its blocking call, or when the robot has made that handler interruptible. Only the turns sent by the handlers of those messages themselves discard them. No robot is known to fail from it
+- Lesson: An age can only be counted the way Classic counts it where the bridge runs the same handlers at the same moments, so the bridge counts where it is sure and otherwise keeps the message.
+
+### `recovered-team-message-aged-before-it-could-be-delivered` — A team message that arrives while a slow handler runs can be lost when the robot then stalls
+
+- Status: open
+- Analyses: AN-741
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: a team message is lost only in a rare sequence, and no robot is known to fail from it. It arrives while a message handler is slow, a later handler makes a blocking call before the robot gets back to `run()`, and the robot then lets two turns or more pass before it executes again. Classic delivers the message as soon as the handlers before it return. The Bot API keeps it queued until the robot next executes, drops it as old during the stall, and the bridge then counts the handler's blocking call and the stall against it. It applies to every team message, also one sent alone in its turn
+- Lesson: A message's age must not include turns in which the bridge had no way to deliver it.
+
+### `status-before-waiting-team-message` — A blocking call in a message handler runs onStatus while an older message still waits
+
+- Status: open
+- Analyses: AN-741
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: when a teammate sent several messages in one turn and the first one's handler makes a blocking call, `onStatus`, a custom event or another event of higher priority than messages runs in that call, where Classic waits until the other messages are delivered or discarded, and no robot is known to fail from it
+- Lesson: Classic takes the oldest event first whatever its kind, so a message kept outside the queue no longer holds back the events behind it.
 
 ### `recovered-team-message-tick-race` — A team message can be dated late when the robot executes while its tick is being recorded
 
@@ -357,6 +384,14 @@ The order is open entries first, then deliberate, then closed.
 - Registry causes: none
 - Closed by: CH-048, `HeldTeamMessagesTest.testTEAM007_UnitPositive_TheOtherRecoveredMessagesArePendingInTheHandler`
 - Lesson: Delivering a message early also has to change what the robot sees as queued, or the delivery and the event lists disagree.
+
+### `same-turn-team-messages-not-pending` — Team messages a teammate sent in one turn were not pending in each other's handlers, and some could be lost
+
+- Status: closed
+- Analyses: AN-741, AN-742
+- Registry causes: none
+- Closed by: CH-049, `TeamMessagesOfOneTurnTest.testTEAM008_UnitPositive_TheOthersArePendingInTheFirstHandler`
+- Lesson: Packing several messages into one event also packs their place in the queue, so listing, clearing, ageing and interruption have to be checked for each message.
 
 ### `robot-threads-not-limited` — The bridge did not limit a robot's threads as Classic does
 
