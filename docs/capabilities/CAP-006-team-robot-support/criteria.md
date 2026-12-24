@@ -115,7 +115,7 @@ Feature: Team robot support
     When its handler reads the pending events, clears them, makes a blocking call, throws or is interrupted
     Then the others are listed as pending, each with the time it is later delivered with, and a message is no longer listed once it is being handled
     And the others are delivered in the order they were sent, before any newer message, also when the handler threw or was interrupted
-    And they are not delivered once the robot has cleared its events, or the handlers of the messages before them have executed as many turns as Classic keeps a queued message
+    And they are not delivered once the robot has cleared its events, or the handlers of the messages before them, unless the robot made them interruptible, have executed as many turns as Classic keeps a queued message
     And a blocking call in the handler of any other event does not make the bridge discard them
     And the same holds when the bridge recovers the messages for a robot that stalled
     # Classic queues every message as an event of its own. A teammate's bridge packs the messages of one turn into

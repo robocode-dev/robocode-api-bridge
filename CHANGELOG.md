@@ -6,7 +6,7 @@
 
 - A team robot that falls three or more turns behind now receives the team messages that reach it meanwhile in the order they were sent, as in Classic. On a heavily loaded machine the newest could arrive before the older ones.
 - Such a robot also receives those messages before a scan or another event of lower priority from a later turn. While it handles one of them, `getMessageEvents()` also lists the other late messages delivered along with it and no longer lists the message itself.
-- When a teammate sends several messages in one turn, each now counts as a message of its own, as in Classic. While the robot handles the first, `getMessageEvents()` lists the others and `clearAllEvents()` removes them. If that handler makes blocking calls for two turns or more, the others are discarded, as in Classic.
+- When a teammate sends several messages in one turn, each now counts as a message of its own, as in Classic. While the robot handles the first, `getMessageEvents()` lists the others and `clearAllEvents()` removes them. If that handler makes blocking calls for two turns or more, the others are discarded, as in Classic, unless the robot has made the handler interruptible.
 
 ### Known limitations
 

@@ -119,8 +119,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private volatile int executionTurn = -1;
     /** The messages sent with the one whose handler is the innermost robot callback, or null when it is another. */
     private volatile HeldTeamMessages.Batch handledBatch;
-    /** What {@link #handledBatch} is in the robot callback that is about to run, which takes it. */
-    private HeldTeamMessages.Batch batchOfNextCallback;
 
     @SuppressWarnings("unused")
     public BotPeer(IBasicRobot robot, BotInfo botInfo) {
@@ -595,8 +593,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * priority. Without the Bot API's dispatch context it runs the handler as before.
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private void dispatchAsQueuedMessage(TeamMessageEvent message, robocode.MessageEvent event) {
-        Runnable handler = () -> dispatchRobotCallback(() -> ((ITeamEvents) robot).onMessageReceived(event));
+    private void dispatchAsQueuedMessage(TeamMessageEvent message, robocode.MessageEvent event,
+                                         HeldTeamMessages.Batch batch) {
+        Runnable handler = () -> dispatchRobotCallback(batch, () -> ((ITeamEvents) robot).onMessageReceived(event));
         var context = dispatchContext;
         if (context == null) {
             handler.run();
@@ -968,11 +967,17 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * exceptions, so this boundary restores the observable classic behavior for the bridge.
      */
     private void dispatchRobotCallback(Runnable callback) {
-        // Any callback the bridge runs inside a message handler, such as the robot's message to itself, is another
-        // handler, whose turns do not count against the messages that wait behind that message.
+        dispatchRobotCallback(null, callback);
+    }
+
+    /**
+     * @param batch the messages sent with the one {@code callback} handles, or null when it handles anything else.
+     *              A callback the bridge runs inside a message handler, such as the robot's message to itself, is
+     *              another handler, whose turns do not count against the messages that wait behind that message
+     */
+    private void dispatchRobotCallback(HeldTeamMessages.Batch batch, Runnable callback) {
         var outerBatch = handledBatch;
-        handledBatch = batchOfNextCallback;
-        batchOfNextCallback = null;
+        handledBatch = batch;
         try {
             callback.run();
         } catch (Exception exception) {
@@ -1133,8 +1138,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         }
         for (var event : events) {
             if (batch != null) batch.handlerStarts();
-            batchOfNextCallback = batch;
-            dispatchAsQueuedMessage(message, event);
+            dispatchAsQueuedMessage(message, event, batch);
         }
     }
 
