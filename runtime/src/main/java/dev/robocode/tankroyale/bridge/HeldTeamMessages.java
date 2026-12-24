@@ -1,6 +1,5 @@
 package dev.robocode.tankroyale.bridge;
 
-import dev.robocode.tankroyale.botapi.TeamMessageBatch;
 import dev.robocode.tankroyale.botapi.events.BotEvent;
 import dev.robocode.tankroyale.botapi.events.TeamMessageEvent;
 
@@ -42,11 +41,8 @@ final class HeldTeamMessages {
         Integer loadTurn;
         /** The turn it was dated by when it became due before the robot executed, or null. */
         Integer earlyTurn;
-        /**
-         * For a packed event and the messages from it, {@link HeldTeamMessages#turnsWaited} when Classic would have
-         * queued them, which alone tells their age; null before that and for every other message.
-         */
-        Integer agedFrom;
+        /** For a message that was packed with others in one event, what tells its age; null for every other. */
+        Batch batch;
 
         Held(TeamMessageEvent event) {
             this.event = event;
@@ -60,12 +56,30 @@ final class HeldTeamMessages {
         /**
          * Whether Classic would have discarded it.
          *
-         * @param turn        the turn of the robot's latest execution
-         * @param turnsWaited the turns the robot has kept messages waiting
+         * @param turn the turn of the robot's latest execution
          */
-        boolean isAgedAt(int turn, int turnsWaited) {
-            if (agedFrom != null) return turnsWaited >= agedFrom + CLASSIC_EVENT_AGE;
+        boolean isAgedAt(int turn) {
+            if (batch != null) return batch.isAged();
             return loadTurn != null && turn >= loadTurn + CLASSIC_EVENT_AGE;
+        }
+    }
+
+    /**
+     * The messages one teammate sent in one turn, which arrive packed in one event. While the handler of one of them
+     * runs, the ones behind it wait, and each turn it sends makes them older, as Classic's clock does. The bridge
+     * counts only those turns. Turns sent by any other handler are left out, though some of them make the messages
+     * older in Classic: the bridge runs other handlers at other moments than Classic does, so counting them could
+     * discard a message Classic delivers, while leaving them out can only keep one a little longer.
+     */
+    static final class Batch {
+        private int turnsSent;
+
+        synchronized void turnSent() {
+            turnsSent++;
+        }
+
+        synchronized boolean isAged() {
+            return turnsSent >= CLASSIC_EVENT_AGE;
         }
     }
 
@@ -73,14 +87,6 @@ final class HeldTeamMessages {
     /** How many times the messages have been forgotten, so that none is put back that was in reach of the last time. */
     private int clears;
     private int rounds;
-    /** The turn the robot has reached in this round, as {@link #turnReached} and {@link #executionBegins} tell. */
-    private int robotTurn = -1;
-    /**
-     * How many turns the robot has kept messages waiting, by blocking calls inside handlers of message priority or
-     * higher. Classic delivers every message it has queued before the robot leaves its handlers, so only these turns
-     * make a message older, and not those in which the robot is busy outside them.
-     */
-    private int turnsWaited;
 
     /**
      * Records the team messages of a tick that has just arrived, in their tick order, keeping
@@ -99,10 +105,6 @@ final class HeldTeamMessages {
         }
     }
 
-    private static boolean isPacked(TeamMessageEvent event) {
-        return event.getMessage() instanceof TeamMessageBatch;
-    }
-
     /**
      * Notes that the robot executes at {@code turn}, the tick whose events the Bot API is about to
      * dispatch: every message that arrived by that tick and has no load turn yet is one Classic now
@@ -115,88 +117,15 @@ final class HeldTeamMessages {
         }
     }
 
-    /**
-     * Ticks off a message the Bot API dispatched through its event queue.
-     *
-     * @return the turns waited from which the messages packed in it age: those when Classic would have queued them,
-     *         which are fewer than now if an earlier handler has made blocking calls since
-     */
-    synchronized int markDispatched(TeamMessageEvent event) {
-        for (Iterator<Held> iterator = undispatched.iterator(); iterator.hasNext(); ) {
-            Held held = iterator.next();
-            if (held.event == event) {
-                iterator.remove();
-                if (held.agedFrom != null) return held.agedFrom;
-                break;
-            }
-        }
-        return turnsWaited;
+    /** Ticks off a message the Bot API dispatched through its event queue. */
+    synchronized void markDispatched(TeamMessageEvent event) {
+        undispatched.removeIf(held -> held.event == event);
     }
 
-    /**
-     * Notes that the robot executes at {@code turn}, a later one than it had reached if it was busy meanwhile.
-     *
-     * @param messagesWait whether it does so inside a handler of message priority or higher, which keeps messages
-     *                     waiting, so that the turns the robot has moved on make them older
-     */
-    synchronized void executionBegins(int turn, boolean messagesWait) {
-        startAges(robotTurn, robotTurn);
-        moveOnTo(turn, messagesWait);
-    }
-
-    /**
-     * Notes that the robot's wait for a turn is over and that it has reached {@code turn}. Classic queues every
-     * message that has arrived by now.
-     *
-     * @param sentTurn     the turn the robot sent before it waited. If it has reached a later one already, a handler
-     *                     has executed in between, so there was nothing to wait for and the robot has not moved on
-     * @param messagesWait as for {@link #executionBegins}
-     */
-    synchronized void turnReached(int turn, int sentTurn, boolean messagesWait) {
-        if (robotTurn <= sentTurn) moveOnTo(turn, messagesWait);
-        startAges(turn, turn);
-    }
-
-    /**
-     * Notes that the Bot API dispatches an event of {@code eventTurn} after {@link #turnReached} was noted for the
-     * wait it belongs to. The messages that have arrived by that turn meanwhile are due with it.
-     *
-     * @param turn the latest turn that has arrived, which is later if a handler has been slow
-     */
-    synchronized void eventDispatched(int eventTurn, int turn) {
-        startAges(eventTurn, turn);
-    }
-
-    private void moveOnTo(int turn, boolean messagesWait) {
-        if (turn <= robotTurn) return;
-        if (messagesWait && robotTurn >= 0) turnsWaited += turn - robotTurn;
-        robotTurn = turn;
-        for (Held held : undispatched) {
-            // Slow turns that turned out to keep no message waiting have not been added, so no age starts ahead.
-            if (held.agedFrom != null) held.agedFrom = Math.min(held.agedFrom, turnsWaited);
-        }
-    }
-
-    /**
-     * Starts the age of the packed events that arrived by {@code arrivedBy} and are due now, in {@code turn}. The turns
-     * in which a handler has been slow since the robot last moved on are added to {@link #turnsWaited} only when it
-     * executes again. They make the messages that waited through them older, but not those that become due after
-     * them, so the age of these starts that many turns ahead.
-     */
-    private void startAges(int arrivedBy, int turn) {
-        int slowTurns = robotTurn < 0 ? 0 : Math.max(0, turn - robotTurn);
-        for (Held held : undispatched) {
-            if (held.agedFrom == null && isPacked(held.event) && held.event.getTurnNumber() <= arrivedBy) {
-                held.agedFrom = turnsWaited + slowTurns;
-            }
-        }
-    }
-
-    /** Forgets every message and the robot's turn, because a new round starts. */
+    /** Forgets every message, because a new round starts. */
     synchronized void startRound() {
         clear();
         rounds++;
-        robotTurn = -1;
     }
 
     /** Counts the rounds started, so that a handler that outlives its round can be told apart. */
@@ -215,11 +144,11 @@ final class HeldTeamMessages {
      *
      * @param loadTurn    the turn Classic would have queued them, or null when the robot has not executed since
      * @param earlyTurn   the turn to date them by instead, or null
-     * @param agedFrom    the turns waited from which their age is measured
+     * @param batch       what tells their age
      * @param clearsAtDue {@link #clears()} when the packed event was due. Nothing is held when the messages have been
      *                    forgotten since, because the robot cleared its events or a round started
      */
-    synchronized void holdFirst(List<TeamMessageEvent> messages, Integer loadTurn, Integer earlyTurn, Integer agedFrom,
+    synchronized void holdFirst(List<TeamMessageEvent> messages, Integer loadTurn, Integer earlyTurn, Batch batch,
                                 int clearsAtDue) {
         if (clears != clearsAtDue) return;
         List<Held> rest = new ArrayList<>();
@@ -227,7 +156,7 @@ final class HeldTeamMessages {
             Held held = new Held(message);
             held.loadTurn = loadTurn;
             held.earlyTurn = earlyTurn;
-            held.agedFrom = agedFrom;
+            held.batch = batch;
             rest.add(held);
         }
         undispatched.addAll(0, rest);
@@ -274,13 +203,12 @@ final class HeldTeamMessages {
         for (Iterator<Held> iterator = undispatched.iterator(); iterator.hasNext(); ) {
             Held held = iterator.next();
             if (stillQueued.contains(held.event)) continue;
-            if (held.isAgedAt(turn, turnsWaited)) {
+            if (held.isAgedAt(turn)) {
                 iterator.remove();
                 continue;
             }
             if (held.event.getTurnNumber() > arrivedBy) continue;
             if (held.dateTurn() == null) held.loadTurn = turn;
-            if (held.agedFrom == null && isPacked(held.event)) held.agedFrom = turnsWaited;
             iterator.remove();
             return held;
         }
@@ -298,7 +226,7 @@ final class HeldTeamMessages {
         for (Held held : undispatched) {
             if (stillQueued.contains(held.event)) continue;
             if (held.loadTurn == null && held.event.getTurnNumber() <= turn) held.loadTurn = turn;
-            if (held.dateTurn() != null && !held.isAgedAt(turn, turnsWaited)) dropped.add(held);
+            if (held.dateTurn() != null && !held.isAgedAt(turn)) dropped.add(held);
         }
         return dropped;
     }

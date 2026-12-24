@@ -52,6 +52,7 @@ class TeamMessagesOfOneTurnTest {
     private final Map<Integer, BotEvent[]> incoming = new HashMap<>();
     private Runnable customHandler;
     private Runnable skippedTurnHandler = () -> { };
+    private Runnable statusHandler = () -> { };
     private RuntimeException statusFailure;
     /** How many turns arrive while the robot waits for the next one. */
     private int turnsPerWait = 1;
@@ -158,8 +159,8 @@ class TeamMessagesOfOneTurnTest {
     }
 
     @Test
-    @DisplayName("the others age from the turn they arrived in when another handler blocks before the first is due")
-    void testTEAM008_UnitNegative_MessagesAgeWhileTheyAllWaitBehindAnotherHandler() {
+    @DisplayName("a blocking call in the handler of another teammate's message does not make the others older")
+    void testTEAM008_UnitPositive_AnotherMessagesBlockingCallDoesNotAgeThem() {
         handlers.put("other", () -> execute(1));
         handlers.put("a", () -> {
             trace.add("pending " + pending());
@@ -170,12 +171,13 @@ class TeamMessagesOfOneTurnTest {
 
         execute(2);
 
-        assertEquals(List.of("other@9", "other ended", "a@9", "pending [b@9, c@9]", "pending []", "a ended"), trace);
+        assertEquals(List.of("other@9", "other ended", "a@9", "pending [b@9, c@9]", "pending [b@9, c@9]", "a ended",
+                "b@9", "c@9"), trace);
     }
 
     @Test
-    @DisplayName("the others age while an earlier message of the same turn, packed too, has a blocking handler")
-    void testTEAM008_UnitNegative_MessagesAgeBehindAnotherTeammatesPackedMessages() {
+    @DisplayName("blocking calls in the handlers of another teammate's packed messages do not make the others older")
+    void testTEAM008_UnitPositive_OnlyTheHandlersOfTheirOwnTurnsMessagesAgeThem() {
         handlers.put("x2", () -> execute(1));
         handlers.put("a", () -> execute(1));
         arrives(10, new TeamMessageEvent(10, new TeamMessageBatch(List.of("x1", "x2")), OTHER_TEAMMATE),
@@ -183,7 +185,7 @@ class TeamMessagesOfOneTurnTest {
 
         execute(2);
 
-        assertEquals(List.of("x1", "x2", "x2 ended", "a", "a ended"), withoutTimes());
+        assertEquals(List.of("x1", "x2", "x2 ended", "a", "a ended", "b"), withoutTimes());
     }
 
     @Test
@@ -286,8 +288,8 @@ class TeamMessagesOfOneTurnTest {
     }
 
     @Test
-    @DisplayName("recovered messages of one turn age while an older recovered message is handled, before a dispatched one")
-    void testTEAM008_UnitNegative_RecoveredMessagesAgeBehindAnOlderRecoveredMessage() {
+    @DisplayName("a blocking call in the handler of an older recovered message does not make recovered messages of one turn older")
+    void testTEAM008_UnitPositive_AnOlderRecoveredMessagesBlockingCallDoesNotAgeThem() {
         handlers.put("old", () -> execute(1));
         handlers.put("a", () -> execute(1));
         execute(1);
@@ -299,24 +301,7 @@ class TeamMessagesOfOneTurnTest {
 
         execute(1);
 
-        assertEquals(List.of("old", "old ended", "a", "a ended", "next"), withoutTimes());
-    }
-
-    @Test
-    @DisplayName("recovered messages of one turn age behind an older one of the same turn, with no event after them")
-    void testTEAM008_UnitNegative_RecoveredMessagesAgeBehindAnotherOfTheirTurn() {
-        handlers.put("old", () -> execute(1));
-        handlers.put("a", () -> {
-            trace.add("pending " + pending());
-            execute(1);
-        });
-        execute(1);
-        arrive(11, message(11, "old", OTHER_TEAMMATE), packed(11, "a", "b"));
-        for (int next = 12; next <= 14; next++) arrive(next);
-
-        execute(1);
-
-        assertEquals(List.of("old", "old ended", "a", "pending [b]", "a ended"), withoutTimes());
+        assertEquals(List.of("old", "old ended", "a", "a ended", "b", "next"), withoutTimes());
     }
 
     @Test
@@ -363,8 +348,8 @@ class TeamMessagesOfOneTurnTest {
     }
 
     @Test
-    @DisplayName("the others grow old while an older recovered message is handled before the first")
-    void testTEAM008_UnitNegative_MessagesAgeBehindAnOlderRecoveredMessage() {
+    @DisplayName("the others are not discarded for the blocking calls of an older recovered message's handler")
+    void testTEAM008_UnitPositive_TheOthersSurviveAnOlderRecoveredMessagesBlockingCalls() {
         handlers.put("old", () -> execute(4));
         execute(1);
         arrive(11, message(11, "old", TEAMMATE));
@@ -373,34 +358,19 @@ class TeamMessagesOfOneTurnTest {
 
         execute(2);
 
-        assertEquals(List.of("old", "old ended", "a"), withoutTimes(),
-                "a was already due, which the register records, but b was still waiting");
+        assertEquals(List.of("old", "old ended", "a", "b"), withoutTimes());
     }
 
     @Test
-    @DisplayName("messages age while a custom event's handler blocks before the first of them")
-    void testTEAM008_UnitNegative_MessagesAgeBehindACustomEvent() {
+    @DisplayName("a blocking call in a custom event's handler before the first does not make the others older")
+    void testTEAM008_UnitPositive_ACustomEventsBlockingCallBeforeThemDoesNotAgeThem() {
         customEventAt(10, () -> execute(1));
         handlers.put("a", () -> execute(1));
         arrives(10, packed(10, "a", "b"));
 
         execute(2);
 
-        assertEquals(List.of("custom", "custom ended", "a", "a ended"), withoutTimes());
-    }
-
-    @Test
-    @DisplayName("recovered messages age while a custom event's handler blocks before the first of them")
-    void testTEAM008_UnitNegative_RecoveredMessagesAgeBehindACustomEvent() {
-        customEventAt(14, () -> execute(1));
-        handlers.put("a", () -> execute(1));
-        execute(1);
-        arrive(11, packed(11, "a", "b"));
-        for (int next = 12; next <= 14; next++) arrive(next);
-
-        execute(1);
-
-        assertEquals(List.of("custom", "custom ended", "a", "a ended"), withoutTimes());
+        assertEquals(List.of("custom", "custom ended", "a", "a ended", "b"), withoutTimes());
     }
 
     @Test
@@ -417,8 +387,8 @@ class TeamMessagesOfOneTurnTest {
     }
 
     @Test
-    @DisplayName("messages the robot has already loaded age while an older message's handler stalls and then blocks")
-    void testTEAM008_UnitNegative_MessagesAgeBehindADispatchedMessageOfAnOlderTurn() {
+    @DisplayName("messages the robot has already loaded survive a stall and a blocking call in an older message's handler")
+    void testTEAM008_UnitPositive_MessagesSurviveAStallAndABlockingCallInAnOlderMessagesHandler() {
         handlers.put("older", () -> {
             for (int next = 13; next <= 15; next++) arrive(next); // the queue discards the messages of turn 12
             execute(1);
@@ -430,7 +400,7 @@ class TeamMessagesOfOneTurnTest {
 
         execute(1);
 
-        assertEquals(List.of("older", "older ended"), withoutTimes());
+        assertEquals(List.of("older", "older ended", "a", "b"), withoutTimes());
     }
 
     @Test
@@ -498,15 +468,15 @@ class TeamMessagesOfOneTurnTest {
     }
 
     @Test
-    @DisplayName("messages age while the handler of a skipped turn blocks before the first of them")
-    void testTEAM008_UnitNegative_MessagesAgeBehindASkippedTurn() {
+    @DisplayName("a blocking call in the handler of a skipped turn before the first does not make the others older")
+    void testTEAM008_UnitPositive_ASkippedTurnsBlockingCallBeforeThemDoesNotAgeThem() {
         skippedTurnHandler = () -> execute(1);
         handlers.put("a", () -> execute(1));
         arrives(10, new SkippedTurnEvent(9), packed(10, "a", "b")); // the server dates it by the turn before
 
         execute(2);
 
-        assertEquals(List.of("skipped", "skipped ended", "a", "a ended"), withoutTimes());
+        assertEquals(List.of("skipped", "skipped ended", "a", "a ended", "b"), withoutTimes());
     }
 
     @Test
@@ -536,22 +506,6 @@ class TeamMessagesOfOneTurnTest {
     }
 
     @Test
-    @DisplayName("messages that came while a handler was slow after its own blocking call age behind another message")
-    void testTEAM008_UnitNegative_MessagesFromASlowTurnAgeBehindAnotherMessage() {
-        handlers.put("blocks", () -> {
-            execute(1);
-            arrive(12, message(12, "other", OTHER_TEAMMATE), packed(12, "a", "b"));
-        });
-        handlers.put("other", () -> execute(1));
-        handlers.put("a", () -> execute(1));
-        arrive(10, message(10, "blocks", OTHER_TEAMMATE)); // handled before the robot would wait for a turn
-
-        execute(1);
-
-        assertEquals(List.of("blocks", "blocks ended", "other", "other ended", "a", "a ended"), withoutTimes());
-    }
-
-    @Test
     @DisplayName("messages that came while a handler was slow without executing survive one blocking turn")
     void testTEAM008_UnitPositive_MessagesFromASlowHandlersTurnsAreDueAfterThem() {
         handlers.put("slow", () -> {
@@ -564,19 +518,6 @@ class TeamMessagesOfOneTurnTest {
         execute(1);
 
         assertEquals(List.of("slow", "slow ended", "a", "a ended", "b"), withoutTimes());
-    }
-
-    @Test
-    @DisplayName("messages that came while a handler was slow without executing age behind another message")
-    void testTEAM008_UnitNegative_MessagesFromASlowHandlersTurnsAgeBehindAnotherMessage() {
-        handlers.put("slow", () -> arrive(11, message(11, "other", OTHER_TEAMMATE), packed(11, "a", "b")));
-        handlers.put("other", () -> execute(1));
-        handlers.put("a", () -> execute(1));
-        arrive(10, message(10, "slow", OTHER_TEAMMATE)); // handled before the robot would wait for a turn
-
-        execute(1);
-
-        assertEquals(List.of("slow", "slow ended", "other", "other ended", "a", "a ended"), withoutTimes());
     }
 
     @Test
@@ -613,6 +554,66 @@ class TeamMessagesOfOneTurnTest {
         execute(2);
 
         assertEquals(List.of("blocks", "blocks ended", "slow", "slow ended", "a", "a ended"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("a custom event's blocking call inside the first handler's blocking call does not lose the others")
+    void testTEAM008_UnitPositive_ACustomEventInsideTheFirstHandlerDoesNotAgeThem() {
+        customEventAt(11, () -> execute(1));
+        handlers.put("a", () -> execute(1));
+        arrives(10, packed(10, "a", "b"));
+
+        execute(4);
+
+        assertEquals(List.of("a", "custom", "custom ended", "a ended", "b"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("a status event's blocking call inside the first handler's blocking call does not lose the others")
+    void testTEAM008_UnitPositive_AStatusEventInsideTheFirstHandlerDoesNotAgeThem() {
+        statusHandler = () -> {
+            if (turn != 11) return;
+            trace.add("status");
+            execute(1);
+        };
+        handlers.put("a", () -> execute(1));
+        arrives(10, packed(10, "a", "b"));
+
+        execute(4);
+
+        assertEquals(List.of("a", "status", "a ended", "b"), withoutTimes());
+    }
+
+    @Test
+    @DisplayName("the handler of a message Classic would have discarded does not age the next turn's messages")
+    void testTEAM008_UnitPositive_AnOutdatedMessagesHandlerDoesNotAgeTheNextTurnsMessages() {
+        handlers.put("s", () -> execute(2));
+        handlers.put("a", () -> execute(1));
+        arrives(10, message(10, "s", OTHER_TEAMMATE), packed(10, "a", "b"));
+        arrives(11, packed(11, "c", "d"));
+
+        execute(6);
+
+        assertEquals(List.of("s", "s ended", "a", "a ended", "b", "c", "d"), withoutTimes(),
+                "Classic has discarded a and b, which the register records, and delivers c and d");
+    }
+
+    @Test
+    @DisplayName("a second skipped turn's event after a slow handler does not lose messages that came meanwhile")
+    void testTEAM008_UnitPositive_ASecondSkippedTurnAfterASlowHandlerDoesNotAgeLaterMessages() {
+        skippedTurnHandler = () -> {
+            skippedTurnHandler = () -> { };
+            arrive(11);
+            arrive(12, packed(12, "c", "d"));
+        };
+        handlers.put("m", () -> execute(1));
+        handlers.put("c", () -> execute(1));
+        arrive(10, new SkippedTurnEvent(8), new SkippedTurnEvent(9), message(10, "m", OTHER_TEAMMATE));
+
+        execute(2);
+
+        assertEquals(List.of("skipped", "skipped ended", "skipped", "skipped ended", "m", "m ended",
+                "c", "c ended", "d"), withoutTimes());
     }
 
     /** The robot has a custom event whose condition is true in one turn. */
@@ -782,7 +783,11 @@ class TeamMessagesOfOneTurnTest {
 
         @Override
         public IBasicEvents getBasicEventListener() {
-            return silent(IBasicEvents.class);
+            return (IBasicEvents) Proxy.newProxyInstance(IBasicEvents.class.getClassLoader(),
+                    new Class<?>[] { IBasicEvents.class }, (proxy, method, args) -> {
+                        if (method.getName().equals("onStatus")) statusHandler.run();
+                        return null;
+                    });
         }
 
         @Override
@@ -808,11 +813,6 @@ class TeamMessagesOfOneTurnTest {
 
         @Override
         public void setOut(PrintStream printStream) {
-        }
-
-        private <T> T silent(Class<T> type) {
-            return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] { type },
-                    (proxy, method, args) -> null));
         }
     }
 }

@@ -117,11 +117,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private volatile BotApiTickHook.DispatchContext dispatchContext;
     /** The Tank Royale turn of the robot's latest execution in this round, or -1 before the first. */
     private volatile int executionTurn = -1;
-    /** Whether the turn the innermost {@link #sendTurn} waits for is still to be noted, and the turn it sent. */
-    private volatile boolean awaitingTurn;
-    private volatile int sentTurn = -1;
-    /** Whether the innermost {@link #sendTurn} is made in a handler that keeps messages waiting. */
-    private volatile boolean messagesWait;
+    /** The messages sent with the one whose handler the bridge is running, or null when it runs none of them. */
+    private volatile HeldTeamMessages.Batch handledBatch;
 
     @SuppressWarnings("unused")
     public BotPeer(IBasicRobot robot, BotInfo botInfo) {
@@ -182,19 +179,19 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * unless the robot has cleared them or they have grown old by then (TEAM-008).
      */
     void dispatchTeamMessageEvent(TeamMessageEvent teamMessageEvent) {
-        noteTurnReached(teamMessageEvent);
         int clears = heldTeamMessages.clears();
         int round = heldTeamMessages.rounds();
         int arrived = teamMessageEvent.getTurnNumber();
-        int agedFrom = heldTeamMessages.markDispatched(teamMessageEvent);
+        heldTeamMessages.markDispatched(teamMessageEvent);
         dispatchHeldTeamMessagesBefore(teamMessageEvent);
         var messages = unpack(teamMessageEvent);
         if (messages.size() == 1 || !teamMessagesHeld || robotTurn() < 0) {
             dispatchMessageEvent(teamMessageEvent);
             return;
         }
-        heldTeamMessages.holdFirst(messages.subList(1, messages.size()), null, arrived, agedFrom, clears);
-        dispatchByBridge(messages.get(0), arrived);
+        var batch = new HeldTeamMessages.Batch();
+        heldTeamMessages.holdFirst(messages.subList(1, messages.size()), null, arrived, batch, clears);
+        dispatchByBridge(messages.get(0), arrived, batch);
         if (heldTeamMessages.rounds() == round) {
             dispatchDroppedTeamMessages(teamMessageEvent);
         }
@@ -511,29 +508,17 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     }
 
     /**
-     * Sends a turn with the Bot API's {@code go}, around which the peer does its own part. A handler can send turns
-     * of its own meanwhile, before or after this one's wait, so what is known of the wait is kept for each call.
-     * Package access lets unit tests drive it without a server.
+     * Sends a turn with the Bot API's {@code go}, around which the peer does its own part. A turn sent by the handler
+     * of a message that came packed with others makes the ones behind it older, but not a turn sent by the handler of
+     * another event that runs meanwhile. Package access lets unit tests drive it without a server.
      */
     void sendTurn(Runnable go) {
-        int round = heldTeamMessages.rounds();
-        boolean outerAwaitingTurn = awaitingTurn;
-        int outerSentTurn = sentTurn;
-        boolean outerMessagesWait = messagesWait;
+        var context = dispatchContext;
+        var batch = context == null || context.currentPriority() <= messagePriority() ? handledBatch : null;
         prepareTurnSentByGo();
-        sentTurn = executionTurn;
-        awaitingTurn = true;
-        messagesWait = !isBelowMessagePriority();
-        try {
-            go.run();
-            endBlockingCall();
-        } finally {
-            if (heldTeamMessages.rounds() == round) {
-                awaitingTurn = outerAwaitingTurn;
-                sentTurn = outerSentTurn;
-                messagesWait = outerMessagesWait;
-            }
-        }
+        go.run();
+        if (batch != null) batch.turnSent();
+        endBlockingCall();
     }
 
     private void executeRobotTurn() {
@@ -564,7 +549,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             return; // Before the first tick nothing can be held.
         }
         executionTurn = turn;
-        heldTeamMessages.executionBegins(turn, !isBelowMessagePriority());
         heldTeamMessages.markLoaded(turn);
     }
 
@@ -574,40 +558,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * or higher, where Classic delivers none. Package access lets unit tests drive it.
      */
     void endBlockingCall() {
-        noteTurnReached();
         if (isBelowMessagePriority()) {
             dispatchDroppedTeamMessages();
-        }
-    }
-
-    /**
-     * Notes the turn the robot has reached if {@code event} is the first to show that its wait is over: a turn sent
-     * dispatches the events up to that turn, and only then waits for a later one. The turn is noted once per
-     * wait, because the Bot API's turn also moves on while a slow handler does not execute. A later event only makes
-     * the messages due that have arrived by its turn meanwhile.
-     */
-    private void noteTurnReached(BotEvent event) {
-        if (event.getTurnNumber() <= sentTurn) return;
-        if (awaitingTurn) {
-            noteTurnReached();
-            return;
-        }
-        try {
-            heldTeamMessages.eventDispatched(event.getTurnNumber(), bot.getTurnNumber());
-        } catch (RuntimeException noCurrentTick) {
-            // The round is over.
-        }
-    }
-
-    private void noteTurnReached() {
-        if (!awaitingTurn) return;
-        try {
-            int turn = bot.getTurnNumber();
-            if (turn <= sentTurn) return; // a skipped turn's event can come before the tick that ends the wait
-            heldTeamMessages.turnReached(turn, sentTurn, messagesWait);
-            awaitingTurn = false;
-        } catch (RuntimeException noCurrentTick) {
-            // The round is over.
         }
     }
 
@@ -701,7 +653,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     void dispatchStatusEvent(TickEvent tickEvent) {
         log("-> onStatus");
-        noteTurnReached(tickEvent);
 
         if (tickEvent.getBotState() != null) {
             deliveredEnemyCount = tickEvent.getBotState().getEnemyCount();
@@ -938,7 +889,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     void dispatchSkippedTurnEvent(BotEvent botEvent) {
         log("-> onSkippedTurn");
-        noteTurnReached(); // The server dates the event by the turn before, so its turn does not tell.
         var skippedTurnEvent = (SkippedTurnEvent) botEvent;
         if (SKIPPED_TURN_TELEMETRY_ENABLED) {
             String record = "BRIDGE_SKIPPED_TURN botId=" + bot.getMyId()
@@ -995,7 +945,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     void dispatchCustomEvent(BotEvent botEvent) {
         log("-> onCustomEvent");
-        noteTurnReached(botEvent);
 
         var customEvent = (CustomEvent) botEvent;
         Condition trCondition = customEvent.getCondition();
@@ -1062,7 +1011,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private void dispatchHeldTeamMessagesBefore(BotEvent nextEvent) {
-        noteTurnReached(nextEvent);
         int priority = bot.getEventPriority((Class) nextEvent.getClass());
         if (priority <= messagePriority()) {
             // The event comes after every message the bridge recovers that arrived by its turn.
@@ -1156,14 +1104,15 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             if (held == null) return;
             var messages = unpack(held.event);
             // The loop takes the others next, unless the first one's handler clears them or outlives them.
+            var batch = held.batch != null ? held.batch : messages.size() > 1 ? new HeldTeamMessages.Batch() : null;
             heldTeamMessages.holdFirst(messages.subList(1, messages.size()), held.loadTurn, held.earlyTurn,
-                    held.agedFrom, clears);
-            dispatchByBridge(messages.get(0), held.dateTurn());
+                    batch, clears);
+            dispatchByBridge(messages.get(0), held.dateTurn(), batch);
         }
     }
 
     /** Delivers a message as one the Bot API's queue dispatched, dated by the given turn. */
-    private void dispatchByBridge(TeamMessageEvent message, int dateTurn) {
+    private void dispatchByBridge(TeamMessageEvent message, int dateTurn, HeldTeamMessages.Batch batch) {
         List<robocode.MessageEvent> events;
         try {
             events = MessageEventMapper.map(message, bot, IBotToRobotStatusMapper.toRobocodeTime(dateTurn));
@@ -1173,8 +1122,14 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             undecodable.printStackTrace();
             return;
         }
-        for (var event : events) {
-            dispatchAsQueuedMessage(message, event);
+        var outerBatch = handledBatch;
+        handledBatch = batch;
+        try {
+            for (var event : events) {
+                dispatchAsQueuedMessage(message, event);
+            }
+        } finally {
+            handledBatch = outerBatch;
         }
     }
 
@@ -2096,7 +2051,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             }
             heldTeamMessages.startRound();
             executionTurn = -1;
-            awaitingTurn = false;
+            handledBatch = null;
             activeSelfTeamMessageEvents.clear();
             firedBullets.clear();
             mappedBullets.clear();

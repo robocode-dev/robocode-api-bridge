@@ -259,8 +259,26 @@ The order is open entries first, then deliberate, then closed.
 - Analyses: AN-741
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: after a stall, when an earlier handler makes a blocking call of exactly two turns, or is busy for some turns before it makes one, a message sent alone in its turn is still pending and delivered where Classic has discarded it, and so in rare cases is one of several sent in one turn, if the robot is turns behind when it arrives, or has given its status event a lower priority than messages, and the blocking handler before it belongs to an event of an older turn, a skipped turn or a custom event, and no robot is known to fail from it
+- Users see: not user-facing: after a stall, when an earlier handler makes a blocking call of exactly two turns, or is busy for some turns before it makes one, a recovered message is still pending and delivered where Classic has discarded it, and no robot is known to fail from it
 - Lesson: The turn of the robot's latest execution is not the turn the robot has reached, so an age has to be measured with both ends on the same clock.
+
+### `same-turn-team-message-not-aged-by-other-handlers` — A team message sent with others in one turn is not made older by other handlers' blocking calls
+
+- Status: open
+- Analyses: AN-741
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: when a teammate sent several messages in one turn, and the handler of another event makes a blocking call before or while they are handled, the messages behind the first are still pending and delivered where Classic has discarded them as two turns old. Blocking calls in the handlers of those messages themselves discard them as in Classic. No robot is known to fail from it
+- Lesson: An age can only be counted the way Classic counts it where the bridge runs the same handlers at the same moments, so the bridge counts where it is sure and otherwise keeps the message.
+
+### `recovered-team-message-aged-before-it-could-be-delivered` — A team message that arrives while a slow handler runs can be lost when the robot then stalls
+
+- Status: open
+- Analyses: AN-741
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: a team message is lost only in a rare sequence, and no robot is known to fail from it. It arrives while a message handler is slow, a later handler makes a blocking call before the robot gets back to `run()`, and the robot then lets two turns or more pass before it executes again. Classic delivers the message as soon as the handlers before it return. The Bot API keeps it queued until the robot next executes, drops it as old during the stall, and the bridge then counts the handler's blocking call and the stall against it. It applies to every team message, also one sent alone in its turn
+- Lesson: A message's age must not include turns in which the bridge had no way to deliver it.
 
 ### `status-before-waiting-team-message` — A blocking call in a message handler runs onStatus while an older message still waits
 
@@ -268,7 +286,7 @@ The order is open entries first, then deliberate, then closed.
 - Analyses: AN-741
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: when a teammate sent several messages in one turn and the first one's handler makes a blocking call, `onStatus` runs in that call, where Classic waits until the other messages are delivered or discarded, and no robot is known to fail from it
+- Users see: not user-facing: when a teammate sent several messages in one turn and the first one's handler makes a blocking call, `onStatus`, a custom event or another event of higher priority than messages runs in that call, where Classic waits until the other messages are delivered or discarded, and no robot is known to fail from it
 - Lesson: Classic takes the oldest event first whatever its kind, so a message kept outside the queue no longer holds back the events behind it.
 
 ### `recovered-team-message-tick-race` — A team message can be dated late when the robot executes while its tick is being recorded
