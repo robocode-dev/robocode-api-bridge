@@ -361,6 +361,10 @@
           "sha256": "f59b9f4e66c08e8ac82d5880a5d29a8c21c1d62fd6397be643f60761bd675e51"
         },
         {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BulletInTeamMessageTest.java",
+          "sha256": "7a9cc7220a13b2f65a4e10ec139580d7ed3f8f682524a4b0f8b1c028209ca047"
+        },
+        {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BulletMapperTest.java",
           "sha256": "4e332f922635394958b58c4ecfbed5160e8c50dff830e11e792dbc39338dfac8"
         },
@@ -1465,6 +1469,13 @@
           "id": "ROUTE-004",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BasicPeerRoutingTest.java",
           "subject": "BasicPeerRoutingTest.testROUTE004_UnitPositive_ReadsStateFromTheMatchingBotApiValue",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-002",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BulletInTeamMessageTest.java",
+          "subject": "BulletInTeamMessageTest.testTEAM002_UnitPositive_ATeammateReceivesAFiredBullet",
           "type": "Unit",
           "direction": "positive"
         },
