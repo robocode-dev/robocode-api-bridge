@@ -548,6 +548,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         } catch (RuntimeException noCurrentTick) {
             return; // Before the first tick nothing can be held.
         }
+        if (executionTurn >= 0 && isBelowMessagePriority()) heldTeamMessages.keepLoaded(executionTurn, turn);
         executionTurn = turn;
         heldTeamMessages.markLoaded(turn);
     }

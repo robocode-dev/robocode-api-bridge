@@ -650,6 +650,43 @@ class TeamMessagesOfOneTurnTest {
                 "Classic restarts the handler with b, which the bridge delivers when the handler ends");
     }
 
+    @Test
+    @DisplayName("a message that came while a handler was slow survives a later handler's blocking call and a stall")
+    void testTEAM002_UnitPositive_AMessageLoadedInAHandlerSurvivesAStallOutsideTheHandlers() {
+        handlers.put("x", () -> {
+            execute(1);
+            arrive(13, message(13, "late", OTHER_TEAMMATE)); // arrives while the handler is slow
+        });
+        handlers.put("y", () -> execute(1)); // this execution loads it, but cannot deliver it
+        arrives(11, message(11, "x", OTHER_TEAMMATE), message(11, "y", OTHER_TEAMMATE));
+        execute(2);
+        trace.add("run");
+        for (int i = 0; i < 2; i++) arrive(turn + 1); // the queue discards the message as old
+
+        execute(1);
+
+        assertEquals(List.of("x", "x ended", "y", "y ended", "run", "late"), withoutTimes(),
+                "Classic delivers it when y returns, so the turns after that have not made it older");
+    }
+
+    @Test
+    @DisplayName("a message that a handler's blocking calls have made old is not brought back by a stall")
+    void testTEAM002_UnitNegative_AMessageAgedInAHandlerIsNotDeliveredAfterAStall() {
+        handlers.put("x", () -> {
+            execute(1);
+            arrive(13, message(13, "late", OTHER_TEAMMATE));
+        });
+        handlers.put("y", () -> execute(3)); // Classic queues it at the first and discards it at the third
+        arrives(11, message(11, "x", OTHER_TEAMMATE), message(11, "y", OTHER_TEAMMATE));
+        execute(2);
+        trace.add("run");
+        for (int i = 0; i < 2; i++) arrive(turn + 1);
+
+        execute(1);
+
+        assertEquals(List.of("x", "x ended", "y", "y ended", "run"), withoutTimes());
+    }
+
     /** The robot has a custom event whose condition is true in one turn. */
     private void customEventAt(int customTurn, Runnable handler) {
         customHandler = handler;

@@ -41,6 +41,11 @@ final class HeldTeamMessages {
         Integer loadTurn;
         /** The turn it was dated by when it became due before the robot executed, or null. */
         Integer earlyTurn;
+        /**
+         * The turn its age is measured from instead of {@link #loadTurn}, once the robot has executed outside its
+         * handlers while the bridge still held it; null before that.
+         */
+        Integer keptSince;
         /** For a message that was packed with others in one event, what tells its age; null for every other. */
         Batch batch;
 
@@ -60,7 +65,8 @@ final class HeldTeamMessages {
          */
         boolean isAgedAt(int turn) {
             if (batch != null) return batch.isAged();
-            return loadTurn != null && turn >= loadTurn + CLASSIC_EVENT_AGE;
+            if (loadTurn == null) return false;
+            return turn >= (keptSince != null ? keptSince : loadTurn) + CLASSIC_EVENT_AGE;
         }
     }
 
@@ -126,6 +132,20 @@ final class HeldTeamMessages {
     synchronized void markLoaded(int turn) {
         for (Held held : undispatched) {
             if (held.loadTurn == null && held.event.getTurnNumber() <= turn) held.loadTurn = turn;
+        }
+    }
+
+    /**
+     * Notes that the robot executes at {@code turn} outside every handler that keeps messages waiting. Classic has
+     * delivered every message it had queued by then, so a loaded message the bridge still holds is one it had no way
+     * to deliver: the Bot API's queue kept it for the robot's next execution. The turns since do not count against
+     * it, unless the executions inside the handlers had already made it old.
+     *
+     * @param lastTurn the turn of the robot's execution before this one
+     */
+    synchronized void keepLoaded(int lastTurn, int turn) {
+        for (Held held : undispatched) {
+            if (held.loadTurn != null && !held.isAgedAt(lastTurn)) held.keptSince = turn;
         }
     }
 
