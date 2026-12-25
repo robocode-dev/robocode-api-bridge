@@ -8,6 +8,7 @@
 - Such a robot also receives those messages before a scan or another event of lower priority from a later turn. While it handles one of them, `getMessageEvents()` also lists the other late messages delivered along with it and no longer lists the message itself.
 - When a teammate sends several messages in one turn, each now counts as a message of its own, as in Classic. While the robot handles the first, `getMessageEvents()` lists the others and `clearAllEvents()` removes them. If that handler makes blocking calls for two turns or more, the others are discarded, as in Classic, unless the robot has made the handler interruptible.
 - A team message that arrives while one of the robot's message handlers is slow is no longer lost when a later handler makes a blocking call and the robot then falls two or more turns behind.
+- A team robot can again send its teammates a bullet it fired. Bridge 1.1.0 lost such a message, and every message that contained such a bullet.
 
 ### Known limitations
 

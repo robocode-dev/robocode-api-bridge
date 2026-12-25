@@ -51,4 +51,12 @@ final class BulletPeer extends Bullet {
     public void setInactive() {
         this.isActive = false;
     }
+
+    /**
+     * Serializes the bullet as a plain {@link Bullet}, so a robot can send it to its teammates or save it, and read it
+     * again. The robot's class loader keeps this class, like the rest of the bridge, out of the robot's reach.
+     */
+    private Object writeReplace() {
+        return new Bullet(headingRadians, x, y, power, ownerName, victimName, isActive, bulletId);
+    }
 }
