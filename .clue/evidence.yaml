@@ -486,7 +486,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
-          "sha256": "757357e14f643f11d4996013296a040c6ca1e4223535ab3162dc95b8f843d3d2"
+          "sha256": "fa8f882d3fca22a247d13ec7982617b8e92b8902c159b9e9173dcc9f0cfd2b92"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
@@ -2529,6 +2529,20 @@
           "id": "ROUTE-010",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
           "subject": "TeamAndJuniorPeerRoutingTest.testROUTE010_UnitPositive_RoutesTheJuniorTurnAndMove",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "TEAM-002",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM002_UnitNegative_AMessageAgedInAHandlerIsNotDeliveredAfterAStall",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-002",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
+          "subject": "TeamMessagesOfOneTurnTest.testTEAM002_UnitPositive_AMessageLoadedInAHandlerSurvivesAStallOutsideTheHandlers",
           "type": "Unit",
           "direction": "positive"
         },

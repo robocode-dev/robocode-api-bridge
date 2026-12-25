@@ -271,13 +271,12 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: when a teammate sent several messages in one turn, the messages behind the first can still be pending and delivered where Classic has discarded them as two turns old. That happens when the handler of another event makes a blocking call while they wait, when the handler of one of them is busy for some turns before its blocking call, or when the robot has made that handler interruptible. Only the turns sent by the handlers of those messages themselves discard them. No robot is known to fail from it
 - Lesson: An age can only be counted the way Classic counts it where the bridge runs the same handlers at the same moments, so the bridge counts where it is sure and otherwise keeps the message.
 
-### `recovered-team-message-aged-before-it-could-be-delivered` — A team message that arrives while a slow handler runs can be lost when the robot then stalls
+### `recovered-team-message-aged-before-it-could-be-delivered` — A team message that arrived while a slow handler ran could be lost when the robot then stalled
 
-- Status: open
+- Status: closed
 - Analyses: AN-741
 - Registry causes: none
-- Reproduction: deterministic
-- Users see: not user-facing: a team message is lost only in a rare sequence, and no robot is known to fail from it. It arrives while a message handler is slow, a later handler makes a blocking call before the robot gets back to `run()`, and the robot then lets two turns or more pass before it executes again. Classic delivers the message as soon as the handlers before it return. The Bot API keeps it queued until the robot next executes, drops it as old during the stall, and the bridge then counts the handler's blocking call and the stall against it. It applies to every team message, also one sent alone in its turn
+- Closed by: `85a1fa5`, `TeamMessagesOfOneTurnTest.testTEAM002_UnitPositive_AMessageLoadedInAHandlerSurvivesAStallOutsideTheHandlers`
 - Lesson: A message's age must not include turns in which the bridge had no way to deliver it.
 
 ### `status-before-waiting-team-message` — A blocking call in a message handler runs onStatus while an older message still waits
