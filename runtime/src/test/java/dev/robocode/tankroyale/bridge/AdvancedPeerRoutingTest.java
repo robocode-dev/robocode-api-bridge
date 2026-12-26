@@ -102,8 +102,31 @@ class AdvancedPeerRoutingTest {
                 "Tank Royale calls it speed; the peer must bridge the name");
 
         bot.clear();
-        peer.setMaxTurnRate(7.5);
+        peer.setMaxTurnRate(Math.toRadians(7.5));
+        assertEquals(7.5, bot.onlyCall("setMaxTurnRate").doubleArg(0), EPSILON,
+                "Classic's peer takes radians, the Bot API degrees");
+    }
+
+    @Test
+    @DisplayName("ROUTE-006 positive: a negative maximum counts by its size, as classic treats it")
+    void testROUTE006_UnitPositive_RoutesTheSizeOfANegativeRateLimit() {
+        peer.setMaxVelocity(-6.5);
+        assertEquals(6.5, bot.onlyCall("setMaxSpeed").doubleArg(0), EPSILON,
+                "RateControlRobot drives backwards with a negative maximum velocity");
+
+        bot.clear();
+        peer.setMaxTurnRate(Math.toRadians(-7.5));
         assertEquals(7.5, bot.onlyCall("setMaxTurnRate").doubleArg(0), EPSILON);
+    }
+
+    @Test
+    @DisplayName("ROUTE-006 negative: a maximum that is not a number changes nothing, as classic treats it")
+    void testROUTE006_UnitNegative_IgnoresANaNRateLimit() {
+        peer.setMaxVelocity(Double.NaN);
+        peer.setMaxTurnRate(Double.NaN);
+
+        assertFalse(bot.called("setMaxSpeed"), "NaN must not reach the Bot API: " + bot.names());
+        assertFalse(bot.called("setMaxTurnRate"), "NaN must not reach the Bot API: " + bot.names());
     }
 
     @Test

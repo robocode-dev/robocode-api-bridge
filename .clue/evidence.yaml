@@ -346,7 +346,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
-          "sha256": "b406134f9aa5c86295435f1ffb0fec9c741c90ebc7ce5bb170fa184998c732aa"
+          "sha256": "407be45c1317c09968d274e3d7d811d8e0bfb617115b93bf7361225cba1995e7"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AngleConverterTest.java",
@@ -1237,6 +1237,13 @@
         {
           "id": "ROUTE-006",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
+          "subject": "AdvancedPeerRoutingTest.testROUTE006_UnitNegative_IgnoresANaNRateLimit",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-006",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
           "subject": "AdvancedPeerRoutingTest.testROUTE006_UnitNegative_QueuedCommandsDoNotCompleteTheTurn",
           "type": "Unit",
           "direction": "negative"
@@ -1259,6 +1266,13 @@
           "id": "ROUTE-006",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
           "subject": "AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesQueuedStopResumeAndRateLimits",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-006",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
+          "subject": "AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesTheSizeOfANegativeRateLimit",
           "type": "Unit",
           "direction": "positive"
         },

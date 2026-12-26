@@ -1388,13 +1388,23 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     @Override
     public void setMaxTurnRate(double newMaxTurnRate) {
         log("setMaxTurnRate()");
-        bot.setMaxTurnRate(newMaxTurnRate);
+        if (Double.isNaN(newMaxTurnRate)) { // orig. Robocode keeps the former maximum
+            System.out.println("You cannot setMaxTurnRate to: " + newMaxTurnRate);
+            return;
+        }
+        // Radians here, degrees in the Bot API. A negative maximum counts by its size, where the Bot API makes it zero.
+        bot.setMaxTurnRate(toDegrees(Math.abs(newMaxTurnRate)));
     }
 
     @Override
     public void setMaxVelocity(double newMaxVelocity) {
         log("setMaxVelocity()");
-        bot.setMaxSpeed(newMaxVelocity);
+        if (Double.isNaN(newMaxVelocity)) { // orig. Robocode keeps the former maximum
+            System.out.println("You cannot setMaxVelocity to: " + newMaxVelocity);
+            return;
+        }
+        // RateControlRobot sets a negative maximum to drive backwards; the Bot API would make it zero.
+        bot.setMaxSpeed(Math.abs(newMaxVelocity));
     }
 
     @Override

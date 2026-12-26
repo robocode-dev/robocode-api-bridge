@@ -9,6 +9,9 @@
 - When a teammate sends several messages in one turn, each now counts as a message of its own, as in Classic. While the robot handles the first, `getMessageEvents()` lists the others and `clearAllEvents()` removes them. If that handler makes blocking calls for two turns or more, the others are discarded, as in Classic, unless the robot has made the handler interruptible.
 - A team message that arrives while one of the robot's message handlers is slow is no longer lost when a later handler makes a blocking call and the robot then falls two or more turns behind.
 - A team robot can again send its teammates a bullet it fired. Bridge 1.1.0 lost such a message, and every message that contained such a bullet.
+- `setMaxTurnRate` now takes degrees, as in Classic. The bridge treated the value as radians, so a robot that asked for at most 10 degrees per turn could turn its body only 0.17 degrees.
+- A negative value in `setMaxTurnRate` or `setMaxVelocity` now counts by its size, as in Classic. The bridge made it zero, so a `RateControlRobot` could not drive backwards.
+- A robot that passes `NaN` to `setMaxTurnRate` or `setMaxVelocity` now keeps its former maximum, as in Classic. In earlier versions it could stop with an exception.
 
 ### Known limitations
 
