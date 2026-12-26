@@ -1960,6 +1960,11 @@ events:
     - {id: CH-049-tasks, kind: opaque, state: live}
     - {id: CH-049-open-questions, kind: opaque, state: live}
     - {id: TEAM-008, kind: numeric, state: live, prefix: TEAM, component: "8"}
+    - {id: CH-050, kind: numeric, state: reserved, prefix: CH, component: "50"}
+    - {id: ROUTE-014, kind: numeric, state: reserved, prefix: ROUTE, component: "14"}
+    - {id: ROUTE-015, kind: numeric, state: reserved, prefix: ROUTE, component: "15"}
+    - {id: ROUTE-016, kind: numeric, state: reserved, prefix: ROUTE, component: "16"}
+    - {id: ROUTE-017, kind: numeric, state: reserved, prefix: ROUTE, component: "17"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}
