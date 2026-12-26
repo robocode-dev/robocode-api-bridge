@@ -14,7 +14,7 @@ final class HitRobotEventMapper {
         var name = TankRoyaleBotNameResolver.getNameOrAlias(bot, hitBotEvent.getVictimId());
         var bearing = toRobocodeBearingRad(bot.bearingTo(hitBotEvent.getX(), hitBotEvent.getY()));
 
-        var event = new HitRobotEvent(name, bearing, hitBotEvent.getEnergy(), hitBotEvent.isRammed());
+        var event = new HitRobotEvent(name, bearing, IBotToRobotStatusMapper.toRobocodeEnergy(hitBotEvent.getEnergy()), hitBotEvent.isRammed());
         event.setTime(IBotToRobotStatusMapper.toRobocodeTime(hitBotEvent.getTurnNumber()));
 
         return event;

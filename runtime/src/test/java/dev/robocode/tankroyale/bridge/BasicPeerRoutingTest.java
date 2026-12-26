@@ -5,6 +5,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Color;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import static java.lang.Math.PI;
 import static java.lang.Math.toRadians;
@@ -124,6 +126,42 @@ class BasicPeerRoutingTest {
             assertEquals(energy, sent, 1e-6);
             assertTrue(sent < energy, "Tank Royale refuses a shot that takes all the energy");
         }
+    }
+
+    @Test
+    @DisplayName("ROUTE-014 positive: a robot whose energy runs out has nothing left to do when its turn returns")
+    void testROUTE014_UnitPositive_CancelsWhatIsLeftWhenTheEnergyRunsOut() {
+        peer.sendTurn(() -> {
+            bot.clear();
+            bot.returning("getEnergy", 5e-7);
+        });
+
+        for (String part : new String[] {"setForward", "setTurnRight", "setTurnGunRight", "setTurnRadarRight"}) {
+            assertEquals(0.0, bot.onlyCall(part).doubleArg(0), EPSILON,
+                    "the Bot API's blocking calls wait for what is left, and the server no longer turns the robot");
+        }
+    }
+
+    @Test
+    @DisplayName("ROUTE-014 positive: a robot without energy cannot start a move")
+    void testROUTE014_UnitPositive_CancelsWhatARobotWithoutEnergyStarts() {
+        bot.returning("getEnergy", 0.0);
+        peer.setMove(100);
+        peer.execute();
+
+        List<Double> moves = bot.calls().stream().filter(call -> call.name.equals("setForward"))
+                .map(call -> call.doubleArg(0)).collect(Collectors.toList());
+        assertEquals(List.of(100.0, 0.0), moves);
+    }
+
+    @Test
+    @DisplayName("ROUTE-014 negative: a robot with little energy goes on with what it is doing")
+    void testROUTE014_UnitNegative_KeepsWhatIsLeftWhileThereIsEnergy() {
+        bot.returning("getEnergy", 0.01);
+        peer.sendTurn(() -> { });
+        peer.execute();
+
+        assertTrue(!bot.called("setForward") && !bot.called("setTurnRight"), bot.names());
     }
 
     @Test

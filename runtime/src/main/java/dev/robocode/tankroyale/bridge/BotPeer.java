@@ -498,6 +498,16 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         bot.setTurnRadarRight(0);
     }
 
+    // Classic cancels what a robot is doing when its energy runs out. The Bot API does so only at exactly zero, so with
+    // the remainder of a last shot a blocking turn would wait for a turn the server does not make.
+    private boolean hasNoEnergy() {
+        try {
+            return IBotToRobotStatusMapper.toRobocodeEnergy(bot.getEnergy()) == 0;
+        } catch (RuntimeException noCurrentTick) {
+            return false;
+        }
+    }
+
     // A disabled robot's blocking move or turn does not start: it spends one turn standing still instead, so a
     // robot that goes on calling ahead() or turnRight() after its violation still lets the battle go on
     private boolean standStillIfDisabled() {
@@ -525,7 +535,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         RobotSandbox.get().checkThreadCount();
         // The Bot API's blocking calls send their turns here, so a robot disabled by a violation in an event
         // handler during a blocking move stands still too: the cleared move ends after this turn
-        if (isDisabled()) {
+        if (isDisabled() || hasNoEnergy()) {
             stopActing();
         }
     }
@@ -540,6 +550,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         var batch = context == null || context.currentPriority() <= messagePriority() ? handledBatch : null;
         prepareTurnSentByGo();
         go.run();
+        if (hasNoEnergy()) {
+            stopActing(); // before the blocking call sees what it has left
+        }
         if (batch != null) batch.turnSent();
         endBlockingCall();
     }
@@ -549,7 +562,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         roundExecuted = true;
         beginExecution();
         RobotSandbox.get().checkThreadCount();
-        if (isDisabled()) {
+        if (isDisabled() || hasNoEnergy()) {
             stopActing();
         }
         bot.go();
@@ -842,7 +855,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         var victimName = TankRoyaleBotNameResolver.getNameOrAlias(bot, bulletHitBotEvent.getVictimId());
         var bullet = BulletMapper.map(bulletState, victimName, bot, this::resolveOwnBullet);
 
-        var robocodeEvent = new robocode.BulletHitEvent(victimName, bulletHitBotEvent.getEnergy(), bullet);
+        var robocodeEvent = new robocode.BulletHitEvent(victimName,
+                IBotToRobotStatusMapper.toRobocodeEnergy(bulletHitBotEvent.getEnergy()), bullet);
         robocodeEvent.setTime(IBotToRobotStatusMapper.toRobocodeTime(bulletHitBotEvent.getTurnNumber()));
         dispatchRobotCallback(() -> basicEvents.onBulletHit(robocodeEvent));
     }
@@ -887,7 +901,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                 < bot.getEventPriority((Class) dev.robocode.tankroyale.botapi.events.HitWallEvent.class);
     }
 
-    private void dispatchHitRobotEvent(BotEvent botEvent) {
+    void dispatchHitRobotEvent(BotEvent botEvent) {
         dispatchHeldTeamMessagesBefore(botEvent);
         log("-> onHitRobot");
 
@@ -895,7 +909,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
         double bearing = toRobocodeBearingRad(bot.bearingTo(hitBotEvent.getX(), hitBotEvent.getY()));
         var robocodeEvent = new robocode.HitRobotEvent(
-                TankRoyaleBotNameResolver.getNameOrAlias(bot, hitBotEvent.getVictimId()), bearing, hitBotEvent.getEnergy(), hitBotEvent.isRammed()
+                TankRoyaleBotNameResolver.getNameOrAlias(bot, hitBotEvent.getVictimId()), bearing,
+                IBotToRobotStatusMapper.toRobocodeEnergy(hitBotEvent.getEnergy()), hitBotEvent.isRammed()
         );
         robocodeEvent.setTime(IBotToRobotStatusMapper.toRobocodeTime(hitBotEvent.getTurnNumber()));
         dispatchRobotCallback(() -> basicEvents.onHitRobot(robocodeEvent));

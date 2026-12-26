@@ -43,7 +43,7 @@ class CommandEffectConformanceTest extends ConformanceTestBase {
         assertOnBothEngines(ROBOT, SOURCE, ENEMY, (outcome, engine) -> {
             List<String> lines = outcome.consoles().stream().flatMap(String::lines)
                     .filter(line -> line.startsWith("EFFECT ")).collect(Collectors.toList());
-            assertTrue(lines.stream().anyMatch(line -> line.startsWith("EFFECT round 2: turn after the last shot")),
+            assertTrue(lines.stream().anyMatch(line -> line.startsWith("EFFECT round 2: blocking gun and radar turns")),
                     () -> "the probe did not finish two rounds on " + engine + ": " + outcome.summary());
             effects.put(engine, lines);
         });

@@ -38,12 +38,12 @@ That negative half is doing most of the work. A method that routes to the wrong 
 
 `BotPeer` applies four rules that Classic's engine has and the Bot API or Tank Royale's server does not:
 
-- **Power.** `setFire` limits the power itself, because the server takes the requested power from the robot's energy even when it fires a weaker bullet. The server also refuses a shot that takes all the energy. The last shot therefore leaves a remainder below the 1E-6 that the server counts as nothing, and the robot reads that remainder as zero.
+- **Power.** `setFire` limits the power itself, because the server takes the requested power from the robot's energy even when it fires a weaker bullet. The server also refuses a shot that takes all the energy. The last shot therefore leaves a remainder below the 1E-6 that the server counts as nothing, and every robot reads that remainder as zero. The Bot API cancels moves and turns only at exactly zero, and its blocking calls wait for them, so the bridge cancels them when the energy has run out.
 - **Radar independence.** The bridge remembers whether the robot has set the radar's independence of the body in this round. Until then that flag follows the one for the gun.
 - **Fire assistance.** The Bot API changes it together with the radar's independence of the gun, so the bridge sets it again after each change of that flag.
 - **A new round.** Classic creates new commands for each round, while one Bot API bot lives through the battle. `beginRoundRun` puts the flags and limits back before the new robot runs.
 
-Unit tests can only prove that the bridge makes the call its author expected. One of them demanded a wrong unit for years. `CommandEffectProbe` therefore prints what each command did to the robot, and its test compares the lines of the two engines without knowing the right values.
+Unit tests can only prove that the bridge makes the call its author expected. One of them demanded a wrong unit for months. `CommandEffectProbe` therefore prints what each command did to the robot, and its test compares the lines of the two engines without knowing the right values.
 
 ## Completeness, and why it is enforced rather than reviewed
 

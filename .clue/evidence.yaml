@@ -130,7 +130,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/CommandEffectProbe.java",
-          "sha256": "76b9ad87e3c3e89e8e261baf89757ce9bd0eac7de546ac7dda6c0f8497acba8d"
+          "sha256": "b62cd874d8e9fe9ae4e4e71c4202924d84c5141902515203ccb8c605c815d681"
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/CustomEventRemovalProbe.java",
@@ -234,7 +234,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/CommandEffectConformanceTest.java",
-          "sha256": "967d0aad636e46755e11adb5892543b4fe081be0c7d8e8f84791731b48bc8fc0"
+          "sha256": "3f2676d222787c5df344b423fdbdef5d148993967576d69a63be8d25b1bdba83"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ConformanceHarness.java",
@@ -362,7 +362,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BasicPeerRoutingTest.java",
-          "sha256": "a7648dd1b2a9e342107ab2885676189fcbed9f3b4a934b161b0b5c9f7928519b"
+          "sha256": "77c05f168d397a651a13d63617650e8d5a588bf91a428cb10aba20b8007d95e2"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BotPeerDroidSelectionTest.java",
@@ -406,7 +406,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
-          "sha256": "24104fa071c2923d5b6050e30578ccd7ea066712948c8963e2abe580a1ef6268"
+          "sha256": "8e4ca8ae4506fc64bfb3fce9aa087cf0c16e151cbf5fc4615667b602f9a9c3a2"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventClassMapperTest.java",
@@ -1508,6 +1508,27 @@
         {
           "id": "ROUTE-014",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BasicPeerRoutingTest.java",
+          "subject": "BasicPeerRoutingTest.testROUTE014_UnitNegative_KeepsWhatIsLeftWhileThereIsEnergy",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-014",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BasicPeerRoutingTest.java",
+          "subject": "BasicPeerRoutingTest.testROUTE014_UnitPositive_CancelsWhatARobotWithoutEnergyStarts",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-014",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BasicPeerRoutingTest.java",
+          "subject": "BasicPeerRoutingTest.testROUTE014_UnitPositive_CancelsWhatIsLeftWhenTheEnergyRunsOut",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-014",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BasicPeerRoutingTest.java",
           "subject": "BasicPeerRoutingTest.testROUTE014_UnitPositive_FiresWithTheEnergyLeft",
           "type": "Unit",
           "direction": "positive"
@@ -1744,16 +1765,37 @@
           "direction": "positive"
         },
         {
-          "id": "PHY-009",
+          "id": "PHY-010",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
-          "subject": "EnergyFloorTest.testPHY009_UnitNegative_PositiveEnergyIsNotChanged",
+          "subject": "EnergyFloorTest.testPHY010_UnitNegative_AnotherRobotsPositiveEnergyIsNotChanged",
           "type": "Unit",
           "direction": "negative"
         },
         {
-          "id": "PHY-009",
+          "id": "PHY-010",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
-          "subject": "EnergyFloorTest.testPHY009_UnitPositive_NegativeEnergyReadsAsZeroOnBothPaths",
+          "subject": "EnergyFloorTest.testPHY010_UnitNegative_PositiveEnergyIsNotChanged",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "PHY-010",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
+          "subject": "EnergyFloorTest.testPHY010_UnitPositive_AnotherRobotWithoutEnergyReadsAsZero",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "PHY-010",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
+          "subject": "EnergyFloorTest.testPHY010_UnitPositive_NegativeEnergyReadsAsZeroOnBothPaths",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "PHY-010",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
+          "subject": "EnergyFloorTest.testPHY010_UnitPositive_RemainderOfALastShotReadsAsZero",
           "type": "Unit",
           "direction": "positive"
         },

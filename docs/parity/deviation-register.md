@@ -351,6 +351,15 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: the shot Classic fires does almost no damage, and no robot is known to depend on it
 - Lesson: The order in which two limits are applied decides what happens when they conflict.
 
+### `gun-and-radar-stop-without-energy` — A robot without energy cannot turn its gun or radar
+
+- Status: open
+- Analyses: AN-743
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: such a robot can neither move nor fire on either engine, and no robot is known to depend on it
+- Lesson: What an engine stops for a robot without energy has to be checked for each part of the robot.
+
 ### `opponent-identity-hidden` — Tank Royale hides opponents' real names
 
 - Status: deliberate
@@ -648,7 +657,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: closed
 - Analyses: AN-731
 - Registry causes: none
-- Closed by: CH-041, `EnergyFloorTest.testPHY009_UnitPositive_NegativeEnergyReadsAsZeroOnBothPaths`
+- Closed by: CH-041, `EnergyFloorTest.testPHY010_UnitPositive_NegativeEnergyReadsAsZeroOnBothPaths`
 - Lesson: A value Tank Royale lets go out of Classic's range has to be clamped where the robot reads it.
 
 ### `team-member-properties-classname-collision` — A duplicate properties class name stopped a team from being staged

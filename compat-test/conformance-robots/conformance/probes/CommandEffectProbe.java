@@ -102,9 +102,22 @@ public class CommandEffectProbe extends AdvancedRobot {
         fire(0.1);
         turnGunRight(180);
         shootUntilEnergyIsBelow(3);
+        reportLastShot();
+    }
+
+    private void reportLastShot() {
+        coolDown();
+        setAhead(100);
         reportShot(3);
-        report("energy after the last shot", getEnergy());
+        report("energy is exactly zero after the last shot", getEnergy() == 0 ? 1 : 0);
+        report("distance left after the last shot", getDistanceRemaining());
         report("turn after the last shot", turnOnce(90)[BODY]);
+        double heading = getHeading();
+        turnRight(90);
+        report("blocking turn after the last shot", Utils.normalRelativeAngleDegrees(getHeading() - heading));
+        turnGunRight(90);
+        turnRadarRight(90);
+        report("blocking gun and radar turns have returned, velocity", getVelocity());
     }
 
     private void shootUntilEnergyIsBelow(double energy) {
