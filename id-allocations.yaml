@@ -4980,6 +4980,11 @@ claims:
       state: reserved
       prefix: PHY
       component: "9"
+    - id: PHY-010
+      kind: numeric
+      state: reserved
+      prefix: PHY
+      component: "10"
     - id: PKG-001
       kind: numeric
       state: reserved
@@ -5306,11 +5311,11 @@ high-water:
       state: reserved
       prefix: ADR
       component: "3"
-    - id: AN-742
+    - id: AN-743
       kind: numeric
       state: reserved
       prefix: AN
-      component: "742"
+      component: "743"
     - id: API-012
       kind: numeric
       state: reserved
