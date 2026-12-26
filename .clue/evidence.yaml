@@ -130,7 +130,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/CommandEffectProbe.java",
-          "sha256": "b62cd874d8e9fe9ae4e4e71c4202924d84c5141902515203ccb8c605c815d681"
+          "sha256": "0ed268dcb46b710cb47b29147fdbde9c8e85e3f9c5359e0d3f3b552de77fb604"
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/CustomEventRemovalProbe.java",
@@ -362,7 +362,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BasicPeerRoutingTest.java",
-          "sha256": "77c05f168d397a651a13d63617650e8d5a588bf91a428cb10aba20b8007d95e2"
+          "sha256": "6b6b65ec5e2093f8006fb11979792343bd3a15039369ae0f9250d2280a5619e8"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BotPeerDroidSelectionTest.java",
@@ -402,11 +402,11 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DisabledRobotTest.java",
-          "sha256": "35c744464b2d046af7d3a9a96c93d3d9aaaf06de606c1f8ae9449ec7d12a1cd0"
+          "sha256": "7c5dc3405c2a81a4d0662ab6f08d1eebed7f5b01419b8badf268c3a8ffe643cf"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
-          "sha256": "8e4ca8ae4506fc64bfb3fce9aa087cf0c16e151cbf5fc4615667b602f9a9c3a2"
+          "sha256": "2573648bfb67912ce3c04d0d77a5a50ccf1a8a1ae8de85cffaafabfb6a0891d0"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventClassMapperTest.java",
@@ -1417,6 +1417,20 @@
         {
           "id": "ROUTE-001",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BasicPeerRoutingTest.java",
+          "subject": "BasicPeerRoutingTest.testROUTE001_UnitNegative_StoppedRobotDoesNotMove",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-001",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BasicPeerRoutingTest.java",
+          "subject": "BasicPeerRoutingTest.testROUTE001_UnitPositive_BlockingMoveEndsWhenTheRobotStandsStill",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-001",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BasicPeerRoutingTest.java",
           "subject": "BasicPeerRoutingTest.testROUTE001_UnitPositive_ConvertsAFullCircleRatherThanPassingRadiansThrough",
           "type": "Unit",
           "direction": "positive"
@@ -1511,6 +1525,13 @@
           "subject": "BasicPeerRoutingTest.testROUTE014_UnitNegative_KeepsWhatIsLeftWhileThereIsEnergy",
           "type": "Unit",
           "direction": "negative"
+        },
+        {
+          "id": "ROUTE-014",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BasicPeerRoutingTest.java",
+          "subject": "BasicPeerRoutingTest.testROUTE014_UnitPositive_BlockingMoveEndsWhenTheEnergyRunsOut",
+          "type": "Unit",
+          "direction": "positive"
         },
         {
           "id": "ROUTE-014",
@@ -1781,6 +1802,13 @@
         {
           "id": "PHY-010",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
+          "subject": "EnergyFloorTest.testPHY010_UnitNegative_RobotWithEnergyKeepsItsVelocity",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "PHY-010",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
           "subject": "EnergyFloorTest.testPHY010_UnitPositive_AnotherRobotWithoutEnergyReadsAsZero",
           "type": "Unit",
           "direction": "positive"
@@ -1796,6 +1824,13 @@
           "id": "PHY-010",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
           "subject": "EnergyFloorTest.testPHY010_UnitPositive_RemainderOfALastShotReadsAsZero",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "PHY-010",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
+          "subject": "EnergyFloorTest.testPHY010_UnitPositive_RobotWithoutEnergyHasNoVelocity",
           "type": "Unit",
           "direction": "positive"
         },

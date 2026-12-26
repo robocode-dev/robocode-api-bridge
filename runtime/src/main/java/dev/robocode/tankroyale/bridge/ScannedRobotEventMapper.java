@@ -18,7 +18,7 @@ final class ScannedRobotEventMapper {
         var y = scannedBotEvent.getY();
         var bearing = toRobocodeBearingRad(bot.bearingTo(x, y));
         var distance = bot.distanceTo(x, y);
-        var velocity = scannedBotEvent.getSpeed();
+        var velocity = IBotToRobotStatusMapper.toRobocodeVelocity(scannedBotEvent.getSpeed(), scannedBotEvent.getEnergy());
         var heading = toRobocodeHeadingRad(scannedBotEvent.getDirection());
 
         // `isSentryRobot` is unsupported

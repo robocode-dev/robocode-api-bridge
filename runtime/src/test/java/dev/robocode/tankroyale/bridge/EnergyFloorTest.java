@@ -72,6 +72,26 @@ class EnergyFloorTest {
         assertEquals(List.of(0.375, 0.375, 0.375, 0.375, 0.375), energiesTold(0.375));
     }
 
+    @Test
+    @DisplayName("PHY-010 positive: a robot without energy stands still to itself and to others")
+    void testPHY010_UnitPositive_RobotWithoutEnergyHasNoVelocity() {
+        assertEquals(List.of(0.0, 0.0, 0.0), velocitiesTold(5e-7));
+    }
+
+    @Test
+    @DisplayName("PHY-010 negative: a robot with energy keeps its velocity")
+    void testPHY010_UnitNegative_RobotWithEnergyKeepsItsVelocity() {
+        assertEquals(List.of(-6.0, -6.0, -6.0), velocitiesTold(0.01));
+    }
+
+    private static List<Double> velocitiesTold(double energy) {
+        RecordingBot bot = RecordingBot.create()
+                .returning("getEnergy", energy).returning("getSpeed", -6.0).returning("getTurnNumber", 13);
+        return List.of(new BotPeer(new StubRobot(), bot.asBot()).getVelocity(),
+                IBotToRobotStatusMapper.map(bot.asBot()).getVelocity(),
+                ScannedRobotEventMapper.map(new ScannedBotEvent(13, 1, 9, energy, 150, 360, 5, -6), bot.asBot()).getVelocity());
+    }
+
     private static List<Double> energiesTold(double energy) {
         List<Double> told = new ArrayList<>();
         RecordingBot bot = RecordingBot.create().returning("setFire", true).returning("getTurnNumber", 13);

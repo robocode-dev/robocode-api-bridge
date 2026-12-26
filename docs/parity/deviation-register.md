@@ -351,13 +351,13 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: the shot Classic fires does almost no damage, and no robot is known to depend on it
 - Lesson: The order in which two limits are applied decides what happens when they conflict.
 
-### `gun-and-radar-stop-without-energy` — A robot without energy cannot turn its gun or radar
+### `gun-and-radar-stop-without-energy` — A robot without energy cannot turn its gun or radar, and forgets the turns it had ordered
 
 - Status: open
 - Analyses: AN-743
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: such a robot can neither move nor fire on either engine, and no robot is known to depend on it
+- Users see: not user-facing: it matters only to a robot that fires its last energy and gets some back when that bullet or an earlier one hits. If it ordered its radar to turn forever only once, it stays blind until it orders a turn again. No robot is known to fail from it
 - Lesson: What an engine stops for a robot without energy has to be checked for each part of the robot.
 
 ### `opponent-identity-hidden` — Tank Royale hides opponents' real names

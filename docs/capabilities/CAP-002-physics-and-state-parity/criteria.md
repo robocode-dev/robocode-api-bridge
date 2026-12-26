@@ -93,11 +93,12 @@ Feature: Robot physics and state parity
     # AN-731's targeted run found -10 where Classic reports 0. The -1 the bridge returns once a round has ended, to stop a rewritten run loop, is a registered deviation and is not covered here. Plan door: M-156.
 
   @PHY-010
-  Scenario: A robot without energy reads as exactly zero, itself and to others
+  Scenario: A robot without energy reads as having none and standing still, to itself and to others
     Test-type: Unit
     Given a bot whose energy Tank Royale reports as negative, or as a remainder below the 1E-6 its server counts as none
     When a robot reads that energy from its getter or status, or from a scan, a collision or a bullet hit
     Then it reads 0, as in Classic
-    And any larger energy is reported unchanged
+    And that robot's velocity reads 0
+    And any larger energy, and the velocity of a robot that has it, is reported unchanged
     # The -1 the bridge returns once a round has ended, to stop a rewritten run loop, is a registered deviation and is not covered here.
 ```

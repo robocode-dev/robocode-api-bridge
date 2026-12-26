@@ -46,7 +46,7 @@ The rules for cooling and inactivity read the same in the sources of Tank Royale
 
 ## How far it reaches
 
-A robot that always fires at full power gets about one shot in seventeen fewer. That applies to every robot that fires whenever it can, on both sides of a battle, so the effect on a score share is smaller than the effect on the number of shots. A robot that waits with firing until it has aimed can lose nothing. The drain needs 450 turns without a hit, which happens when both robots dodge well. No score effect of either was measured. The weakest shot does almost no damage. A robot without energy can no longer scan by turning its radar, which only matters if it gets energy back from a bullet that hits.
+A robot that always fires at full power gets about one shot in seventeen fewer. That applies to every robot that fires whenever it can, on both sides of a battle, so the effect on a score share is smaller than the effect on the number of shots. A robot that waits with firing until it has aimed can lose nothing. The drain needs 450 turns without a hit, which happens when both robots dodge well. No score effect of either was measured. The weakest shot does almost no damage. A robot without energy can no longer scan by turning its radar, which matters if it gets energy back from a bullet that hits. By then the Bot API and the bridge have also dropped the turns it had ordered, so a robot that ordered its radar to turn forever only once has to order it again, where on Classic the radar never stopped. Such a robot also stops at once, where on Classic it slows down over a few turns.
 
 ## Repair
 

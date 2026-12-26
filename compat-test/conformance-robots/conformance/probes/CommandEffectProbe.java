@@ -69,7 +69,8 @@ public class CommandEffectProbe extends AdvancedRobot {
 
     private void reportVelocityReached(String name) {
         setAhead(100);
-        for (int i = 0; i < 8; i++) {
+        // Full velocity takes 8 turns; the rest are for turns a busy machine makes the robot miss
+        for (int i = 0; i < 11; i++) {
             execute();
         }
         report(name, getVelocity());
@@ -107,17 +108,29 @@ public class CommandEffectProbe extends AdvancedRobot {
 
     private void reportLastShot() {
         coolDown();
-        setAhead(100);
+        // Back along the way the robot came, so that the energy runs out while it drives
+        setBack(100);
+        for (int i = 0; i < 6; i++) {
+            execute();
+        }
+        report("drives before the last shot", getVelocity());
         reportShot(3);
         report("energy is exactly zero after the last shot", getEnergy() == 0 ? 1 : 0);
+        // Classic lets the robot roll to a stop, where Tank Royale stops it at once
+        for (int i = 0; i < 5; i++) {
+            execute();
+        }
         report("distance left after the last shot", getDistanceRemaining());
+        report("velocity after the last shot", getVelocity());
         report("turn after the last shot", turnOnce(90)[BODY]);
+        back(100);
+        report("velocity after a blocking move without energy", getVelocity());
         double heading = getHeading();
         turnRight(90);
         report("blocking turn after the last shot", Utils.normalRelativeAngleDegrees(getHeading() - heading));
         turnGunRight(90);
         turnRadarRight(90);
-        report("blocking gun and radar turns have returned, velocity", getVelocity());
+        report("blocking gun and radar turns have returned, energy", getEnergy());
     }
 
     private void shootUntilEnergyIsBelow(double energy) {

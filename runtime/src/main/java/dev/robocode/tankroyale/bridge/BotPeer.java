@@ -333,7 +333,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     @Override
     public double getVelocity() {
         log("getVelocity()");
-        return bot.getSpeed();
+        return IBotToRobotStatusMapper.toRobocodeVelocity(bot.getSpeed(), bot.getEnergy());
     }
 
     @Override
@@ -498,8 +498,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         bot.setTurnRadarRight(0);
     }
 
-    // Classic cancels what a robot is doing when its energy runs out. The Bot API does so only at exactly zero, so with
-    // the remainder of a last shot a blocking turn would wait for a turn the server does not make.
+    // Classic cancels a robot's move and body turn when its energy runs out. The Bot API cancels everything, but only at
+    // exactly zero, so with the remainder of a last shot a blocking turn would wait for a turn the server does not make.
     private boolean hasNoEnergy() {
         try {
             return IBotToRobotStatusMapper.toRobocodeEnergy(bot.getEnergy()) == 0;
@@ -1187,7 +1187,16 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         if (standStillIfDisabled()) {
             return;
         }
-        bot.forward(distance);
+        if (bot.isStopped()) {
+            bot.go(); // as the Bot API's forward() does
+            return;
+        }
+        // As the Bot API's forward(), which also waits for the velocity to be 0. The server no longer changes the
+        // velocity of a robot without energy, so that wait would last until the round ends.
+        bot.setForward(distance);
+        do {
+            bot.go();
+        } while (bot.isRunning() && (bot.getDistanceRemaining() != 0 || getVelocity() != 0));
     }
 
     @Override

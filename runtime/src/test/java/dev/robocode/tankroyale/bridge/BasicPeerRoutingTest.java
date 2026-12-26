@@ -41,7 +41,7 @@ class BasicPeerRoutingTest {
     @DisplayName("ROUTE-001 positive: blocking movement and turns reach their Bot API calls in degrees")
     void testROUTE001_UnitPositive_RoutesBlockingMovementAndTurnsInDegrees() {
         peer.move(150);
-        assertEquals(150.0, bot.onlyCall("forward").doubleArg(0), EPSILON);
+        assertEquals(150.0, bot.onlyCall("setForward").doubleArg(0), EPSILON);
 
         bot.clear();
         peer.turnBody(toRadians(90));
@@ -61,7 +61,7 @@ class BasicPeerRoutingTest {
 
         bot.clear();
         peer.move(-100);
-        assertEquals(-100.0, bot.onlyCall("forward").doubleArg(0), EPSILON,
+        assertEquals(-100.0, bot.onlyCall("setForward").doubleArg(0), EPSILON,
                 "moving back is negative distance, not a different call");
     }
 
@@ -69,7 +69,7 @@ class BasicPeerRoutingTest {
     @DisplayName("ROUTE-001 negative: a turn does not reach the movement call, nor the gun the body")
     void testROUTE001_UnitNegative_DoesNotCrossMovementAndTurnChannels() {
         peer.turnBody(toRadians(30));
-        assertTrue(!bot.called("forward"), "turning the body must not move it: " + bot.names());
+        assertTrue(!bot.called("setForward"), "turning the body must not move it: " + bot.names());
         assertTrue(!bot.called("turnGunRight"), "turning the body must not turn the gun");
 
         bot.clear();
@@ -152,6 +152,49 @@ class BasicPeerRoutingTest {
         List<Double> moves = bot.calls().stream().filter(call -> call.name.equals("setForward"))
                 .map(call -> call.doubleArg(0)).collect(Collectors.toList());
         assertEquals(List.of(100.0, 0.0), moves);
+    }
+
+    @Test
+    @DisplayName("ROUTE-014 positive: a blocking move ends when the energy runs out while the robot drives")
+    void testROUTE014_UnitPositive_BlockingMoveEndsWhenTheEnergyRunsOut() {
+        bot.returning("isRunning", true).returning("getSpeed", 8.0).returning("getDistanceRemaining", 50.0);
+        int[] turns = {0};
+        bot.onCall("go", () -> {
+            if (++turns[0] == 3) bot.returning("getEnergy", 5e-7).returning("getDistanceRemaining", 0.0);
+            assertTrue(turns[0] <= 3, "the server goes on reporting the velocity, so waiting for it never ends");
+        });
+
+        peer.move(100);
+
+        assertEquals(3, turns[0]);
+    }
+
+    @Test
+    @DisplayName("ROUTE-001 positive: a blocking move ends when the distance is covered and the robot stands still")
+    void testROUTE001_UnitPositive_BlockingMoveEndsWhenTheRobotStandsStill() {
+        bot.returning("isRunning", true).returning("getSpeed", 8.0).returning("getDistanceRemaining", 12.0);
+        int[] turns = {0};
+        bot.onCall("go", () -> {
+            turns[0]++;
+            if (turns[0] == 2) bot.returning("getDistanceRemaining", 0.0);
+            if (turns[0] == 4) bot.returning("getSpeed", 0.0);
+        });
+
+        peer.move(100);
+
+        assertEquals(4, turns[0]);
+        assertEquals(100.0, bot.onlyCall("setForward").doubleArg(0), EPSILON);
+    }
+
+    @Test
+    @DisplayName("ROUTE-001 negative: a stopped robot's blocking move spends a turn without moving")
+    void testROUTE001_UnitNegative_StoppedRobotDoesNotMove() {
+        bot.returning("isStopped", true);
+
+        peer.move(100);
+
+        assertTrue(!bot.called("setForward"), bot.names());
+        bot.onlyCall("go");
     }
 
     @Test

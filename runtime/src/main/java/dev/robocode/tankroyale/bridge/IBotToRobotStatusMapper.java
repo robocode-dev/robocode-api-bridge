@@ -29,6 +29,13 @@ final class IBotToRobotStatusMapper {
         return tankRoyaleEnergy < 1E-6 ? 0 : tankRoyaleEnergy;
     }
 
+    /**
+     * Tank Royale stops a bot without energy at once, but goes on reporting the velocity it had (PHY-010).
+     */
+    static double toRobocodeVelocity(double tankRoyaleSpeed, double tankRoyaleEnergy) {
+        return toRobocodeEnergy(tankRoyaleEnergy) == 0 ? 0 : tankRoyaleSpeed;
+    }
+
     public static robocode.RobotStatus map(IBot bot, long time) {
         return map(bot, time, bot instanceof OthersResolver
                 ? ((OthersResolver) bot).getClassicOthers() : bot.getEnemyCount());
@@ -43,7 +50,7 @@ final class IBotToRobotStatusMapper {
                 toRobocodeHeadingRad(bot.getDirection()),
                 toRobocodeHeadingRad(bot.getGunDirection()),
                 toRobocodeHeadingRad(bot.getRadarDirection()),
-                bot.getSpeed(),
+                toRobocodeVelocity(bot.getSpeed(), bot.getEnergy()),
                 // Negated, because the engines disagree about which way is positive: Tank
                 // Royale reports a positive turn remaining when turning left, Robocode when
                 // turning right. A remainder is a signed rotation, so crossing the frame

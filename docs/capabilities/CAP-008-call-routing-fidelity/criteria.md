@@ -40,8 +40,8 @@ Feature: Bot API call-routing fidelity
     Then the Bot API receives the power limited to 0.1 to 3
     And a robot with less energy than that fires with the energy it has left
     And a robot with too little energy for Tank Royale's smallest shot does not fire
-    And a robot whose energy has run out has every move and turn it had left cancelled
-    And no movement or turning call is made
+    And the firing call makes no movement or turning call
+    And once the energy has run out, every move and turn the robot had left is cancelled and its blocking calls return
 
   @ROUTE-003
   Scenario: Each colour reaches its own Bot API setter
