@@ -5120,6 +5120,11 @@ claims:
       state: reserved
       prefix: ROUTE
       component: "14"
+    - id: ROUTE-015
+      kind: numeric
+      state: reserved
+      prefix: ROUTE
+      component: "15"
     - id: SBX-001
       kind: numeric
       state: reserved
@@ -5396,11 +5401,11 @@ high-water:
       state: reserved
       prefix: REH
       component: "1"
-    - id: ROUTE-013
+    - id: ROUTE-014
       kind: numeric
       state: reserved
       prefix: ROUTE
-      component: "13"
+      component: "14"
     - id: SBX-006
       kind: numeric
       state: reserved
