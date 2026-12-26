@@ -130,7 +130,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/CommandEffectProbe.java",
-          "sha256": "1d466022ed5db8fc874fd99967671ce59fc4ceb05d416de3d5ddc6646e1cb512"
+          "sha256": "76b9ad87e3c3e89e8e261baf89757ce9bd0eac7de546ac7dda6c0f8497acba8d"
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/CustomEventRemovalProbe.java",

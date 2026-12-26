@@ -23,6 +23,7 @@ public class CommandEffectProbe extends AdvancedRobot {
 
     @Override
     public void run() {
+        execute(); // a robot that loads slowly can miss its first turn on Tank Royale
         reportFreshRound();
         reportTurnRates();
         while (enemy == null) {
