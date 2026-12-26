@@ -2,7 +2,7 @@
 id: AN-743
 type: analysis
 status: active
-links: [CAP-002, CAP-008, CH-050, REG-001]
+links: [CAP-002, CAP-008, REG-001]
 carried-by: [REG-001]
 title: Tank Royale's server cools the gun one turn later, drains robots that fire without hitting, and has no weaker bullet than 0.1
 provenance: inferred
@@ -17,7 +17,7 @@ Three rules of Tank Royale's server differ from Classic's, and the bridge cannot
 
 ## Conditions
 
-The battles ran on 2026-12-26 on the maintainer's Windows 11 machine, with the bridge as `CH-050` leaves it, its embedded Bot API, the default Tank Royale 1.4.0 runner and Classic 1.12.0. The probe robot stands still against `sample.Target`, which never fires, and aims away from it. In odd rounds it times its shots and then fires with power 1 whenever its gun is cool. In even rounds it spends its energy down to 0.05 and fires once more.
+The battles ran on 2026-12-26 on the maintainer's Windows 11 machine, with the bridge as ROUTE-014 to ROUTE-017 describe it, its embedded Bot API, the default Tank Royale 1.4.0 runner and Classic 1.12.0. The probe robot stands still against `sample.Target`, which never fires, and aims away from it. In odd rounds it times its shots and then fires with power 1 whenever its gun is cool. In even rounds it spends its energy down to 0.05 and fires once more.
 
 ## Observations
 
