@@ -77,16 +77,16 @@ class BasicPeerRoutingTest {
     }
 
     @Test
-    @DisplayName("ROUTE-002 positive: firing routes to the Bot API with the power unchanged")
-    void testROUTE002_UnitPositive_RoutesFiringWithPowerUnchanged() {
+    @DisplayName("ROUTE-014 positive: firing routes to the Bot API with a power within the limits unchanged")
+    void testROUTE014_UnitPositive_RoutesFiringWithPowerUnchanged() {
         peer.setFire(2.5);
         assertEquals(2.5, bot.onlyCall("setFire").doubleArg(0), EPSILON,
                 "power is the same quantity in both engines and must not be scaled");
     }
 
     @Test
-    @DisplayName("ROUTE-002 negative: firing does not move or turn the robot")
-    void testROUTE002_UnitNegative_FiringTouchesNoMovementCall() {
+    @DisplayName("ROUTE-014 negative: firing does not move or turn the robot")
+    void testROUTE014_UnitNegative_FiringTouchesNoMovementCall() {
         peer.setFire(1.0);
 
         assertTrue(!bot.called("forward") && !bot.called("setForward"), bot.names());
@@ -94,8 +94,53 @@ class BasicPeerRoutingTest {
     }
 
     @Test
-    @DisplayName("ROUTE-002 positive: queued NaN fire is ignored at the classic bridge boundary")
-    void testROUTE002_UnitPositive_IgnoresNaNQueuedFire() {
+    @DisplayName("ROUTE-014 positive: a power outside classic's limits fires with the nearest limit")
+    void testROUTE014_UnitPositive_FiresWithinClassicsPowerLimits() {
+        bot.returning("setFire", true);
+
+        assertEquals(3.0, peer.setFire(98).getPower(), EPSILON, "the robot's bullet has the power it is fired with");
+        assertEquals(3.0, bot.onlyCall("setFire").doubleArg(0), EPSILON,
+                "Tank Royale takes the whole requested power from the robot's energy");
+
+        bot.clear();
+        assertEquals(3.0, peer.setFire(Double.POSITIVE_INFINITY).getPower(), EPSILON);
+        assertEquals(3.0, bot.onlyCall("setFire").doubleArg(0), EPSILON);
+
+        bot.clear();
+        assertEquals(0.1, peer.setFire(-5).getPower(), EPSILON);
+        assertEquals(0.1, bot.onlyCall("setFire").doubleArg(0), EPSILON);
+    }
+
+    @Test
+    @DisplayName("ROUTE-014 positive: a shot that costs more than the energy left is fired with that energy")
+    void testROUTE014_UnitPositive_FiresWithTheEnergyLeft() {
+        bot.returning("setFire", true);
+        for (double energy : new double[] {0.4, 3.0}) {
+            bot.returning("getEnergy", energy);
+            bot.clear();
+
+            assertEquals(energy, peer.setFire(3).getPower(), 1e-6);
+            double sent = bot.onlyCall("setFire").doubleArg(0);
+            assertEquals(energy, sent, 1e-6);
+            assertTrue(sent < energy, "Tank Royale refuses a shot that takes all the energy");
+        }
+    }
+
+    @Test
+    @DisplayName("ROUTE-014 negative: a robot without the energy for the smallest shot does not fire")
+    void testROUTE014_UnitNegative_DoesNotFireWithoutEnergyForTheSmallestShot() {
+        bot.returning("setFire", true).returning("getEnergy", 0.05);
+        assertNull(peer.setFire(1));
+
+        bot.returning("getEnergy", 0.0);
+        assertNull(peer.setFire(0.1));
+
+        assertTrue(!bot.called("setFire"), bot.names());
+    }
+
+    @Test
+    @DisplayName("ROUTE-014 positive: queued NaN fire is ignored at the classic bridge boundary")
+    void testROUTE014_UnitPositive_IgnoresNaNQueuedFire() {
         assertNull(peer.setFire(Double.NaN));
 
         assertTrue(!bot.called("setFire"), "NaN must not reach the strict Bot API validator: " + bot.names());

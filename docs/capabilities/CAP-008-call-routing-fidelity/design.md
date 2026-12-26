@@ -34,6 +34,17 @@ That negative half is doing most of the work. A method that routes to the wrong 
 
 `Robot.stop(boolean)` preserves its overwrite flag by calling the matching `IBot.stop(boolean)` overload. The routing tests check the `true` flag reaches that overload and that no neighbouring stop or resume call is made.
 
+## Classic's rules for commands
+
+`BotPeer` applies four rules that Classic's engine has and the Bot API or Tank Royale's server does not:
+
+- **Power.** `setFire` limits the power itself, because the server takes the requested power from the robot's energy even when it fires a weaker bullet. The server also refuses a shot that takes all the energy. The last shot therefore leaves a remainder below the 1E-6 that the server counts as nothing, and the robot reads that remainder as zero.
+- **Radar independence.** The bridge remembers whether the robot has set the radar's independence of the body in this round. Until then that flag follows the one for the gun.
+- **Fire assistance.** The Bot API changes it together with the radar's independence of the gun, so the bridge sets it again after each change of that flag.
+- **A new round.** Classic creates new commands for each round, while one Bot API bot lives through the battle. `beginRoundRun` puts the flags and limits back before the new robot runs.
+
+Unit tests can only prove that the bridge makes the call its author expected. One of them demanded a wrong unit for years. `CommandEffectProbe` therefore prints what each command did to the robot, and its test compares the lines of the two engines without knowing the right values.
+
 ## Completeness, and why it is enforced rather than reviewed
 
 `PeerSurfaceCoverageTest` walks the peer interfaces reflectively from `ITeamRobotPeer` and `IJuniorRobotPeer`, and fails naming any method no routing test calls.

@@ -39,6 +39,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     private static final ThreadLocal<BotPeer> CURRENT_ROBOT_PEER = new ThreadLocal<>();
     private static final int MESSAGE_EVENT_PRIORITY = 75;
+    // Below the 1E-6 under which Tank Royale's server treats a bot as having no energy
+    private static final double ENERGY_LEFT_BY_LAST_SHOT = 5e-7;
 
     private static final String SKIPPED_TURN_TELEMETRY_PROPERTY =
             "robocode.bridge.skippedTurnTelemetry";
@@ -61,6 +63,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     // it every round when the robot's classes cannot be loaded. The bridge cannot set a bot's energy, so a disabled
     // robot stops acting instead: it does not move, turn or fire for the rest of the round.
     private volatile boolean disabledForRound;
+    // Whether the robot has set the radar's independence of the body itself in this round
+    private volatile boolean radarForBodyTurnSet;
     private volatile boolean disabledInFirstRound;
     private final boolean disabledEveryRound;
 
@@ -460,6 +464,25 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         roundExecuted = false;
         disabledForRound = disabledInFirstRound;
         disabledInFirstRound = false;
+        resetCommandsForRound();
+    }
+
+    // Classic gives a robot fresh commands each round, where only its colors are kept. The Bot API's bot lives through
+    // the whole battle and keeps its flags and limits.
+    private void resetCommandsForRound() {
+        radarForBodyTurnSet = false;
+        bot.setAdjustGunForBodyTurn(false);
+        bot.setAdjustRadarForBodyTurn(false);
+        bot.setAdjustRadarForGunTurn(false);
+        applyFireAssist();
+        bot.setMaxTurnRate(Rules.MAX_TURN_RATE);
+        bot.setMaxSpeed(Rules.MAX_VELOCITY);
+    }
+
+    // Classic helps only a robot that is not advanced to hit what it scans, whatever its flags. The Bot API helps every
+    // bot until it makes the radar independent of the gun, so this must follow every change of that flag.
+    private void applyFireAssist() {
+        bot.setFireAssist(!(robot instanceof IAdvancedRobot));
     }
 
     /** Whether the robot is disabled, so it does not act for the rest of the round; package access for unit tests. */
@@ -1204,8 +1227,19 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         if (rejectNaNFirepower(power) || isDisabled()) {
             return null;
         }
-        if (bot.setFire(power)) {
-            return createAndAddBullet(power);
+        // Tank Royale limits the power of the bullet, but takes the whole requested power from the robot's energy
+        double firepower = Math.min(Math.max(power, Rules.MIN_BULLET_POWER), Rules.MAX_BULLET_POWER);
+        double energy = bot.getEnergy();
+        if (firepower >= energy) {
+            // Classic fires with the energy left. Tank Royale refuses a shot that takes all of it, but counts this
+            // little left as none.
+            firepower = energy - ENERGY_LEFT_BY_LAST_SHOT;
+            if (firepower < Rules.MIN_BULLET_POWER) {
+                return null; // Tank Royale has no weaker bullet
+            }
+        }
+        if (bot.setFire(firepower)) {
+            return createAndAddBullet(firepower);
         }
         return null;
     }
@@ -1307,11 +1341,17 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     public void setAdjustRadarForGunTurn(boolean adjust) {
         log("setAdjustRadarForGunTurn()");
         bot.setAdjustRadarForGunTurn(adjust);
+        applyFireAssist();
+        // As in Classic, the radar's independence of the body follows until the robot sets it itself
+        if (!radarForBodyTurnSet) {
+            bot.setAdjustRadarForBodyTurn(adjust);
+        }
     }
 
     @Override
     public void setAdjustRadarForBodyTurn(boolean adjust) {
         log("setAdjustRadarForBodyTurn()");
+        radarForBodyTurnSet = true;
         bot.setAdjustRadarForBodyTurn(adjust);
     }
 
