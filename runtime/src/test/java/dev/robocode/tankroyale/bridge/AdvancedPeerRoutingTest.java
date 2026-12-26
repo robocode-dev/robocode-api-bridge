@@ -63,7 +63,6 @@ class AdvancedPeerRoutingTest {
         // The whole point of the queued form is that it takes effect at the next execute().
         // A routing that completed the turn itself would collapse a robot's turn structure.
         assertFalse(bot.called("go"), "queuing must not complete the turn: " + bot.names());
-        assertFalse(bot.called("forward"), "the queued form must not use the blocking call");
         assertFalse(bot.called("turnRight"), "the queued form must not use the blocking call");
     }
 

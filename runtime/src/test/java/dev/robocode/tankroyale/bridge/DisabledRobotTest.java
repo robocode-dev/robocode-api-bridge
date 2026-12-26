@@ -98,7 +98,7 @@ class DisabledRobotTest {
         RecordingBot bot = RecordingBot.create();
         BotPeer peer = new BotPeer(new StubRobot(), bot.asBot());
         peer.beginRoundRun();
-        // The Bot API's blocking forward() has started and sends its turns through go(); an event handler then breaks
+        // A blocking move has started and sends its turns through go(); an event handler then breaks
         // the sandbox before the next turn
         RobotSandbox.get().punishSecurityViolation("Preventing test.Bot from access: x.");
         bot.clear();

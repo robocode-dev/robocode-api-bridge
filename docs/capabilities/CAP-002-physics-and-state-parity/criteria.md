@@ -98,7 +98,7 @@ Feature: Robot physics and state parity
     Given a bot whose energy Tank Royale reports as negative, or as a remainder below the 1E-6 its server counts as none
     When a robot reads that energy from its getter or status, or from a scan, a collision or a bullet hit
     Then it reads 0, as in Classic
-    And that robot's velocity reads 0
+    And the velocity of a living robot without energy reads 0, while a destroyed robot keeps the velocity it had
     And any larger energy, and the velocity of a robot that has it, is reported unchanged
     # The -1 the bridge returns once a round has ended, to stop a rewritten run loop, is a registered deviation and is not covered here.
 ```

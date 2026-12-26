@@ -130,7 +130,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/CommandEffectProbe.java",
-          "sha256": "0ed268dcb46b710cb47b29147fdbde9c8e85e3f9c5359e0d3f3b552de77fb604"
+          "sha256": "ccde04ddedc94caf4d381f706aed4d5617a371e674106fd84de886050cbf45ef"
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/CustomEventRemovalProbe.java",
@@ -354,7 +354,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
-          "sha256": "407be45c1317c09968d274e3d7d811d8e0bfb617115b93bf7361225cba1995e7"
+          "sha256": "65d6c2b95ca4c35264f2a627f515b40d16a2450211b58b4ecae90129de4fcc37"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AngleConverterTest.java",
@@ -402,11 +402,11 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/DisabledRobotTest.java",
-          "sha256": "7c5dc3405c2a81a4d0662ab6f08d1eebed7f5b01419b8badf268c3a8ffe643cf"
+          "sha256": "de38c51526521725b19744e356ef6bd0b00126acbf9595bfb28a1461722eb198"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
-          "sha256": "2573648bfb67912ce3c04d0d77a5a50ccf1a8a1ae8de85cffaafabfb6a0891d0"
+          "sha256": "83987f45782746c04f1dc00a4991e6b3decf9e88b8ff184e1515477b6fd82180"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventClassMapperTest.java",
@@ -1789,6 +1789,13 @@
           "id": "PHY-010",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
           "subject": "EnergyFloorTest.testPHY010_UnitNegative_AnotherRobotsPositiveEnergyIsNotChanged",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "PHY-010",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
+          "subject": "EnergyFloorTest.testPHY010_UnitNegative_DestroyedRobotKeepsItsVelocity",
           "type": "Unit",
           "direction": "negative"
         },

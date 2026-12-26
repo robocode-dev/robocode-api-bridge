@@ -333,7 +333,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     @Override
     public double getVelocity() {
         log("getVelocity()");
-        return IBotToRobotStatusMapper.toRobocodeVelocity(bot.getSpeed(), bot.getEnergy());
+        double speed = bot.getSpeed();
+        // Before the first turn the speed is 0, and the Bot API has no energy to tell
+        return speed == 0 ? 0 : IBotToRobotStatusMapper.toRobocodeVelocity(speed, bot.getEnergy());
     }
 
     @Override

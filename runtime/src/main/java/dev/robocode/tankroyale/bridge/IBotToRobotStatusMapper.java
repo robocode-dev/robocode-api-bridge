@@ -30,10 +30,11 @@ final class IBotToRobotStatusMapper {
     }
 
     /**
-     * Tank Royale stops a bot without energy at once, but goes on reporting the velocity it had (PHY-010).
+     * Tank Royale stops a living bot without energy at once, but goes on reporting the velocity it had (PHY-010). A
+     * destroyed bot has negative energy, and Classic too reports the velocity it had when it was destroyed.
      */
     static double toRobocodeVelocity(double tankRoyaleSpeed, double tankRoyaleEnergy) {
-        return toRobocodeEnergy(tankRoyaleEnergy) == 0 ? 0 : tankRoyaleSpeed;
+        return tankRoyaleEnergy >= 0 && toRobocodeEnergy(tankRoyaleEnergy) == 0 ? 0 : tankRoyaleSpeed;
     }
 
     public static robocode.RobotStatus map(IBot bot, long time) {

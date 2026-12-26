@@ -84,6 +84,12 @@ class EnergyFloorTest {
         assertEquals(List.of(-6.0, -6.0, -6.0), velocitiesTold(0.01));
     }
 
+    @Test
+    @DisplayName("PHY-010 negative: a destroyed robot keeps the velocity it had")
+    void testPHY010_UnitNegative_DestroyedRobotKeepsItsVelocity() {
+        assertEquals(List.of(-6.0, -6.0, -6.0), velocitiesTold(-10));
+    }
+
     private static List<Double> velocitiesTold(double energy) {
         RecordingBot bot = RecordingBot.create()
                 .returning("getEnergy", energy).returning("getSpeed", -6.0).returning("getTurnNumber", 13);
