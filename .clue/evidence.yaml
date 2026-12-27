@@ -130,7 +130,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/CommandEffectProbe.java",
-          "sha256": "ccde04ddedc94caf4d381f706aed4d5617a371e674106fd84de886050cbf45ef"
+          "sha256": "74397a9c67629a81afcbc856d80f9bbb44a0ab4b687ebfce8706432de0619061"
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/CustomEventRemovalProbe.java",
@@ -162,7 +162,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/IndependenceFlagProbe.java",
-          "sha256": "936210c29ec183c8878a2a343a185d6a74a198881ad4e2643acfc8c26cf46e27"
+          "sha256": "6c410834709d20d72aef9658c981c94935deccb4e6b2d337137d13e6fcc6f97e"
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/InitialStatusProbe.java",
