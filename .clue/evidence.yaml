@@ -161,6 +161,10 @@
           "sha256": "e49f5df2dfe8c32c8dea5ec75274c4cee3b762d65e0bb6e9862a6d9c38fd5458"
         },
         {
+          "path": "compat-test/conformance-robots/conformance/probes/IndependenceFlagProbe.java",
+          "sha256": "936210c29ec183c8878a2a343a185d6a74a198881ad4e2643acfc8c26cf46e27"
+        },
+        {
           "path": "compat-test/conformance-robots/conformance/probes/InitialStatusProbe.java",
           "sha256": "6ac83b2c76390996ddd00ea5ccb80f184eb73794f42a06dbae7f33053f27ec72"
         },
@@ -267,6 +271,10 @@
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/FileStreamLimitConformanceTest.java",
           "sha256": "837ccd1c6ee0800576b407be72c27ada41587fee400aa8ba0c46b50026cf7f2a"
+        },
+        {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/IndependenceFlagConformanceTest.java",
+          "sha256": "6b01460cf7cde66d938011b6845c5c957f1e1879bf3088517c8bb0ec55269eec"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/InitialStatusConformanceTest.java",
@@ -921,6 +929,13 @@
           "id": "FIO-005",
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/FileStreamLimitConformanceTest.java",
           "subject": "FileStreamLimitConformanceTest.testFIO005_IntegrationPositive_SixthStreamIsRefused",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-017",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/IndependenceFlagConformanceTest.java",
+          "subject": "IndependenceFlagConformanceTest.testROUTE017_IntegrationPositive_IndependenceFlagsHaveClassicsEffect",
           "type": "Integration",
           "direction": "positive"
         },
