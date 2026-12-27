@@ -51,11 +51,11 @@ class RadarBodyTurnTest {
     }
 
     @Test
-    @DisplayName("ROUTE-015 positive: the speed of the coming turn limits the body's turn")
+    @DisplayName("ROUTE-015 positive: the speed before the coming turn limits the body's turn")
     void testROUTE015_UnitPositive_SpeedLimitsTheBodyTurn() {
-        bot.returning("getTurnRate", 10.0).returning("getSpeed", 7.0).returning("getTargetSpeed", 8.0);
+        bot.returning("getTurnRate", 10.0).returning("getSpeed", 6.0).returning("getTargetSpeed", 8.0);
         sendTurn();
-        assertEquals(26.0, bot.onlyCall("setTurnRadarLeft").doubleArg(0), EPSILON);
+        assertEquals(24.5, bot.onlyCall("setTurnRadarLeft").doubleArg(0), EPSILON);
     }
 
     @Test
@@ -110,15 +110,13 @@ class RadarBodyTurnTest {
     @Test
     @DisplayName("ROUTE-015 positive: the body's turn is worked out as the server does")
     void testROUTE015_UnitPositive_BodyTurnFollowsTheServersRules() {
-        // turn rate, speed, target speed, and the turn made at the speed the server gives the body first
+        // turn rate, speed, and the turn the server makes before it changes the speed
         double[][] cases = {
-                {10, 0, 0, 10}, {-10, 0, 0, -10}, {4, 8, 8, 4}, {10, 8, 8, 4}, {-10, -8, -8, -4},
-                {10, 0, 8, 9.25}, {10, 0, -8, 9.25}, {10, 0, 0.4, 9.7}, {10, 4, 8, 6.25}, {10, 8, 2, 5.5},
-                {10, 8, 7.5, 4.375}, {10, 8, -8, 7.75}, {10, 1, -8, 9.625}, {10, -1, 8, 9.625}, {10, 5, 0, 10},
-                {10, 1, 0, 10},
+                {10, 0, 10}, {-10, 0, -10}, {4, 8, 4}, {3, 8, 3}, {10, 8, 4}, {-10, -8, -4}, {10, 4, 7}, {10, -4, 7},
+                {10, 0.4, 9.7},
         };
         for (double[] c : cases) {
-            assertEquals(c[3], RadarBodyTurn.bodyTurn(c[0], c[1], c[2]), EPSILON, java.util.Arrays.toString(c));
+            assertEquals(c[2], RadarBodyTurn.bodyTurn(c[0], c[1]), EPSILON, java.util.Arrays.toString(c));
         }
     }
 }

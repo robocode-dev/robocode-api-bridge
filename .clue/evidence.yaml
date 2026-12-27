@@ -466,7 +466,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RadarBodyTurnTest.java",
-          "sha256": "edfe5c48c0542b052df7e12393b0da9df35f50fcc3386bb563aaf01df5953ccb"
+          "sha256": "a760588696f75f601db5c9bcbdc4df33d862b349d3a4d16700e1ebe41ea31b53"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RecordingBot.java",

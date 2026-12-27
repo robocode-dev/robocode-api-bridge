@@ -557,7 +557,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         double bodyTurn;
         try {
             turn = bot.getTurnNumber();
-            bodyTurn = RadarBodyTurn.bodyTurn(bot.getTurnRate(), bot.getSpeed(), bot.getTargetSpeed());
+            bodyTurn = RadarBodyTurn.bodyTurn(bot.getTurnRate(), bot.getSpeed());
         } catch (RuntimeException noCurrentTick) {
             return; // the server turns nothing before the first tick
         }

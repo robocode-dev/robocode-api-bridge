@@ -28,27 +28,13 @@ final class RadarBodyTurn {
     }
 
     /**
-     * The turn the server will give the body. It changes the speed first, and the new speed limits the turn.
+     * The turn the server will give the body. It turns the body before it changes the speed, as Classic does.
      *
-     * @param turnRate    the turn the body is asked to make
-     * @param speed       the current speed
-     * @param targetSpeed the speed the body is asked to reach
+     * @param turnRate the turn the body is asked to make
+     * @param speed    the current speed, which limits the turn
      */
-    static double bodyTurn(double turnRate, double speed, double targetSpeed) {
-        double maxTurnRate = Rules.getTurnRate(newSpeed(speed, targetSpeed));
+    static double bodyTurn(double turnRate, double speed) {
+        double maxTurnRate = Rules.getTurnRate(speed);
         return Math.max(-maxTurnRate, Math.min(maxTurnRate, turnRate));
-    }
-
-    // As calcNewBotSpeed() of Tank Royale's server
-    private static double newSpeed(double speed, double targetSpeed) {
-        if (speed < 0) return -newSpeed(-speed, -targetSpeed);
-        if (speed == 0) {
-            return Math.max(-Rules.ACCELERATION, Math.min(Rules.ACCELERATION, targetSpeed));
-        }
-        if (targetSpeed > 0) {
-            double change = targetSpeed - speed;
-            return speed + Math.max(-Rules.DECELERATION, Math.min(Rules.ACCELERATION, change));
-        }
-        return targetSpeed == 0 ? 0 : -(1 - speed / Rules.DECELERATION) * Rules.ACCELERATION;
     }
 }
