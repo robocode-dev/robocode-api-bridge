@@ -29,6 +29,8 @@ Neither was a conversion error, and neither could have been caught by testing co
 
 The whole peer surface a robot is handed: movement and turning, firing, colours, the state getters, stopping and resuming, the independence flags, the queued commands, custom events and priorities, data access, team messaging, and the junior combined move.
 
+Classic applies rules of its own to some commands before it carries them out. It limits the power of a shot, lets one independence flag decide another, gives only simpler robots help with aiming, and starts every round with fresh limits and flags. Where the Bot API does not do the same, the bridge applies the rule before it makes the call.
+
 It also covers two properties of the set rather than of any member:
 
 **Completeness.** Every method is exercised by a test or exempt for a stated reason, checked by enumerating the interfaces reflectively rather than from a list. A method added to any peer interface fails the build until it is covered.
@@ -37,10 +39,10 @@ It also covers two properties of the set rather than of any member:
 
 ## What it does not cover
 
-Whether the Bot API then does the right thing. This capability proves the bridge makes the correct call; `AN-006` is the standing reminder that a correct call can still produce nothing — the bridge overrides the Bot API's death handler and calls through properly, and the handler never fires. Catching that needs `CAP-001` and the conformance tier.
+Whether the Bot API then does the right thing. This capability proves the bridge makes the correct call; `AN-006` is the standing reminder that a correct call can still produce nothing — the bridge overrides the Bot API's death handler and calls through properly, and the handler never fires. Catching that needs `CAP-001` and the conformance tier. The exception is `ROUTE-017`, which compares what the limits, flags, moves and shots of one robot do on both engines.
 
 It also does not cover the reproduced `robocode.*` surface being complete. That is `ARCH-002`, and it is unverified.
 
 ## Status
 
-`active`. Its criteria are proven by unit tests that run in CI with no engine present, and the completeness criterion is enforced rather than claimed.
+`active`. Its criteria are proven by unit tests that run in CI with no engine present, except `ROUTE-017`, which needs both engines, and the completeness criterion is enforced rather than claimed.

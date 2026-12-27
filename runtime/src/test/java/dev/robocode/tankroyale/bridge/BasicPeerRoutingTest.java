@@ -5,6 +5,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Color;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import static java.lang.Math.PI;
 import static java.lang.Math.toRadians;
@@ -39,7 +41,7 @@ class BasicPeerRoutingTest {
     @DisplayName("ROUTE-001 positive: blocking movement and turns reach their Bot API calls in degrees")
     void testROUTE001_UnitPositive_RoutesBlockingMovementAndTurnsInDegrees() {
         peer.move(150);
-        assertEquals(150.0, bot.onlyCall("forward").doubleArg(0), EPSILON);
+        assertEquals(150.0, bot.onlyCall("setForward").doubleArg(0), EPSILON);
 
         bot.clear();
         peer.turnBody(toRadians(90));
@@ -59,7 +61,7 @@ class BasicPeerRoutingTest {
 
         bot.clear();
         peer.move(-100);
-        assertEquals(-100.0, bot.onlyCall("forward").doubleArg(0), EPSILON,
+        assertEquals(-100.0, bot.onlyCall("setForward").doubleArg(0), EPSILON,
                 "moving back is negative distance, not a different call");
     }
 
@@ -67,7 +69,7 @@ class BasicPeerRoutingTest {
     @DisplayName("ROUTE-001 negative: a turn does not reach the movement call, nor the gun the body")
     void testROUTE001_UnitNegative_DoesNotCrossMovementAndTurnChannels() {
         peer.turnBody(toRadians(30));
-        assertTrue(!bot.called("forward"), "turning the body must not move it: " + bot.names());
+        assertTrue(!bot.called("setForward"), "turning the body must not move it: " + bot.names());
         assertTrue(!bot.called("turnGunRight"), "turning the body must not turn the gun");
 
         bot.clear();
@@ -77,16 +79,16 @@ class BasicPeerRoutingTest {
     }
 
     @Test
-    @DisplayName("ROUTE-002 positive: firing routes to the Bot API with the power unchanged")
-    void testROUTE002_UnitPositive_RoutesFiringWithPowerUnchanged() {
+    @DisplayName("ROUTE-014 positive: firing routes to the Bot API with a power within the limits unchanged")
+    void testROUTE014_UnitPositive_RoutesFiringWithPowerUnchanged() {
         peer.setFire(2.5);
         assertEquals(2.5, bot.onlyCall("setFire").doubleArg(0), EPSILON,
                 "power is the same quantity in both engines and must not be scaled");
     }
 
     @Test
-    @DisplayName("ROUTE-002 negative: firing does not move or turn the robot")
-    void testROUTE002_UnitNegative_FiringTouchesNoMovementCall() {
+    @DisplayName("ROUTE-014 negative: firing does not move or turn the robot")
+    void testROUTE014_UnitNegative_FiringTouchesNoMovementCall() {
         peer.setFire(1.0);
 
         assertTrue(!bot.called("forward") && !bot.called("setForward"), bot.names());
@@ -94,8 +96,132 @@ class BasicPeerRoutingTest {
     }
 
     @Test
-    @DisplayName("ROUTE-002 positive: queued NaN fire is ignored at the classic bridge boundary")
-    void testROUTE002_UnitPositive_IgnoresNaNQueuedFire() {
+    @DisplayName("ROUTE-014 positive: a power outside classic's limits fires with the nearest limit")
+    void testROUTE014_UnitPositive_FiresWithinClassicsPowerLimits() {
+        bot.returning("setFire", true);
+
+        assertEquals(3.0, peer.setFire(98).getPower(), EPSILON, "the robot's bullet has the power it is fired with");
+        assertEquals(3.0, bot.onlyCall("setFire").doubleArg(0), EPSILON,
+                "Tank Royale takes the whole requested power from the robot's energy");
+
+        bot.clear();
+        assertEquals(3.0, peer.setFire(Double.POSITIVE_INFINITY).getPower(), EPSILON);
+        assertEquals(3.0, bot.onlyCall("setFire").doubleArg(0), EPSILON);
+
+        bot.clear();
+        assertEquals(0.1, peer.setFire(-5).getPower(), EPSILON);
+        assertEquals(0.1, bot.onlyCall("setFire").doubleArg(0), EPSILON);
+    }
+
+    @Test
+    @DisplayName("ROUTE-014 positive: a shot that costs more than the energy left is fired with that energy")
+    void testROUTE014_UnitPositive_FiresWithTheEnergyLeft() {
+        bot.returning("setFire", true);
+        for (double energy : new double[] {0.4, 3.0}) {
+            bot.returning("getEnergy", energy);
+            bot.clear();
+
+            assertEquals(energy, peer.setFire(3).getPower(), 1e-6);
+            double sent = bot.onlyCall("setFire").doubleArg(0);
+            assertEquals(energy, sent, 1e-6);
+            assertTrue(sent < energy, "Tank Royale refuses a shot that takes all the energy");
+        }
+    }
+
+    @Test
+    @DisplayName("ROUTE-014 positive: a robot whose energy runs out has nothing left to do when its turn returns")
+    void testROUTE014_UnitPositive_CancelsWhatIsLeftWhenTheEnergyRunsOut() {
+        peer.sendTurn(() -> {
+            bot.clear();
+            bot.returning("getEnergy", 5e-7);
+        });
+
+        for (String part : new String[] {"setForward", "setTurnRight", "setTurnGunRight", "setTurnRadarRight"}) {
+            assertEquals(0.0, bot.onlyCall(part).doubleArg(0), EPSILON,
+                    "the Bot API's blocking calls wait for what is left, and the server no longer turns the robot");
+        }
+    }
+
+    @Test
+    @DisplayName("ROUTE-014 positive: a robot without energy cannot start a move")
+    void testROUTE014_UnitPositive_CancelsWhatARobotWithoutEnergyStarts() {
+        bot.returning("getEnergy", 0.0);
+        peer.setMove(100);
+        peer.execute();
+
+        List<Double> moves = bot.calls().stream().filter(call -> call.name.equals("setForward"))
+                .map(call -> call.doubleArg(0)).collect(Collectors.toList());
+        assertEquals(List.of(100.0, 0.0), moves);
+    }
+
+    @Test
+    @DisplayName("ROUTE-014 positive: a blocking move ends when the energy runs out while the robot drives")
+    void testROUTE014_UnitPositive_BlockingMoveEndsWhenTheEnergyRunsOut() {
+        bot.returning("isRunning", true).returning("getSpeed", 8.0).returning("getDistanceRemaining", 50.0);
+        int[] turns = {0};
+        bot.onCall("go", () -> {
+            if (++turns[0] == 3) bot.returning("getEnergy", 5e-7).returning("getDistanceRemaining", 0.0);
+            assertTrue(turns[0] <= 3, "the server goes on reporting the velocity, so waiting for it never ends");
+        });
+
+        peer.move(100);
+
+        assertEquals(3, turns[0]);
+    }
+
+    @Test
+    @DisplayName("ROUTE-001 positive: a blocking move ends when the distance is covered and the robot stands still")
+    void testROUTE001_UnitPositive_BlockingMoveEndsWhenTheRobotStandsStill() {
+        bot.returning("isRunning", true).returning("getSpeed", 8.0).returning("getDistanceRemaining", 12.0);
+        int[] turns = {0};
+        bot.onCall("go", () -> {
+            turns[0]++;
+            if (turns[0] == 2) bot.returning("getDistanceRemaining", 0.0);
+            if (turns[0] == 4) bot.returning("getSpeed", 0.0);
+        });
+
+        peer.move(100);
+
+        assertEquals(4, turns[0]);
+        assertEquals(100.0, bot.onlyCall("setForward").doubleArg(0), EPSILON);
+    }
+
+    @Test
+    @DisplayName("ROUTE-001 negative: a stopped robot's blocking move spends a turn without moving")
+    void testROUTE001_UnitNegative_StoppedRobotDoesNotMove() {
+        bot.returning("isStopped", true);
+
+        peer.move(100);
+
+        assertTrue(!bot.called("setForward"), bot.names());
+        bot.onlyCall("go");
+    }
+
+    @Test
+    @DisplayName("ROUTE-014 negative: a robot with little energy goes on with what it is doing")
+    void testROUTE014_UnitNegative_KeepsWhatIsLeftWhileThereIsEnergy() {
+        bot.returning("getEnergy", 0.01);
+        peer.sendTurn(() -> { });
+        peer.execute();
+
+        assertTrue(!bot.called("setForward") && !bot.called("setTurnRight"), bot.names());
+    }
+
+    @Test
+    @DisplayName("ROUTE-014 negative: a robot without the energy for the smallest shot does not fire")
+    void testROUTE014_UnitNegative_DoesNotFireWithoutEnergyForTheSmallestShot() {
+        bot.returning("setFire", true).returning("getEnergy", 0.05);
+        assertNull(peer.setFire(1));
+
+        bot.returning("getEnergy", 0.0);
+        assertNull(peer.setFire(0.1));
+
+        assertTrue(!bot.called("setFire"), bot.names());
+    }
+
+    @Test
+    @DisplayName("ROUTE-014 positive: queued NaN fire is ignored at the classic bridge boundary")
+    void testROUTE014_UnitPositive_IgnoresNaNQueuedFire() {
         assertNull(peer.setFire(Double.NaN));
 
         assertTrue(!bot.called("setFire"), "NaN must not reach the strict Bot API validator: " + bot.names());

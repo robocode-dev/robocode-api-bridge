@@ -13,12 +13,12 @@ final class ScannedRobotEventMapper {
         if (scannedBotEvent == null) return null;
 
         var name = TankRoyaleBotNameResolver.getNameOrAlias(bot, scannedBotEvent.getScannedBotId());
-        var energy = scannedBotEvent.getEnergy();
+        var energy = IBotToRobotStatusMapper.toRobocodeEnergy(scannedBotEvent.getEnergy());
         var x = scannedBotEvent.getX();
         var y = scannedBotEvent.getY();
         var bearing = toRobocodeBearingRad(bot.bearingTo(x, y));
         var distance = bot.distanceTo(x, y);
-        var velocity = scannedBotEvent.getSpeed();
+        var velocity = IBotToRobotStatusMapper.toRobocodeVelocity(scannedBotEvent.getSpeed(), scannedBotEvent.getEnergy());
         var heading = toRobocodeHeadingRad(scannedBotEvent.getDirection());
 
         // `isSentryRobot` is unsupported

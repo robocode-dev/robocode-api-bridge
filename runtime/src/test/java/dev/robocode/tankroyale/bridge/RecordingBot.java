@@ -55,6 +55,7 @@ final class RecordingBot {
     private final IBot proxy;
 
     private RecordingBot(boolean withNameMap) {
+        canned.put("getEnergy", 100.0); // a robot without energy cannot fire
         proxy = (IBot) Proxy.newProxyInstance(
                 IBot.class.getClassLoader(),
                 withNameMap

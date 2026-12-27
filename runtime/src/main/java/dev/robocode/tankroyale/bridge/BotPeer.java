@@ -39,6 +39,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     private static final ThreadLocal<BotPeer> CURRENT_ROBOT_PEER = new ThreadLocal<>();
     private static final int MESSAGE_EVENT_PRIORITY = 75;
+    // Below the 1E-6 under which Tank Royale's server treats a bot as having no energy
+    private static final double ENERGY_LEFT_BY_LAST_SHOT = 5e-7;
 
     private static final String SKIPPED_TURN_TELEMETRY_PROPERTY =
             "robocode.bridge.skippedTurnTelemetry";
@@ -61,6 +63,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     // it every round when the robot's classes cannot be loaded. The bridge cannot set a bot's energy, so a disabled
     // robot stops acting instead: it does not move, turn or fire for the rest of the round.
     private volatile boolean disabledForRound;
+    // Whether the robot has set the radar's independence of the body itself in this round
+    private volatile boolean radarForBodyTurnSet;
     private volatile boolean disabledInFirstRound;
     private final boolean disabledEveryRound;
 
@@ -329,7 +333,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     @Override
     public double getVelocity() {
         log("getVelocity()");
-        return bot.getSpeed();
+        double speed = bot.getSpeed();
+        // Before the first turn the speed is 0, and the Bot API has no energy to tell
+        return speed == 0 ? 0 : IBotToRobotStatusMapper.toRobocodeVelocity(speed, bot.getEnergy());
     }
 
     @Override
@@ -460,6 +466,25 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         roundExecuted = false;
         disabledForRound = disabledInFirstRound;
         disabledInFirstRound = false;
+        resetCommandsForRound();
+    }
+
+    // Classic gives a robot fresh commands each round, where only its colors are kept. The Bot API's bot lives through
+    // the whole battle and keeps its flags and limits.
+    private void resetCommandsForRound() {
+        radarForBodyTurnSet = false;
+        bot.setAdjustGunForBodyTurn(false);
+        bot.setAdjustRadarForBodyTurn(false);
+        bot.setAdjustRadarForGunTurn(false);
+        applyFireAssist();
+        bot.setMaxTurnRate(Rules.MAX_TURN_RATE);
+        bot.setMaxSpeed(Rules.MAX_VELOCITY);
+    }
+
+    // Classic helps only a robot that is not advanced to hit what it scans, whatever its flags. The Bot API helps every
+    // bot until it makes the radar independent of the gun, so this must follow every change of that flag.
+    private void applyFireAssist() {
+        bot.setFireAssist(!(robot instanceof IAdvancedRobot));
     }
 
     /** Whether the robot is disabled, so it does not act for the rest of the round; package access for unit tests. */
@@ -473,6 +498,16 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         bot.setTurnRight(0);
         bot.setTurnGunRight(0);
         bot.setTurnRadarRight(0);
+    }
+
+    // Classic cancels a robot's move and body turn when its energy runs out. The Bot API cancels everything, but only at
+    // exactly zero, so with the remainder of a last shot a blocking turn would wait for a turn the server does not make.
+    private boolean hasNoEnergy() {
+        try {
+            return IBotToRobotStatusMapper.toRobocodeEnergy(bot.getEnergy()) == 0;
+        } catch (RuntimeException noCurrentTick) {
+            return false;
+        }
     }
 
     // A disabled robot's blocking move or turn does not start: it spends one turn standing still instead, so a
@@ -502,7 +537,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         RobotSandbox.get().checkThreadCount();
         // The Bot API's blocking calls send their turns here, so a robot disabled by a violation in an event
         // handler during a blocking move stands still too: the cleared move ends after this turn
-        if (isDisabled()) {
+        if (isDisabled() || hasNoEnergy()) {
             stopActing();
         }
     }
@@ -517,6 +552,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         var batch = context == null || context.currentPriority() <= messagePriority() ? handledBatch : null;
         prepareTurnSentByGo();
         go.run();
+        if (hasNoEnergy()) {
+            stopActing(); // before the blocking call sees what it has left
+        }
         if (batch != null) batch.turnSent();
         endBlockingCall();
     }
@@ -526,7 +564,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         roundExecuted = true;
         beginExecution();
         RobotSandbox.get().checkThreadCount();
-        if (isDisabled()) {
+        if (isDisabled() || hasNoEnergy()) {
             stopActing();
         }
         bot.go();
@@ -819,7 +857,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         var victimName = TankRoyaleBotNameResolver.getNameOrAlias(bot, bulletHitBotEvent.getVictimId());
         var bullet = BulletMapper.map(bulletState, victimName, bot, this::resolveOwnBullet);
 
-        var robocodeEvent = new robocode.BulletHitEvent(victimName, bulletHitBotEvent.getEnergy(), bullet);
+        var robocodeEvent = new robocode.BulletHitEvent(victimName,
+                IBotToRobotStatusMapper.toRobocodeEnergy(bulletHitBotEvent.getEnergy()), bullet);
         robocodeEvent.setTime(IBotToRobotStatusMapper.toRobocodeTime(bulletHitBotEvent.getTurnNumber()));
         dispatchRobotCallback(() -> basicEvents.onBulletHit(robocodeEvent));
     }
@@ -864,7 +903,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                 < bot.getEventPriority((Class) dev.robocode.tankroyale.botapi.events.HitWallEvent.class);
     }
 
-    private void dispatchHitRobotEvent(BotEvent botEvent) {
+    void dispatchHitRobotEvent(BotEvent botEvent) {
         dispatchHeldTeamMessagesBefore(botEvent);
         log("-> onHitRobot");
 
@@ -872,7 +911,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
         double bearing = toRobocodeBearingRad(bot.bearingTo(hitBotEvent.getX(), hitBotEvent.getY()));
         var robocodeEvent = new robocode.HitRobotEvent(
-                TankRoyaleBotNameResolver.getNameOrAlias(bot, hitBotEvent.getVictimId()), bearing, hitBotEvent.getEnergy(), hitBotEvent.isRammed()
+                TankRoyaleBotNameResolver.getNameOrAlias(bot, hitBotEvent.getVictimId()), bearing,
+                IBotToRobotStatusMapper.toRobocodeEnergy(hitBotEvent.getEnergy()), hitBotEvent.isRammed()
         );
         robocodeEvent.setTime(IBotToRobotStatusMapper.toRobocodeTime(hitBotEvent.getTurnNumber()));
         dispatchRobotCallback(() -> basicEvents.onHitRobot(robocodeEvent));
@@ -1149,7 +1189,16 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         if (standStillIfDisabled()) {
             return;
         }
-        bot.forward(distance);
+        if (bot.isStopped()) {
+            bot.go(); // as the Bot API's forward() does
+            return;
+        }
+        // As the Bot API's forward(), which also waits for the velocity to be 0. The server no longer changes the
+        // velocity of a robot without energy, so that wait would last until the round ends.
+        bot.setForward(distance);
+        do {
+            bot.go();
+        } while (bot.isRunning() && (bot.getDistanceRemaining() != 0 || getVelocity() != 0));
     }
 
     @Override
@@ -1204,8 +1253,19 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         if (rejectNaNFirepower(power) || isDisabled()) {
             return null;
         }
-        if (bot.setFire(power)) {
-            return createAndAddBullet(power);
+        // Tank Royale limits the power of the bullet, but takes the whole requested power from the robot's energy
+        double firepower = Math.min(Math.max(power, Rules.MIN_BULLET_POWER), Rules.MAX_BULLET_POWER);
+        double energy = bot.getEnergy();
+        if (firepower >= energy) {
+            // Classic fires with the energy left. Tank Royale refuses a shot that takes all of it, but counts this
+            // little left as none.
+            firepower = energy - ENERGY_LEFT_BY_LAST_SHOT;
+            if (firepower < Rules.MIN_BULLET_POWER) {
+                return null; // Tank Royale has no weaker bullet
+            }
+        }
+        if (bot.setFire(firepower)) {
+            return createAndAddBullet(firepower);
         }
         return null;
     }
@@ -1307,11 +1367,17 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     public void setAdjustRadarForGunTurn(boolean adjust) {
         log("setAdjustRadarForGunTurn()");
         bot.setAdjustRadarForGunTurn(adjust);
+        applyFireAssist();
+        // As in Classic, the radar's independence of the body follows until the robot sets it itself
+        if (!radarForBodyTurnSet) {
+            bot.setAdjustRadarForBodyTurn(adjust);
+        }
     }
 
     @Override
     public void setAdjustRadarForBodyTurn(boolean adjust) {
         log("setAdjustRadarForBodyTurn()");
+        radarForBodyTurnSet = true;
         bot.setAdjustRadarForBodyTurn(adjust);
     }
 

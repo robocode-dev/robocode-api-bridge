@@ -12,6 +12,12 @@
 - `setMaxTurnRate` now takes degrees, as in Classic. The bridge treated the value as radians, so a robot that asked for at most 10 degrees per turn could turn its body only 0.17 degrees.
 - A negative value in `setMaxTurnRate` or `setMaxVelocity` now counts by its size, as in Classic. The bridge made it zero, so a `RateControlRobot` could not drive backwards.
 - A robot that passes `NaN` to `setMaxTurnRate` or `setMaxVelocity` now keeps its former maximum, as in Classic. In earlier versions it could stop with an exception.
+- A shot stronger than 3 now costs the robot 3 energy, as in Classic. Tank Royale fired a bullet of power 3 but took the whole requested power, so a robot that asked for a very strong shot lost almost all its energy at once.
+- A shot weaker than 0.1 is now fired with power 0.1, and a robot with less energy than a shot costs fires with the energy it has left, down to 0.1, as in Classic. In earlier versions neither was fired.
+- An opponent without energy now always reads as 0 in scans, collisions and bullet hits, as in Classic, rather than as a negative value when it is destroyed.
+- `setAdjustRadarForGunTurn` now also makes the radar independent of the body, as in Classic, unless the robot has set `setAdjustRadarForRobotTurn` itself.
+- An `AdvancedRobot` no longer gets help with aiming that Classic gives only to simpler robots, and those robots now keep that help whatever they set.
+- A new round now starts with the full turn rate and velocity and with the independence flags off, as in Classic. In earlier versions they stayed as the robot had set them in the round before.
 
 ### Known limitations
 
@@ -23,6 +29,8 @@
 - When a sender is late for a turn, Classic can lose one of its messages or deliver one twice. On Tank Royale 1.6.0 the bridge delivers each message once.
 - A robot that loads slowly can miss its first turn on Tank Royale, because Classic gives every robot extra time at the start of a round and Tank Royale does not.
 - When a robot calls `scan()` in `onScannedRobot`, or calls `setInterruptible(true)`, Classic lets a newer event interrupt the handler. On Tank Royale the robot finishes handling the old event first.
+- After a shot, the gun is ready to fire again one turn later on Tank Royale than on Classic.
+- When no bullet has hit a robot for 450 turns, Tank Royale takes energy from every robot. Classic does not as long as the robots spend energy, for example by firing.
 - If every participant in a battle scores zero, Tank Royale gives every row rank zero.
 - When the last robots destroy each other in the same turn, Tank Royale can tell both that they won the round.
 - Tank Royale 1.4.0 can report one bullet's outcome more than once, and can let a robot scan an opponent before that turn's damage is applied. Tank Royale 1.5.0 fixes both.

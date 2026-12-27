@@ -201,8 +201,8 @@ class EventListRoutingTest {
     }
 
     @Test
-    @DisplayName("ROUTE-002 positive: the blocking fire routes and returns the bullet it fired")
-    void testROUTE002_UnitPositive_BlockingFireRoutesToTheBotApi() {
+    @DisplayName("ROUTE-014 positive: the blocking fire routes and returns the bullet it fired")
+    void testROUTE014_UnitPositive_BlockingFireRoutesToTheBotApi() {
         peer.fire(1.5);
 
         // The blocking form fires and completes the turn; the queued form does not. Routing
@@ -211,8 +211,8 @@ class EventListRoutingTest {
     }
 
     @Test
-    @DisplayName("ROUTE-002 positive: blocking NaN fire is ignored and completes the turn")
-    void testROUTE002_UnitPositive_IgnoresNaNBlockingFireAndCompletesTurn() {
+    @DisplayName("ROUTE-014 positive: blocking NaN fire is ignored and completes the turn")
+    void testROUTE014_UnitPositive_IgnoresNaNBlockingFireAndCompletesTurn() {
         assertNull(peer.fire(Double.NaN));
 
         assertTrue(!bot.called("fire") && !bot.called("setFire"),

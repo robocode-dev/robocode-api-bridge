@@ -11,7 +11,7 @@ reversal-cost: low
 
 # CAP-008 — acceptance criteria
 
-All proven by unit tests driving the peer against a recording fake, with no engine present. Each test carries its criterion, proof type, and direction in its own name.
+Proven by unit tests driving the peer against a recording fake, with no engine present, except `ROUTE-017`, which runs a robot on both engines. Each test carries its criterion, proof type, and direction in its own name.
 
 ```gherkin
 Feature: Bot API call-routing fidelity
@@ -24,13 +24,24 @@ Feature: Bot API call-routing fidelity
     Then it reaches the Bot API method for that component, in degrees, with the direction preserved
     And it does not reach any other component's call
 
-  @ROUTE-002
+  @ROUTE-002 @retired
   Scenario: Firing routes with its power unchanged
     Test-type: Unit
     Given a robot that fires
     When the call is routed
     Then the Bot API receives the same power
     And no movement or turning call is made
+
+  @ROUTE-014
+  Scenario: Firing follows Classic's limits on power and energy
+    Test-type: Unit
+    Given a robot that fires
+    When the call is routed
+    Then the Bot API receives the power limited to 0.1 to 3
+    And a robot with less energy than that fires with the energy it has left
+    And a robot with too little energy for Tank Royale's smallest shot does not fire
+    And the firing call makes no movement or turning call
+    And once the energy has run out, every move and turn the robot had left is cancelled and its blocking calls return
 
   @ROUTE-003
   Scenario: Each colour reaches its own Bot API setter
@@ -56,13 +67,39 @@ Feature: Bot API call-routing fidelity
     Then it reaches that call alone, carrying its argument rather than an assumed value
     And an unsupported variant is refused rather than silently downgraded
 
-  @ROUTE-013
+  @ROUTE-013 @retired
   Scenario: Stopping, resuming, overwrite, and independence flags route individually
     Test-type: Unit
     Given a robot that stops with an overwrite flag, resumes, or sets one independence flag
     When the call is routed
     Then it reaches the matching Bot API call alone, carrying its argument rather than an assumed value
     And stop(overwrite) reaches IBot.stop(overwrite) with the boolean preserved
+
+  @ROUTE-015
+  Scenario: Stopping, resuming and the independence flags take effect as in Classic
+    Test-type: Unit
+    Given a robot that stops with an overwrite flag, resumes, or sets one independence flag
+    When the call is routed
+    Then it reaches the matching Bot API call, carrying its argument rather than an assumed value
+    And the radar's independence of the gun also decides its independence of the body, until the robot sets that flag itself
+    And no other independence flag changes
+
+  @ROUTE-016
+  Scenario: Fire assistance and the start of a round follow Classic
+    Test-type: Unit
+    Given a robot that starts a round
+    When its commands reach the Bot API
+    Then only a robot that is not an advanced robot gets fire assistance, whatever its independence flags
+    And the independence flags are off, and the maximum turn rate and velocity are Classic's full ones
+    And its colors stay as they were
+
+  @ROUTE-017
+  Scenario: Commands have the same effect on the robot on both engines
+    Test-type: Integration
+    Given a robot that sets limits and independence flags, turns, moves and fires with powers inside and outside Classic's limits
+    When it runs on Classic and on Tank Royale through the bridge
+    Then its turns, velocity, energy and bullet powers are the same on both
+    And each round starts with the same limits and flags on both
 
   @ROUTE-006
   Scenario: A queued command is queued, not executed

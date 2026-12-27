@@ -92,10 +92,10 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | `setBack(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `setEventPriority(String, int)` | `EventPriorityConformanceTest.testEVT015_IntegrationNegative_BridgeDoesNotReportAScanClassicDidNotSee`, `EventPriorityConformanceTest.testEVT015_IntegrationPositive_LowerPriorityScanIsSuppressedOnBothEngines` | uncovered | — | uncovered | uncovered | partly covered |
 | `setFire(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setFireBullet(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `setFireBullet(double)` | `CommandEffectConformanceTest.testROUTE017_IntegrationPositive_CommandsHaveClassicsEffect` | uncovered | — | uncovered | uncovered | partly covered |
 | `setInterruptible(boolean)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setMaxTurnRate(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setMaxVelocity(double)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `setMaxTurnRate(double)` | `CommandEffectConformanceTest.testROUTE017_IntegrationPositive_CommandsHaveClassicsEffect` | uncovered | — | `CommandEffectConformanceTest.testROUTE017_IntegrationPositive_CommandsHaveClassicsEffect` | uncovered | partly covered |
+| `setMaxVelocity(double)` | `CommandEffectConformanceTest.testROUTE017_IntegrationPositive_CommandsHaveClassicsEffect` | uncovered | — | `CommandEffectConformanceTest.testROUTE017_IntegrationPositive_CommandsHaveClassicsEffect` | uncovered | partly covered |
 | `setResume()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `setStop()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `setStop(boolean)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
@@ -594,9 +594,9 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | `resume()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `run()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `scan()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setAdjustGunForRobotTurn(boolean)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setAdjustRadarForGunTurn(boolean)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
-| `setAdjustRadarForRobotTurn(boolean)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
+| `setAdjustGunForRobotTurn(boolean)` | uncovered | uncovered | — | `CommandEffectConformanceTest.testROUTE017_IntegrationPositive_CommandsHaveClassicsEffect` | uncovered | partly covered |
+| `setAdjustRadarForGunTurn(boolean)` | `CommandEffectConformanceTest.testROUTE017_IntegrationPositive_CommandsHaveClassicsEffect` | uncovered | — | `CommandEffectConformanceTest.testROUTE017_IntegrationPositive_CommandsHaveClassicsEffect` | uncovered | partly covered |
+| `setAdjustRadarForRobotTurn(boolean)` | `CommandEffectConformanceTest.testROUTE017_IntegrationPositive_CommandsHaveClassicsEffect` | uncovered | — | uncovered | uncovered | partly covered |
 | `setAllColors(Color)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `setBodyColor(Color)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `setBulletColor(Color)` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
@@ -1080,14 +1080,14 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | `getRobotDeathEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getScannedRobotEvents()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `getStatusEvents()` | uncovered | `EventListRoutingTest.testEVT005_UnitNegative_HidesLateTickUntilFirstExecute` | — | uncovered | uncovered | partly covered |
-| `isAdjustGunForBodyTurn()` | `StandardPeerRoutingTest.testROUTE013_UnitPositive_ReadsEachIndependenceFlagFromItsOwnSource` | uncovered | — | uncovered | uncovered | partly covered |
-| `isAdjustRadarForBodyTurn()` | `StandardPeerRoutingTest.testROUTE013_UnitPositive_ReadsEachIndependenceFlagFromItsOwnSource` | uncovered | — | uncovered | uncovered | partly covered |
-| `isAdjustRadarForGunTurn()` | `StandardPeerRoutingTest.testROUTE013_UnitPositive_ReadsEachIndependenceFlagFromItsOwnSource` | uncovered | — | uncovered | uncovered | partly covered |
+| `isAdjustGunForBodyTurn()` | `StandardPeerRoutingTest.testROUTE015_UnitPositive_ReadsEachIndependenceFlagFromItsOwnSource` | uncovered | — | uncovered | uncovered | partly covered |
+| `isAdjustRadarForBodyTurn()` | `StandardPeerRoutingTest.testROUTE015_UnitPositive_ReadsEachIndependenceFlagFromItsOwnSource` | uncovered | — | uncovered | uncovered | partly covered |
+| `isAdjustRadarForGunTurn()` | `StandardPeerRoutingTest.testROUTE015_UnitPositive_ReadsEachIndependenceFlagFromItsOwnSource` | uncovered | — | uncovered | uncovered | partly covered |
 | `removeCustomEvent(Condition)` | `AdvancedPeerRoutingTest.testROUTE007_UnitNegative_RemovingAnUnregisteredConditionIsNotForwarded`, `AdvancedPeerRoutingTest.testROUTE007_UnitPositive_RemovesTheSameConditionItAdded` | uncovered | — | uncovered | uncovered | partly covered |
 | `setEventPriority(String, int)` | `AdvancedPeerRoutingTest.testROUTE007_UnitNegative_IgnoresTheUnsupportedPaintEventPriority`, `AdvancedPeerRoutingTest.testROUTE007_UnitPositive_RoutesEventPriorityByMappedClass` | uncovered | — | uncovered | uncovered | partly covered |
 | `setInterruptible(boolean)` | `AdvancedPeerRoutingTest.testROUTE007_UnitPositive_RoutesSetInterruptible` | uncovered | — | uncovered | uncovered | partly covered |
-| `setMaxTurnRate(double)` | `AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesQueuedStopResumeAndRateLimits` | uncovered | — | uncovered | uncovered | partly covered |
-| `setMaxVelocity(double)` | `AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesQueuedStopResumeAndRateLimits` | uncovered | — | uncovered | uncovered | partly covered |
+| `setMaxTurnRate(double)` | `AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesQueuedStopResumeAndRateLimits` | uncovered | — | `RoundCommandDefaultsTest.testROUTE016_UnitPositive_NewRoundStartsWithClassicsDefaults` | uncovered | partly covered |
+| `setMaxVelocity(double)` | `AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesQueuedStopResumeAndRateLimits` | uncovered | — | `RoundCommandDefaultsTest.testROUTE016_UnitPositive_NewRoundStartsWithClassicsDefaults` | uncovered | partly covered |
 | `setMove(double)` | `AdvancedPeerRoutingTest.testROUTE006_UnitNegative_QueuedCommandsDoNotCompleteTheTurn`, `AdvancedPeerRoutingTest.testROUTE006_UnitNegative_TreatsNaNAsZero`, `AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesEachQueuedCommandToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
 | `setResume()` | `AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesQueuedStopResumeAndRateLimits` | uncovered | — | uncovered | uncovered | partly covered |
 | `setStop(boolean)` | `AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesQueuedStopResumeAndRateLimits` | uncovered | — | uncovered | uncovered | partly covered |
@@ -1101,7 +1101,7 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | Member | Value | Turn point | Order | Round transitions | Skipped turns | Status |
 |---|---|---|---|---|---|---|
 | `execute()` | `BasicPeerRoutingTest.testROUTE001_UnitPositive_RoutesExecuteAndRescan` | uncovered | — | uncovered | uncovered | partly covered |
-| `fire(double)` | `EventListRoutingTest.testROUTE002_UnitPositive_BlockingFireRoutesToTheBotApi`, `EventListRoutingTest.testROUTE002_UnitPositive_IgnoresNaNBlockingFireAndCompletesTurn` | uncovered | — | uncovered | uncovered | partly covered |
+| `fire(double)` | `EventListRoutingTest.testROUTE014_UnitPositive_BlockingFireRoutesToTheBotApi`, `EventListRoutingTest.testROUTE014_UnitPositive_IgnoresNaNBlockingFireAndCompletesTurn` | uncovered | — | uncovered | uncovered | partly covered |
 | `getBattleFieldHeight()` | `BasicPeerRoutingTest.testROUTE004_UnitPositive_ReadsStateFromTheMatchingBotApiValue` | uncovered | — | uncovered | uncovered | partly covered |
 | `getBattleFieldWidth()` | `BasicPeerRoutingTest.testROUTE004_UnitPositive_ReadsStateFromTheMatchingBotApiValue` | uncovered | — | uncovered | uncovered | partly covered |
 | `getBodyHeading()` | `BasicPeerRoutingTest.testROUTE001_UnitNegative_ReadingStateIssuesNoCommand`, `BasicPeerRoutingTest.testROUTE004_UnitNegative_DoesNotConfuseBodyGunAndRadarHeadings`, `BasicPeerRoutingTest.testROUTE004_UnitPositive_ConvertsHeadingsIntoTheRobocodeFrame`, `StatusAndPeerAgreementTest.testROUTE012_UnitPositive_HeadingsAgreeAcrossBothPaths` | uncovered | — | uncovered | uncovered | partly covered |
@@ -1132,7 +1132,7 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 | `setBulletColor(Color)` | `BasicPeerRoutingTest.testROUTE003_UnitPositive_RoutesEachColourToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
 | `setCall()` | uncovered | uncovered | — | uncovered | uncovered | uncovered |
 | `setDebugProperty(String, String)` | `EventListRoutingTest.testROUTE008_UnitNegative_AcceptsADebugPropertyWithoutRoutingIt` | uncovered | — | uncovered | uncovered | partly covered |
-| `setFire(double)` | `BasicPeerRoutingTest.testROUTE002_UnitNegative_FiringTouchesNoMovementCall`, `BasicPeerRoutingTest.testROUTE002_UnitPositive_IgnoresNaNQueuedFire`, `BasicPeerRoutingTest.testROUTE002_UnitPositive_RoutesFiringWithPowerUnchanged` | uncovered | — | uncovered | uncovered | partly covered |
+| `setFire(double)` | `BasicPeerRoutingTest.testROUTE014_UnitNegative_DoesNotFireWithoutEnergyForTheSmallestShot`, `BasicPeerRoutingTest.testROUTE014_UnitNegative_FiringTouchesNoMovementCall`, `BasicPeerRoutingTest.testROUTE014_UnitPositive_FiresWithTheEnergyLeft`, `BasicPeerRoutingTest.testROUTE014_UnitPositive_FiresWithinClassicsPowerLimits`, `BasicPeerRoutingTest.testROUTE014_UnitPositive_IgnoresNaNQueuedFire`, `BasicPeerRoutingTest.testROUTE014_UnitPositive_RoutesFiringWithPowerUnchanged` | uncovered | — | uncovered | uncovered | partly covered |
 | `setGunColor(Color)` | `BasicPeerRoutingTest.testROUTE003_UnitPositive_RoutesEachColourToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
 | `setRadarColor(Color)` | `BasicPeerRoutingTest.testROUTE003_UnitNegative_SettingOneColourLeavesTheOthersAlone`, `BasicPeerRoutingTest.testROUTE003_UnitPositive_RoutesEachColourToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
 | `setScanColor(Color)` | `BasicPeerRoutingTest.testROUTE003_UnitPositive_RoutesEachColourToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
@@ -1149,12 +1149,12 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 
 | Member | Value | Turn point | Order | Round transitions | Skipped turns | Status |
 |---|---|---|---|---|---|---|
-| `resume()` | `StandardPeerRoutingTest.testROUTE013_UnitPositive_RoutesStopAndResume` | uncovered | — | uncovered | uncovered | partly covered |
-| `setAdjustGunForBodyTurn(boolean)` | `StandardPeerRoutingTest.testROUTE013_UnitPositive_PassesTheFlagValueThroughRatherThanAssumingTrue`, `StandardPeerRoutingTest.testROUTE013_UnitPositive_RoutesEachIndependenceFlagToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
-| `setAdjustRadarForBodyTurn(boolean)` | `StandardPeerRoutingTest.testROUTE013_UnitPositive_RoutesEachIndependenceFlagToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
-| `setAdjustRadarForGunTurn(boolean)` | `StandardPeerRoutingTest.testROUTE013_UnitNegative_SettingOneIndependenceFlagLeavesTheOthersAlone`, `StandardPeerRoutingTest.testROUTE013_UnitPositive_RoutesEachIndependenceFlagToItsOwnSetter` | uncovered | — | uncovered | uncovered | partly covered |
-| `stop(boolean)` | `StandardPeerRoutingTest.testROUTE013_UnitNegative_DoesNotCallAnotherStopAction`, `StandardPeerRoutingTest.testROUTE013_UnitPositive_RoutesStopAndResume`, `StandardPeerRoutingTest.testROUTE013_UnitPositive_RoutesStopOverwriteArgument` | uncovered | — | uncovered | uncovered | partly covered |
-| `turnRadar(double)` | `StandardPeerRoutingTest.testROUTE013_UnitPositive_RoutesRadarTurnInDegrees` | uncovered | — | uncovered | uncovered | partly covered |
+| `resume()` | `StandardPeerRoutingTest.testROUTE015_UnitPositive_RoutesStopAndResume` | uncovered | — | uncovered | uncovered | partly covered |
+| `setAdjustGunForBodyTurn(boolean)` | `StandardPeerRoutingTest.testROUTE015_UnitPositive_PassesTheFlagValueThroughRatherThanAssumingTrue`, `StandardPeerRoutingTest.testROUTE015_UnitPositive_RoutesEachIndependenceFlagToItsOwnSetter` | uncovered | — | `RoundCommandDefaultsTest.testROUTE016_UnitPositive_NewRoundStartsWithClassicsDefaults` | uncovered | partly covered |
+| `setAdjustRadarForBodyTurn(boolean)` | `StandardPeerRoutingTest.testROUTE015_UnitNegative_RadarFlagForTheBodyStaysAsTheRobotSetIt`, `StandardPeerRoutingTest.testROUTE015_UnitPositive_RoutesEachIndependenceFlagToItsOwnSetter` | uncovered | — | `RoundCommandDefaultsTest.testROUTE016_UnitPositive_NewRoundForgetsThatTheRobotSetTheRadarFlagForTheBody`, `RoundCommandDefaultsTest.testROUTE016_UnitPositive_NewRoundStartsWithClassicsDefaults` | uncovered | partly covered |
+| `setAdjustRadarForGunTurn(boolean)` | `StandardPeerRoutingTest.testROUTE015_UnitNegative_SettingAnIndependenceFlagLeavesUnrelatedOnesAlone`, `StandardPeerRoutingTest.testROUTE015_UnitPositive_RadarFlagForTheGunAlsoSetsTheOneForTheBody`, `StandardPeerRoutingTest.testROUTE015_UnitPositive_RoutesEachIndependenceFlagToItsOwnSetter` | uncovered | — | `RoundCommandDefaultsTest.testROUTE016_UnitPositive_NewRoundStartsWithClassicsDefaults` | uncovered | partly covered |
+| `stop(boolean)` | `StandardPeerRoutingTest.testROUTE015_UnitNegative_DoesNotCallAnotherStopAction`, `StandardPeerRoutingTest.testROUTE015_UnitPositive_RoutesStopAndResume`, `StandardPeerRoutingTest.testROUTE015_UnitPositive_RoutesStopOverwriteArgument` | uncovered | — | uncovered | uncovered | partly covered |
+| `turnRadar(double)` | `StandardPeerRoutingTest.testROUTE015_UnitPositive_RoutesRadarTurnInDegrees` | uncovered | — | uncovered | uncovered | partly covered |
 
 ### `robocode.robotinterfaces.peer.ITeamRobotPeer`
 

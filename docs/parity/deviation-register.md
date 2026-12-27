@@ -324,6 +324,42 @@ The order is open entries first, then deliberate, then closed.
 - Users see: "keeps its energy"
 - Lesson: Tank Royale gives a bot no way to change its own energy, so a punishment Classic applies through energy can only be approximated by stopping the robot.
 
+### `gun-ready-one-turn-late` — After a shot the gun is ready one turn later than on Classic
+
+- Status: open
+- Analyses: AN-743
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: "ready to fire again one turn later"
+- Lesson: Two engines can agree on every rate and still differ in which turn a rate first applies, so a rule has to be measured in turns.
+
+### `inactivity-counts-hits-only` — Robots that fire without hitting anything are drained as inactive
+
+- Status: open
+- Analyses: AN-743
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: "no bullet has hit a robot for 450 turns"
+- Lesson: Two engines can share the number of a limit and count different things towards it.
+
+### `last-shot-below-smallest-bullet` — A robot with less than 0.1 energy cannot fire its last shot
+
+- Status: open
+- Analyses: AN-743
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: the shot Classic fires does almost no damage, and no robot is known to depend on it
+- Lesson: The order in which two limits are applied decides what happens when they conflict.
+
+### `gun-and-radar-stop-without-energy` — A robot without energy stops at once and cannot turn its gun or radar, and forgets the turns it had ordered
+
+- Status: open
+- Analyses: AN-743
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: it matters only to a robot that fires its last energy and gets some back when that bullet or an earlier one hits. If it ordered its radar to turn forever only once, it stays blind until it orders a turn again. Where Classic lets the robot roll to a stop over a few turns, it stops at once, and if it gets energy back it first drives on at the velocity it had. No robot is known to fail from it
+- Lesson: What an engine stops for a robot without energy has to be checked for each part of the robot.
+
 ### `opponent-identity-hidden` — Tank Royale hides opponents' real names
 
 - Status: deliberate
@@ -541,7 +577,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: closed
 - Analyses: AN-730
 - Registry causes: `classic-stop-overwrite-explicitly-rejected-by-bridge`
-- Closed by: CH-020, `StandardPeerRoutingTest.testROUTE013_UnitPositive_RoutesStopOverwriteArgument`
+- Closed by: CH-020, `StandardPeerRoutingTest.testROUTE015_UnitPositive_RoutesStopOverwriteArgument`
 - Lesson: An unsupported-call guard turns a Classic feature into an error, so every guard needs a reason Classic shares.
 
 ### `packaged-data-resources` — Data files packaged in a robot jar were not available
@@ -621,7 +657,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: closed
 - Analyses: AN-731
 - Registry causes: none
-- Closed by: CH-041, `EnergyFloorTest.testPHY009_UnitPositive_NegativeEnergyReadsAsZeroOnBothPaths`
+- Closed by: CH-041, `EnergyFloorTest.testPHY010_UnitPositive_NegativeEnergyReadsAsZeroOnBothPaths`
 - Lesson: A value Tank Royale lets go out of Classic's range has to be clamped where the robot reads it.
 
 ### `team-member-properties-classname-collision` — A duplicate properties class name stopped a team from being staged
