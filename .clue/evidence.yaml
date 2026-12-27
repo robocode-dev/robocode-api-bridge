@@ -465,6 +465,10 @@
           "sha256": "139343998a9a1182ee1dd4fbed6f8b93d522cb68ebf7c722f3eb24c1a4c06bea"
         },
         {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RadarBodyTurnTest.java",
+          "sha256": "edfe5c48c0542b052df7e12393b0da9df35f50fcc3386bb563aaf01df5953ccb"
+        },
+        {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RecordingBot.java",
           "sha256": "3d1203ae6aabe80dfd7e360330ac5121ef32b12c2ecf61c09a81ad90eef8cf03"
         },
@@ -2266,6 +2270,55 @@
           "id": "API-011",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ProjectileEventTimeTest.java",
           "subject": "ProjectileEventTimeTest.testAPI011_UnitPositive_ProjectileEventsCarryTheirTurnsClassicTime",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-015",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RadarBodyTurnTest.java",
+          "subject": "RadarBodyTurnTest.testROUTE015_UnitNegative_BodyTurnIsTakenOnce",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-015",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RadarBodyTurnTest.java",
+          "subject": "RadarBodyTurnTest.testROUTE015_UnitNegative_NothingToTake",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-015",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RadarBodyTurnTest.java",
+          "subject": "RadarBodyTurnTest.testROUTE015_UnitNegative_OlderServerDoesItItself",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-015",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RadarBodyTurnTest.java",
+          "subject": "RadarBodyTurnTest.testROUTE015_UnitNegative_OtherFlagsLeaveTheRadarAlone",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-015",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RadarBodyTurnTest.java",
+          "subject": "RadarBodyTurnTest.testROUTE015_UnitPositive_BodyTurnFollowsTheServersRules",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-015",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RadarBodyTurnTest.java",
+          "subject": "RadarBodyTurnTest.testROUTE015_UnitPositive_BodyTurnIsTakenFromTheRadar",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-015",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RadarBodyTurnTest.java",
+          "subject": "RadarBodyTurnTest.testROUTE015_UnitPositive_SpeedLimitsTheBodyTurn",
           "type": "Unit",
           "direction": "positive"
         },
