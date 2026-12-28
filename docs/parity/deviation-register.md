@@ -163,14 +163,14 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: fixed in Tank Royale 1.4.0, the oldest release the bridge supports, though no bridge test proves the score
 - Lesson: Scoring differences show only in confirmed score runs, so a server-side scoring fix needs a score check of its own.
 
-### `win-or-death-before-final-status` — A win or death arrives before the final turn's status, a turn early on the robot's clock
+### `win-or-death-before-final-status` — A win or death arrives before the final turn's status and other events
 
 - Status: open
-- Analyses: AN-731
+- Analyses: AN-731, AN-744
 - Registry causes: none
 - Reproduction: deterministic
 - Users see: not user-facing: only the order of handlers in a round's last turn differs, and no robot is known to fail from it
-- Lesson: Events the Bot API dispatches ahead of the tick's status reach the robot before its clock moves, so their order has to be checked against Classic, not only their arrival.
+- Lesson: The Bot API dispatches critical events ahead of everything else in the turn, so their order has to be checked against Classic, not only their arrival.
 
 ### `round-end-handlers-on-network-thread` — Round-ended and battle-ended run on the Bot API's network thread, and the robot runs on after its round ends
 
@@ -333,14 +333,14 @@ The order is open entries first, then deliberate, then closed.
 - Users see: "ready to fire again one turn later"
 - Lesson: Two engines can agree on every rate and still differ in which turn a rate first applies, so a rule has to be measured in turns.
 
-### `late-status-lost-in-bot-api-queue` — A status that waits behind an older event is now and then lost in the Bot API's queue
+### `bot-api-goes-on-before-the-turn-is-queued` — An event is now and then a turn late, or a late status is lost, because the Bot API lets the robot go on before the turn's events are queued
 
 - Status: open
 - Analyses: AN-744
 - Registry causes: none
 - Reproduction: intermittent (cause: AN-744)
-- Users see: not user-facing: only a robot that blocks its handlers while an older event waits can lose a status, at most three in 150 turns when measured, and a Tank Royale release with the repaired Bot API ends it
-- Lesson: A race in the Bot API can show up only when something else already keeps its queue at the age limit, so a probe has to hold the queue there.
+- Users see: "not every robot behaves or scores exactly the same"
+- Lesson: A clock that waited for the status hid events that came a turn late, so a clock has to be right before the arrival of events can be judged by it.
 
 ### `inactivity-counts-hits-only` — Robots that fire without hitting anything are drained as inactive
 

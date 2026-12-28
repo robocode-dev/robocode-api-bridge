@@ -25,7 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * This is the differential observer's one command. Run it with
  * {@code ./gradlew :conformance-test:test --tests '*ObserverConformanceTest' -Pconformance.repeats=3}
- * to repeat it. An unaccounted difference fails the run it appears in, so the repeated verdict says
+ * to repeat it. The Bot API must have the repair that lets a robot go on only when its turn is counted; before a
+ * release has it, name a local build with {@code COMPAT_BOT_API_JAR} (AN-744). An unaccounted difference fails the run it appears in, so the repeated verdict says
  * whether the failure is deterministic or intermittent; accounted differences are printed to the
  * test report for every run and do not take part in the verdict. Classic gets a different seed on
  * each repeat, because with one seed its repeats would be the same battle (AN-731).
@@ -57,9 +58,9 @@ class ObserverConformanceTest extends ConformanceTestBase {
             new Accounted(ObserverComparison.Dimension.TRANSITION, "terminal when the probe .*", ROUND_END_THREAD),
             // Only once the round has ended: a break earlier in the round is a new difference.
             new Accounted(ObserverComparison.Dimension.INVARIANT, "(I1|I3) at round end", ROUND_END_THREAD),
-            // A win or death is handled before the final turn's status, a turn early on the robot's clock.
-            new Accounted(ObserverComparison.Dimension.ORDER, "De/St|St/Wi", WIN_OR_DEATH_EARLY),
-            new Accounted(ObserverComparison.Dimension.ARRIVAL, "Wi|De", WIN_OR_DEATH_EARLY),
+            // A win or death is handled before the status and the other events of the final turn.
+            new Accounted(ObserverComparison.Dimension.ORDER, "(De|Wi)/\\w+|\\w+/(De|Wi)",
+                    "Classic \\[\\w+ before (De|Wi)], bridge \\[(De|Wi) before \\w+]", WIN_OR_DEATH_EARLY),
             // Skipped-turn events follow the status and carry the skipped turn's own time (AN-732).
             new Accounted(ObserverComparison.Dimension.ORDER, "Sk/St", SKIPPED_TURN_AFTER_STATUS),
             new Accounted(ObserverComparison.Dimension.ARRIVAL, "Sk", SKIPPED_TURN_AFTER_STATUS),
