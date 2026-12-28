@@ -5170,6 +5170,21 @@ claims:
       state: reserved
       prefix: ROUTE
       component: "17"
+    - id: ROUTE-018
+      kind: numeric
+      state: reserved
+      prefix: ROUTE
+      component: "18"
+    - id: ROUTE-019
+      kind: numeric
+      state: reserved
+      prefix: ROUTE
+      component: "19"
+    - id: ROUTE-020
+      kind: numeric
+      state: reserved
+      prefix: ROUTE
+      component: "20"
     - id: SBX-001
       kind: numeric
       state: reserved
@@ -5361,11 +5376,11 @@ high-water:
       state: reserved
       prefix: CAP
       component: "10"
-    - id: CH-051
+    - id: CH-052
       kind: numeric
       state: reserved
       prefix: CH
-      component: "51"
+      component: "52"
     - id: CRIT-010
       kind: numeric
       state: reserved
