@@ -6,8 +6,10 @@ import org.junit.jupiter.api.Test;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static java.util.stream.Collectors.toList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -19,17 +21,24 @@ class LateStatusConformanceTest extends ConformanceTestBase {
     private static final Path SOURCE = ConformanceHarness.repoRoot().resolve(Path.of(
             "compat-test", "conformance-robots", "conformance", "probes", "LateStatusProbe.java"));
     private static final Pattern REPORT = Pattern.compile(
-            "LateStatus calls=(\\d+) stoodStill=(\\d+) time=(\\d+) statuses=(\\d+) skipped=(\\d+)");
+            "LateStatus calls=(\\d+) stoodStill=(\\d+) time=(\\d+) skipped=(\\d+) without=\\{([^}]*)}");
+
+    /**
+     * Bot API versions up to 1.7.0 can let the robot go on just before the new turn is in the queue. A turn that is
+     * already as late as the queue allows is then dropped (AN-744). The bridge lost most turns before EVT-019.
+     */
+    private static final int LOST_BY_THE_BOT_API = 5;
 
     @Test
     @DisplayName("EVT-020 positive: every turn gives a status, also when an older scan waits before it")
     void testEVT020_IntegrationPositive_EveryTurnGivesAStatus() {
         assertOnBothEngines(ROBOT, SOURCE, (outcome, engine) -> {
-            for (int[] report : reports(outcome, engine)) {
-                // Turns 0 to the present one, of which the queue can hold back the last two
-                int missing = report[2] + 1 - report[3];
-                assertTrue(missing <= 2 + report[4],
-                        () -> missing + " turns gave no status on " + engine + " (" + outcome.summary() + ")");
+            for (Report report : reports(outcome, engine)) {
+                // The queue can hold back the statuses of the last two turns, and a skip costs up to two
+                List<Integer> lost = report.without.stream().filter(time -> time < report.time - 1).collect(toList());
+                int allowed = 2 * report.skipped + (engine == Engine.BRIDGE ? LOST_BY_THE_BOT_API : 0);
+                assertTrue(lost.size() <= allowed, () -> "the turns " + lost + " gave no status on " + engine
+                        + ", with " + report.skipped + " skipped turns (" + outcome.summary() + ")");
             }
         });
     }
@@ -38,24 +47,38 @@ class LateStatusConformanceTest extends ConformanceTestBase {
     @DisplayName("EVT-020 negative: the time does not stand still over a blocking call in a handler")
     void testEVT020_IntegrationNegative_TheTimeDoesNotStandStill() {
         assertOnBothEngines(ROBOT, SOURCE, (outcome, engine) -> {
-            for (int[] report : reports(outcome, engine)) {
-                assertTrue(report[0] > 50, () -> "too few blocking calls to tell on " + engine);
-                assertEquals(0, report[1], () -> "calls without the time moving on " + engine);
+            for (Report report : reports(outcome, engine)) {
+                assertTrue(report.calls > 50, () -> "too few blocking calls to tell on " + engine);
+                assertEquals(0, report.stoodStill, () -> "calls without the time moving on " + engine);
             }
         });
     }
 
-    private static List<int[]> reports(BattleOutcome outcome, Engine engine) {
-        List<int[]> reports = new ArrayList<>();
+    private static List<Report> reports(BattleOutcome outcome, Engine engine) {
+        List<Report> reports = new ArrayList<>();
         for (String console : outcome.consoles()) {
-            var matcher = REPORT.matcher(console);
-            while (matcher.find()) {
-                int[] report = new int[matcher.groupCount()];
-                for (int i = 0; i < report.length; i++) report[i] = Integer.parseInt(matcher.group(i + 1));
-                reports.add(report);
-            }
+            Matcher matcher = REPORT.matcher(console);
+            while (matcher.find()) reports.add(new Report(matcher));
         }
         assertFalse(reports.isEmpty(), () -> "the probe reported nothing on " + engine + " (" + outcome.summary() + ")");
         return reports;
+    }
+
+    /** One robot's report from one round. */
+    private static final class Report {
+        final int calls;
+        final int stoodStill;
+        final int time;
+        final int skipped;
+        final List<Integer> without;
+
+        Report(Matcher matcher) {
+            calls = Integer.parseInt(matcher.group(1));
+            stoodStill = Integer.parseInt(matcher.group(2));
+            time = Integer.parseInt(matcher.group(3));
+            skipped = Integer.parseInt(matcher.group(4));
+            without = Pattern.compile("\\d+").matcher(matcher.group(5)).results()
+                    .map(turn -> Integer.valueOf(turn.group())).collect(toList());
+        }
     }
 }

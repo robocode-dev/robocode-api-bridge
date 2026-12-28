@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -90,11 +91,15 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     // Whether the robot has executed in this round; until then Classic has no pending status.
     // True outside a started round so event lists outside run() are unfiltered.
     private volatile boolean roundExecuted = true;
-    // Whether onStatus was already called since the robot last advanced the turn (Bot API go()).
-    private volatile boolean statusDeliveredThisAdvance;
-    // The Bot API receives ticks on its WebSocket thread. Classic robot time advances only
-    // when the robot thread receives the next status during execute(), not on network receipt.
-    private volatile long deliveredTurn = -1;
+    // The Bot API receives ticks on its WebSocket thread. Classic robot time advances only when the
+    // robot executes into the next turn, not on network receipt.
+    private volatile long robotTurn = -1;
+    /** The turns the robot has executed into whose status has not reached it yet (EVT-019). */
+    private final Map<Integer, OwedStatus> owedStatuses = new ConcurrentHashMap<>();
+    /** The turn the present call of go() sends, or -1 before the round's first. */
+    private volatile int sentTurn = -1;
+    /** Whether the turn that call ends in is noted. */
+    private volatile boolean enteredTurnNoted;
     /** The Bot API turn a custom condition is being tested for, or -1 outside a test (EVT-017). */
     private volatile int conditionTestTurn = -1;
     private boolean stopThread;
@@ -293,7 +298,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         log("getTime()");
         if (initialStatusCallbackActive) return 0;
         if (conditionTestTurn >= 0) return IBotToRobotStatusMapper.toRobocodeTime(conditionTestTurn);
-        long turn = deliveredTurn >= 0 ? deliveredTurn : bot.getTurnNumber();
+        long turn = robotTurn >= 0 ? robotTurn : bot.getTurnNumber();
         return IBotToRobotStatusMapper.toRobocodeTime(turn);
     }
 
@@ -456,14 +461,51 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         robot.stopThread();
     }
 
-    /** Marks a turn advance, after which one status may be delivered; package access for unit tests. */
-    void beginTurnAdvance() {
-        statusDeliveredThisAdvance = false;
+    /** The status of a turn as it was when the robot executed into it. */
+    private static final class OwedStatus {
+        final IntFunction<RobotStatus> withOthers;
+        final int enemyCount;
+
+        OwedStatus(IntFunction<RobotStatus> withOthers, int enemyCount) {
+            this.withOthers = withOthers;
+            this.enemyCount = enemyCount;
+        }
+    }
+
+    /**
+     * Notes the turn the robot has executed into, the first time it gets control back from the call that sent its last
+     * turn: in a handler or when the call returns. Classic gives one status for each such turn and shows its time at
+     * once, but the status can wait in the queue behind an older event. The Bot API does not tell which turn it was, and
+     * a tick in the queue can also belong to a turn the robot was too slow for.
+     */
+    private void noteEnteredTurn() {
+        if (enteredTurnNoted) return;
+        int turn;
+        int enemyCount;
+        IntFunction<RobotStatus> status;
+        try {
+            turn = bot.getTurnNumber();
+            if (turn <= sentTurn) return; // the call has not sent its turn yet
+            enemyCount = bot.getEnemyCount();
+            status = IBotToRobotStatusMapper.snapshot(bot, IBotToRobotStatusMapper.toRobocodeTime(turn));
+        } catch (BotException noCurrentTick) {
+            return; // the round is over
+        }
+        enteredTurnNoted = true;
+        robotTurn = turn;
+        deliveredEnemyCount = enemyCount;
+        currentRobotStatus.set(status.apply(getOthers()));
+        owedStatuses.keySet().removeIf(owed -> owed < turn - 2); // the Bot API's queue has dropped their ticks
+        owedStatuses.put(turn, new OwedStatus(status, enemyCount));
     }
 
     /** Marks the start of the robot's run() in a round; package access lets unit tests drive it. */
     void beginRoundRun() {
         roundExecuted = false;
+        robotTurn = -1;
+        owedStatuses.clear();
+        sentTurn = -1;
+        enteredTurnNoted = true; // the initial status stands for every turn before the first call
         disabledForRound = disabledInFirstRound;
         disabledInFirstRound = false;
         resetCommandsForRound();
@@ -529,7 +571,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         // queued by the robot or an event handler reach the very next turn too.
         flushTeamMessages();
         roundExecuted = true;
-        beginTurnAdvance();
         // A blocking call advances turns through go() without returning to execute(), so the
         // robot's execution and the delivery of dropped team messages are noted here too.
         beginExecution();
@@ -551,12 +592,31 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         var context = dispatchContext;
         var batch = context == null || context.currentPriority() <= messagePriority() ? handledBatch : null;
         prepareTurnSentByGo();
-        go.run();
+        noteEnteredTurn(); // a handler that goes on in the turn the call around it has ended in
+        int outerSentTurn = sentTurn;
+        boolean outerEnteredTurnNoted = enteredTurnNoted;
+        sentTurn = currentTurnOr(outerSentTurn);
+        enteredTurnNoted = false;
+        try {
+            go.run();
+        } finally {
+            noteEnteredTurn(); // also when the handler is interrupted
+            sentTurn = outerSentTurn;
+            enteredTurnNoted = outerEnteredTurnNoted;
+        }
         if (hasNoEnergy()) {
             stopActing(); // before the blocking call sees what it has left
         }
         if (batch != null) batch.turnSent();
         endBlockingCall();
+    }
+
+    private int currentTurnOr(int noTurn) {
+        try {
+            return bot.getTurnNumber();
+        } catch (BotException noCurrentTick) {
+            return noTurn;
+        }
     }
 
     private void executeRobotTurn() {
@@ -569,7 +629,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         }
         bot.go();
         endBlockingCall();
-        dispatchPendingSelfTeamMessages(deliveredTurn);
+        dispatchPendingSelfTeamMessages(robotTurn);
     }
 
     /**
@@ -694,12 +754,17 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     void dispatchStatusEvent(TickEvent tickEvent) {
         log("-> onStatus");
 
-        if (tickEvent.getBotState() != null) {
-            deliveredEnemyCount = tickEvent.getBotState().getEnemyCount();
+        noteEnteredTurn();
+        if (tickEvent.getTurnNumber() >= robotTurn) { // a late tick does not turn the time back
+            robotTurn = tickEvent.getTurnNumber();
+            if (tickEvent.getBotState() != null) {
+                deliveredEnemyCount = tickEvent.getBotState().getEnemyCount();
+            }
         }
 
         var teammates = bot.getTeammateIds();
-        if (teammates != null && !teammates.isEmpty() && initialOtherCount < 0) {
+        boolean hasTeammates = teammates != null && !teammates.isEmpty();
+        if (hasTeammates && initialOtherCount < 0) {
             initialOtherCount = tickEvent.getBotState().getEnemyCount() + teammates.size();
         }
         for (var event : tickEvent.getEvents()) {
@@ -708,11 +773,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                 if (victimId != bot.getMyId()) deadOtherBots.add(victimId);
             }
         }
-
-        // Save robot status snapshot for event handlers needing robot status
-        RobotStatus robotStatus = IBotToRobotStatusMapper.map(
-                bot, IBotToRobotStatusMapper.toRobocodeTime(tickEvent.getTurnNumber()), getOthers());
-        currentRobotStatus.set(robotStatus);
 
         // Update fired bullets
         firedBullets.forEach(bulletPeer -> {
@@ -729,15 +789,13 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             return;
         }
 
-        // Robot time follows every delivered tick, so events from it carry a consistent time. Classic
-        // creates one StatusEvent per execute, for the turn the robot executes into, so a tick older
-        // than one already received, or a second tick in the same turn advance, reaches no onStatus.
-        deliveredTurn = tickEvent.getTurnNumber();
-        if (tickEvent.getTurnNumber() < bot.getTurnNumber() || statusDeliveredThisAdvance) {
+        // Classic creates one StatusEvent per execute, for the turn the robot executes into, so the tick of
+        // a turn the robot was too slow for reaches no onStatus.
+        OwedStatus owed = owedStatuses.remove(tickEvent.getTurnNumber());
+        if (owed == null) {
             return;
         }
-        statusDeliveredThisAdvance = true;
-        dispatchStatusCallback(robotStatus, false);
+        dispatchStatusCallback(owed.withOthers.apply(hasTeammates ? getOthers() : owed.enemyCount), false);
     }
 
     void dispatchInitialStatusEvent() {
@@ -752,7 +810,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         // before run() started and a later tick is already current.
         initialStatusDispatched = true;
         initialStatusTurn = bot.getTurnNumber();
-        deliveredTurn = initialStatusTurn;
+        robotTurn = initialStatusTurn;
         deliveredEnemyCount = bot.getEnemyCount();
         RobotStatus robotStatus = IBotToRobotStatusMapper.map(bot, 0, getOthers());
         currentRobotStatus.set(robotStatus);
@@ -1017,6 +1075,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      *              another handler, whose turns do not count against the messages that wait behind that message
      */
     private void dispatchRobotCallback(HeldTeamMessages.Batch batch, Runnable callback) {
+        noteEnteredTurn();
         var outerBatch = handledBatch;
         handledBatch = batch;
         try {

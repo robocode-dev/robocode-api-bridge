@@ -43,6 +43,7 @@ class TeamOthersCountTest {
         robot = new StubRobot();
         peer = new BotPeer(robot, bot.asBot());
         turn = 1;
+        bot.returning("getTurnNumber", turn);
     }
 
     private static BotState state(int enemyCount) {
@@ -53,9 +54,10 @@ class TeamOthersCountTest {
     /** Delivers the next turn's tick and returns the others count its status reported. */
     private int tick(int enemyCount, BotEvent... events) {
         turn++;
-        bot.returning("getTurnNumber", turn).returning("getEnemyCount", enemyCount);
-        peer.beginTurnAdvance();
-        peer.dispatchStatusEvent(new TickEvent(turn, 1, state(enemyCount), List.of(), List.of(events)));
+        peer.sendTurn(() -> {
+            bot.returning("getTurnNumber", turn).returning("getEnemyCount", enemyCount);
+            peer.dispatchStatusEvent(new TickEvent(turn, 1, state(enemyCount), List.of(), List.of(events)));
+        });
         List<Object> handled = robot.handlerEvents();
         return ((StatusEvent) handled.get(handled.size() - 1)).getStatus().getOthers();
     }

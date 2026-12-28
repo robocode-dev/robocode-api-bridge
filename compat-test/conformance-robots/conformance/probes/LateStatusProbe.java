@@ -5,9 +5,11 @@ import robocode.ScannedRobotEvent;
 import robocode.SkippedTurnEvent;
 import robocode.StatusEvent;
 
+import java.util.BitSet;
+
 /**
  * Scans in every turn and makes two blocking calls in its scan handler, so a newer scan always waits in the queue.
- * Reports how often the time stood still over a call, and the time beside the number of statuses it got.
+ * Reports how often the time stood still over a call, and the turns that gave it no status.
  */
 public class LateStatusProbe extends AdvancedRobot {
 
@@ -15,7 +17,7 @@ public class LateStatusProbe extends AdvancedRobot {
 
     private int calls;
     private int stoodStill;
-    private int statuses;
+    private final BitSet statusTimes = new BitSet();
     private int skipped;
     private boolean reported;
 
@@ -34,7 +36,7 @@ public class LateStatusProbe extends AdvancedRobot {
         if (!reported && getTime() > TURNS) {
             reported = true;
             out.println("LateStatus calls=" + calls + " stoodStill=" + stoodStill + " time=" + getTime()
-                    + " statuses=" + statuses + " skipped=" + skipped);
+                    + " skipped=" + skipped + " without=" + without((int) getTime()));
         }
     }
 
@@ -49,9 +51,17 @@ public class LateStatusProbe extends AdvancedRobot {
         if (getTime() <= before) stoodStill++;
     }
 
+    /** The turns up to the given one that gave no status. */
+    private BitSet without(int time) {
+        BitSet without = new BitSet();
+        without.set(0, time + 1);
+        without.andNot(statusTimes);
+        return without;
+    }
+
     @Override
     public void onStatus(StatusEvent event) {
-        statuses++;
+        statusTimes.set((int) event.getTime());
     }
 
     @Override

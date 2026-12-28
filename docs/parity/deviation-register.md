@@ -333,6 +333,15 @@ The order is open entries first, then deliberate, then closed.
 - Users see: "ready to fire again one turn later"
 - Lesson: Two engines can agree on every rate and still differ in which turn a rate first applies, so a rule has to be measured in turns.
 
+### `late-status-lost-in-bot-api-queue` — A status that waits behind an older event is now and then lost in the Bot API's queue
+
+- Status: open
+- Analyses: AN-744
+- Registry causes: none
+- Reproduction: intermittent (cause: AN-744)
+- Users see: not user-facing: only a robot that blocks its handlers while an older event waits can lose a status, at most three in 150 turns when measured, and a Tank Royale release with the repaired Bot API ends it
+- Lesson: A race in the Bot API can show up only when something else already keeps its queue at the age limit, so a probe has to hold the queue there.
+
 ### `inactivity-counts-hits-only` — Robots that fire without hitting anything are drained as inactive
 
 - Status: open
@@ -379,6 +388,14 @@ The order is open entries first, then deliberate, then closed.
 - Decision: IDR-012
 - Users see: "the LiteRumble client still runs"
 - Lesson: The rumble's client and the reference version can disagree about which robots may run, so following the reference is a choice about which of them the bridge matches.
+
+### `late-status-dropped-and-clock-standing-still` — A status behind an older event never reached the robot, and its clock stood still
+
+- Status: closed
+- Analyses: AN-744
+- Registry causes: none
+- Closed by: CH-051, `LateStatusTest.testEVT019_UnitPositive_DeliversALateStatusWithItsOwnState`, `LateStatusTest.testEVT019_UnitPositive_TimeAndOthersDoNotWaitForTheStatus`
+- Lesson: An event from an earlier turn can be late rather than skipped, so the bridge has to know which turns the robot executed into instead of comparing turn numbers.
 
 ### `stalled-receiver-team-messages-out-of-order` — A team robot that stalls got the newest team messages before the older ones the bridge recovers
 
