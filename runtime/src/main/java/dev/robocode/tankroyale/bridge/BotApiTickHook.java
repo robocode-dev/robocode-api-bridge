@@ -13,7 +13,8 @@ import java.util.function.Supplier;
 
 /**
  * Reaches the Bot API internals the bridge needs to keep team messages the Bot API's event queue
- * would discard (see {@link HeldTeamMessages}). The Bot API offers no public way to do any of it.
+ * would discard (see {@link HeldTeamMessages}) and to know of a death as soon as it arrives. The Bot
+ * API offers no public way to do any of it.
  *
  * <ul>
  *     <li>Its internal notice that a tick has arrived, published on its socket thread before the
@@ -83,7 +84,8 @@ final class BotApiTickHook {
             if (!warned) {
                 warned = true;
                 System.err.println("Robocode API bridge: team messages to a robot that falls several turns behind"
-                        + " may be lost, because the bridge cannot reach this Tank Royale Bot API's tick notice"
+                        + " may be lost and a robot in a team may count a dead teammate late, because the"
+                        + " bridge cannot reach this Tank Royale Bot API's tick notice"
                         + " or event queue: " + failure);
             }
             return null;

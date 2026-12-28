@@ -121,11 +121,14 @@ class EventListRoutingTest {
         bot.returning("getTurnNumber", 3);
         latePeer.dispatchInitialStatusEvent();
 
-        latePeer.dispatchStatusEvent(new TickEvent(2, 1, null, List.of(), List.of()));
-        latePeer.dispatchStatusEvent(new TickEvent(3, 1, null, List.of(), List.of()));
-        assertEquals(List.of("onStatus"), robot.handlerCalls());
+        latePeer.sendTurn(() -> {
+            latePeer.dispatchStatusEvent(new TickEvent(2, 1, null, List.of(), List.of()));
+            latePeer.dispatchStatusEvent(new TickEvent(3, 1, null, List.of(), List.of()));
+            assertEquals(List.of("onStatus"), robot.handlerCalls());
 
-        latePeer.dispatchStatusEvent(new TickEvent(4, 1, null, List.of(), List.of()));
+            bot.returning("getTurnNumber", 4);
+            latePeer.dispatchStatusEvent(new TickEvent(4, 1, null, List.of(), List.of()));
+        });
         assertEquals(List.of("onStatus", "onStatus"), robot.handlerCalls());
     }
 
@@ -136,13 +139,16 @@ class EventListRoutingTest {
         // execute, for the turn the robot executes into, so only turn 5 reaches onStatus.
         StubRobot robot = new StubRobot();
         BotPeer slowPeer = new BotPeer(robot, bot.asBot());
-        bot.returning("getTurnNumber", 5);
+        bot.returning("getTurnNumber", 3);
 
-        slowPeer.dispatchStatusEvent(new TickEvent(4, 1, null, List.of(), List.of()));
-        assertEquals(List.of(), robot.handlerCalls());
-        assertEquals(3L, slowPeer.getTime(), "events of the skipped tick carry its time");
+        slowPeer.sendTurn(() -> {
+            bot.returning("getTurnNumber", 5);
+            slowPeer.dispatchStatusEvent(new TickEvent(4, 1, null, List.of(), List.of()));
+            assertEquals(List.of(), robot.handlerCalls());
+            assertEquals(4L, slowPeer.getTime(), "the time is the time of the turn the robot executed into");
 
-        slowPeer.dispatchStatusEvent(new TickEvent(5, 1, null, List.of(), List.of()));
+            slowPeer.dispatchStatusEvent(new TickEvent(5, 1, null, List.of(), List.of()));
+        });
         assertEquals(List.of("onStatus"), robot.handlerCalls());
     }
 
@@ -151,18 +157,21 @@ class EventListRoutingTest {
     void testEVT005_UnitNegative_DeliversOneStatusPerTurnAdvance() {
         StubRobot robot = new StubRobot();
         BotPeer slowPeer = new BotPeer(robot, bot.asBot());
-        slowPeer.beginTurnAdvance();
-        bot.returning("getTurnNumber", 4);
-        slowPeer.dispatchStatusEvent(new TickEvent(4, 1, null, List.of(), List.of()));
-        bot.returning("getTurnNumber", 5);
-        slowPeer.dispatchStatusEvent(new TickEvent(5, 1, null, List.of(), List.of()));
+        bot.returning("getTurnNumber", 3);
+        slowPeer.sendTurn(() -> {
+            bot.returning("getTurnNumber", 4);
+            slowPeer.dispatchStatusEvent(new TickEvent(4, 1, null, List.of(), List.of()));
+            bot.returning("getTurnNumber", 5);
+            slowPeer.dispatchStatusEvent(new TickEvent(5, 1, null, List.of(), List.of()));
+        });
 
         assertEquals(List.of("onStatus"), robot.handlerCalls());
         assertEquals(4L, slowPeer.getTime(), "robot time follows the delivered tick");
 
-        slowPeer.beginTurnAdvance();
-        bot.returning("getTurnNumber", 6);
-        slowPeer.dispatchStatusEvent(new TickEvent(6, 1, null, List.of(), List.of()));
+        slowPeer.sendTurn(() -> {
+            bot.returning("getTurnNumber", 6);
+            slowPeer.dispatchStatusEvent(new TickEvent(6, 1, null, List.of(), List.of()));
+        });
         assertEquals(List.of("onStatus", "onStatus"), robot.handlerCalls());
     }
 

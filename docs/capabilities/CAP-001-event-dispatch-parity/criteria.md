@@ -174,4 +174,22 @@ Feature: Event dispatch and timing parity
     Then the robot's hit handler has not yet run, so the robot can keep the returned Bullet before its hit is reported, as in Classic
     And the hit is delivered once, at the robot's next execution, carrying that Bullet
     # The register's bridge-firebullet-callback-ordering entry.
+
+  @EVT-019
+  Scenario: A late status still arrives, and the time does not wait for it
+    Test-type: Unit
+    Given a robot that makes blocking calls in an event handler while an older event waits in the queue
+    When a turn it has executed into ends, and the status of that turn comes behind the waiting event
+    Then getTime() and getOthers() show that turn as soon as the robot goes on
+    And the robot gets the status late, with the state and time of its own turn
+    And a turn the robot was too slow for gives no status
+
+  @EVT-020
+  Scenario: Blocking calls in a handler move the time and give their statuses on both engines
+    Test-type: Integration
+    Given a robot that makes blocking calls in its scan handler while it scans in every turn
+    When the same battle runs on classic Robocode and on Tank Royale through the bridge
+    Then the time moves on with every call on both engines
+    And the turns give their statuses on both engines, apart from the few that end before the robot has acted in them
+    # Proven by LateStatusConformanceTest with the bridge-owned LateStatusProbe.
 ```

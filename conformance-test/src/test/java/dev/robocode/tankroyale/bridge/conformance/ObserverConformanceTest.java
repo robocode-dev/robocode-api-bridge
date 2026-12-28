@@ -46,7 +46,7 @@ class ObserverConformanceTest extends ConformanceTestBase {
 
     /**
      * The differences the register accounts for, first match first. Each row names an open entry
-     * whose analysis, AN-731 or AN-732, describes that difference. A row must never be widened to absorb a
+     * whose analyses describe that difference. A row must never be widened to absorb a
      * difference its entry does not describe.
      */
     private static final List<Accounted> ACCOUNTED = List.of(
@@ -57,9 +57,9 @@ class ObserverConformanceTest extends ConformanceTestBase {
             new Accounted(ObserverComparison.Dimension.TRANSITION, "terminal when the probe .*", ROUND_END_THREAD),
             // Only once the round has ended: a break earlier in the round is a new difference.
             new Accounted(ObserverComparison.Dimension.INVARIANT, "(I1|I3) at round end", ROUND_END_THREAD),
-            // A win or death is handled before the final turn's status, a turn early on the robot's clock.
-            new Accounted(ObserverComparison.Dimension.ORDER, "De/St|St/Wi", WIN_OR_DEATH_EARLY),
-            new Accounted(ObserverComparison.Dimension.ARRIVAL, "Wi|De", WIN_OR_DEATH_EARLY),
+            // A win or death is handled before the status and the other events of the final turn.
+            new Accounted(ObserverComparison.Dimension.ORDER, "(De|Wi)/\\w+|\\w+/(De|Wi)",
+                    "Classic \\[\\w+ before (De|Wi)], bridge \\[(De|Wi) before \\w+]", WIN_OR_DEATH_EARLY),
             // Skipped-turn events follow the status and carry the skipped turn's own time (AN-732).
             new Accounted(ObserverComparison.Dimension.ORDER, "Sk/St", SKIPPED_TURN_AFTER_STATUS),
             new Accounted(ObserverComparison.Dimension.ARRIVAL, "Sk", SKIPPED_TURN_AFTER_STATUS),

@@ -163,14 +163,14 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: fixed in Tank Royale 1.4.0, the oldest release the bridge supports, though no bridge test proves the score
 - Lesson: Scoring differences show only in confirmed score runs, so a server-side scoring fix needs a score check of its own.
 
-### `win-or-death-before-final-status` — A win or death arrives before the final turn's status, a turn early on the robot's clock
+### `win-or-death-before-final-status` — A win or death arrives before the final turn's status and other events
 
 - Status: open
-- Analyses: AN-731
+- Analyses: AN-731, AN-744
 - Registry causes: none
 - Reproduction: deterministic
 - Users see: not user-facing: only the order of handlers in a round's last turn differs, and no robot is known to fail from it
-- Lesson: Events the Bot API dispatches ahead of the tick's status reach the robot before its clock moves, so their order has to be checked against Classic, not only their arrival.
+- Lesson: The Bot API dispatches critical events ahead of everything else in the turn, so their order has to be checked against Classic, not only their arrival.
 
 ### `round-end-handlers-on-network-thread` — Round-ended and battle-ended run on the Bot API's network thread, and the robot runs on after its round ends
 
@@ -333,6 +333,15 @@ The order is open entries first, then deliberate, then closed.
 - Users see: "ready to fire again one turn later"
 - Lesson: Two engines can agree on every rate and still differ in which turn a rate first applies, so a rule has to be measured in turns.
 
+### `bot-api-answers-a-turn-twice` — A robot that makes blocking calls in a handler now and then misses a turn, because the Bot API answers the turn before twice
+
+- Status: open
+- Analyses: AN-744
+- Registry causes: none
+- Reproduction: intermittent (cause: AN-744)
+- Users see: "not every robot behaves or scores exactly the same"
+- Lesson: A missing event can come from the turn itself being cut short, so the answers sent in each turn have to be counted beside the events received.
+
 ### `inactivity-counts-hits-only` — Robots that fire without hitting anything are drained as inactive
 
 - Status: open
@@ -379,6 +388,14 @@ The order is open entries first, then deliberate, then closed.
 - Decision: IDR-012
 - Users see: "the LiteRumble client still runs"
 - Lesson: The rumble's client and the reference version can disagree about which robots may run, so following the reference is a choice about which of them the bridge matches.
+
+### `late-status-dropped-and-clock-standing-still` — A status behind an older event never reached the robot, and its clock stood still
+
+- Status: closed
+- Analyses: AN-744
+- Registry causes: none
+- Closed by: CH-051, `LateStatusTest.testEVT019_UnitPositive_DeliversALateStatusWithItsOwnState`, `LateStatusTest.testEVT019_UnitPositive_TimeAndOthersDoNotWaitForTheStatus`, `LateStatusTest.testEVT019_UnitPositive_ATeamRobotCountsADeathBeforeItIsDispatched`
+- Lesson: An event from an earlier turn can be late rather than skipped, so the bridge has to know which turns the robot executed into instead of comparing turn numbers.
 
 ### `stalled-receiver-team-messages-out-of-order` — A team robot that stalls got the newest team messages before the older ones the bridge recovers
 

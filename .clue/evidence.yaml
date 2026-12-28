@@ -169,6 +169,10 @@
           "sha256": "6ac83b2c76390996ddd00ea5ccb80f184eb73794f42a06dbae7f33053f27ec72"
         },
         {
+          "path": "compat-test/conformance-robots/conformance/probes/LateStatusProbe.java",
+          "sha256": "6dc4906c4a2b671627d04eaf2fcce22cc36c343ab9d0cde785ce865e51a6afd5"
+        },
+        {
           "path": "compat-test/conformance-robots/conformance/probes/MeleeScanProbe.java",
           "sha256": "94bd8576ede8392687c4587867cf280d08fbf226a38f9f21951fbc9fc382a9e4"
         },
@@ -289,6 +293,10 @@
           "sha256": "e8a1cce9750afd700dca7d2a685a189eabe7d0f6c8f19da45ee4572e4c7d33df"
         },
         {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/LateStatusConformanceTest.java",
+          "sha256": "5f43f154aea728cbcdd0128aa9e14df8bc1749971605e9740b83e0214859e20c"
+        },
+        {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/MeleeScanConformanceTest.java",
           "sha256": "81fd36f91b507e3fbab8cf8b007ee39eb4b29013663a4b7572d4163c9eb36461"
         },
@@ -302,7 +310,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverConformanceTest.java",
-          "sha256": "d7d17d8632fcabe6e91f46c73789518f16667c04cac6000881dba5fc03f81453"
+          "sha256": "5052d7ca8e53a435a459616e0837d9debe9dca6165a6e48f9b1d6541b69d2a89"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RepeatVerdict.java",
@@ -422,7 +430,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventListRoutingTest.java",
-          "sha256": "b026b17ccece924f6d3d7a1f01eaa871c96885ebeed94141221eb55f7295a479"
+          "sha256": "6e81cbd8fa20a3a6dc9d27b5ded4864ea48d9314407eb6dc0cc7eeab4d5e6acc"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventPriorityDefaultsTest.java",
@@ -443,6 +451,10 @@
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/IBotToRobotStatusMapperTest.java",
           "sha256": "791483e5badc095fd2dec32408242fd5736922a5847fb9de666e830dfffb0cad"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
+          "sha256": "576d04847c9ddfe6f9f707bac6532f2977e5c9a31c64af3dff20538f849203f0"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LegacyMissingDataFileTest.java",
@@ -514,7 +526,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
-          "sha256": "bac065150e590693aa7fe8aee2b64dd72726856b517f9f050f6b94fb9b790383"
+          "sha256": "f758f44a9919d27c700fca798942a5ac2cad827af226cacaaa74a1de2f7fff41"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
@@ -964,6 +976,20 @@
           "id": "EVT-013",
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/InterruptibleEventConformanceTest.java",
           "subject": "InterruptibleEventConformanceTest.testEVT013_IntegrationPositive_ScanHandlerIsEnteredFromWithinTheWallHandler",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-020",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/LateStatusConformanceTest.java",
+          "subject": "LateStatusConformanceTest.testEVT020_IntegrationNegative_TheTimeDoesNotStandStill",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-020",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/LateStatusConformanceTest.java",
+          "subject": "LateStatusConformanceTest.testEVT020_IntegrationPositive_EveryTurnGivesAStatus",
           "type": "Integration",
           "direction": "positive"
         },
@@ -2200,6 +2226,90 @@
           "direction": "positive"
         },
         {
+          "id": "EVT-019",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
+          "subject": "LateStatusTest.testEVT019_UnitNegative_CountsDeathsBeforeALateStartOnce",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-019",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
+          "subject": "LateStatusTest.testEVT019_UnitNegative_GivesNoStatusForATurnBeforeTheFirstCall",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-019",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
+          "subject": "LateStatusTest.testEVT019_UnitNegative_GivesNoStatusForATurnTheRobotWasTooSlowFor",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-019",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
+          "subject": "LateStatusTest.testEVT019_UnitNegative_GivesNoStatusTwiceOrInTheNextRound",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-019",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
+          "subject": "LateStatusTest.testEVT019_UnitPositive_AHandlerBeforeTheStatusSeesTheNewTime",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-019",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
+          "subject": "LateStatusTest.testEVT019_UnitPositive_ATeamRobotCountsADeathBeforeItIsDispatched",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-019",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
+          "subject": "LateStatusTest.testEVT019_UnitPositive_DeliversALateStatusWithItsOwnState",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-019",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
+          "subject": "LateStatusTest.testEVT019_UnitPositive_DeliversTheLateStatusAndTheNewOneInOneCall",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-019",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
+          "subject": "LateStatusTest.testEVT019_UnitPositive_DeliversTheStatusOfATurnThatEndedInAHandler",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-019",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
+          "subject": "LateStatusTest.testEVT019_UnitPositive_EveryRobotLearnsOfADeathAsItArrives",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-019",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
+          "subject": "LateStatusTest.testEVT019_UnitPositive_KeepsTheTurnThatInterruptedAHandler",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-019",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
+          "subject": "LateStatusTest.testEVT019_UnitPositive_TimeAndOthersDoNotWaitForTheStatus",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
           "id": "FIO-006",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LegacyMissingDataFileTest.java",
           "subject": "LegacyMissingDataFileTest.testFIO006_UnitNegative_LaterClassicRobotGetsMissingFileCreated",
@@ -3078,6 +3188,13 @@
           "id": "TEAM-004",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
           "subject": "TeamOthersCountTest.testTEAM004_UnitNegative_OwnDeathAndRepeatedReportsAreNotCounted",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-004",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
+          "subject": "TeamOthersCountTest.testTEAM004_UnitNegative_TheCountInOnDeathIsRight",
           "type": "Unit",
           "direction": "negative"
         },
