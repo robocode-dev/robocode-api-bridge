@@ -522,7 +522,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
-          "sha256": "5bb419f1a6b05db7128c0b0d8ca31c0b0285688b5719c24367b47790ddd3e5c5"
+          "sha256": "df3e7aa74387a57381fadf9c5488880bc4b85aac51b90194b9f7b0a72fe484c6"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
@@ -2919,6 +2919,13 @@
           "id": "ROUTE-010",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
           "subject": "TeamAndJuniorPeerRoutingTest.testROUTE010_UnitNegative_DoesNotPassTheAngleThroughAsRadians",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-010",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
+          "subject": "TeamAndJuniorPeerRoutingTest.testROUTE010_UnitNegative_DoesNotSkipTheTurnThatStopsAStoppedRobot",
           "type": "Unit",
           "direction": "negative"
         },

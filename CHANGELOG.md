@@ -18,6 +18,7 @@
 - `setAdjustRadarForGunTurn` now also makes the radar independent of the body, as in Classic, unless the robot has set `setAdjustRadarForRobotTurn` itself.
 - An `AdvancedRobot` no longer gets help with aiming that Classic gives only to simpler robots, and those robots now keep that help whatever they set.
 - `turnAheadLeft`, `turnAheadRight`, `turnBackLeft` and `turnBackRight` of a `JuniorRobot` now drive the same curve as in Classic. The bridge turned the robot the opposite way or not at all.
+- A `JuniorRobot` that drives curves in an endless loop now stops when it dies or the round ends. Its thread kept running and slowed down the rounds that followed.
 - A robot that makes blocking calls in an event handler now gets `onStatus` for those turns as in Classic, and `getTime()` and `getOthers()` no longer lag behind. The bridge dropped a status that had to wait for an older event, so a `JuniorRobot` could miss its shots.
 - A new round now starts with the full turn rate and velocity and with the independence flags off, as in Classic. In earlier versions they stayed as the robot had set them in the round before.
 
