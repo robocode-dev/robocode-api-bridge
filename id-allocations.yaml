@@ -4340,6 +4340,11 @@ claims:
       state: reserved
       prefix: EVT
       component: "19"
+    - id: EVT-020
+      kind: numeric
+      state: reserved
+      prefix: EVT
+      component: "20"
     - id: FIO-001
       kind: numeric
       state: reserved
@@ -5346,11 +5351,11 @@ high-water:
       state: reserved
       prefix: CAP
       component: "10"
-    - id: CH-050
+    - id: CH-051
       kind: numeric
       state: reserved
       prefix: CH
-      component: "50"
+      component: "51"
     - id: CRIT-010
       kind: numeric
       state: reserved
