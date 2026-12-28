@@ -526,7 +526,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
-          "sha256": "7ef832ee036e4e4b66b3a5123c038402807894b9ce9f6b8ea6aa16d42cffd815"
+          "sha256": "f758f44a9919d27c700fca798942a5ac2cad827af226cacaaa74a1de2f7fff41"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
@@ -3188,6 +3188,13 @@
           "id": "TEAM-004",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
           "subject": "TeamOthersCountTest.testTEAM004_UnitNegative_OwnDeathAndRepeatedReportsAreNotCounted",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "TEAM-004",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
+          "subject": "TeamOthersCountTest.testTEAM004_UnitNegative_TheCountInOnDeathIsRight",
           "type": "Unit",
           "direction": "negative"
         },
