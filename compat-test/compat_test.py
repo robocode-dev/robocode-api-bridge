@@ -120,6 +120,7 @@ RC_JAVA_SEARCH_GLOBS = (
     "/Library/Java/JavaVirtualMachines/*/Contents/Home/bin/java",
     os.path.expanduser("~/.sdkman/candidates/java/*/bin/java"),
 )
+RC_JAVA_MIN_FEATURE = 12  # the first release that knows -Djava.security.manager=allow; on 11 the robots stand still
 RC_JAVA_MAX_FEATURE = 23  # the last release that still allowed a SecurityManager
 
 # LiteRumble currently accepts these classic Robocode client versions. Keep this
@@ -306,7 +307,7 @@ def resolve_rc_java(opts):
         return opts.rc_java
 
     feature = java_feature_version("java")
-    if feature is not None and feature <= RC_JAVA_MAX_FEATURE:
+    if feature is not None and RC_JAVA_MIN_FEATURE <= feature <= RC_JAVA_MAX_FEATURE:
         return "java"
 
     import glob
@@ -317,7 +318,7 @@ def resolve_rc_java(opts):
     for pattern in RC_JAVA_SEARCH_GLOBS:
         for candidate in sorted(set(glob.glob(pattern))):
             feature = java_feature_version(candidate)
-            if feature is not None and feature <= RC_JAVA_MAX_FEATURE:
+            if feature is not None and RC_JAVA_MIN_FEATURE <= feature <= RC_JAVA_MAX_FEATURE:
                 if best is None or feature > best[0]:
                     best = (feature, candidate)
     return best[1] if best else None
@@ -1436,7 +1437,7 @@ def check_prerequisites(opts):
     opts.rc_java_exe = resolve_rc_java(opts)
     if opts.rc_java_exe is None:
         problems.append(
-            f"  - no JDK {RC_JAVA_MAX_FEATURE} or older found for the classic side. Classic "
+            f"  - no JDK {RC_JAVA_MIN_FEATURE} to {RC_JAVA_MAX_FEATURE} found for the classic side. Classic "
             f"Robocode installs a SecurityManager, which JDK 24 removed entirely, so "
             f"-Djava.security.manager=allow is now a fatal VM error rather than a warning. "
             f"Auto-detection only looks on PATH and in the usual install locations, so an "
@@ -1491,7 +1492,7 @@ def parse_args():
     p.add_argument("--wrapper-jar", default=DEFAULTS["wrapper_jar"])
     p.add_argument("--bot-api-jar", default=DEFAULTS["bot_api_jar"])
     p.add_argument("--rc-java", default=DEFAULTS["rc_java"],
-                   help="java executable for the classic side; must be JDK 23 or older, "
+                   help="java executable for the classic side; must be JDK 12 to 23, "
                         "since newer releases removed the SecurityManager classic needs "
                         "(auto-detected when not given)")
     p.add_argument("--capture-skipped-turns", action="store_true",
