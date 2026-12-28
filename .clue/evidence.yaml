@@ -506,7 +506,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
-          "sha256": "a65d2c6fda67018dbb2e77575a7c0c5f2a66da8632d180dada61d9b88cf8cc03"
+          "sha256": "5bb419f1a6b05db7128c0b0d8ca31c0b0285688b5719c24367b47790ddd3e5c5"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
@@ -2741,6 +2741,20 @@
         {
           "id": "ROUTE-010",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
+          "subject": "TeamAndJuniorPeerRoutingTest.testROUTE010_UnitNegative_DoesNotDropWhatIsLeftOfTheCurve",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-010",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
+          "subject": "TeamAndJuniorPeerRoutingTest.testROUTE010_UnitNegative_DoesNotLimitTheCurveToANegativeTurnRate",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-010",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
           "subject": "TeamAndJuniorPeerRoutingTest.testROUTE010_UnitNegative_DoesNotPassTheAngleThroughAsRadians",
           "type": "Unit",
           "direction": "negative"
@@ -2749,6 +2763,13 @@
           "id": "ROUTE-010",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
           "subject": "TeamAndJuniorPeerRoutingTest.testROUTE010_UnitPositive_RoutesTheJuniorTurnAndMove",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-010",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
+          "subject": "TeamAndJuniorPeerRoutingTest.testROUTE010_UnitPositive_TurnsAJuniorRobotTheWayItAsks",
           "type": "Unit",
           "direction": "positive"
         },
