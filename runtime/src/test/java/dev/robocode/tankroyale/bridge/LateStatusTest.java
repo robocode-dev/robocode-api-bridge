@@ -1,5 +1,7 @@
 package dev.robocode.tankroyale.bridge;
 
+import dev.robocode.tankroyale.botapi.Bot;
+import dev.robocode.tankroyale.botapi.BotInfo;
 import dev.robocode.tankroyale.botapi.events.BotDeathEvent;
 import dev.robocode.tankroyale.botapi.events.SkippedTurnEvent;
 import dev.robocode.tankroyale.botapi.events.TickEvent;
@@ -9,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import robocode.StatusEvent;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
@@ -97,7 +100,7 @@ class LateStatusTest {
             assertEquals(others, peer.getOthers(), "a death that has only arrived does not count yet");
             arrive(3);
         });
-        assertEquals(others - 1, peer.getOthers(), "the robot has executed into the turn of the death");
+        assertEquals(others - 2, peer.getOthers(), "an enemy and a teammate are gone: the robot has executed into the turn of the death");
 
         peer.sendTurn(() -> {
             peer.recordArrivedTick(new TickEvent(4, 1, null, List.of(), List.of(new BotDeathEvent(4, 3))));
@@ -105,9 +108,41 @@ class LateStatusTest {
             peer.dispatchStatusEvent(death);
             dispatch(4);
         });
-        assertEquals(others - 2, peer.getOthers());
-        assertEquals(List.of(others - 1.0, others - 2.0), statuses(event -> event.getStatus().getOthers())
+        assertEquals(others - 4, peer.getOthers());
+        assertEquals(List.of(others - 2.0, others - 4.0), statuses(event -> event.getStatus().getOthers())
                 .subList(2, 4), "each status has the count of its own turn");
+    }
+
+    @Test
+    @DisplayName("EVT-019 negative: deaths before a late start are not subtracted twice from a team robot's others")
+    void testEVT019_UnitNegative_CountsDeathsBeforeALateStartOnce() {
+        bot.returning("getMyId", 7).returning("getTeammateIds", Set.of(3, 4));
+        BotPeer latePeer = new BotPeer(robot = new StubRobot(), bot.asBot());
+        latePeer.beginRoundRun();
+        latePeer.recordArrivedTick(new TickEvent(5, 1, null, List.of(),
+                List.of(new BotDeathEvent(5, 11), new BotDeathEvent(5, 3))));
+        arrive(10); // 10 enemies are left, and one of the two teammates
+        latePeer.dispatchInitialStatusEvent();
+        assertEquals(11, latePeer.getOthers());
+
+        latePeer.sendTurn(() -> arrive(11));
+
+        assertEquals(10, latePeer.getOthers(), "one enemy fewer than at the start");
+        assertEquals(List.of(11.0), statuses(event -> event.getStatus().getOthers()));
+    }
+
+    @Test
+    @DisplayName("EVT-019 positive: a team member that is no TeamRobot also learns of a death as its tick arrives")
+    void testEVT019_UnitPositive_EveryRobotLearnsOfADeathAsItArrives() throws ReflectiveOperationException {
+        Bot realBot = new Bot(BotInfo.builder().setName("death").setVersion("1").addAuthor("test").build()) { };
+        BotPeer realPeer = new BotPeer(new StubRobot(), realBot);
+        Object handler = BotApiTickHook.onNextTurnHandler(realBot);
+        var publish = handler.getClass().getDeclaredMethod("publish", Object.class);
+        publish.setAccessible(true);
+
+        publish.invoke(handler, new TickEvent(3, 1, null, List.of(), List.of(new BotDeathEvent(3, 4))));
+
+        assertEquals(Map.of(4, 3), realPeer.arrivedDeaths());
     }
 
     @Test

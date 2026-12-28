@@ -75,13 +75,12 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private final Set<BulletPeer> bulletsAwaitingCallerRegistration =
             Collections.newSetFromMap(new IdentityHashMap<>());
     private final List<BulletHitBotEvent> deferredBulletHitEvents = new ArrayList<>();
-    private volatile int initialOtherCount = -1;
     private volatile int deliveredEnemyCount = -1;
     /** The other bots whose death has reached the robot's event handling. */
     private final Set<Integer> deadOtherBots = ConcurrentHashMap.newKeySet();
-    /** The other bots that are dead in the robot's own turn, also when the news still waits in the queue. */
+    /** The bots that are dead in the robot's own turn, also when the news still waits in the queue. */
     private final Set<Integer> countedDeadBots = ConcurrentHashMap.newKeySet();
-    /** Each other bot's death by the turn it arrived with, noted on the Bot API's network thread. */
+    /** Each bot's death by the turn it arrived with, noted on the Bot API's network thread. */
     private final Map<Integer, Integer> arrivedDeaths = new ConcurrentHashMap<>();
     private final Graphics2D graphics2D = new Graphics2DImpl();
 
@@ -164,21 +163,23 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         robot.setOut(System.out); // Redirect output to "our" System.out, which Tank Royale is overriding
 
         resolveEventListeners();
-        holdTeamMessages();
+        followArrivingTicks();
 
         init();
     }
 
     /**
-     * Classic keeps a robot's team messages until it next executes, while the Bot API's event queue
+     * Follows the ticks as they arrive, before the Bot API's queue hands them to the robot. Every robot can be a team
+     * member and then needs the deaths at once for its count of the others.
+     * <p>
+     * Classic also keeps a robot's team messages until it next executes, while the Bot API's event queue
      * discards them after two turns, so a team robot records each tick's messages as it arrives
      * and delivers itself those the queue dropped (AN-725).
      */
-    private void holdTeamMessages() {
-        if (robot instanceof ITeamEvents && bot instanceof BaseBot) {
-            var access = BotApiTickHook.subscribe(
-                    (BaseBot) bot, this::recordArrived);
-            if (access != null) {
+    private void followArrivingTicks() {
+        if (bot instanceof BaseBot) {
+            var access = BotApiTickHook.subscribe((BaseBot) bot, this::recordArrived);
+            if (access != null && robot instanceof ITeamEvents) {
                 queuedEvents = access.queuedEvents;
                 dispatchContext = access.dispatchContext;
                 teamMessagesHeld = true;
@@ -188,11 +189,16 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     private void recordArrived(TickEvent tick) {
         for (var event : tick.getEvents()) {
-            if (event instanceof BotDeathEvent && ((BotDeathEvent) event).getVictimId() != bot.getMyId()) {
+            if (event instanceof BotDeathEvent) {
                 arrivedDeaths.putIfAbsent(((BotDeathEvent) event).getVictimId(), tick.getTurnNumber());
             }
         }
-        heldTeamMessages.recordArrived(tick.getEvents(), queuedEvents);
+        if (teamMessagesHeld) heldTeamMessages.recordArrived(tick.getEvents(), queuedEvents);
+    }
+
+    /** Test seam: the deaths noted so far, by the turn each arrived with. */
+    Map<Integer, Integer> arrivedDeaths() {
+        return arrivedDeaths;
     }
 
     /**
@@ -396,13 +402,10 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     public int getOthers() {
         log("getOthers()");
         var teammates = bot.getTeammateIds();
-        if (teammates == null || teammates.isEmpty()) {
-            return deliveredEnemyCount >= 0 ? deliveredEnemyCount : bot.getEnemyCount();
-        }
-        if (initialOtherCount < 0) {
-            initialOtherCount = bot.getEnemyCount() + teammates.size();
-        }
-        return Math.max(0, initialOtherCount - countedDeadBots.size());
+        int enemies = deliveredEnemyCount >= 0 ? deliveredEnemyCount : bot.getEnemyCount();
+        if (teammates == null) return enemies;
+        // Tank Royale counts the living enemies but not the living teammates
+        return enemies + (int) teammates.stream().filter(id -> !countedDeadBots.contains(id)).count();
     }
 
     @Override
@@ -488,9 +491,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             turn = bot.getTurnNumber();
             if (turn <= sentTurn) return; // the call has not sent its turn yet
             deliveredEnemyCount = bot.getEnemyCount();
-            arrivedDeaths.forEach((victimId, deathTurn) -> {
-                if (deathTurn <= turn) countedDeadBots.add(victimId);
-            });
+            countArrivedDeaths(turn);
             status = IBotToRobotStatusMapper.map(bot, IBotToRobotStatusMapper.toRobocodeTime(turn), getOthers());
         } catch (BotException noCurrentTick) {
             return; // the round is over
@@ -500,6 +501,12 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         currentRobotStatus.set(status);
         owedStatuses.keySet().removeIf(owed -> owed < turn - 2); // the Bot API's queue has dropped their ticks
         owedStatuses.put(turn, status);
+    }
+
+    private void countArrivedDeaths(int turn) {
+        arrivedDeaths.forEach((victimId, deathTurn) -> {
+            if (deathTurn <= turn) countedDeadBots.add(victimId);
+        });
     }
 
     /** Marks the start of the robot's run() in a round; package access lets unit tests drive it. */
@@ -792,10 +799,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     /** Counts the deaths in a tick the robot gets, for a bot whose ticks the bridge does not see arrive. */
     private void countDeaths(TickEvent tickEvent) {
-        var teammates = bot.getTeammateIds();
-        if (teammates != null && !teammates.isEmpty() && initialOtherCount < 0) {
-            initialOtherCount = tickEvent.getBotState().getEnemyCount() + teammates.size();
-        }
         for (var event : tickEvent.getEvents()) {
             if (event instanceof BotDeathEvent) {
                 var victimId = ((BotDeathEvent) event).getVictimId();
@@ -821,6 +824,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         initialStatusTurn = bot.getTurnNumber();
         robotTurn = initialStatusTurn;
         deliveredEnemyCount = bot.getEnemyCount();
+        countArrivedDeaths(initialStatusTurn);
         RobotStatus robotStatus = IBotToRobotStatusMapper.map(bot, 0, getOthers());
         currentRobotStatus.set(robotStatus);
         dispatchStatusCallback(robotStatus, true);
@@ -2216,7 +2220,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                 bulletsAwaitingCallerRegistration.clear();
                 deferredBulletHitEvents.clear();
             }
-            initialOtherCount = -1;
             deliveredEnemyCount = -1;
             deadOtherBots.clear();
             countedDeadBots.clear();

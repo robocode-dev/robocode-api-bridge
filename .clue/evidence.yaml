@@ -454,7 +454,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
-          "sha256": "718761878f4da6f453ca0f87d7a973386463c4a99296d14f2948b670b2a4529a"
+          "sha256": "576d04847c9ddfe6f9f707bac6532f2977e5c9a31c64af3dff20538f849203f0"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LegacyMissingDataFileTest.java",
@@ -2228,6 +2228,13 @@
         {
           "id": "EVT-019",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
+          "subject": "LateStatusTest.testEVT019_UnitNegative_CountsDeathsBeforeALateStartOnce",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-019",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
           "subject": "LateStatusTest.testEVT019_UnitNegative_GivesNoStatusForATurnBeforeTheFirstCall",
           "type": "Unit",
           "direction": "negative"
@@ -2278,6 +2285,13 @@
           "id": "EVT-019",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
           "subject": "LateStatusTest.testEVT019_UnitPositive_DeliversTheStatusOfATurnThatEndedInAHandler",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-019",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
+          "subject": "LateStatusTest.testEVT019_UnitPositive_EveryRobotLearnsOfADeathAsItArrives",
           "type": "Unit",
           "direction": "positive"
         },
