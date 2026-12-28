@@ -82,6 +82,7 @@ Feature: Bot API call-routing fidelity
     When the call is routed
     Then it reaches the matching Bot API call, carrying its argument rather than an assumed value
     And the radar's independence of the gun also decides its independence of the body, until the robot sets that flag itself
+    And a radar that is independent of the body, but follows a gun that is independent of the body too, loses the body's turn from the turn it has left
     And no other independence flag changes
 
   @ROUTE-016

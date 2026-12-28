@@ -66,6 +66,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private volatile boolean disabledForRound;
     // Whether the robot has set the radar's independence of the body itself in this round
     private volatile boolean radarForBodyTurnSet;
+    // The turn in which the body's turn was last taken from the radar
+    private int radarBodyTurnTakenTurn = -1;
     private volatile boolean disabledInFirstRound;
     private final boolean disabledEveryRound;
 
@@ -529,6 +531,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     // the whole battle and keeps its flags and limits.
     private void resetCommandsForRound() {
         radarForBodyTurnSet = false;
+        radarBodyTurnTakenTurn = -1;
         bot.setAdjustGunForBodyTurn(false);
         bot.setAdjustRadarForBodyTurn(false);
         bot.setAdjustRadarForGunTurn(false);
@@ -594,6 +597,29 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         // handler during a blocking move stands still too: the cleared move ends after this turn
         if (isDisabled() || hasNoEnergy()) {
             stopActing();
+        } else {
+            takeBodyTurnFromRadar();
+        }
+    }
+
+    // As Classic: a radar that is independent of the body, but follows a gun that is too, loses the body's turn from the
+    // turn it has left. The robot can read that, and it stays lost.
+    private void takeBodyTurnFromRadar() {
+        if (!bot.isAdjustGunForBodyTurn() || !bot.isAdjustRadarForBodyTurn() || bot.isAdjustRadarForGunTurn()) return;
+        double remaining = bot.getRadarTurnRemaining();
+        if (Double.isInfinite(remaining) || RadarBodyTurn.isMadeByServer(bot.getVersion())) return;
+        int turn;
+        double bodyTurn;
+        try {
+            turn = bot.getTurnNumber();
+            bodyTurn = RadarBodyTurn.bodyTurn(bot.getTurnRate(), bot.getSpeed());
+        } catch (RuntimeException noCurrentTick) {
+            return; // the server turns nothing before the first tick
+        }
+        if (turn == radarBodyTurnTakenTurn) return; // the Bot API sends only one intent in a turn
+        radarBodyTurnTakenTurn = turn;
+        if (bodyTurn != 0) {
+            bot.setTurnRadarLeft(remaining - bodyTurn);
         }
     }
 
