@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -474,6 +475,18 @@ class TeamAndJuniorPeerRoutingTest {
         assertTrue(bot.calls().stream().noneMatch(call -> (call.name.equals("setForward") || call.name.equals("setTurnRight"))
                 && call.doubleArg(0) == 0), "Classic keeps the orders: " + bot.calls());
         assertEquals("setMaxTurnRate", bot.calls().get(bot.calls().size() - 1).name, "no turn after the curve: " + bot.calls());
+    }
+
+    @Test
+    @DisplayName("ROUTE-010 negative: a curve does not go on without a turn when the robot has been stopped")
+    void testROUTE010_UnitNegative_DoesNotSkipTheTurnThatStopsAStoppedRobot() {
+        var stopped = new IllegalStateException("the Bot API stops the robot's thread in go()");
+        bot.returning("isRunning", false).onCall("go", () -> {
+            throw stopped;
+        });
+
+        // Without the turn, a robot that curves in an endless loop keeps a processor core busy after its death
+        assertSame(stopped, assertThrows(IllegalStateException.class, () -> peer.turnAndMove(80, toRadians(45))));
     }
 
     private static final class NonSerializableMessage implements Serializable {
