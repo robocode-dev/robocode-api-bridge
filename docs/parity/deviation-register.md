@@ -333,14 +333,14 @@ The order is open entries first, then deliberate, then closed.
 - Users see: "ready to fire again one turn later"
 - Lesson: Two engines can agree on every rate and still differ in which turn a rate first applies, so a rule has to be measured in turns.
 
-### `bot-api-goes-on-before-the-turn-is-queued` — An event is now and then a turn late, or a late status is lost, because the Bot API lets the robot go on before the turn's events are queued
+### `bot-api-answers-a-turn-twice` — A robot that makes blocking calls in a handler now and then misses a turn, because the Bot API answers the turn before twice
 
 - Status: open
 - Analyses: AN-744
 - Registry causes: none
 - Reproduction: intermittent (cause: AN-744)
 - Users see: "not every robot behaves or scores exactly the same"
-- Lesson: A clock that waited for the status hid events that came a turn late, so a clock has to be right before the arrival of events can be judged by it.
+- Lesson: A missing event can come from the turn itself being cut short, so the answers sent in each turn have to be counted beside the events received.
 
 ### `inactivity-counts-hits-only` — Robots that fire without hitting anything are drained as inactive
 
@@ -394,7 +394,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: closed
 - Analyses: AN-744
 - Registry causes: none
-- Closed by: CH-051, `LateStatusTest.testEVT019_UnitPositive_DeliversALateStatusWithItsOwnState`, `LateStatusTest.testEVT019_UnitPositive_TimeAndOthersDoNotWaitForTheStatus`
+- Closed by: CH-051, `LateStatusTest.testEVT019_UnitPositive_DeliversALateStatusWithItsOwnState`, `LateStatusTest.testEVT019_UnitPositive_TimeAndOthersDoNotWaitForTheStatus`, `LateStatusTest.testEVT019_UnitPositive_ATeamRobotCountsADeathBeforeItIsDispatched`
 - Lesson: An event from an earlier turn can be late rather than skipped, so the bridge has to know which turns the robot executed into instead of comparing turn numbers.
 
 ### `stalled-receiver-team-messages-out-of-order` — A team robot that stalls got the newest team messages before the older ones the bridge recovers

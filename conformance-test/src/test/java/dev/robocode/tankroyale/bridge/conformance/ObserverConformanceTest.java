@@ -25,8 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * This is the differential observer's one command. Run it with
  * {@code ./gradlew :conformance-test:test --tests '*ObserverConformanceTest' -Pconformance.repeats=3}
- * to repeat it. The Bot API must have the repair that lets a robot go on only when its turn is counted; before a
- * release has it, name a local build with {@code COMPAT_BOT_API_JAR} (AN-744). An unaccounted difference fails the run it appears in, so the repeated verdict says
+ * to repeat it. An unaccounted difference fails the run it appears in, so the repeated verdict says
  * whether the failure is deterministic or intermittent; accounted differences are printed to the
  * test report for every run and do not take part in the verdict. Classic gets a different seed on
  * each repeat, because with one seed its repeats would be the same battle (AN-731).
@@ -47,7 +46,7 @@ class ObserverConformanceTest extends ConformanceTestBase {
 
     /**
      * The differences the register accounts for, first match first. Each row names an open entry
-     * whose analysis, AN-731 or AN-732, describes that difference. A row must never be widened to absorb a
+     * whose analyses describe that difference. A row must never be widened to absorb a
      * difference its entry does not describe.
      */
     private static final List<Accounted> ACCOUNTED = List.of(

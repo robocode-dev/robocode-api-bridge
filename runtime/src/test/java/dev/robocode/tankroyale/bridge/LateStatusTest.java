@@ -1,5 +1,6 @@
 package dev.robocode.tankroyale.bridge;
 
+import dev.robocode.tankroyale.botapi.events.BotDeathEvent;
 import dev.robocode.tankroyale.botapi.events.SkippedTurnEvent;
 import dev.robocode.tankroyale.botapi.events.TickEvent;
 import org.junit.jupiter.api.BeforeEach;
@@ -8,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import robocode.StatusEvent;
 
 import java.util.List;
+import java.util.Set;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
 
@@ -81,6 +83,31 @@ class LateStatusTest {
             assertEquals(3, peer.getTime(), "a late status does not turn the time back");
             assertEquals(16, peer.getOthers(), "a late status does not turn the count back");
         });
+    }
+
+    @Test
+    @DisplayName("EVT-019 positive: a team robot counts a death at once, though the turn's events wait")
+    void testEVT019_UnitPositive_ATeamRobotCountsADeathBeforeItIsDispatched() {
+        bot.returning("getMyId", 7).returning("getTeammateIds", Set.of(3, 4));
+        TickEvent death = new TickEvent(3, 1, null, List.of(), List.of(new BotDeathEvent(3, 4)));
+        int others = peer.getOthers();
+
+        peer.sendTurn(() -> {
+            peer.recordArrivedTick(death);
+            assertEquals(others, peer.getOthers(), "a death that has only arrived does not count yet");
+            arrive(3);
+        });
+        assertEquals(others - 1, peer.getOthers(), "the robot has executed into the turn of the death");
+
+        peer.sendTurn(() -> {
+            peer.recordArrivedTick(new TickEvent(4, 1, null, List.of(), List.of(new BotDeathEvent(4, 3))));
+            arrive(4);
+            peer.dispatchStatusEvent(death);
+            dispatch(4);
+        });
+        assertEquals(others - 2, peer.getOthers());
+        assertEquals(List.of(others - 1.0, others - 2.0), statuses(event -> event.getStatus().getOthers())
+                .subList(2, 4), "each status has the count of its own turn");
     }
 
     @Test

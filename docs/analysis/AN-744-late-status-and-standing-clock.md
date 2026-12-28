@@ -2,9 +2,9 @@
 id: AN-744
 type: analysis
 status: active
-links: [CAP-001, EVT-019, EVT-020, CAP-008, CAP-007, PDR-002, AN-731, AN-742]
+links: [CAP-001, EVT-019, EVT-020, CAP-008, CAP-007, AN-731, AN-742]
 carried-by: [REG-001]
-title: The bridge dropped a status that came late and let the robot's clock stand still, and the Bot API can still lose a few such statuses
+title: The bridge dropped a status that came late and let the robot's clock stand still, and the Bot API answers some turns twice after blocking calls in a handler
 provenance: inferred
 reversal-cost: low
 ---
@@ -13,22 +13,23 @@ reversal-cost: low
 
 ## Finding and consumer
 
-A robot that makes blocking calls in an event handler gets the status of a new turn late when an older event waits before it in the queue. Classic delivers the late status, and its clock shows the new turn at once. The bridge dropped the status, and its clock moved only when a status arrived. The repair in the bridge removes both differences. With Bot API versions up to 1.7.0, a few of these statuses are still lost in the Bot API's queue, and any event can now and then come a turn late. The consumer is the deviation register, which gains a closed entry for the first and an open entry for the second.
+A robot that makes blocking calls in an event handler gets the status of a new turn late when an older event waits before it in the queue. Classic delivers the late status, and its clock shows the new turn at once. The bridge dropped the status, and its clock moved only when a status arrived. The repair in the bridge removes both differences. With Bot API versions up to 1.7.0 such a robot can still miss a few turns, because the Bot API sometimes sends two answers in one turn. The consumer is the deviation register, which gains a closed entry for the first and an open entry for the second.
 
 ## Conditions
 
-The battles ran on 2026-12-28 on the maintainer's Windows 11 machine, with Classic 1.12.0 on Java 17. The probe robot, `LateStatusProbe`, scans in every turn and makes two blocking calls in its scan handler, so a newer scan always waits in the queue. It fights a copy of itself and reports after turn 150. The runner was a local build of Tank Royale's main branch. Two Bot APIs were compared: the published 1.5.0 and a local build of the same main branch, whose repair lets a robot go on only when the Bot API has counted the turn.
+The battles ran on 2026-12-28 on the maintainer's Windows 11 machine, with Classic 1.12.0 on Java 17. The probe robot, `LateStatusProbe`, scans in every turn and makes two blocking calls in its scan handler, so a newer scan always waits in the queue. It fights a copy of itself and reports after turn 150. The runner was a local build of Tank Royale's main branch. Three Bot APIs were compared: the published 1.5.0, a local build of the same main branch, and the published 1.5.0 with only `EventQueue.class` replaced by one that goes on to the newest turn a handler has waited for. Tank Royale has that repair on its main branch, but 1.7.0 does not.
 
 ## Observations
 
 Before the repair, the probe got between 4 and 19 statuses in 150 turns through the bridge and its clock stood still over up to two calls. On Classic it got a status for every turn except the ones a skipped turn cost, and the clock moved over every call.
 
-After the repair, the clock moved over every call on both engines. The turns without a status, apart from the last two that still wait in the queue:
+After the repair, the clock moved over every call on both engines. The turns without a status, apart from the last two that still wait in the queue and a turn that passed before the robot's thread had started:
 
-| Bot API | Reports | Reports with a lost status | Most lost in one report |
+| Bot API | Reports | Reports with a missing turn | Most missing in one report |
 |---|---|---|---|
-| local build with the repair | 24 | 0 | 0 |
-| published 1.5.0 | 24 | 4 | 3 |
+| local build of main | 24 | 0 | 0 |
+| published 1.5.0 | 50 | 11 | 2 |
+| published 1.5.0 with the queue repair alone | 50 | 0 | 0 |
 
 Classic also loses statuses in this situation, up to two for each skipped turn.
 
@@ -38,9 +39,11 @@ Classic's and the Bot API's queues sort events by turn first and by priority sec
 
 The bridge told a late status from the status of a turn the robot was too slow for by comparing its turn with the current one, so it dropped every late status as a skipped turn. The repair notes each turn the robot executes into and delivers one status for each.
 
-The remaining loss is in the Bot API. Up to 1.7.0 it stores a new tick before it puts the tick's events in the queue, and `go()` can return in between. Those events then come one dispatch later than they should. The queue drops events more than two turns old, and the probe already keeps them for two turns, so one more turn drops them. The comparison above supports this explanation, but no lost status was traced through the queue.
+The remaining loss is in the Bot API. `BaseBot.go()` reads the turn, dispatches the events that still wait and then sends the answer for the turn it read. Up to 1.7.0 the queue stops at the turn a dispatch began with, so events can still wait after a handler has made blocking calls. The next `go()` dispatches them, their handlers make blocking calls of their own, and the outer `go()` then sends an answer for a turn that is long past. A log of the queue and the answers shows it: one robot sent 16264 answers in 14510 turns, some of them for a turn several turns back. The log also shows turns that end about 0.1 ms after they began, before the robot has sent an answer in them. That fits a server that takes the extra answers for the next turn; the server itself was not logged. The next tick is then there before the robot has acted, and the robot never executes into the short turn. The bridge gives it no status, as for any turn the robot did not take part in.
 
-The same race affects ordinary robots. The differential observer (`HARN-012`) runs a robot without blocking handlers. With the published 1.5.0, its record with the repaired bridge showed scans, missed shots and wall hits a turn late. The old bridge showed only an irregular step of the clock in the main loop, in two of three runs, because the clock waited for the late events as well. With the local build and the repaired bridge, none of this appeared in three runs. The bridge cannot remove the race, because `go()` waits and dispatches in one call, so a Tank Royale release with the repair has to. Until then the observer's test needs a local build of the Bot API, as `PDR-002` allows.
+With the queue repair fewer events should wait when `go()` is called, and no turn went missing; the answers were not logged in those battles. The order in `go()` itself is unchanged on Tank Royale's main branch, so a handler that blocks inside its first dispatch could still cause one.
+
+One differential-observer run (`HARN-012`) with the published Bot API, made while a second test suite ran beside it, showed scans, missed shots and wall hits a turn late. Three runs with the same Bot API on a quiet computer showed none, so nothing is concluded from it.
 
 ## What the right clock changed for a win or a death
 

@@ -294,7 +294,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/LateStatusConformanceTest.java",
-          "sha256": "6aa80cd3b6699000891c220265b841a1f64ce5506c8c44d0b5bfa813ffe41625"
+          "sha256": "5f43f154aea728cbcdd0128aa9e14df8bc1749971605e9740b83e0214859e20c"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/MeleeScanConformanceTest.java",
@@ -310,7 +310,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverConformanceTest.java",
-          "sha256": "8c7513e011997a909b4a9aec406d8f422a38e04f23b042960525141e76b24fd9"
+          "sha256": "5052d7ca8e53a435a459616e0837d9debe9dca6165a6e48f9b1d6541b69d2a89"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RepeatVerdict.java",
@@ -454,7 +454,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
-          "sha256": "6d99860e267e14e3afd4b9a0b4c61a9f2cbb4886332d7b76c23ed2fb58e3feac"
+          "sha256": "718761878f4da6f453ca0f87d7a973386463c4a99296d14f2948b670b2a4529a"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LegacyMissingDataFileTest.java",
@@ -2250,6 +2250,13 @@
           "id": "EVT-019",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
           "subject": "LateStatusTest.testEVT019_UnitPositive_AHandlerBeforeTheStatusSeesTheNewTime",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-019",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
+          "subject": "LateStatusTest.testEVT019_UnitPositive_ATeamRobotCountsADeathBeforeItIsDispatched",
           "type": "Unit",
           "direction": "positive"
         },
