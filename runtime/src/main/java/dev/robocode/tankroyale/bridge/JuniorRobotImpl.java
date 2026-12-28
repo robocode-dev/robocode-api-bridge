@@ -81,18 +81,13 @@ final class JuniorRobotImpl {
         // Loop through the number of turns it will take to move the distance and adjust
         // the max. turn rate, so it fit the current velocity of the robot
         for (int t = turns; t >= 0 && bot.isRunning(); t--) {
-            bot.setMaxTurnRate(degrees * bot.getSpeed() / absDistance); // getSpeed() changes from turn to turn
+            // getSpeed() changes from turn to turn. A maximum has no sign, and the Bot API takes a negative one as 0
+            bot.setMaxTurnRate(Math.abs(degrees * bot.getSpeed() / absDistance));
             bot.go(); // Perform next turn
         }
-        // Stop movement
-        bot.setTurnRight(0);
-        bot.setForward(0);
 
-        // Restore the saved max. velocity and max. turn rate
+        // Restore the saved max. velocity and max. turn rate. As in Classic, what is left of the curve is made later
         bot.setMaxSpeed(savedMaxVelocity);
         bot.setMaxTurnRate(savedMaxTurnRate);
-
-        // Execute
-        bot.go();
     }
 }
