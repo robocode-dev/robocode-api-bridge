@@ -1979,6 +1979,9 @@ events:
     - {id: PHY-010, kind: numeric, state: reserved, prefix: PHY, component: "10"}
     - {id: PHY-010, kind: numeric, state: live, prefix: PHY, component: "10"}
     - {id: PHY-009, kind: numeric, state: retired, prefix: PHY, component: "9"}
+    - {id: EVT-019, kind: numeric, state: reserved, prefix: EVT, component: "19"}
+    - {id: CH-051, kind: numeric, state: reserved, prefix: CH, component: "51"}
+    - {id: EVT-020, kind: numeric, state: reserved, prefix: EVT, component: "20"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}
