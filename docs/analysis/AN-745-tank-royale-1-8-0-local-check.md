@@ -39,7 +39,7 @@ In the team battle the leader is shot by its own teammate. The fixture's scores 
 
 The test of late statuses (`EVT-020`) allowed a robot on the bridge to miss five turns, because the older Bot API sometimes answered a turn twice (AN-744). With the new Bot API it passed five times in a row without that allowance, on a machine that ran other battles meanwhile, so the allowance was removed.
 
-The whole two-engine suite passed with the local runner and Bot API.
+The whole two-engine suite passed with the local runner and Bot API. With the published 1.7.0 runner and the local Bot API everything passed except one run of the differential observer, and the leader test, which skips there. In that run the record of `sample.SpinBot` from Classic had no start of the first round, while the bridge's had all five. It did not come back in eight repeats, and its cause is not known.
 
 ## Rules that depend on the server's version
 
