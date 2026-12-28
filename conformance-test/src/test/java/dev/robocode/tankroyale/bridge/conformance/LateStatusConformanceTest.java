@@ -23,13 +23,6 @@ class LateStatusConformanceTest extends ConformanceTestBase {
     private static final Pattern REPORT = Pattern.compile(
             "LateStatus calls=(\\d+) stoodStill=(\\d+) time=(\\d+) skipped=(\\d+) without=\\{([^}]*)}");
 
-    /**
-     * Bot API versions up to 1.7.0 can answer a turn twice after blocking calls in a handler. The second answer ends the
-     * next turn before the robot has acted in it, so the robot never executes into that turn (AN-744). A few in a battle
-     * are allowed for; before EVT-019 the bridge dropped the statuses of most turns.
-     */
-    private static final int TURNS_ENDED_EARLY = 5;
-
     @Test
     @DisplayName("EVT-020 positive: every turn gives a status, also when an older scan waits before it")
     void testEVT020_IntegrationPositive_EveryTurnGivesAStatus() {
@@ -37,7 +30,7 @@ class LateStatusConformanceTest extends ConformanceTestBase {
             for (Report report : reports(outcome, engine)) {
                 // The queue can hold back the statuses of the last two turns, and a skip costs up to two
                 List<Integer> lost = report.without.stream().filter(time -> time < report.time - 1).collect(toList());
-                int allowed = 2 * report.skipped + (engine == Engine.BRIDGE ? TURNS_ENDED_EARLY : 0);
+                int allowed = 2 * report.skipped;
                 assertTrue(lost.size() <= allowed, () -> "the turns " + lost + " gave no status on " + engine
                         + ", with " + report.skipped + " skipped turns (" + outcome.summary() + ")");
             }

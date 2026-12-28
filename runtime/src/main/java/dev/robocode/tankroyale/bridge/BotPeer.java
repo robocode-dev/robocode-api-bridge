@@ -409,8 +409,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         log("getOthers()");
         var teammates = bot.getTeammateIds();
         int enemies = deliveredEnemyCount >= 0 ? deliveredEnemyCount : bot.getEnemyCount();
-        // Tank Royale counts the living enemies without the living teammates, but with them once the robot has died
-        if (teammates == null || robotTurn >= ownDeathTurn) return enemies;
+        if (teammates == null) return enemies;
+        // Tank Royale counts the living enemies without the living teammates, but older servers with them once the robot has died
+        if (robotTurn >= ownDeathTurn && ServerRules.areFromBefore18(bot.getVersion())) return enemies;
         return enemies + (int) teammates.stream().filter(id -> !countedDeadBots.contains(id)).count();
     }
 
@@ -607,7 +608,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private void takeBodyTurnFromRadar() {
         if (!bot.isAdjustGunForBodyTurn() || !bot.isAdjustRadarForBodyTurn() || bot.isAdjustRadarForGunTurn()) return;
         double remaining = bot.getRadarTurnRemaining();
-        if (Double.isInfinite(remaining) || RadarBodyTurn.isMadeByServer(bot.getVersion())) return;
+        if (Double.isInfinite(remaining) || ServerRules.areFromBefore18(bot.getVersion())) return;
         int turn;
         double bodyTurn;
         try {

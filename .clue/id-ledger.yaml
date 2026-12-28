@@ -1997,6 +1997,13 @@ events:
     - {id: CH-052, kind: numeric, state: live, prefix: CH, component: "52"}
     - {id: CH-052-tasks, kind: opaque, state: live}
     - {id: CH-052-open-questions, kind: opaque, state: live}
+    - {id: TEAM-009, kind: numeric, state: live, prefix: TEAM, component: "9"}
+    - {id: ROUTE-018, kind: numeric, state: live, prefix: ROUTE, component: "18"}
+    - {id: AN-745, kind: numeric, state: reserved, prefix: AN, component: "745"}
+    - {id: EVT-021, kind: numeric, state: reserved, prefix: EVT, component: "21"}
+    - {id: EVT-021, kind: numeric, state: live, prefix: EVT, component: "21"}
+    - {id: ROUTE-019, kind: numeric, state: live, prefix: ROUTE, component: "19"}
+    - {id: AN-745, kind: numeric, state: live, prefix: AN, component: "745"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}

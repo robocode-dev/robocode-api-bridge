@@ -8,10 +8,10 @@ title: Tasks for following Classic with Tank Royale 1.8.0
 
 # Tasks
 
-- [ ] The radar takes the body's turn on newer servers, with its own criterion (ROUTE-018)
-- [ ] `getOthers()` is right after the robot's own death on older and newer servers (TEAM-004)
-- [ ] Confirm Classic's order for a message that comes during a handler, and correct the test (TEAM-002)
-- [ ] A team's leader has Classic's rules on both engines, with a criterion of its own
-- [ ] Two-engine tests with local builds of the runner and the Bot API
-- [ ] Known limitations in the guide, the changelog and the register
+- [x] The radar takes the body's turn on newer servers, with its own criterion (ROUTE-018)
+- [x] `getOthers()` is right after the robot's own death on older and newer servers (TEAM-004)
+- [x] Confirm Classic's order for a message that comes during a handler, and correct the test (TEAM-002)
+- [x] A team's leader has Classic's rules on both engines, with a criterion of its own
+- [x] Two-engine tests with local builds of the runner and the Bot API
+- [x] Known limitations in the guide, the changelog and the register
 - [ ] Change the fixed Bot API version to 1.8.0 when it is on Maven Central, and test again

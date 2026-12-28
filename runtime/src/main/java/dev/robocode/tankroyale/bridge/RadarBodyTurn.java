@@ -2,8 +2,6 @@ package dev.robocode.tankroyale.bridge;
 
 import robocode.Rules;
 
-import java.util.regex.Pattern;
-
 /**
  * The body turn that Classic takes from the turn a radar has left, when the radar is independent of the body but follows
  * a gun that is independent of the body too. The gun has already made up for the body's turn, so such a radar turns
@@ -11,20 +9,7 @@ import java.util.regex.Pattern;
  */
 final class RadarBodyTurn {
 
-    private static final Pattern VERSION = Pattern.compile("^(\\d+)\\.(\\d+)\\.(\\d+)");
-
     private RadarBodyTurn() {
-    }
-
-    /** Whether a server of this version takes the body's turn from the radar itself. */
-    static boolean isMadeByServer(String serverVersion) {
-        if (serverVersion == null) return false;
-        var version = VERSION.matcher(serverVersion);
-        if (!version.find()) return false;
-        int major = Integer.parseInt(version.group(1));
-        int minor = Integer.parseInt(version.group(2));
-        int patch = Integer.parseInt(version.group(3));
-        return major < 1 || major == 1 && (minor < 7 || minor == 7 && patch == 0);
     }
 
     /**

@@ -120,4 +120,13 @@ Feature: Team robot support
     And the same holds when the bridge recovers the messages for a robot that stalled
     # Classic queues every message as an event of its own. A teammate's bridge packs the messages of one turn into
     # one Bot API message, so the receiving bridge has to take them apart again (AN-741).
+
+  @TEAM-009
+  Scenario: The first member of an imported team is its leader
+    Test-type: Integration
+    Given a Classic team whose first member is destroyed by a teammate
+    When the same battle runs on classic Robocode and on Tank Royale 1.8.0 or later through the bridge
+    Then on both engines the first member starts with 200 energy, and the others with the usual energy
+    And on both engines each living teammate loses 30 energy when the leader is destroyed, or what it has left if that is less
+    # Proven by TeamLeaderConformanceTest. Older Tank Royale servers have no team leaders (AN-745).
 ```

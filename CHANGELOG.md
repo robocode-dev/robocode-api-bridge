@@ -2,8 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- The first member of an imported team is now its leader on Tank Royale 1.8.0 and later, as in Classic. It starts with 200 energy, or 220 if it is a droid, and each teammate still in the battle loses 30 energy when it is destroyed.
+
 ### Fixed
 
+- A newer event now interrupts a handler that has called `setInterruptible(true)`, and a newer scan interrupts an `onScannedRobot` that calls `scan()`, as in Classic. In earlier versions the robot finished handling the old event first.
+- An event that comes while a handler makes a blocking call is now handled as soon as that handler ends, as in Classic, and not only at the robot's next turn.
 - A team robot that falls three or more turns behind now receives the team messages that reach it meanwhile in the order they were sent, as in Classic. On a heavily loaded machine the newest could arrive before the older ones.
 - Such a robot also receives those messages before a scan or another event of lower priority from a later turn. While it handles one of them, `getMessageEvents()` also lists the other late messages delivered along with it and no longer lists the message itself.
 - When a teammate sends several messages in one turn, each now counts as a message of its own, as in Classic. While the robot handles the first, `getMessageEvents()` lists the others and `clearAllEvents()` removes them. If that handler makes blocking calls for two turns or more, the others are discarded, as in Classic, unless the robot has made the handler interruptible.
@@ -30,9 +36,9 @@
 - A few robots that the LiteRumble client still runs use something Classic 1.12.0 forbids, so the bridge refuses them as Classic 1.12.0 does.
 - With Tank Royale 1.5.0 and older, a team message can be lost when the sending robot is too slow for a turn. Tank Royale 1.6.0 fixes this.
 - When a sender is late for a turn, Classic can lose one of its messages or deliver one twice. On Tank Royale 1.6.0 the bridge delivers each message once.
-- A robot that loads slowly can miss its first turn on Tank Royale, because Classic gives every robot extra time at the start of a round and Tank Royale does not.
-- When a robot calls `scan()` in `onScannedRobot`, or calls `setInterruptible(true)`, Classic lets a newer event interrupt the handler. On Tank Royale the robot finishes handling the old event first.
-- After a shot, the gun is ready to fire again one turn later on Tank Royale than on Classic.
+- A robot that loads slowly can miss its first turn on Tank Royale, because Classic gives every robot extra time at the start of a round. Tank Royale 1.7.0 and later also give the first turn more time, but less than Classic.
+- On Tank Royale 1.7.0 and older, the gun is ready to fire again one turn later than on Classic, a team has no leader with extra energy, and robots brake, turn and ram by rules that differ from Classic's. Tank Royale 1.8.0 fixes this.
+- Tank Royale gives a team points for hitting its own members. Classic does not.
 - When no bullet has hit a robot for 450 turns, Tank Royale takes energy from every robot. Classic does not as long as the robots spend energy, for example by firing.
 - If every participant in a battle scores zero, Tank Royale gives every row rank zero.
 - When the last robots destroy each other in the same turn, Tank Royale can tell both that they won the round.

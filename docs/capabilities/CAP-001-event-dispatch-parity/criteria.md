@@ -192,4 +192,13 @@ Feature: Event dispatch and timing parity
     Then the time moves on with every call on both engines
     And the turns give their statuses on both engines, apart from the few that end before the robot has acted in them
     # Proven by LateStatusConformanceTest with the bridge-owned LateStatusProbe.
+
+  @EVT-021
+  Scenario: A newer scan ends an interruptible scan handler at its blocking call
+    Test-type: Integration
+    Given a robot that scans in nearly every turn, and that makes blocking calls in its scan handler
+    When the same battle runs on classic Robocode and on Tank Royale through the bridge
+    Then on both engines a handler that has called setInterruptible(true), or that calls scan(), is interrupted by the newer scan
+    And on both engines a handler that has done neither comes to its end
+    # Proven by InterruptedScanConformanceTest with the bridge-owned InterruptedScanProbe (AN-742, AN-745).
 ```
