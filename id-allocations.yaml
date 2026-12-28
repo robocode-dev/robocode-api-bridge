@@ -4150,6 +4150,11 @@ claims:
       state: reserved
       prefix: CH
       component: "51"
+    - id: CH-052
+      kind: numeric
+      state: reserved
+      prefix: CH
+      component: "52"
     - id: CRIT-001
       kind: numeric
       state: reserved
@@ -5331,11 +5336,11 @@ high-water:
       state: reserved
       prefix: ADR
       component: "3"
-    - id: AN-743
+    - id: AN-744
       kind: numeric
       state: reserved
       prefix: AN
-      component: "743"
+      component: "744"
     - id: API-012
       kind: numeric
       state: reserved
