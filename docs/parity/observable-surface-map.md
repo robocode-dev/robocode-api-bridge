@@ -1143,7 +1143,7 @@ A row's status is `covered` when every dimension that applies names a test, `unc
 
 | Member | Value | Turn point | Order | Round transitions | Skipped turns | Status |
 |---|---|---|---|---|---|---|
-| `turnAndMove(double, double)` | `TeamAndJuniorPeerRoutingTest.testROUTE010_UnitNegative_DoesNotPassTheAngleThroughAsRadians`, `TeamAndJuniorPeerRoutingTest.testROUTE010_UnitPositive_RoutesTheJuniorTurnAndMove` | uncovered | — | uncovered | uncovered | partly covered |
+| `turnAndMove(double, double)` | `TeamAndJuniorPeerRoutingTest.testROUTE010_UnitNegative_DoesNotDropWhatIsLeftOfTheCurve`, `TeamAndJuniorPeerRoutingTest.testROUTE010_UnitNegative_DoesNotLimitTheCurveToANegativeTurnRate`, `TeamAndJuniorPeerRoutingTest.testROUTE010_UnitNegative_DoesNotPassTheAngleThroughAsRadians`, `TeamAndJuniorPeerRoutingTest.testROUTE010_UnitPositive_RoutesTheJuniorTurnAndMove` | uncovered | — | uncovered | uncovered | partly covered |
 
 ### `robocode.robotinterfaces.peer.IStandardRobotPeer`
 

@@ -430,6 +430,52 @@ class TeamAndJuniorPeerRoutingTest {
                 "the turn must receive 45 degrees, not the raw radian value: " + bot.calls());
     }
 
+    @Test
+    @DisplayName("ROUTE-010 positive: a JuniorRobot's curve to the right turns right, and one to the left turns left")
+    void testROUTE010_UnitPositive_TurnsAJuniorRobotTheWayItAsks() {
+        var turned = new java.util.ArrayList<Double>();
+        var junior = new robocode.JuniorRobot();
+        junior.setPeer((robocode.robotinterfaces.peer.IBasicRobotPeer) java.lang.reflect.Proxy.newProxyInstance(
+                getClass().getClassLoader(), new Class<?>[]{robocode.robotinterfaces.peer.IJuniorRobotPeer.class},
+                (proxy, method, args) -> {
+                    if (method.getName().equals("turnAndMove")) turned.add((Double) args[1]);
+                    return null;
+                }));
+
+        junior.turnAheadRight(80, 45);
+        junior.turnAheadLeft(80, 45);
+        junior.turnBackLeft(80, 45);
+        junior.turnBackRight(80, 45);
+
+        assertEquals(List.of(toRadians(45), toRadians(-45), toRadians(45), toRadians(-45)), turned);
+    }
+
+    @Test
+    @DisplayName("ROUTE-010 negative: a curve to the left or backward does not get a negative maximum turn rate")
+    void testROUTE010_UnitNegative_DoesNotLimitTheCurveToANegativeTurnRate() {
+        bot.returning("getSpeed", -4.0).returning("isRunning", true);
+
+        peer.turnAndMove(-80, toRadians(40));
+
+        // The Bot API takes a negative maximum as 0, and the robot would drive straight on
+        assertTrue(bot.calls().stream().anyMatch(call -> call.name.equals("setMaxTurnRate") && call.doubleArg(0) == 2),
+                "the maximum turn rate must be 40 * 4 / 80: " + bot.calls());
+        assertTrue(bot.calls().stream().noneMatch(call -> call.name.equals("setMaxTurnRate") && call.doubleArg(0) < 0),
+                "the maximum turn rate must not be negative: " + bot.calls());
+    }
+
+    @Test
+    @DisplayName("ROUTE-010 negative: what is left of the curve is not dropped, and it takes no turn of its own to end it")
+    void testROUTE010_UnitNegative_DoesNotDropWhatIsLeftOfTheCurve() {
+        bot.returning("isRunning", true);
+
+        peer.turnAndMove(80, toRadians(45));
+
+        assertTrue(bot.calls().stream().noneMatch(call -> (call.name.equals("setForward") || call.name.equals("setTurnRight"))
+                && call.doubleArg(0) == 0), "Classic keeps the orders: " + bot.calls());
+        assertEquals("setMaxTurnRate", bot.calls().get(bot.calls().size() - 1).name, "no turn after the curve: " + bot.calls());
+    }
+
     private static final class NonSerializableMessage implements Serializable {
         private final Object payload = new Object();
     }

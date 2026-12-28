@@ -17,6 +17,7 @@
 - An opponent without energy now always reads as 0 in scans, collisions and bullet hits, as in Classic, rather than as a negative value when it is destroyed.
 - `setAdjustRadarForGunTurn` now also makes the radar independent of the body, as in Classic, unless the robot has set `setAdjustRadarForRobotTurn` itself.
 - An `AdvancedRobot` no longer gets help with aiming that Classic gives only to simpler robots, and those robots now keep that help whatever they set.
+- `turnAheadLeft`, `turnAheadRight`, `turnBackLeft` and `turnBackRight` of a `JuniorRobot` now drive the same curve as in Classic. The bridge turned the robot the opposite way or not at all.
 - A new round now starts with the full turn rate and velocity and with the independence flags off, as in Classic. In earlier versions they stayed as the robot had set them in the round before.
 
 ### Known limitations
