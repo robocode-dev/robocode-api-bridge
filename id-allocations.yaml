@@ -5345,6 +5345,11 @@ claims:
       state: reserved
       prefix: TEAM
       component: "8"
+    - id: TEAM-009
+      kind: numeric
+      state: reserved
+      prefix: TEAM
+      component: "9"
 high-water:
     - id: ADR-003
       kind: numeric
@@ -5461,11 +5466,11 @@ high-water:
       state: reserved
       prefix: REH
       component: "1"
-    - id: ROUTE-017
+    - id: ROUTE-020
       kind: numeric
       state: reserved
       prefix: ROUTE
-      component: "17"
+      component: "20"
     - id: SBX-006
       kind: numeric
       state: reserved
