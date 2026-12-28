@@ -4330,6 +4330,11 @@ claims:
       state: reserved
       prefix: EVT
       component: "18"
+    - id: EVT-019
+      kind: numeric
+      state: reserved
+      prefix: EVT
+      component: "19"
     - id: FIO-001
       kind: numeric
       state: reserved
@@ -5401,11 +5406,11 @@ high-water:
       state: reserved
       prefix: PDR
       component: "10"
-    - id: PHY-009
+    - id: PHY-010
       kind: numeric
       state: reserved
       prefix: PHY
-      component: "9"
+      component: "10"
     - id: PKG-013
       kind: numeric
       state: reserved
