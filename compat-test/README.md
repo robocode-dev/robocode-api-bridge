@@ -24,11 +24,12 @@ the failure.
 ## Prerequisites
 
 - **JDK 17+** on `PATH` (`java`), **Python 3.9+** (stdlib only).
-- **A JDK 23 or older for the classic side.** Classic Robocode installs a `SecurityManager`
+- **A JDK 12 to 23 for the classic side.** Classic Robocode installs a `SecurityManager`
   to sandbox robots, and JDK 24 removed `SecurityManager` support outright -- so
   `-Djava.security.manager=allow` is no longer a deprecation warning but a fatal VM error,
   and classic cannot start at all on a JDK 24+ default. The harness auto-detects a suitable
-  JDK; override with `--rc-java` or `COMPAT_RC_JAVA`. The Tank Royale side is unaffected.
+  JDK; override with `--rc-java` or `COMPAT_RC_JAVA`. JDK 11 does not know the option, and the robots then
+  stand still and score 0. The Tank Royale side is unaffected.
 - Robot collection at `C:\Code\LiteRumble robots` with `roborumble`, `meleerumble`,
   `teamrumble` subdirectories of `.jar` files.
 - Classic Robocode installation at `C:\robocode`; LiteRumble currently accepts client versions
