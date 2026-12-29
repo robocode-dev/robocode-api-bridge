@@ -1846,6 +1846,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     @Override
     public boolean isTeammate(String name) {
         log("isTeammate()");
+        // Classic counts a robot as its own teammate, with or without a team
+        if (name != null && name.equals(getName())) return true;
         var id = parseBotId(name);
         if (id == null) id = findTeammateId(name);
         return id != null && bot.isTeammate(id);

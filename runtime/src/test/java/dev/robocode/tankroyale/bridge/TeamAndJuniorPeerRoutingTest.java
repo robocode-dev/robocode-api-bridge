@@ -317,6 +317,30 @@ class TeamAndJuniorPeerRoutingTest {
     }
 
     @Test
+    @DisplayName("ROUTE-009 positive: a robot counts as its own teammate, as in Classic")
+    void testROUTE009_UnitPositive_TreatsTheRobotsOwnNameAsATeammate() {
+        // Classic's TeamRobotProxy answers true for the robot's own name. A robot that keeps itself on its list of
+        // robots takes itself for an enemy without it (cb.fire.Firestarter).
+        String ownName = "legacy.TeamRobot 1.2 (2)";
+        bot.returning("getMyId", 4).named(4, ownName)
+                .returning("getTeammateIds", Set.of(9))
+                .returning("isTeammate", false);
+
+        assertTrue(peer.isTeammate(ownName));
+        assertFalse(peer.isTeammate("legacy.TeamRobot 1.2 (3)"), "another copy of the robot is not a teammate");
+        assertFalse(peer.isTeammate(null));
+    }
+
+    @Test
+    @DisplayName("ROUTE-009 positive: a robot without a team counts as its own teammate")
+    void testROUTE009_UnitPositive_TreatsTheOwnNameAsATeammateWithoutATeam() {
+        String ownName = "legacy.TeamRobot 1.2";
+        bot.returning("getMyId", 4).named(4, ownName).returning("getTeammateIds", null);
+
+        assertTrue(peer.isTeammate(ownName));
+    }
+
+    @Test
     @DisplayName("ROUTE-009 negative: an unparseable name is not a teammate and asks nothing")
     void testROUTE009_UnitNegative_TreatsAnUnparseableNameAsNotATeammate() {
         assertFalse(peer.isTeammate("Leader"));

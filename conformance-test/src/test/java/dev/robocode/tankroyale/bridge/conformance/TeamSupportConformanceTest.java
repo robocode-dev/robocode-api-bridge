@@ -99,6 +99,9 @@ class TeamSupportConformanceTest extends ConformanceTestBase {
             assertFalse(outcome.anyConsoleContains("TeamIsTeammateMismatch:"),
                     () -> "isTeammate rejected a name from getTeammates() on " + engine
                             + " (" + outcome.summary() + ")");
+            assertEquals(TEAM_INSTANCES * rounds, outcome.countOf("TeamLeaderIsItsOwnTeammate:true"),
+                    () -> "isTeammate rejected the robot's own name on " + engine
+                            + " (" + outcome.summary() + ")");
             // Other payload variants also print sender names; classify these messages so
             // adding an ordering/batch probe cannot change the expected name count.
             assertEquals(TEAM_INSTANCES * (TEAM_MEMBERS - 1) * rounds,

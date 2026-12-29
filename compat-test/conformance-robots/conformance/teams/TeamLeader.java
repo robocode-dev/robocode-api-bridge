@@ -10,6 +10,7 @@ public class TeamLeader extends TeamRobot {
     @Override
     public void run() {
         out.println("TeamLeaderName:" + getName());
+        out.println("TeamLeaderIsItsOwnTeammate:" + isTeammate(getName()));
         String[] teammates = getTeammates();
         out.println("TeamLeaderReady:" + (teammates == null ? 0 : teammates.length));
         if (teammates != null) {

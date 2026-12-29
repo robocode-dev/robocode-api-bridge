@@ -22,6 +22,7 @@
 - A robot that makes blocking calls in an event handler now gets `onStatus` for those turns as in Classic, and `getTime()` and `getOthers()` no longer lag behind. The bridge dropped a status that had to wait for an older event, so a `JuniorRobot` could miss its shots.
 - A robot that has called `stop()` or `setStop()` can now move and turn before it calls `resume()`, as in Classic. On the bridge it stood still until then, and some robots did so for whole battles.
 - A new round now starts with the full turn rate and velocity and with the independence flags off, as in Classic. In earlier versions they stayed as the robot had set them in the round before.
+- `isTeammate` now answers true for the robot's own name, as in Classic. A robot that keeps itself on its list of robots took itself for an enemy, so `cb.fire.Firestarter` aimed at itself and missed most of its shots.
 
 ### Known limitations
 
