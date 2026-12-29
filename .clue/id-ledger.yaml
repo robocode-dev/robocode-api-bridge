@@ -2009,6 +2009,8 @@ events:
     - {id: ROUTE-022, kind: numeric, state: live, prefix: ROUTE, component: "22"}
     - {id: ROUTE-023, kind: numeric, state: reserved, prefix: ROUTE, component: "23"}
     - {id: ROUTE-023, kind: numeric, state: live, prefix: ROUTE, component: "23"}
+    - {id: AN-747, kind: numeric, state: reserved, prefix: AN, component: "747"}
+    - {id: AN-747, kind: numeric, state: live, prefix: AN, component: "747"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}

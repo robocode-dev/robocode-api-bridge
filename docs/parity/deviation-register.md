@@ -726,6 +726,14 @@ The order is open entries first, then deliberate, then closed.
 - Closed by: `e28f76f`, `673b300`, `FiredBulletTest.testAPI012_UnitPositive_EveryLaterEventCarriesTheFiredBullet`, `FiredBulletTest.testAPI012_UnitPositive_BlockingFireReturnsTheBulletItsEventCarries`
 - Lesson: A robot that compares Bullet objects across events needs the same instance every time, which a test that only checks that a fire happened does not prove.
 
+### `robot-not-its-own-teammate` — isTeammate() said no to the robot's own name
+
+- Status: closed
+- Analyses: AN-747
+- Registry causes: none
+- Closed by: `95daa48`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_TreatsTheRobotsOwnNameAsATeammate`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_TreatsTheOwnNameAsATeammateWithoutATeam`
+- Lesson: A team method needs a test with the robot itself as the subject, because Classic counts it in some answers and leaves it out of others.
+
 ### `classic-others-count-includes-teammates` — getOthers() left out a team robot's teammates
 
 - Status: closed

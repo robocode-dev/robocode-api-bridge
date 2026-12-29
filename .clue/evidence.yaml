@@ -214,7 +214,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/teams/TeamLeader.java",
-          "sha256": "99cf896fdaaaba48327ec65353c0fe401044f114e97f3662f128b270971caf96"
+          "sha256": "a62d256366b73e75c7cb33b1596adcc75cb4fb3b8d4c5d67c08e9104624593ed"
         },
         {
           "path": "compat-test/conformance-robots/conformance/teams/TeamPayload.java",
@@ -362,7 +362,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/TeamSupportConformanceTest.java",
-          "sha256": "35c76c4088bf47350a9d363dfd9665d606ce1d05be08dcf0d7ad83b76ee6e9f7"
+          "sha256": "bfdc021874e7f0b041166ad2eb75bdc6690d4492a4ad564edff29b6a7fc3c33e"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ThrowingConformanceTest.java",
@@ -530,7 +530,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
-          "sha256": "df3e7aa74387a57381fadf9c5488880bc4b85aac51b90194b9f7b0a72fe484c6"
+          "sha256": "ca627a7d5d48bb6078e50ecb17b5442fa537fcddcfcc28a359d5bb14048ca0ec"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
@@ -2892,6 +2892,20 @@
           "id": "ROUTE-009",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
           "subject": "TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_SplitsABatchRefusedAsTooLargeKeepingOrderAndRouting",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-009",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
+          "subject": "TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_TreatsTheOwnNameAsATeammateWithoutATeam",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-009",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamAndJuniorPeerRoutingTest.java",
+          "subject": "TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_TreatsTheRobotsOwnNameAsATeammate",
           "type": "Unit",
           "direction": "positive"
         },
