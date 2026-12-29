@@ -186,7 +186,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/StopProbe.java",
-          "sha256": "e701728c0f7cba20ee525b849aa49035ddb3a89c18dd409d8807bfd1d6f98182"
+          "sha256": "df543ef785c9681540f6e5c8662aebe3fa22e378af1352047bbda17ef577e973"
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/TurnBoundaryProbe.java",
@@ -358,7 +358,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/StopConformanceTest.java",
-          "sha256": "48b32492356299ab3a1616a9e9a3abfb791f2cd99fe2b08139e830a2944ee9b6"
+          "sha256": "d5695efebc578d5bb996060ff2d54e4a9c2d12ae823ef07fce9c79668320e735"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/TeamSupportConformanceTest.java",
@@ -522,7 +522,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StopResumeTest.java",
-          "sha256": "f08c7b8faa4bbe36dc34f3b40f3889735d795fb8306cbfec3ac04792b4ecf3ad"
+          "sha256": "604c6ea41fa68a4c3b8a14c81d6c64514c6135a2f723b7d033c42e70542620c7"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StubRobot.java",
@@ -2681,6 +2681,13 @@
         {
           "id": "ROUTE-021",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StopResumeTest.java",
+          "subject": "StopResumeTest.testROUTE021_UnitNegative_ASecondResumeChangesNothing",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-021",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StopResumeTest.java",
           "subject": "StopResumeTest.testROUTE021_UnitNegative_AStoppedRobotCanMove",
           "type": "Unit",
           "direction": "negative"
@@ -2688,14 +2695,14 @@
         {
           "id": "ROUTE-021",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StopResumeTest.java",
-          "subject": "StopResumeTest.testROUTE021_UnitNegative_ResumeWithoutStopChangesNothing",
+          "subject": "StopResumeTest.testROUTE021_UnitPositive_ASecondStopSavesOnlyWhenItOverwrites",
           "type": "Unit",
-          "direction": "negative"
+          "direction": "positive"
         },
         {
           "id": "ROUTE-021",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StopResumeTest.java",
-          "subject": "StopResumeTest.testROUTE021_UnitPositive_ASecondStopSavesOnlyWhenItOverwrites",
+          "subject": "StopResumeTest.testROUTE021_UnitPositive_ResumeBeforeTheFirstStopReplacesTheOrders",
           "type": "Unit",
           "direction": "positive"
         },

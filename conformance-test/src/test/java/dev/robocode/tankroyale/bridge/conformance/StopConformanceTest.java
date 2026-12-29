@@ -47,13 +47,16 @@ class StopConformanceTest extends ConformanceTestBase {
     private void assertReports(Check check) {
         assertOnBothEngines(ROBOT, SOURCE, ENEMY, (outcome, engine) -> {
             Matcher report = REPORT.matcher(String.join("\n", outcome.consoles()));
-            boolean reported = outcome.anyConsoleContains("StopProbe disturbed");
+            boolean firstRound = false;
+            boolean laterRound = false;
             while (report.find()) {
-                reported = true;
+                firstRound |= number(report, 1) == 0;
+                laterRound |= number(report, 1) > 0;
                 check.accept(number(report, 1), number(report, 2), number(report, 3), number(report, 4),
                         number(report, 5), report.group() + " on " + engine);
             }
-            assertTrue(reported, "no report on " + engine + " (" + outcome.summary() + ")");
+            assertTrue(firstRound && laterRound, "no undisturbed first and later round on " + engine + " (" + outcome.summary() + "): "
+                    + outcome.consoles());
         });
     }
 

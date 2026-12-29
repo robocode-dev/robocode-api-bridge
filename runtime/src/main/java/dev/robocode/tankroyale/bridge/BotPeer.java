@@ -1429,7 +1429,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     //-------------------------------------------------------------------------
 
     // Classic's stop only replaces the robot's orders, so a stopped robot can still move and turn. The Bot API's stop
-    // ignores every order until the bot resumes, so it is not used. Only the robot's thread uses these fields.
+    // ignores every order until the bot resumes, so it is not used. One thread at a time runs the robot's code, so these fields need no lock.
     private void stopOrders(boolean overwrite) {
         if (!stopped || overwrite) {
             stoppedDistance = bot.getDistanceRemaining();

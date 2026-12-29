@@ -116,12 +116,31 @@ class StopResumeTest {
     }
 
     @Test
-    @DisplayName("ROUTE-021 negative: resume changes no orders when the robot is not stopped")
-    void testROUTE021_UnitNegative_ResumeWithoutStopChangesNothing() {
+    @DisplayName("ROUTE-021 negative: resume changes no orders when the robot has already resumed")
+    void testROUTE021_UnitNegative_ASecondResumeChangesNothing() {
         remaining(50, 0, 0, 0);
         peer.setResume();
 
         assertTrue(bot.calls().isEmpty(), bot.names());
+    }
+
+    @Test
+    @DisplayName("ROUTE-021 positive: resuming before the first stop of a round brings back what was saved last, or nothing")
+    void testROUTE021_UnitPositive_ResumeBeforeTheFirstStopReplacesTheOrders() {
+        remaining(50, 0, 0, 0);
+        peer.setStop(false);
+        peer.setResume();
+        peer.beginRoundRun();
+        bot.clear();
+        remaining(100, 0, 0, 0);
+        peer.setResume();
+        assertOrders(50, 0, 0, 0);
+
+        BotPeer fresh = new BotPeer(new StubRobot(), bot.asBot());
+        fresh.beginRoundRun();
+        bot.clear();
+        fresh.setResume();
+        assertOrders(0, 0, 0, 0);
     }
 
     private void remaining(double distance, double turn, double gunTurn, double radarTurn) {

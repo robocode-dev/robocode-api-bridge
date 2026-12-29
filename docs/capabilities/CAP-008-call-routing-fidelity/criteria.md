@@ -101,7 +101,8 @@ Feature: Bot API call-routing fidelity
     Then stopping saves what is left of its orders and sets them to 0, and resuming brings them back
     And a second stop, or the first of a round, saves only when it overwrites
     And a stopped robot's new orders are carried out
-    And resuming without a stop changes nothing
+    And resuming a robot that has already resumed changes nothing
+    And resuming before the first stop of a round replaces its orders with what was saved last, also in an earlier round, or with none
 
   @ROUTE-022
   Scenario: A robot stops, moves while stopped and resumes on both engines
