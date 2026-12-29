@@ -5210,6 +5210,11 @@ claims:
       state: reserved
       prefix: ROUTE
       component: "21"
+    - id: ROUTE-022
+      kind: numeric
+      state: reserved
+      prefix: ROUTE
+      component: "22"
     - id: SBX-001
       kind: numeric
       state: reserved
@@ -5381,11 +5386,11 @@ high-water:
       state: reserved
       prefix: ADR
       component: "3"
-    - id: AN-745
+    - id: AN-746
       kind: numeric
       state: reserved
       prefix: AN
-      component: "745"
+      component: "746"
     - id: API-012
       kind: numeric
       state: reserved
