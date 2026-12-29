@@ -369,6 +369,15 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: it matters only to a robot that fires its last energy and gets some back when that bullet or an earlier one hits. If it ordered its radar to turn forever only once, it stays blind until it orders a turn again. Where Classic lets the robot roll to a stop over a few turns, it stops at once, and if it gets energy back it first drives on at the velocity it had. No robot is known to fail from it
 - Lesson: What an engine stops for a robot without energy has to be checked for each part of the robot.
 
+### `bullets-on-one-line-collide` — Two bullets on exactly the same line collide on Tank Royale and pass through each other on Classic
+
+- Status: open
+- Analyses: AN-746
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: "meet on exactly the same line"
+- Lesson: A robot measured against a copy of itself meets situations that are rare against others, so a large gap there says little about its other battles.
+
 ### `opponent-identity-hidden` — Tank Royale hides opponents' real names
 
 - Status: deliberate
@@ -589,12 +598,20 @@ The order is open entries first, then deliberate, then closed.
 - Closed by: CH-023, `EventTimeMappingTest.testAPI008_UnitPositive_MapsScansAndMessagesToClassicTime`, `EventTimeMappingTest.testAPI008_UnitNegative_DoesNotExposeOneBasedTimeOnFirstTurn`
 - Lesson: Every value that carries a time must use the same clock as getTime().
 
+### `stopped-robot-ignored-its-orders` — A robot that had stopped stood still until it resumed
+
+- Status: closed
+- Analyses: AN-746
+- Registry causes: none
+- Closed by: CH-053, `StopResumeTest.testROUTE021_UnitNegative_AStoppedRobotCanMove`, `StopConformanceTest.testROUTE022_IntegrationPositive_AStoppedRobotMovesAndResumes`
+- Lesson: Two methods with the same name can follow different rules, so passing a call on needs a test of its effect and not only of its arrival.
+
 ### `classic-stop-overwrite-explicitly-rejected-by-bridge` — stop(true) was rejected instead of overwriting a stored stop
 
 - Status: closed
 - Analyses: AN-730
 - Registry causes: `classic-stop-overwrite-explicitly-rejected-by-bridge`
-- Closed by: CH-020, `StandardPeerRoutingTest.testROUTE015_UnitPositive_RoutesStopOverwriteArgument`
+- Closed by: CH-020, `StopResumeTest.testROUTE021_UnitPositive_ASecondStopSavesOnlyWhenItOverwrites`
 - Lesson: An unsupported-call guard turns a Classic feature into an error, so every guard needs a reason Classic shares.
 
 ### `packaged-data-resources` — Data files packaged in a robot jar were not available
