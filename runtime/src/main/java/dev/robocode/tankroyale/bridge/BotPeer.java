@@ -79,6 +79,13 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private volatile int deliveredEnemyCount = -1;
     /** The turn of the robot's own death in this round, or {@link Integer#MAX_VALUE}. */
     private volatile int ownDeathTurn = Integer.MAX_VALUE;
+
+    /** Whether the robot has stopped and not resumed; as in Classic, each round starts as stopped. */
+    private boolean stopped = true;
+    private double stoppedDistance;
+    private double stoppedTurn;
+    private double stoppedGunTurn;
+    private double stoppedRadarTurn;
     /** The other bots whose death has reached the robot's event handling. */
     private final Set<Integer> deadOtherBots = ConcurrentHashMap.newKeySet();
     /** The bots that are dead in the robot's own turn, also when the news still waits in the queue. */
@@ -528,6 +535,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     // Classic gives a robot fresh commands each round, where only its colors are kept. The Bot API's bot lives through
     // the whole battle and keeps its flags and limits.
     private void resetCommandsForRound() {
+        stopped = true; // what was saved in an earlier round is kept
         radarForBodyTurnSet = false;
         bot.setAdjustGunForBodyTurn(false);
         bot.setAdjustRadarForBodyTurn(false);
@@ -1268,10 +1276,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         if (standStillIfDisabled()) {
             return;
         }
-        if (bot.isStopped()) {
-            bot.go(); // as the Bot API's forward() does
-            return;
-        }
         // As the Bot API's forward(), which also waits for the velocity to be 0. The server no longer changes the
         // velocity of a robot without energy, so that wait would last until the round ends.
         bot.setForward(distance);
@@ -1424,16 +1428,45 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     // IStandardRobotPeer
     //-------------------------------------------------------------------------
 
+    // Classic's stop only replaces the robot's orders, so a stopped robot can still move and turn. The Bot API's stop
+    // ignores every order until the bot resumes, so it is not used. One thread at a time runs the robot's code, so these fields need no lock.
+    private void stopOrders(boolean overwrite) {
+        if (!stopped || overwrite) {
+            stoppedDistance = bot.getDistanceRemaining();
+            stoppedTurn = bot.getTurnRemaining();
+            stoppedGunTurn = bot.getGunTurnRemaining();
+            stoppedRadarTurn = bot.getRadarTurnRemaining();
+        }
+        stopped = true;
+        setOrders(0, 0, 0, 0);
+    }
+
+    private void resumeOrders() {
+        if (stopped) {
+            stopped = false;
+            setOrders(stoppedDistance, stoppedTurn, stoppedGunTurn, stoppedRadarTurn);
+        }
+    }
+
+    private void setOrders(double distance, double turn, double gunTurn, double radarTurn) {
+        bot.setForward(distance);
+        bot.setTurnLeft(turn);
+        bot.setTurnGunLeft(gunTurn);
+        bot.setTurnRadarLeft(radarTurn);
+    }
+
     @Override
     public void stop(boolean overwrite) {
         log("stop()");
-        bot.stop(overwrite);
+        stopOrders(overwrite);
+        execute();
     }
 
     @Override
     public void resume() {
         log("resume()");
-        bot.resume();
+        resumeOrders();
+        execute();
     }
 
     @Override
@@ -1485,13 +1518,13 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     @Override
     public void setStop(boolean overwrite) {
         log("setStop()");
-        bot.setStop(overwrite);
+        stopOrders(overwrite);
     }
 
     @Override
     public void setResume() {
         log("setResume()");
-        bot.setResume();
+        resumeOrders();
     }
 
     @Override

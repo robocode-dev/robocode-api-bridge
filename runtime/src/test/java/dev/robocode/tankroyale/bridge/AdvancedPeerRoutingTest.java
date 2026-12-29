@@ -86,16 +86,8 @@ class AdvancedPeerRoutingTest {
     }
 
     @Test
-    @DisplayName("ROUTE-006 positive: stop, resume and the rate limits route to their own calls")
-    void testROUTE006_UnitPositive_RoutesQueuedStopResumeAndRateLimits() {
-        peer.setStop(false);
-        assertEquals(false, bot.onlyCall("setStop").args[0]);
-
-        bot.clear();
-        peer.setResume();
-        assertTrue(bot.called("setResume"), bot.names());
-
-        bot.clear();
+    @DisplayName("ROUTE-006 positive: the rate limits route to their own calls")
+    void testROUTE006_UnitPositive_RoutesRateLimits() {
         peer.setMaxVelocity(6.5);
         assertEquals(6.5, bot.onlyCall("setMaxSpeed").doubleArg(0), EPSILON,
                 "Tank Royale calls it speed; the peer must bridge the name");

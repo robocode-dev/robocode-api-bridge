@@ -32,14 +32,13 @@ Not "the call succeeded". Each names the Bot API method reached and the argument
 
 That negative half is doing most of the work. A method that routes to the wrong neighbour still compiles, still runs, and still produces a battle; only an assertion that the neighbour was untouched distinguishes it.
 
-`Robot.stop(boolean)` preserves its overwrite flag by calling the matching `IBot.stop(boolean)` overload. The routing tests check the `true` flag reaches that overload and that no neighbouring stop or resume call is made.
-
 ## Classic's rules for commands
 
-`BotPeer` applies four rules that Classic's engine has and the Bot API or Tank Royale's server does not:
+`BotPeer` applies five rules that Classic's engine has and the Bot API or Tank Royale's server does not:
 
 - **Power.** `setFire` limits the power itself, because the server takes the requested power from the robot's energy even when it fires a weaker bullet. The server also refuses a shot that takes all the energy. The last shot therefore leaves a remainder below the 1E-6 that the server counts as nothing, and every robot reads that remainder as zero. The Bot API cancels moves and turns only at exactly zero, and its blocking calls wait for them, so the bridge cancels them when the energy has run out. The server also stops changing the velocity of such a robot, so `BotPeer` waits for a blocking move itself, and every robot reads that velocity as zero.
 - **Radar independence.** The bridge remembers whether the robot has set the radar's independence of the body in this round. Until then that flag follows the one for the gun.
+- **Stopping.** The Bot API's stop makes every order wait until the bot resumes. In Classic, stopping only saves the orders and sets them to 0, so a stopped robot can still move. `BotPeer` therefore keeps the saved orders itself and uses the Bot API's ordinary setters. As in Classic, a round starts with the robot marked as stopped, and what was saved is kept between rounds (`AN-746`).
 - **Fire assistance.** The Bot API changes it together with the radar's independence of the gun, so the bridge sets it again after each change of that flag.
 - **A new round.** Classic creates new commands for each round, while one Bot API bot lives through the battle. `beginRoundRun` puts the flags and limits back before the new robot runs.
 

@@ -20,6 +20,7 @@
 - `turnAheadLeft`, `turnAheadRight`, `turnBackLeft` and `turnBackRight` of a `JuniorRobot` now drive the same curve as in Classic. The bridge turned the robot the opposite way or not at all.
 - A `JuniorRobot` that drives curves in an endless loop now stops when it dies or the round ends. Its thread kept running and slowed down the rounds that followed.
 - A robot that makes blocking calls in an event handler now gets `onStatus` for those turns as in Classic, and `getTime()` and `getOthers()` no longer lag behind. The bridge dropped a status that had to wait for an older event, so a `JuniorRobot` could miss its shots.
+- A robot that has called `stop()` or `setStop()` can now move and turn before it calls `resume()`, as in Classic. On the bridge it stood still until then, and some robots did so for whole battles.
 - A new round now starts with the full turn rate and velocity and with the independence flags off, as in Classic. In earlier versions they stayed as the robot had set them in the round before.
 
 ### Known limitations
@@ -34,6 +35,7 @@
 - When a robot calls `scan()` in `onScannedRobot`, or calls `setInterruptible(true)`, Classic lets a newer event interrupt the handler. On Tank Royale the robot finishes handling the old event first.
 - After a shot, the gun is ready to fire again one turn later on Tank Royale than on Classic.
 - When no bullet has hit a robot for 450 turns, Tank Royale takes energy from every robot. Classic does not as long as the robots spend energy, for example by firing.
+- Two bullets that meet on exactly the same line, for example when two robots shoot at each other along a wall, destroy each other on Tank Royale. On Classic they pass through each other.
 - If every participant in a battle scores zero, Tank Royale gives every row rank zero.
 - When the last robots destroy each other in the same turn, Tank Royale can tell both that they won the round.
 - Tank Royale 1.4.0 can report one bullet's outcome more than once, and can let a robot scan an opponent before that turn's damage is applied. Tank Royale 1.5.0 fixes both.

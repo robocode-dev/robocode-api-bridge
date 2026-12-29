@@ -185,6 +185,10 @@
           "sha256": "86a37f64ba1238b4d44bd97f161a7aace055bb8b7765c883ac760889cb926616"
         },
         {
+          "path": "compat-test/conformance-robots/conformance/probes/StopProbe.java",
+          "sha256": "df543ef785c9681540f6e5c8662aebe3fa22e378af1352047bbda17ef577e973"
+        },
+        {
           "path": "compat-test/conformance-robots/conformance/probes/TurnBoundaryProbe.java",
           "sha256": "91f73f7af8b043d8c2b863229ab96e63aad407c61d356e80d0f9ceb855354cbb"
         },
@@ -353,6 +357,10 @@
           "sha256": "3b06db9a5179c3ae7ee77d3deb98723fb13b3aac2b4267bc29c73cca43a82842"
         },
         {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/StopConformanceTest.java",
+          "sha256": "d5695efebc578d5bb996060ff2d54e4a9c2d12ae823ef07fce9c79668320e735"
+        },
+        {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/TeamSupportConformanceTest.java",
           "sha256": "35c76c4088bf47350a9d363dfd9665d606ce1d05be08dcf0d7ad83b76ee6e9f7"
         },
@@ -370,7 +378,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
-          "sha256": "65d6c2b95ca4c35264f2a627f515b40d16a2450211b58b4ecae90129de4fcc37"
+          "sha256": "64464925fe959776c28c55841051b7d1b1f33ad10ed3899cea390822a877d6e0"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AngleConverterTest.java",
@@ -378,7 +386,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BasicPeerRoutingTest.java",
-          "sha256": "6b6b65ec5e2093f8006fb11979792343bd3a15039369ae0f9250d2280a5619e8"
+          "sha256": "137728606f962845b1bfb62554658ebd22381393bc4763d89eb11dc0f26aca22"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BotPeerDroidSelectionTest.java",
@@ -470,7 +478,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/PeerSurfaceCoverageTest.java",
-          "sha256": "7ea6b4b95fbb97e299dadcd0a536950ef4a190e697ad8ab9d3547fe88e71069c"
+          "sha256": "47fdc616a04d5b9a7997ad5a72e0061e65dc7f88765e693e3b8be221ecc927b4"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ProjectileEventTimeTest.java",
@@ -506,11 +514,15 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StandardPeerRoutingTest.java",
-          "sha256": "9e80fba0ebe11d5cf43968367e36bc6097f3549f13515fe1c47d3ca6d56b71bd"
+          "sha256": "86959f915a47d4220b409e590de35180d1f0d768edcbe06e9e432f335a3afa4d"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StatusAndPeerAgreementTest.java",
           "sha256": "704ceba4894cbe930a30272fe4e18e0dafa5507fff9bb90ceba7f91e47bf7c01"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StopResumeTest.java",
+          "sha256": "604c6ea41fa68a4c3b8a14c81d6c64514c6135a2f723b7d033c42e70542620c7"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StubRobot.java",
@@ -1225,6 +1237,20 @@
           "direction": "positive"
         },
         {
+          "id": "ROUTE-022",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/StopConformanceTest.java",
+          "subject": "StopConformanceTest.testROUTE022_IntegrationNegative_TheFirstStopOfARoundSavesNothing",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-022",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/StopConformanceTest.java",
+          "subject": "StopConformanceTest.testROUTE022_IntegrationPositive_AStoppedRobotMovesAndResumes",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
           "id": "TEAM-001",
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/TeamSupportConformanceTest.java",
           "subject": "TeamSupportConformanceTest.testTEAM001_IntegrationNegative_TeamEntryDoesNotCollapseMembers",
@@ -1332,7 +1358,7 @@
         {
           "id": "ROUTE-006",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/AdvancedPeerRoutingTest.java",
-          "subject": "AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesQueuedStopResumeAndRateLimits",
+          "subject": "AdvancedPeerRoutingTest.testROUTE006_UnitPositive_RoutesRateLimits",
           "type": "Unit",
           "direction": "positive"
         },
@@ -1452,13 +1478,6 @@
           "id": "ROUTE-001",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BasicPeerRoutingTest.java",
           "subject": "BasicPeerRoutingTest.testROUTE001_UnitNegative_ReadingStateIssuesNoCommand",
-          "type": "Unit",
-          "direction": "negative"
-        },
-        {
-          "id": "ROUTE-001",
-          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BasicPeerRoutingTest.java",
-          "subject": "BasicPeerRoutingTest.testROUTE001_UnitNegative_StoppedRobotDoesNotMove",
           "type": "Unit",
           "direction": "negative"
         },
@@ -2548,72 +2567,51 @@
           "direction": "positive"
         },
         {
-          "id": "ROUTE-015",
+          "id": "ROUTE-023",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StandardPeerRoutingTest.java",
-          "subject": "StandardPeerRoutingTest.testROUTE015_UnitNegative_DoesNotCallAnotherStopAction",
+          "subject": "StandardPeerRoutingTest.testROUTE023_UnitNegative_RadarFlagForTheBodyStaysAsTheRobotSetIt",
           "type": "Unit",
           "direction": "negative"
         },
         {
-          "id": "ROUTE-015",
+          "id": "ROUTE-023",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StandardPeerRoutingTest.java",
-          "subject": "StandardPeerRoutingTest.testROUTE015_UnitNegative_RadarFlagForTheBodyStaysAsTheRobotSetIt",
+          "subject": "StandardPeerRoutingTest.testROUTE023_UnitNegative_SettingAnIndependenceFlagLeavesUnrelatedOnesAlone",
           "type": "Unit",
           "direction": "negative"
         },
         {
-          "id": "ROUTE-015",
+          "id": "ROUTE-023",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StandardPeerRoutingTest.java",
-          "subject": "StandardPeerRoutingTest.testROUTE015_UnitNegative_SettingAnIndependenceFlagLeavesUnrelatedOnesAlone",
-          "type": "Unit",
-          "direction": "negative"
-        },
-        {
-          "id": "ROUTE-015",
-          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StandardPeerRoutingTest.java",
-          "subject": "StandardPeerRoutingTest.testROUTE015_UnitPositive_PassesTheFlagValueThroughRatherThanAssumingTrue",
+          "subject": "StandardPeerRoutingTest.testROUTE023_UnitPositive_PassesTheFlagValueThroughRatherThanAssumingTrue",
           "type": "Unit",
           "direction": "positive"
         },
         {
-          "id": "ROUTE-015",
+          "id": "ROUTE-023",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StandardPeerRoutingTest.java",
-          "subject": "StandardPeerRoutingTest.testROUTE015_UnitPositive_RadarFlagForTheGunAlsoSetsTheOneForTheBody",
+          "subject": "StandardPeerRoutingTest.testROUTE023_UnitPositive_RadarFlagForTheGunAlsoSetsTheOneForTheBody",
           "type": "Unit",
           "direction": "positive"
         },
         {
-          "id": "ROUTE-015",
+          "id": "ROUTE-023",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StandardPeerRoutingTest.java",
-          "subject": "StandardPeerRoutingTest.testROUTE015_UnitPositive_ReadsEachIndependenceFlagFromItsOwnSource",
+          "subject": "StandardPeerRoutingTest.testROUTE023_UnitPositive_ReadsEachIndependenceFlagFromItsOwnSource",
           "type": "Unit",
           "direction": "positive"
         },
         {
-          "id": "ROUTE-015",
+          "id": "ROUTE-023",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StandardPeerRoutingTest.java",
-          "subject": "StandardPeerRoutingTest.testROUTE015_UnitPositive_RoutesEachIndependenceFlagToItsOwnSetter",
+          "subject": "StandardPeerRoutingTest.testROUTE023_UnitPositive_RoutesEachIndependenceFlagToItsOwnSetter",
           "type": "Unit",
           "direction": "positive"
         },
         {
-          "id": "ROUTE-015",
+          "id": "ROUTE-023",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StandardPeerRoutingTest.java",
-          "subject": "StandardPeerRoutingTest.testROUTE015_UnitPositive_RoutesRadarTurnInDegrees",
-          "type": "Unit",
-          "direction": "positive"
-        },
-        {
-          "id": "ROUTE-015",
-          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StandardPeerRoutingTest.java",
-          "subject": "StandardPeerRoutingTest.testROUTE015_UnitPositive_RoutesStopAndResume",
-          "type": "Unit",
-          "direction": "positive"
-        },
-        {
-          "id": "ROUTE-015",
-          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StandardPeerRoutingTest.java",
-          "subject": "StandardPeerRoutingTest.testROUTE015_UnitPositive_RoutesStopOverwriteArgument",
+          "subject": "StandardPeerRoutingTest.testROUTE023_UnitPositive_RoutesRadarTurnInDegrees",
           "type": "Unit",
           "direction": "positive"
         },
@@ -2677,6 +2675,55 @@
           "id": "ROUTE-012",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StatusAndPeerAgreementTest.java",
           "subject": "StatusAndPeerAgreementTest.testROUTE012_UnitPositive_TimeRoundAndSentryStateAgreesAcrossBothPaths",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-021",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StopResumeTest.java",
+          "subject": "StopResumeTest.testROUTE021_UnitNegative_ASecondResumeChangesNothing",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-021",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StopResumeTest.java",
+          "subject": "StopResumeTest.testROUTE021_UnitNegative_AStoppedRobotCanMove",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-021",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StopResumeTest.java",
+          "subject": "StopResumeTest.testROUTE021_UnitPositive_ASecondStopSavesOnlyWhenItOverwrites",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-021",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StopResumeTest.java",
+          "subject": "StopResumeTest.testROUTE021_UnitPositive_ResumeBeforeTheFirstStopReplacesTheOrders",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-021",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StopResumeTest.java",
+          "subject": "StopResumeTest.testROUTE021_UnitPositive_StopSavesTheOrdersAndResumeBringsThemBack",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-021",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StopResumeTest.java",
+          "subject": "StopResumeTest.testROUTE021_UnitPositive_TheBlockingFormsTakeOneTurn",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-021",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StopResumeTest.java",
+          "subject": "StopResumeTest.testROUTE021_UnitPositive_TheFirstStopOfARoundSavesNothing",
           "type": "Unit",
           "direction": "positive"
         },

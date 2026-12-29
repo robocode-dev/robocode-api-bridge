@@ -187,17 +187,6 @@ class BasicPeerRoutingTest {
     }
 
     @Test
-    @DisplayName("ROUTE-001 negative: a stopped robot's blocking move spends a turn without moving")
-    void testROUTE001_UnitNegative_StoppedRobotDoesNotMove() {
-        bot.returning("isStopped", true);
-
-        peer.move(100);
-
-        assertTrue(!bot.called("setForward"), bot.names());
-        bot.onlyCall("go");
-    }
-
-    @Test
     @DisplayName("ROUTE-014 negative: a robot with little energy goes on with what it is doing")
     void testROUTE014_UnitNegative_KeepsWhatIsLeftWhileThereIsEnergy() {
         bot.returning("getEnergy", 0.01);

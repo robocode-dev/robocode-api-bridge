@@ -10,8 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Acceptance evidence for ROUTE-015 — the {@code IStandardRobotPeer} surface: stopping,
- * resuming, turning the radar, and the three independence flags.
+ * Acceptance evidence for ROUTE-023 — the {@code IStandardRobotPeer} surface: turning the
+ * radar, and the three independence flags.
  *
  * The flags are the interesting part. Each decouples one component from another's rotation,
  * they are near-identically named, and a robot that gets the wrong one still fights — its
@@ -32,46 +32,16 @@ class StandardPeerRoutingTest {
     }
 
     @Test
-    @DisplayName("ROUTE-015 positive: stopping and resuming route to their Bot API calls")
-    void testROUTE015_UnitPositive_RoutesStopAndResume() {
-        peer.stop(false);
-        assertTrue(bot.called("stop"), bot.names());
-        assertEquals(Boolean.FALSE, bot.onlyCall("stop").args[0]);
-
-        bot.clear();
-        peer.resume();
-        assertTrue(bot.called("resume"), bot.names());
-    }
-
-    @Test
-    @DisplayName("ROUTE-015 positive: stop overwrite reaches the Bot API with its argument")
-    void testROUTE015_UnitPositive_RoutesStopOverwriteArgument() {
-        peer.stop(true);
-
-        assertEquals(Boolean.TRUE, bot.onlyCall("stop").args[0]);
-    }
-
-    @Test
-    @DisplayName("ROUTE-015 negative: stop overwrite does not call a neighboring Bot API method")
-    void testROUTE015_UnitNegative_DoesNotCallAnotherStopAction() {
-        peer.stop(true);
-
-        assertEquals(1, bot.calls().size(), bot.names());
-        assertEquals("stop", bot.calls().get(0).name);
-        assertEquals(Boolean.TRUE, bot.calls().get(0).args[0]);
-    }
-
-    @Test
-    @DisplayName("ROUTE-015 positive: turning the radar reaches the radar call in degrees")
-    void testROUTE015_UnitPositive_RoutesRadarTurnInDegrees() {
+    @DisplayName("ROUTE-023 positive: turning the radar reaches the radar call in degrees")
+    void testROUTE023_UnitPositive_RoutesRadarTurnInDegrees() {
         peer.turnRadar(toRadians(120));
 
         assertEquals(120.0, bot.onlyCall("turnRadarRight").doubleArg(0), EPSILON);
     }
 
     @Test
-    @DisplayName("ROUTE-015 positive: each independence flag reaches its own Bot API setter")
-    void testROUTE015_UnitPositive_RoutesEachIndependenceFlagToItsOwnSetter() {
+    @DisplayName("ROUTE-023 positive: each independence flag reaches its own Bot API setter")
+    void testROUTE023_UnitPositive_RoutesEachIndependenceFlagToItsOwnSetter() {
         peer.setAdjustGunForBodyTurn(true);
         assertEquals(true, bot.onlyCall("setAdjustGunForBodyTurn").args[0]);
 
@@ -85,8 +55,8 @@ class StandardPeerRoutingTest {
     }
 
     @Test
-    @DisplayName("ROUTE-015 positive: the radar flag for the gun also decides the one for the body")
-    void testROUTE015_UnitPositive_RadarFlagForTheGunAlsoSetsTheOneForTheBody() {
+    @DisplayName("ROUTE-023 positive: the radar flag for the gun also decides the one for the body")
+    void testROUTE023_UnitPositive_RadarFlagForTheGunAlsoSetsTheOneForTheBody() {
         for (boolean adjust : new boolean[] {true, false}) {
             bot.clear();
             peer.setAdjustRadarForGunTurn(adjust);
@@ -97,8 +67,8 @@ class StandardPeerRoutingTest {
     }
 
     @Test
-    @DisplayName("ROUTE-015 negative: the radar flag for the body stays as the robot set it")
-    void testROUTE015_UnitNegative_RadarFlagForTheBodyStaysAsTheRobotSetIt() {
+    @DisplayName("ROUTE-023 negative: the radar flag for the body stays as the robot set it")
+    void testROUTE023_UnitNegative_RadarFlagForTheBodyStaysAsTheRobotSetIt() {
         peer.setAdjustRadarForBodyTurn(false);
         bot.clear();
         peer.setAdjustRadarForGunTurn(true);
@@ -107,8 +77,8 @@ class StandardPeerRoutingTest {
     }
 
     @Test
-    @DisplayName("ROUTE-015 negative: no radar flag sets the flag for the gun, and no other flag sets a radar flag")
-    void testROUTE015_UnitNegative_SettingAnIndependenceFlagLeavesUnrelatedOnesAlone() {
+    @DisplayName("ROUTE-023 negative: no radar flag sets the flag for the gun, and no other flag sets a radar flag")
+    void testROUTE023_UnitNegative_SettingAnIndependenceFlagLeavesUnrelatedOnesAlone() {
         peer.setAdjustRadarForGunTurn(true);
         peer.setAdjustRadarForBodyTurn(true);
         assertFalse(bot.called("setAdjustGunForBodyTurn"), bot.names());
@@ -124,8 +94,8 @@ class StandardPeerRoutingTest {
     }
 
     @Test
-    @DisplayName("ROUTE-015 positive: the flag value is passed through rather than assumed true")
-    void testROUTE015_UnitPositive_PassesTheFlagValueThroughRatherThanAssumingTrue() {
+    @DisplayName("ROUTE-023 positive: the flag value is passed through rather than assumed true")
+    void testROUTE023_UnitPositive_PassesTheFlagValueThroughRatherThanAssumingTrue() {
         // A routing that ignored its argument would pass every test that only ever sets true,
         // and would leave a robot unable to turn the independence off again.
         peer.setAdjustGunForBodyTurn(false);
@@ -134,8 +104,8 @@ class StandardPeerRoutingTest {
     }
 
     @Test
-    @DisplayName("ROUTE-015 positive: reading an independence flag reads the matching Bot API flag")
-    void testROUTE015_UnitPositive_ReadsEachIndependenceFlagFromItsOwnSource() {
+    @DisplayName("ROUTE-023 positive: reading an independence flag reads the matching Bot API flag")
+    void testROUTE023_UnitPositive_ReadsEachIndependenceFlagFromItsOwnSource() {
         bot.returning("isAdjustGunForBodyTurn", true)
            .returning("isAdjustRadarForGunTurn", false)
            .returning("isAdjustRadarForBodyTurn", true);
