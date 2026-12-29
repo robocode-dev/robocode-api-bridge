@@ -4,7 +4,7 @@ type: analysis
 status: active
 links: [CAP-001, CAP-006, CAP-008, CAP-007, AN-740, AN-742, AN-743, AN-744]
 carried-by: [REG-001]
-title: With a local build of Tank Royale 1.8.0, imported teams get a leader, newer scans interrupt handlers and the gun is ready in Classic's turn, while hits on teammates still give points
+title: With a local build of Tank Royale 1.8.0, imported teams get a leader, newer scans interrupt handlers and the gun is ready in Classic's turn, while hits on teammates gave points until they were corrected
 provenance: inferred
 reversal-cost: low
 ---
@@ -15,7 +15,7 @@ reversal-cost: low
 
 Tank Royale 1.8.0 removes several differences from Classic that the bridge could not remove by itself. The first member of a team is a leader with 200 energy, and its teammates lose 30 energy when it is destroyed. The gun is ready again after as many turns as on Classic. With the new Bot API a newer scan interrupts a scan handler that allows it. The bridge needs no code for these. It does need code for two rules that Tank Royale has corrected but Classic robots expect or count on: the radar that follows an independent gun, and the number of others after a team robot's own death.
 
-One difference had not been noticed before: Tank Royale gives a team points for hitting its own members. The consumers are the deviation register, the guide and the changelog.
+One difference had not been noticed before: Tank Royale gave a team points for hitting its own members. It has been corrected before the release. The consumers are the deviation register, the guide and the changelog.
 
 ## Conditions
 
@@ -35,7 +35,7 @@ The battles ran on 2026-12-28 and 2026-12-29 on the maintainer's Windows 11 mach
 
 The last row decides a test of the bridge. It expected `run()` to go on before a message that had come while a handler was slow. Classic's `EventManager.processEvents` goes on with its queue until nothing is left in it, and the battle shows the same, so the test was corrected.
 
-In the team battle the leader is shot by its own teammate. The fixture's scores were 1539 and 1206 on Tank Royale against 630 and 660 on Classic. Tank Royale's `ScoreTracker` counts a hit by a bullet or by ramming without asking whether the two robots are teammates.
+In the team battle the leader is shot by its own teammate. The fixture's scores were 1539 and 1206 on Tank Royale against 630 and 660 on Classic. Tank Royale's `ScoreTracker` counted a hit by a bullet or by ramming without asking whether the two robots are teammates. Tank Royale has since corrected it on its main branch (`a0c80a0f3`), before 1.8.0 was published. With a build of that, a battle of ten rounds gave one team 120 points for bullet damage and 24 for destroying a robot on each engine, and the other team none, from bullets that hit an enemy.
 
 The test of late statuses (`EVT-020`) allowed a robot on the bridge to miss five turns, because the older Bot API sometimes answered a turn twice (AN-744). With the new Bot API it passed five times in a row without that allowance, on a machine that ran other battles meanwhile, so the allowance was removed.
 

@@ -351,13 +351,13 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: it matters only to a robot that fires its last energy and gets some back when that bullet or an earlier one hits. If it ordered its radar to turn forever only once, it stays blind until it orders a turn again. Where Classic lets the robot roll to a stop over a few turns, it stops at once, and if it gets energy back it first drives on at the velocity it had. No robot is known to fail from it
 - Lesson: What an engine stops for a robot without energy has to be checked for each part of the robot.
 
-### `tank-royale-scores-hits-on-teammates` — Tank Royale gives a team points for hitting its own members
+### `tank-royale-scores-hits-on-teammates` — Tank Royale 1.7.0 and older give a team points for hitting its own members
 
 - Status: open
 - Analyses: AN-745
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: "gives a team points for hitting its own members"
+- Users see: "gets points for hitting its own members"
 - Lesson: A fixture that does something no sensible robot does, such as shooting its own leader, reaches rules that ordinary battles hide.
 
 ### `no-team-leader-before-1-8-0` — A team has no leader on Tank Royale 1.7.0 and older

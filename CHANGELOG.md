@@ -37,8 +37,7 @@
 - With Tank Royale 1.5.0 and older, a team message can be lost when the sending robot is too slow for a turn. Tank Royale 1.6.0 fixes this.
 - When a sender is late for a turn, Classic can lose one of its messages or deliver one twice. On Tank Royale 1.6.0 the bridge delivers each message once.
 - A robot that loads slowly can miss its first turn on Tank Royale, because Classic gives every robot extra time at the start of a round. Tank Royale 1.7.0 and later also give the first turn more time, but less than Classic.
-- On Tank Royale 1.7.0 and older, the gun is ready to fire again one turn later than on Classic, a team has no leader with extra energy, and robots brake, turn and ram by rules that differ from Classic's. Tank Royale 1.8.0 fixes this.
-- Tank Royale gives a team points for hitting its own members. Classic does not.
+- On Tank Royale 1.7.0 and older, the gun is ready to fire again one turn later than on Classic, a team has no leader with extra energy but gets points for hitting its own members, and robots brake, turn and ram by rules that differ from Classic's. Tank Royale 1.8.0 fixes this.
 - When no bullet has hit a robot for 450 turns, Tank Royale takes energy from every robot. Classic does not as long as the robots spend energy, for example by firing.
 - If every participant in a battle scores zero, Tank Royale gives every row rank zero.
 - When the last robots destroy each other in the same turn, Tank Royale can tell both that they won the round.

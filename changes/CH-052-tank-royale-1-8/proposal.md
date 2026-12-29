@@ -15,7 +15,7 @@ Tank Royale 1.8.0 corrects many rules that differed from Classic Robocode, most 
 - **A message that comes while a handler runs.** The new Bot API delivers it as soon as the handler ends, before `run()` goes on. Classic does the same. One unit test expects the older order and is corrected.
 - **The leader of an imported team.** Tank Royale 1.8.0 gives a team's first member the leader's rules, as Classic does. The bridge writes the members in Classic's order, so this needs no code. A two-engine test proves it, and a new criterion says so.
 - **Interrupted handlers and the gun's cooling.** The new Bot API interrupts a handler that allows it, and the new server has the gun ready in Classic's turn. Neither needs code. Each gets a two-engine test and a criterion.
-- **Known limitations.** The guide, the changelog and the register of differences say which limits 1.8.0 removes, and for which servers they still hold. They also name a difference found on the way: Tank Royale gives a team points for hitting its own members.
+- **Known limitations.** The guide, the changelog and the register of differences say which limits 1.8.0 removes, and for which servers they still hold. They also name a difference found on the way: Tank Royale 1.7.0 and older give a team points for hitting its own members.
 
 The server's version decides which rule the bridge follows, because the bridge promises to work with Tank Royale 1.4.0 and every later 1.x release.
 
