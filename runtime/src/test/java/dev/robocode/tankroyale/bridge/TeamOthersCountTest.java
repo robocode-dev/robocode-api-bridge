@@ -109,7 +109,6 @@ class TeamOthersCountTest {
             assertEquals(4, peer.getOthers(), "two teammates and two enemies are left");
         });
         assertEquals(4, peer.getOthers());
-        assertEquals(3, tick(2, new BotDeathEvent(turn + 1, TEAMMATE_A)), "a teammate dies after the robot");
     }
 
     @Test

@@ -154,14 +154,14 @@ class OwnEventsTest {
             peer.removeCustomEvent(other);
             met[0] = true;
             peer.setInterruptible(true);
-            dispatch(tick(11)); // without a status, after which Bot APIs before 1.8.0 forget that the handler is interruptible
+            dispatch(tick(11));
             handled.add("other goes on");
         });
 
         turn(10);
         turn(11);
 
-        assertEquals(List.of("tick", "other", "tick", "restarts"), handled);
+        assertEquals(List.of("tick", "other", "restarts", "tick"), handled); // the second tick is the one of turn(11)
     }
 
     @Test

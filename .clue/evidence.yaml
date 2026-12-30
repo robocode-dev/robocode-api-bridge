@@ -566,7 +566,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/OwnEventsTest.java",
-          "sha256": "321124acb1456643081d89905deab603eca13d9c7b866929b39f927c56ab86e6"
+          "sha256": "14a77a68bb76125fc9e7bde2b477f2a8ea8183caad419bbe059e552685c2d473"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/PeerSurfaceCoverageTest.java",
@@ -642,7 +642,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
-          "sha256": "712464f0e444345336131406c6b83ce4fc4bf352346d44b5de62396502e6c882"
+          "sha256": "a569cd103898e270273216db88f49303dff9d461de2c3a4532f4b2ff40f6751b"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
