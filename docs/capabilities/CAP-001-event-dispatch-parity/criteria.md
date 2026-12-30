@@ -192,4 +192,23 @@ Feature: Event dispatch and timing parity
     Then the time moves on with every call on both engines
     And the turns give their statuses on both engines, apart from the few that end before the robot has acted in them
     # Proven by LateStatusConformanceTest with the bridge-owned LateStatusProbe.
+
+  @EVT-022
+  Scenario: A custom event has the priority of its condition
+    Test-type: Unit
+    Given a robot with custom conditions of different priorities
+    When some of them are true in a turn with other events
+    Then the events reach the robot by priority, whatever order the conditions were added in, and an engine event comes before a custom event of the same priority
+    And the priority is the one the condition has when it is true, no lower than 0 and no higher than 99
+    And while a custom event is handled, only events of higher priority are handled inside it, or one of the same priority if the handler is interruptible
+    And setEventPriority for custom events does not change the priority of a condition
+
+  @EVT-023
+  Scenario: Events come in the same order on both engines when a robot changes their priorities
+    Test-type: Integration
+    Given a robot that changes the priorities of the engine's events and has custom events of several priorities
+    When the same battle runs on classic Robocode and on Tank Royale through the bridge
+    Then every turn's events come by priority on both engines, in every round
+    And a robot that acts in a custom event of the lowest priority sees its enemy meanwhile on both engines
+    # Proven by EventOrderConformanceTest with the bridge-owned EventOrderProbe and OwnEventLoopProbe.
 ```
