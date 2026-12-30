@@ -130,7 +130,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/CommandEffectProbe.java",
-          "sha256": "74397a9c67629a81afcbc856d80f9bbb44a0ab4b687ebfce8706432de0619061"
+          "sha256": "60f0816e7ecc4b69a4d093a5b301930f98b59b2e75dd5bed1fc3b90c79ba592a"
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/CustomEventRemovalProbe.java",
@@ -511,6 +511,10 @@
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ScannedRobotEventMapperTest.java",
           "sha256": "20109191c2e77449ed60aaf542f613edabad193da98b13593696f0138a225d80"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "sha256": "abcbd6dd77db1040c16ff848b0f740dae188c4ca45c94c4c39071cb72bce53f6"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StandardPeerRoutingTest.java",
@@ -2563,6 +2567,132 @@
           "id": "API-007",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ScannedRobotEventMapperTest.java",
           "subject": "ScannedRobotEventMapperTest.testAPI007_UnitPositive_AliasesAnUnmappedTargetWithClassicNameShape",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_ALateShotCountsUntilItIsFired",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_ANewRoundForgetsTheShot",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_ARefusedShotChangesNothing",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_AShotThatTakesAllTheEnergyIsNotCounted",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_AShotTheRobotCanNoLongerPayIsNotCounted",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_AShotTheServerReportedIsNotCountedAgain",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_AnOuterCallKeepsTheShotOfItsHandler",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_AnUnsentShotCountsWhenATickArrives",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_TheShotCountsUntilTheTurnIsSent",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_TheStatusKeepsTheNumbersOfItsTurn",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitPositive_AConditionOfTheNextTurnSeesTheServersNumbers",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitPositive_AHandlerOfTheNextTurnSeesTheServersNumbers",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitPositive_ASecondShotInTheTurnIsRefused",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitPositive_AShotCostsThePowerItIsFiredWith",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitPositive_AShotCountsAtOnce",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitPositive_EachTurnAHandlerSendsForgetsItsShot",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitPositive_TheLastShotLeavesNoEnergy",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitPositive_TheNextTurnShowsTheServersNumbers",
           "type": "Unit",
           "direction": "positive"
         },

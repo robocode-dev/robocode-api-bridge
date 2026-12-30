@@ -2011,6 +2011,17 @@ events:
     - {id: ROUTE-023, kind: numeric, state: live, prefix: ROUTE, component: "23"}
     - {id: AN-747, kind: numeric, state: reserved, prefix: AN, component: "747"}
     - {id: AN-747, kind: numeric, state: live, prefix: AN, component: "747"}
+    - {id: CH-054, kind: numeric, state: reserved, prefix: CH, component: "54"}
+    - {id: ROUTE-024, kind: numeric, state: reserved, prefix: ROUTE, component: "24"}
+    - {id: AN-748, kind: numeric, state: reserved, prefix: AN, component: "748"}
+    - {id: CH-054, kind: numeric, state: live, prefix: CH, component: "54"}
+    - {id: CH-054-tasks, kind: opaque, state: live}
+    - {id: CH-054-open-questions, kind: opaque, state: live}
+    - {id: ROUTE-024, kind: numeric, state: live, prefix: ROUTE, component: "24"}
+    - {id: AN-748, kind: numeric, state: live, prefix: AN, component: "748"}
+    - {id: CH-054, kind: numeric, state: retired, prefix: CH, component: "54"}
+    - {id: CH-054-tasks, kind: opaque, state: retired}
+    - {id: CH-054-open-questions, kind: opaque, state: retired}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}

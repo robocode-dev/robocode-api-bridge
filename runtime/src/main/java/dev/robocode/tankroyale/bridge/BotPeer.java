@@ -341,7 +341,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             // that is substituting `while(true)` by modifying the bytecode of the run() method.
             return -1;
         }
-        return IBotToRobotStatusMapper.toRobocodeEnergy(bot.getEnergy());
+        return IBotToRobotStatusMapper.toRobocodeEnergy(bot.getEnergy() - waitingShot());
     }
 
     /** Returns the energy for a transformed interface robot running on the current bot thread. */
@@ -394,7 +394,19 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     @Override
     public double getGunHeat() {
         log("getGunHeat()");
-        return bot.getGunHeat();
+        double waitingShot = waitingShot();
+        return waitingShot > 0 ? Rules.getGunHeat(waitingShot) : bot.getGunHeat();
+    }
+
+    /**
+     * Returns the power of the shot that the server has not fired yet, or 0. Classic counts a shot at once, but the Bot
+     * API's energy and gun heat contain it only when the server has fired it. Until then the Bot API keeps the firepower,
+     * also over a turn that ended before the shot reached the server. The server does not fire with a hot gun, or when
+     * the robot has lost the energy for the shot meanwhile; Tank Royale 1.7.0 also refuses one that takes all of it.
+     */
+    private double waitingShot() {
+        double firepower = bot.getFirepower();
+        return firepower > 0 && bot.getGunHeat() <= 0 && bot.getEnergy() > firepower ? firepower : 0;
     }
 
     @Override
@@ -1335,6 +1347,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         log("setFire()");
         if (rejectNaNFirepower(power) || isDisabled()) {
             return null;
+        }
+        if (waitingShot() > 0) {
+            return null; // the gun is hot from that shot, which this one would replace in the Bot API
         }
         // Tank Royale limits the power of the bullet, but takes the whole requested power from the robot's energy
         double firepower = Math.min(Math.max(power, Rules.MIN_BULLET_POWER), Rules.MAX_BULLET_POWER);

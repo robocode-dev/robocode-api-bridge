@@ -43,6 +43,17 @@ Feature: Bot API call-routing fidelity
     And the firing call makes no movement or turning call
     And once the energy has run out, every move and turn the robot had left is cancelled and its blocking calls return
 
+  @ROUTE-024
+  Scenario: A shot counts at once, as in Classic
+    Test-type: Unit
+    Given a robot that has fired in its present turn
+    When it reads its energy or gun heat, or fires again, before the turn is sent
+    Then its energy is lower by the power of the shot, and its gun heat is higher by the heat of the shot
+    And the second shot is refused and the first one stays as it was
+    And once the server has fired the shot, the robot's handlers, custom conditions and run() read the server's numbers alone
+    And a turn that ends before the shot has reached the server does not give the energy back
+    And the status of the turn keeps the numbers the turn began with
+
   @ROUTE-003
   Scenario: Each colour reaches its own Bot API setter
     Test-type: Unit
