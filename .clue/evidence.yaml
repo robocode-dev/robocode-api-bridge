@@ -502,7 +502,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
-          "sha256": "d8e9bf46bac771c2adbd249ec05ab18292868438caf2ab473e8ef09104de03f5"
+          "sha256": "047f959a0fbe91bf8ef148922476be523bb8d371006e29a43022ed63b0512678"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",

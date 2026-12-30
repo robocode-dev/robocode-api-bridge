@@ -78,7 +78,7 @@ class LastTurnTest {
     }
 
     @Test
-    @DisplayName("EVT-028 positive: a robot that is destroyed during a blocking call in a handler dies at its next call")
+    @DisplayName("EVT-028 positive: a robot that is destroyed during a blocking call in a handler gets the hit first and dies at its next call")
     void testEVT028_UnitPositive_ADeathInsideAHandlerComesAtTheNextCall() {
         actions.put("scan", () -> {
             peer.sendTurn(() -> turn(11, new DeathEvent(11), crossed(11)));
@@ -89,7 +89,7 @@ class LastTurnTest {
         turn(10, scan(10));
         invoke("dispatchEvents", int.class, 11); // what the Bot API hands over when the round has ended
 
-        assertEquals(List.of("scan", "scan goes on", "death@10"), handled);
+        assertEquals(List.of("scan", "crossed", "scan goes on", "death@10"), handled);
     }
 
     @Test

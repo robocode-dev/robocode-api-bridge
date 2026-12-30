@@ -255,6 +255,7 @@ Feature: Event dispatch and timing parity
     When it handles that turn
     Then it gets onDeath once, after the turn's other events
     And a blocking call in a handler brings onDeath at once
+    And a robot that is destroyed while a handler waits still gets the turn's events of a higher priority before its death
     And no other event of the round follows onDeath
     And the robot dies also when it has cleared its events, and finds the death that waits on its event list
     And a robot that is not destroyed does not get onDeath

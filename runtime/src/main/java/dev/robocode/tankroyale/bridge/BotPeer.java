@@ -322,6 +322,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         setupEventPriorities();
     }
 
+    /** A priority above Classic's highest, that of a win. */
+    private static final int ABOVE_EVERY_HANDLER = 101;
+
     private void setupEventPriorities() {
         setBotEventPriority(robocode.WinEvent.class.getSimpleName(), 100);
         setBotEventPriority(robocode.SkippedTurnEvent.class.getSimpleName(), 100);
@@ -336,7 +339,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         setBotEventPriority(robocode.HitWallEvent.class.getSimpleName(), 30);
         setBotEventPriority(robocode.HitByBulletEvent.class.getSimpleName(), 20);
         setBotEventPriority(robocode.ScannedRobotEvent.class.getSimpleName(), 10);
-        setBotEventPriority(robocode.DeathEvent.class.getSimpleName(), -1);
+        // The Bot API's death comes first in the queue and holds back the events behind it when its priority is lower than
+        // that of a running handler. The bridge gives the robot its own death event instead, last and at Classic's -1.
+        setBotEventPriority(robocode.DeathEvent.class.getSimpleName(), ownEvents == null ? -1 : ABOVE_EVERY_HANDLER);
     }
 
     //-------------------------------------------------------------------------
