@@ -193,6 +193,10 @@
           "sha256": "86a37f64ba1238b4d44bd97f161a7aace055bb8b7765c883ac760889cb926616"
         },
         {
+          "path": "compat-test/conformance-robots/conformance/probes/SpentRobotProbe.java",
+          "sha256": "2f251b9a470f56303d172fdef93e60c7217fe001fc0f643e20eab1d87e6c0766"
+        },
+        {
           "path": "compat-test/conformance-robots/conformance/probes/StopProbe.java",
           "sha256": "df543ef785c9681540f6e5c8662aebe3fa22e378af1352047bbda17ef577e973"
         },
@@ -365,6 +369,10 @@
           "sha256": "d79abf599742a62a486eb12e154d465ba56ff3986506e2357041e4b0f850ab77"
         },
         {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SpentRobotConformanceTest.java",
+          "sha256": "5e83fffbc3d8b4ef6a71ad51d3a1a8e1659a01c9e81419e6e9de451eafea5d49"
+        },
+        {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/StalledReceiverTeamMessageConformanceTest.java",
           "sha256": "3b06db9a5179c3ae7ee77d3deb98723fb13b3aac2b4267bc29c73cca43a82842"
         },
@@ -535,6 +543,10 @@
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
           "sha256": "abcbd6dd77db1040c16ff848b0f740dae188c4ca45c94c4c39071cb72bce53f6"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/SpentRobotTest.java",
+          "sha256": "c2b000516bb1b816d9a988217d7925f9eaecba6b6a0ae09050789f9d8eaf391d"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StandardPeerRoutingTest.java",
@@ -1264,6 +1276,20 @@
           "id": "EVT-008",
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SkippedTurnsConformanceTest.java",
           "subject": "SkippedTurnsConformanceTest.testEVT008_IntegrationPositive_SkippedTurnsReachTheRobot",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-026",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SpentRobotConformanceTest.java",
+          "subject": "SpentRobotConformanceTest.testEVT026_IntegrationNegative_NobodyWinsWhenAllAreSpent",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-026",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SpentRobotConformanceTest.java",
+          "subject": "SpentRobotConformanceTest.testEVT026_IntegrationPositive_EveryRobotDiesWhenAllAreSpent",
           "type": "Integration",
           "direction": "positive"
         },
@@ -2867,6 +2893,48 @@
           "id": "ROUTE-024",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
           "subject": "ShotOfTheTurnTest.testROUTE024_UnitPositive_TheNextTurnShowsTheServersNumbers",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-025",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/SpentRobotTest.java",
+          "subject": "SpentRobotTest.testEVT025_UnitNegative_ADestroyedRobotDiesOnce",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-025",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/SpentRobotTest.java",
+          "subject": "SpentRobotTest.testEVT025_UnitNegative_ARobotWithEnergyLives",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-025",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/SpentRobotTest.java",
+          "subject": "SpentRobotTest.testEVT025_UnitNegative_NobodyWinsWhenEveryRobotIsSpent",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-025",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/SpentRobotTest.java",
+          "subject": "SpentRobotTest.testEVT025_UnitNegative_TheLastRobotWinsWithoutEnergy",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-025",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/SpentRobotTest.java",
+          "subject": "SpentRobotTest.testEVT025_UnitPositive_ASpentRobotDiesWhenTheRoundEnds",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-025",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/SpentRobotTest.java",
+          "subject": "SpentRobotTest.testEVT025_UnitPositive_TheRemainderOfALastShotIsNoEnergy",
           "type": "Unit",
           "direction": "positive"
         },
