@@ -246,15 +246,15 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/CommandEffectConformanceTest.java",
-          "sha256": "3f2676d222787c5df344b423fdbdef5d148993967576d69a63be8d25b1bdba83"
+          "sha256": "ebf6d5c2ad0c8557b010224d62eb2ba94f0e6583d0e92fc6061d200c1e7171f4"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ConformanceHarness.java",
-          "sha256": "a6f69b002e60e8d6a6561dbcb45ae6077d0884225f717a8529592855f408b278"
+          "sha256": "b4d0b72c0abf22e3d7210baa849b79c9d131e382861085cbcbebe3b6df4cfb25"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ConformanceTestBase.java",
-          "sha256": "845ac65f58fc8ec25a009fb9ca2462c621963fc763630ac3e1ae95df48650641"
+          "sha256": "f482e8caa53edd10fd974ea4a6865632ad9383e828c7da0a6d7e955b05784df9"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/CustomEventsConformanceTest.java",
@@ -358,7 +358,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/StopConformanceTest.java",
-          "sha256": "d5695efebc578d5bb996060ff2d54e4a9c2d12ae823ef07fce9c79668320e735"
+          "sha256": "31a40facb0d9540b56922320abeee12ae739c15338682ac9afc0d22d8815af08"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/TeamSupportConformanceTest.java",
