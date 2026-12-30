@@ -222,4 +222,29 @@ Feature: Event dispatch and timing parity
     And a system event keeps its priority, and an unknown class is reported, without stopping the robot
     And the priority of an event the bridge never sends can be set and read
     And an event the robot has received keeps its priority when the robot calls setPriority on it
+
+  @EVT-025
+  Scenario: A robot without energy dies when the round ends with enemies left
+    Test-type: Unit
+    Given a robot that has run out of energy, or has only the remainder of its last shot
+    When the round ends while the robot is not destroyed and enemies are left
+    Then the robot gets onDeath once, and no onWin
+    And a robot without energy that is the last one left wins, a destroyed robot gets onDeath once, and a robot with energy gets neither
+
+  @EVT-026
+  Scenario: Every robot dies when no robot has energy left
+    Test-type: Integration
+    Given two robots that never fire
+    When the inactivity rule has taken all their energy on classic Robocode and on Tank Royale through the bridge
+    Then the robot gets onRoundEnded and then onDeath once, and no onWin
+    And it plays the next round, also when its onDeath makes a blocking call
+    # Proven by SpentRobotConformanceTest with the bridge-owned SpentRobotProbe against sample.SittingDuck.
+
+  @EVT-027
+  Scenario: A robot plays the next round after a blocking call in onRoundEnded
+    Test-type: Integration
+    Given a robot that turns in onRoundEnded, when Tank Royale has no turn left for it
+    When a battle of several rounds runs on both engines
+    Then the robot starts and ends every round once on both engines
+    # Proven by RoundEndTurnConformanceTest with the bridge-owned RoundEndTurnProbe against sample.SittingDuck.
 ```

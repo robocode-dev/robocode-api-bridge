@@ -168,6 +168,11 @@ final class BotApiTickHook {
         return accessible(BaseBot.class.getDeclaredField("baseBotInternals")).get(bot);
     }
 
+    /** Whether the Bot API has thrown the error to end a blocking call that has no turn to wait for. */
+    static boolean isEndOfBlockingCall(Error error) {
+        return error.getClass().getName().equals(BaseBot.class.getPackageName() + ".internal.ThreadInterruptedException");
+    }
+
     private static Object eventQueue(BaseBot bot) throws ReflectiveOperationException {
         Object internals = internals(bot);
         return accessible(internals.getClass().getDeclaredField("eventQueue")).get(internals);

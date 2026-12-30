@@ -80,6 +80,10 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private volatile int deliveredEnemyCount = -1;
     /** The turn of the robot's own death in this round, or {@link Integer#MAX_VALUE}. */
     private volatile int ownDeathTurn = Integer.MAX_VALUE;
+    /** The latest turn that showed the robot alive without energy and with enemies left, or -1. */
+    private volatile int spentTurn = -1;
+    /** The turns of the rounds that have ended. */
+    private final AtomicInteger totalTurns = new AtomicInteger();
 
     /** Whether the robot has stopped and not resumed; as in Classic, each round starts as stopped. */
     private boolean stopped = true;
@@ -211,7 +215,26 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                 arrivedDeaths.putIfAbsent(((BotDeathEvent) event).getVictimId(), tick.getTurnNumber());
             }
         }
+        noteSpent(tick);
         if (teamMessagesHeld) heldTeamMessages.recordArrived(tick.getEvents(), queuedEvents);
+    }
+
+    /** Only for ticks as they arrive: the robot can still handle an older one when the round ends. */
+    private void noteSpent(TickEvent tick) {
+        var state = tick.getBotState();
+        if (state != null && ownDeathTurn == Integer.MAX_VALUE && state.getEnemyCount() > 0
+                && IBotToRobotStatusMapper.toRobocodeEnergy(state.getEnergy()) == 0) {
+            spentTurn = tick.getTurnNumber();
+        }
+    }
+
+    /**
+     * Whether the round ended in the given turn because every robot had run out of energy. Classic destroys them all
+     * then. Tank Royale ends the round at once, destroys nobody and lets the bot with the highest score win. An enemy
+     * is left in no other round that ends with this robot alive.
+     */
+    private boolean endedWithAllSpent(int lastTurn) {
+        return spentTurn == lastTurn;
     }
 
     /** Test seam: the deaths noted so far, by the turn each arrived with. */
@@ -1070,7 +1093,41 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         dispatchRobotCallback(() -> basicEvents.onDeath(robocodeEvent));
     }
 
-    private void dispatchWinEvent(WonRoundEvent wonRoundEvent) {
+    /** The end of the round; package access lets unit tests drive it. */
+    void dispatchRoundEnded(RoundEndedEvent roundEndedEvent) {
+        log("-> onRoundEnded");
+        int turnNumber = roundEndedEvent.getTurnNumber();
+        int newTotalTurns = totalTurns.addAndGet(turnNumber);
+
+        try {
+            if (basicEvents instanceof IBasicEvents3) {
+                var event = new robocode.RoundEndedEvent(roundEndedEvent.getRoundNumber() - 1, turnNumber, newTotalTurns);
+                event.setTime(IBotToRobotStatusMapper.toRobocodeTime(turnNumber));
+                runAfterLastTurn(() -> ((IBasicEvents3) basicEvents).onRoundEnded(event));
+            }
+        } finally {
+            if (endedWithAllSpent(turnNumber)) {
+                runAfterLastTurn(() -> dispatchDeathEvent(new DeathEvent(turnNumber)));
+            }
+        }
+    }
+
+    /**
+     * Runs a handler on the Bot API's own thread, after the last turn of the round. The Bot API ends a blocking call in
+     * it with an error, because there is no turn to wait for. Before version 1.8.0 that error also stops the bot from
+     * getting any more messages, so it must not leave the handler.
+     */
+    private static void runAfterLastTurn(Runnable handler) {
+        try {
+            handler.run();
+        } catch (Error error) {
+            if (!BotApiTickHook.isEndOfBlockingCall(error)) throw error;
+        }
+    }
+
+    /** The round is won; package access lets unit tests drive it. */
+    void dispatchWinEvent(WonRoundEvent wonRoundEvent) {
+        if (endedWithAllSpent(wonRoundEvent.getTurnNumber())) return;
         log("-> onWin");
         var robocodeEvent = new robocode.WinEvent();
         robocodeEvent.setTime(IBotToRobotStatusMapper.toRobocodeTime(wonRoundEvent.getTurnNumber()));
@@ -2111,8 +2168,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             return resolveOwnBullet(state, victimName);
         }
 
-        final AtomicInteger totalTurns = new AtomicInteger(0);
-
         BotImpl(BotInfo botInfo) {
             super(botInfo);
         }
@@ -2325,6 +2380,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             }
             deliveredEnemyCount = -1;
             ownDeathTurn = Integer.MAX_VALUE;
+            spentTurn = -1;
             deadOtherBots.clear();
             countedDeadBots.clear();
             arrivedDeaths.clear();
@@ -2332,17 +2388,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
         @Override
         public void onRoundEnded(RoundEndedEvent roundEndedEvent) {
-            log("-> onRoundEnded");
             try {
-                int turnNumber = roundEndedEvent.getTurnNumber();
-                int newTotalTurns = totalTurns.addAndGet(turnNumber);
-
-                if (basicEvents instanceof IBasicEvents3) {
-                    var event = new robocode.RoundEndedEvent(
-                            roundEndedEvent.getRoundNumber() - 1, turnNumber, newTotalTurns);
-                    event.setTime(IBotToRobotStatusMapper.toRobocodeTime(roundEndedEvent.getTurnNumber()));
-                    ((IBasicEvents3) basicEvents).onRoundEnded(event);
-                }
+                dispatchRoundEnded(roundEndedEvent);
             } finally {
                 BotPeer.this.endRound();
             }
