@@ -206,7 +206,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/SpentRobotProbe.java",
-          "sha256": "2f251b9a470f56303d172fdef93e60c7217fe001fc0f643e20eab1d87e6c0766"
+          "sha256": "050c7b744130d2f3d95bb65d65c0b7b9e33d0dfa88ac79b03042718607d2b829"
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/StopProbe.java",
@@ -390,7 +390,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SpentRobotConformanceTest.java",
-          "sha256": "5e83fffbc3d8b4ef6a71ad51d3a1a8e1659a01c9e81419e6e9de451eafea5d49"
+          "sha256": "b3915af2e18c534a9bcd91f8ada938a458b121df2a4afb72d6ccdc597f192a87"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/StalledReceiverTeamMessageConformanceTest.java",
