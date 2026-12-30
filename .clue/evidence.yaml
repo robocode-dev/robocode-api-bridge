@@ -514,7 +514,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
-          "sha256": "7a1c0ce40f677b51ceff8089cbc2832103bb2d2696e42795adf603c77a6d84a1"
+          "sha256": "04d9b4d1ea832b1029a8fa235c9ed11ebc094f25b04b1171d1fcf116f8e49ef5"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StandardPeerRoutingTest.java",
@@ -2587,7 +2587,21 @@
         {
           "id": "ROUTE-024",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_AShotTheServerReportedIsNotCountedAgain",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
           "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_AnOuterCallKeepsTheShotOfItsHandler",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_AnUnsentShotCountsWhenATickArrives",
           "type": "Unit",
           "direction": "negative"
         },

@@ -27,6 +27,8 @@ class ShotOfTheTurnTest {
     void setUp() {
         bot = RecordingBot.create().returning("setFire", true).returning("getEnergy", 50.0)
                 .returning("getTurnNumber", 10);
+        // The Bot API keeps the firepower until a tick reports the shot as fired
+        bot.onCall("setFire", () -> bot.returning("getFirepower", 1.0));
         peer = new BotPeer(new StubRobot(), bot.asBot());
         peer.beginRoundRun();
         bot.clear();
@@ -140,7 +142,7 @@ class ShotOfTheTurnTest {
     @DisplayName("ROUTE-024 negative: a call that sent nothing itself does not forget a shot from a handler in it")
     void testROUTE024_UnitNegative_AnOuterCallKeepsTheShotOfItsHandler() {
         // The Bot API first dispatches what is still queued for the turn. A handler that sends the turn itself goes on
-        // in the next one, and the call around it then sends nothing more.
+        // in the next one, and the call around it then has nothing left to send.
         peer.sendTurn(() -> {
             peer.sendTurn(() -> nextTurn(50, 0));
             peer.setFire(2);
@@ -150,6 +152,34 @@ class ShotOfTheTurnTest {
         assertNull(peer.setFire(1));
         peer.sendTurn(() -> bot.returning("getTurnNumber", 12).returning("getEnergy", 48.0));
         assertReads(48, 0);
+    }
+
+    @Test
+    @DisplayName("ROUTE-024 negative: a shot the server has reported is not counted again")
+    void testROUTE024_UnitNegative_AShotTheServerReportedIsNotCountedAgain() {
+        // After two turns sent by a handler the call around it sends the third, and returns before that turn is over
+        peer.sendTurn(() -> {
+            peer.sendTurn(() -> nextTurn(50, 0));
+            peer.sendTurn(() -> bot.returning("getTurnNumber", 12));
+            peer.setFire(2);
+        });
+        assertReads(48, 1.4);
+        assertNull(peer.setFire(1));
+
+        // The robot thinks for longer than the turn, so the next tick arrives before its next call
+        bot.returning("getTurnNumber", 13).returning("getEnergy", 48.0).returning("getGunHeat", 1.3)
+                .returning("getFirepower", 0.0);
+        assertReads(48, 1.3);
+    }
+
+    @Test
+    @DisplayName("ROUTE-024 negative: a shot that is not sent yet still counts when a tick arrives")
+    void testROUTE024_UnitNegative_AnUnsentShotCountsWhenATickArrives() {
+        peer.setFire(2);
+        nextTurn(50, 0);
+
+        assertReads(48, 1.4);
+        assertNull(peer.setFire(1));
     }
 
     @Test

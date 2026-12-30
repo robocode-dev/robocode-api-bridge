@@ -84,8 +84,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private volatile double firedEnergy;
     private volatile double firedHeat;
     /**
-     * Whether a handler inside the present call of go() has sent the turn itself. The call then sends nothing more, so a
-     * shot from later in that handler still waits for the next call.
+     * Whether a handler inside the present call of go() has sent the turn itself. A shot from later in that handler then
+     * belongs to a newer turn than the one the call ends, so the call does not forget it.
      */
     private volatile boolean sentByHandler;
 
@@ -350,7 +350,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             // that is substituting `while(true)` by modifying the bytecode of the run() method.
             return -1;
         }
-        return IBotToRobotStatusMapper.toRobocodeEnergy(bot.getEnergy() - firedEnergy);
+        return IBotToRobotStatusMapper.toRobocodeEnergy(bot.getEnergy() - (hasUncountedShot() ? firedEnergy : 0));
     }
 
     /** Returns the energy for a transformed interface robot running on the current bot thread. */
@@ -403,7 +403,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     @Override
     public double getGunHeat() {
         log("getGunHeat()");
-        return bot.getGunHeat() + firedHeat;
+        return bot.getGunHeat() + (hasUncountedShot() ? firedHeat : 0);
     }
 
     @Override
@@ -522,6 +522,14 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         currentRobotStatus.set(status);
         owedStatuses.keySet().removeIf(owed -> owed < turn - 2); // the Bot API's queue has dropped their ticks
         owedStatuses.put(turn, status);
+    }
+
+    /**
+     * Whether the turn has a shot that the server's numbers do not contain yet. The Bot API clears the firepower when a
+     * tick reports the shot, which can happen before the robot's next call when the call around a handler has sent it.
+     */
+    private boolean hasUncountedShot() {
+        return firedHeat > 0 && bot.getFirepower() > 0;
     }
 
     private void forgetShot() {
@@ -1355,7 +1363,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         if (rejectNaNFirepower(power) || isDisabled()) {
             return null;
         }
-        if (firedHeat > 0) {
+        if (hasUncountedShot()) {
             return null; // the gun is hot from the turn's first shot, which a second one would replace in the Bot API
         }
         // Tank Royale limits the power of the bullet, but takes the whole requested power from the robot's energy
