@@ -207,6 +207,16 @@ class ShotOfTheTurnTest {
     }
 
     @Test
+    @DisplayName("ROUTE-024 negative: a shot that would take all the robot's energy, which the server refuses, is not counted")
+    void testROUTE024_UnitNegative_AShotThatTakesAllTheEnergyIsNotCounted() {
+        peer.setFire(3);
+        peer.sendTurn(() -> turnWithoutTheShot(3));
+
+        assertReads(3, 0);
+        assertNotNull(peer.setFire(3));
+    }
+
+    @Test
     @DisplayName("ROUTE-024 positive: each turn a handler sends forgets its own shot")
     void testROUTE024_UnitPositive_EachTurnAHandlerSendsForgetsItsShot() {
         List<Double> read = new ArrayList<>();

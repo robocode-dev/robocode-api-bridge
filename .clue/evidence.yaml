@@ -514,7 +514,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
-          "sha256": "87a895f0279000719acd874d047dd61c20b9f70038697030d407eaee44108a3a"
+          "sha256": "abcbd6dd77db1040c16ff848b0f740dae188c4ca45c94c4c39071cb72bce53f6"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StandardPeerRoutingTest.java",
@@ -2588,6 +2588,13 @@
           "id": "ROUTE-024",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
           "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_ARefusedShotChangesNothing",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_AShotThatTakesAllTheEnergyIsNotCounted",
           "type": "Unit",
           "direction": "negative"
         },

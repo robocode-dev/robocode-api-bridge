@@ -402,11 +402,11 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * Returns the power of the shot that the server has not fired yet, or 0. Classic counts a shot at once, but the Bot
      * API's energy and gun heat contain it only when the server has fired it. Until then the Bot API keeps the firepower,
      * also over a turn that ended before the shot reached the server. The server does not fire with a hot gun, or when
-     * the robot has lost the energy for the shot meanwhile.
+     * the robot has lost the energy for the shot meanwhile; Tank Royale 1.7.0 also refuses one that takes all of it.
      */
     private double waitingShot() {
         double firepower = bot.getFirepower();
-        return firepower > 0 && bot.getGunHeat() <= 0 && bot.getEnergy() >= firepower ? firepower : 0;
+        return firepower > 0 && bot.getGunHeat() <= 0 && bot.getEnergy() > firepower ? firepower : 0;
     }
 
     @Override
