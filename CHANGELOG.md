@@ -29,6 +29,8 @@
 - `Event.setPriority` now sets the priority. The bridge ignored every value from 0 to 99. As in Classic, an event the robot has received keeps its priority.
 - When every robot has run out of energy, each now gets `onDeath` and nobody gets `onWin`, as in Classic. On the bridge a robot was only told that the round had ended, so a robot that plays differently after it has died, such as `dsekercioglu.mega.WhiteFang`, never did.
 - A robot that makes a blocking call in `onRoundEnded`, such as `turnRight`, now plays all rounds. The call cut it off from the server, so it took no part in the rounds that followed.
+- A robot now gets `onDeath` after the other events of its last turn, as in Classic. On the bridge `onDeath` came first, so a robot that saves what it has learned there missed the bullet that destroyed it, and one that clears its data there, such as `jw.Booring`, could fail on that bullet.
+- A robot that makes a blocking call in `onWin`, such as a victory dance, no longer gets the other events of the round's last turn after it, as in Classic.
 - `isTeammate` now answers true for the robot's own name, as in Classic. A robot that keeps itself on its list of robots took itself for an enemy, so `cb.fire.Firestarter` aimed at itself and missed most of its shots.
 
 ### Known limitations

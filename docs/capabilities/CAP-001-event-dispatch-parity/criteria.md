@@ -247,4 +247,31 @@ Feature: Event dispatch and timing parity
     When a battle of several rounds runs on both engines
     Then the robot starts and ends every round once on both engines
     # Proven by RoundEndTurnConformanceTest with the bridge-owned RoundEndTurnProbe against sample.SittingDuck.
+
+  @EVT-028
+  Scenario: A robot handles its death after the other events of its last turn
+    Test-type: Unit
+    Given a robot that is destroyed in a turn with other events
+    When it handles that turn
+    Then it gets onDeath once, after the turn's other events
+    And a blocking call in a handler brings onDeath at once
+    And the robot dies also when it has cleared its events, and finds the death that waits on its event list
+    And a robot that is not destroyed does not get onDeath
+
+  @EVT-029
+  Scenario: A robot gets its death after the bullet that destroyed it
+    Test-type: Integration
+    Given a robot that stands still until it is shot down, and that turns in onHitByBullet in every other round
+    When a battle of several rounds runs on classic Robocode and on Tank Royale through the bridge
+    Then on both engines its last turn begins with the status and ends with the death, in every round
+    And it does not go on after the turn it asked for
+    # Proven by LastTurnConformanceTest with the bridge-owned LastTurnProbe against sample.Walls.
+
+  @EVT-030
+  Scenario: A winner that waits for a turn in onWin gets no more events of its last turn
+    Test-type: Unit
+    Given a robot that wins a round in a turn with other events
+    When its onWin makes a blocking call after the round's last turn
+    Then the robot gets none of the turn's other events
+    And a robot whose onWin makes no blocking call gets them after onWin
 ```

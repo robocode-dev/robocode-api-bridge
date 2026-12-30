@@ -173,6 +173,10 @@
           "sha256": "6ac83b2c76390996ddd00ea5ccb80f184eb73794f42a06dbae7f33053f27ec72"
         },
         {
+          "path": "compat-test/conformance-robots/conformance/probes/LastTurnProbe.java",
+          "sha256": "996113b8adca81182c76aca775685c4b0971bd44817709f3c08e5f91c22c0e8d"
+        },
+        {
           "path": "compat-test/conformance-robots/conformance/probes/LateStatusProbe.java",
           "sha256": "6dc4906c4a2b671627d04eaf2fcce22cc36c343ab9d0cde785ce865e51a6afd5"
         },
@@ -315,6 +319,10 @@
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/Json.java",
           "sha256": "e8a1cce9750afd700dca7d2a685a189eabe7d0f6c8f19da45ee4572e4c7d33df"
+        },
+        {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/LastTurnConformanceTest.java",
+          "sha256": "61e95b7dbe9a0ce522c27d290125e23c253a9d2fda40ab2c7a49a69976fc780a"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/LateStatusConformanceTest.java",
@@ -491,6 +499,10 @@
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/IBotToRobotStatusMapperTest.java",
           "sha256": "791483e5badc095fd2dec32408242fd5736922a5847fb9de666e830dfffb0cad"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
+          "sha256": "e51fce9c33dac3e1f24e519b5ec562e39484bb31dda9cbcdbb05abbf8a4fea65"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
@@ -1046,6 +1058,20 @@
           "id": "EVT-013",
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/InterruptibleEventConformanceTest.java",
           "subject": "InterruptibleEventConformanceTest.testEVT013_IntegrationPositive_ScanHandlerIsEnteredFromWithinTheWallHandler",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-029",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/LastTurnConformanceTest.java",
+          "subject": "LastTurnConformanceTest.testEVT029_IntegrationNegative_ADestroyedRobotDoesNotGoOn",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-029",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/LastTurnConformanceTest.java",
+          "subject": "LastTurnConformanceTest.testEVT029_IntegrationPositive_TheDeathComesAfterTheHit",
           "type": "Integration",
           "direction": "positive"
         },
@@ -2369,6 +2395,76 @@
           "id": "API-005",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/IBotToRobotStatusMapperTest.java",
           "subject": "IBotToRobotStatusMapperTest.testAPI005_UnitPositive_ConvertsRemainingTurnAmountsToRadians",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-028",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
+          "subject": "LastTurnTest.testEVT028_UnitNegative_ALivingRobotDoesNotDie",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-028",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
+          "subject": "LastTurnTest.testEVT028_UnitNegative_ARobotDiesOnce",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-028",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
+          "subject": "LastTurnTest.testEVT028_UnitPositive_ABlockingCallInTheLastTurnBringsTheDeath",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-028",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
+          "subject": "LastTurnTest.testEVT028_UnitPositive_ADeathInsideAHandlerComesAtTheNextCall",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-028",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
+          "subject": "LastTurnTest.testEVT028_UnitPositive_ClearingTheEventsKeepsTheDeath",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-028",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
+          "subject": "LastTurnTest.testEVT028_UnitPositive_TheDeathComesLast",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-028",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
+          "subject": "LastTurnTest.testEVT028_UnitPositive_TheDeathComesLastAfterTheRound",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-028",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
+          "subject": "LastTurnTest.testEVT028_UnitPositive_TheWaitingDeathIsListed",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-030",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
+          "subject": "LastTurnTest.testEVT030_UnitNegative_TheOtherEventsFollowAWinWithoutABlockingCall",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-030",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
+          "subject": "LastTurnTest.testEVT030_UnitPositive_NothingFollowsAnInterruptedVictoryDance",
           "type": "Unit",
           "direction": "positive"
         },

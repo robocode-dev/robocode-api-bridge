@@ -16,6 +16,8 @@ The register has had this difference as `win-or-death-before-final-status`, with
 - When a handler of a destroyed robot makes a blocking call, the robot gets `onDeath` at once. Classic ends the handler there, drops the other events and calls `onDeath`. On Tank Royale the handler waits for a turn that does not come.
 - A robot that clears its events in its last turn still gets `onDeath`, and `getAllEvents()` lists the death that waits. Both are as on Classic.
 
+- When the Bot API ends a blocking call in `onWin` because the round is over, the turn's other events are dropped. On Classic the robot goes on for about 120 turns there, and those events are gone by then. Booring showed this while the change was made: it dances in `onWin` and failed on a hit that came after the dance.
+
 The order of `onWin` does not change. A win comes before the status on both engines.
 
 ## How it is checked

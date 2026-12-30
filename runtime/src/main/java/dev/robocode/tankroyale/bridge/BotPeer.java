@@ -25,6 +25,7 @@ import java.util.*;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
@@ -80,6 +81,10 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private volatile int deliveredEnemyCount = -1;
     /** The turn of the robot's own death in this round, or {@link Integer#MAX_VALUE}. */
     private volatile int ownDeathTurn = Integer.MAX_VALUE;
+    /** Whether the robot's death in this round waits, or has waited, at the end of the Bot API's queue. */
+    private volatile boolean deathQueued;
+    /** Whether the robot has been told of its death in this round. */
+    private final AtomicBoolean deathHandled = new AtomicBoolean();
     /** The latest turn that showed the robot alive without energy and with enemies left, or -1. */
     private volatile int spentTurn = -1;
     /** The turns of the rounds that have ended. */
@@ -657,6 +662,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         var batch = context == null || context.currentPriority() <= messagePriority() ? handledBatch : null;
         prepareTurnSentByGo();
         noteEnteredTurn(); // a handler that goes on in the turn the call around it has ended in
+        dieBeforeWaiting();
         int outerSentTurn = sentTurn;
         boolean outerEnteredTurnNoted = enteredTurnNoted;
         sentTurn = currentTurnOr(outerSentTurn);
@@ -1084,7 +1090,32 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         }
     }
 
+    /**
+     * The Bot API hands over the robot's death ahead of the turn's other events. Classic handles it after them, so it
+     * goes to the end of the queue; package access lets unit tests drive it.
+     */
+    void receiveDeathEvent(DeathEvent deathEvent) {
+        ownDeathTurn = deathEvent.getTurnNumber();
+        if (deathHandled.get()) return;
+        if (ownEvents == null) {
+            dispatchDeathEvent(deathEvent);
+        } else {
+            ownEvents.addDeath(ownDeathTurn);
+            deathQueued = true;
+        }
+    }
+
+    /**
+     * A destroyed robot is about to wait for a turn that does not come. Classic ends the handler it is in, drops the
+     * other events and calls {@code onDeath}.
+     */
+    private void dieBeforeWaiting() {
+        int deathTurn = ownDeathTurn;
+        if (robotTurn >= deathTurn) dispatchDeathEvent(new DeathEvent(deathTurn));
+    }
+
     void dispatchDeathEvent(BotEvent botEvent) {
+        if (!deathHandled.compareAndSet(false, true)) return;
         ownDeathTurn = botEvent.getTurnNumber();
         dispatchHeldTeamMessagesBefore(botEvent);
         log("-> onDeath");
@@ -1131,7 +1162,14 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         log("-> onWin");
         var robocodeEvent = new robocode.WinEvent();
         robocodeEvent.setTime(IBotToRobotStatusMapper.toRobocodeTime(wonRoundEvent.getTurnNumber()));
-        dispatchRobotCallback(() -> basicEvents.onWin(robocodeEvent));
+        try {
+            dispatchRobotCallback(() -> basicEvents.onWin(robocodeEvent));
+        } catch (Error error) {
+            // On Classic the robot goes on in onWin for the turns a round has left, a victory dance as a rule, and the
+            // other events of the turn are gone by then
+            if (BotApiTickHook.isEndOfBlockingCall(error)) clearAllEvents();
+            throw error;
+        }
     }
 
     /** A bullet event the Bot API dispatches; package access lets unit tests drive it. */
@@ -1147,8 +1185,13 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         dispatchRobotCallback(() -> basicEvents.onBulletHitBullet(robocodeEvent));
     }
 
-    /** A custom event the bridge has queued at the priority of its condition. */
-    private void dispatchOwnEvent(OwnEvent ownEvent) {
+    /** An event the bridge has queued: a custom event at the priority of its condition, or the robot's death. */
+    private void dispatchOwnEvent(BotEvent botEvent) {
+        if (botEvent instanceof OwnDeathEvent) {
+            dispatchDeathEvent(botEvent);
+            return;
+        }
+        var ownEvent = (OwnEvent) botEvent;
         // When the round has ended, another thread hands over the events that were left. The Bot API leaves its custom
         // events out then, because a blocking call in their handler has no turn to wait for
         if (!ownEvent.isQueuedByThisThread()) return;
@@ -1807,6 +1850,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     public void clearAllEvents() {
         log("clearAllEvents()");
         bot.clearEvents();
+        if (deathQueued && !deathHandled.get()) ownEvents.addDeath(ownDeathTurn); // Classic keeps its system events
         heldTeamMessages.clear();
     }
 
@@ -2302,7 +2346,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
         @Override
         public void onDeath(dev.robocode.tankroyale.botapi.events.DeathEvent deathEvent) {
-            dispatchDeathEvent(deathEvent);
+            receiveDeathEvent(deathEvent);
         }
 
         @Override
@@ -2380,6 +2424,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             }
             deliveredEnemyCount = -1;
             ownDeathTurn = Integer.MAX_VALUE;
+            deathQueued = false;
+            deathHandled.set(false);
             spentTurn = -1;
             deadOtherBots.clear();
             countedDeadBots.clear();
