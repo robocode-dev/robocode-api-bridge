@@ -2056,8 +2056,11 @@ events:
     - {id: EVT-027, kind: numeric, state: live, prefix: EVT, component: "27"}
     - {id: CH-057, kind: numeric, state: reserved, prefix: CH, component: "57"}
     - {id: CH-057, kind: numeric, state: live, prefix: CH, component: "57"}
+    - {id: CH-057, kind: numeric, state: retired, prefix: CH, component: "57"}
     - {id: CH-057-tasks, kind: opaque, state: live}
+    - {id: CH-057-tasks, kind: opaque, state: retired}
     - {id: CH-057-open-questions, kind: opaque, state: live}
+    - {id: CH-057-open-questions, kind: opaque, state: retired}
     - {id: EVT-028, kind: numeric, state: reserved, prefix: EVT, component: "28"}
     - {id: EVT-028, kind: numeric, state: live, prefix: EVT, component: "28"}
     - {id: AN-752, kind: numeric, state: reserved, prefix: AN, component: "752"}
