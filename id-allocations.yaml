@@ -3750,6 +3750,11 @@ claims:
       state: reserved
       prefix: AN
       component: "747"
+    - id: AN-748
+      kind: numeric
+      state: reserved
+      prefix: AN
+      component: "748"
     - id: API-001
       kind: numeric
       state: reserved
@@ -5516,11 +5521,11 @@ high-water:
       state: reserved
       prefix: REH
       component: "1"
-    - id: ROUTE-023
+    - id: ROUTE-024
       kind: numeric
       state: reserved
       prefix: ROUTE
-      component: "23"
+      component: "24"
     - id: SBX-006
       kind: numeric
       state: reserved
