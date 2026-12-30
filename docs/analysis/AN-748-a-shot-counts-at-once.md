@@ -25,7 +25,7 @@ Classic's `BasicRobotProxy` adds up what the turn's shots cost in `firedEnergy` 
 
 ## What it does to scores
 
-Eleven one-on-one robots with a large difference in score were measured on 2026-12-30 with two builds of the bridge that differ only in this rule. They ran on the maintainer's Windows 11 machine, with Classic 1.12.0 on Java 17 and a build of Tank Royale's main branch. Each robot fought a copy of itself once per build. The figures are the difference from Classic's score.
+Eleven one-on-one robots with a large difference in score were measured on 2026-12-30 with two builds of the bridge that differ only in this rule. They ran on the maintainer's Windows 11 machine, with Classic 1.11.1 on Java 17 and a build of Tank Royale's main branch. Each robot fought a copy of itself once per build. The figures are the difference from Classic's score.
 
 | Robot | Before | With the rule |
 |---|---|---|
