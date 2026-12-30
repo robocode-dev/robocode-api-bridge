@@ -27,8 +27,11 @@ class ShotOfTheTurnTest {
     void setUp() {
         bot = RecordingBot.create().returning("setFire", true).returning("getEnergy", 50.0)
                 .returning("getTurnNumber", 10);
-        // The Bot API keeps the firepower until a tick reports the shot as fired
-        bot.onCall("setFire", () -> bot.returning("getFirepower", 1.0));
+        // The Bot API keeps the firepower until a tick reports the shot as fired; see nextTurn()
+        bot.onCall("setFire", () -> {
+            var calls = bot.calls();
+            bot.returning("getFirepower", calls.get(calls.size() - 1).doubleArg(0));
+        });
         peer = new BotPeer(new StubRobot(), bot.asBot());
         peer.beginRoundRun();
         bot.clear();
@@ -150,7 +153,7 @@ class ShotOfTheTurnTest {
 
         assertReads(48, 1.4);
         assertNull(peer.setFire(1));
-        peer.sendTurn(() -> bot.returning("getTurnNumber", 12).returning("getEnergy", 48.0));
+        peer.sendTurn(() -> nextTurn(48, 0));
         assertReads(48, 0);
     }
 
@@ -160,15 +163,14 @@ class ShotOfTheTurnTest {
         // After two turns sent by a handler the call around it sends the third, and returns before that turn is over
         peer.sendTurn(() -> {
             peer.sendTurn(() -> nextTurn(50, 0));
-            peer.sendTurn(() -> bot.returning("getTurnNumber", 12));
+            peer.sendTurn(() -> nextTurn(50, 0));
             peer.setFire(2);
         });
         assertReads(48, 1.4);
         assertNull(peer.setFire(1));
 
         // The robot thinks for longer than the turn, so the next tick arrives before its next call
-        bot.returning("getTurnNumber", 13).returning("getEnergy", 48.0).returning("getGunHeat", 1.3)
-                .returning("getFirepower", 0.0);
+        nextTurn(48, 1.3);
         assertReads(48, 1.3);
     }
 
@@ -176,10 +178,32 @@ class ShotOfTheTurnTest {
     @DisplayName("ROUTE-024 negative: a shot that is not sent yet still counts when a tick arrives")
     void testROUTE024_UnitNegative_AnUnsentShotCountsWhenATickArrives() {
         peer.setFire(2);
-        nextTurn(50, 0);
+        turnWithoutTheShot(50);
 
         assertReads(48, 1.4);
         assertNull(peer.setFire(1));
+    }
+
+    @Test
+    @DisplayName("ROUTE-024 negative: a shot that reaches the server a turn late does not give its energy back meanwhile")
+    void testROUTE024_UnitNegative_ALateShotCountsUntilItIsFired() {
+        peer.setFire(2);
+        peer.sendTurn(() -> turnWithoutTheShot(50));
+
+        assertReads(48, 1.4);
+        assertNull(peer.setFire(1));
+        peer.sendTurn(() -> nextTurn(48, 1.4));
+        assertReads(48, 1.4);
+    }
+
+    @Test
+    @DisplayName("ROUTE-024 negative: a shot the server refuses, as the robot has lost the energy for it, is not counted")
+    void testROUTE024_UnitNegative_AShotTheRobotCanNoLongerPayIsNotCounted() {
+        peer.setFire(3);
+        peer.sendTurn(() -> turnWithoutTheShot(1));
+
+        assertReads(1, 0);
+        assertEquals(0.5, peer.setFire(0.5).getPower(), EPSILON);
     }
 
     @Test
@@ -189,10 +213,10 @@ class ShotOfTheTurnTest {
         peer.setFire(3);
         peer.sendTurn(() -> {
             nextTurn(47, 0);
-            peer.sendTurn(() -> bot.returning("getTurnNumber", 12));
+            peer.sendTurn(() -> nextTurn(47, 0));
             read.add(peer.getEnergy());
             peer.setFire(1);
-            peer.sendTurn(() -> bot.returning("getTurnNumber", 13).returning("getEnergy", 46.0));
+            peer.sendTurn(() -> nextTurn(46, 0));
             read.add(peer.getEnergy());
             peer.setFire(2);
         });
@@ -204,7 +228,7 @@ class ShotOfTheTurnTest {
     @Test
     @DisplayName("ROUTE-024 negative: a shot the Bot API refuses changes nothing")
     void testROUTE024_UnitNegative_ARefusedShotChangesNothing() {
-        bot.returning("setFire", false).returning("getGunHeat", 0.7);
+        bot.returning("setFire", false).returning("getGunHeat", 0.7).onCall("setFire", null);
         assertNull(peer.setFire(3));
         assertReads(50, 0.7);
     }
@@ -213,9 +237,9 @@ class ShotOfTheTurnTest {
     @DisplayName("ROUTE-024 negative: a shot from the last turn of a round is forgotten when the next round starts")
     void testROUTE024_UnitNegative_ANewRoundForgetsTheShot() {
         peer.setFire(3);
-        bot.returning("getEnergy", 100.0).returning("getTurnNumber", 1);
+        bot.returning("getEnergy", 100.0).returning("getTurnNumber", 1).returning("getGunHeat", 3.0); // a round starts hot
         peer.beginRoundRun();
-        assertReads(100, 0);
+        assertReads(100, 3);
     }
 
     @Test
@@ -225,8 +249,15 @@ class ShotOfTheTurnTest {
         assertEquals(50.0, IBotToRobotStatusMapper.map(bot.asBot()).getEnergy(), EPSILON);
     }
 
+    /** A tick that reports the shot, so that the Bot API clears the firepower. */
     private void nextTurn(double energy, double gunHeat) {
-        bot.returning("getTurnNumber", 11).returning("getEnergy", energy).returning("getGunHeat", gunHeat);
+        turnWithoutTheShot(energy);
+        bot.returning("getGunHeat", gunHeat).returning("getFirepower", 0.0);
+    }
+
+    /** A tick for a turn that ended before the shot reached the server. */
+    private void turnWithoutTheShot(double energy) {
+        bot.returning("getTurnNumber", bot.asBot().getTurnNumber() + 1).returning("getEnergy", energy);
     }
 
     private void assertReads(double energy, double gunHeat) {

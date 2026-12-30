@@ -50,7 +50,8 @@ Feature: Bot API call-routing fidelity
     When it reads its energy or gun heat, or fires again, before the turn is sent
     Then its energy is lower by the power of the shot, and its gun heat is higher by the heat of the shot
     And the second shot is refused and the first one stays as it was
-    And once the robot has entered the next turn, its handlers, custom conditions and run() read the server's numbers alone
+    And once the server has fired the shot, the robot's handlers, custom conditions and run() read the server's numbers alone
+    And a turn that ends before the shot has reached the server does not give the energy back
     And the status of the turn keeps the numbers the turn began with
 
   @ROUTE-003

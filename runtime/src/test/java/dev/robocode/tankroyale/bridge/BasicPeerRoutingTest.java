@@ -95,12 +95,6 @@ class BasicPeerRoutingTest {
         assertTrue(!bot.called("turnRight") && !bot.called("setTurnRight"), bot.names());
     }
 
-    /** The gun has room for one shot a turn (ROUTE-024). */
-    private void enterNextTurn() {
-        int turn = bot.asBot().getTurnNumber() + 1;
-        peer.sendTurn(() -> bot.returning("getTurnNumber", turn));
-    }
-
     @Test
     @DisplayName("ROUTE-014 positive: a power outside classic's limits fires with the nearest limit")
     void testROUTE014_UnitPositive_FiresWithinClassicsPowerLimits() {
@@ -110,12 +104,10 @@ class BasicPeerRoutingTest {
         assertEquals(3.0, bot.onlyCall("setFire").doubleArg(0), EPSILON,
                 "Tank Royale takes the whole requested power from the robot's energy");
 
-        enterNextTurn();
         bot.clear();
         assertEquals(3.0, peer.setFire(Double.POSITIVE_INFINITY).getPower(), EPSILON);
         assertEquals(3.0, bot.onlyCall("setFire").doubleArg(0), EPSILON);
 
-        enterNextTurn();
         bot.clear();
         assertEquals(0.1, peer.setFire(-5).getPower(), EPSILON);
         assertEquals(0.1, bot.onlyCall("setFire").doubleArg(0), EPSILON);
@@ -126,7 +118,6 @@ class BasicPeerRoutingTest {
     void testROUTE014_UnitPositive_FiresWithTheEnergyLeft() {
         bot.returning("setFire", true);
         for (double energy : new double[] {0.4, 3.0}) {
-            enterNextTurn();
             bot.returning("getEnergy", energy);
             bot.clear();
 

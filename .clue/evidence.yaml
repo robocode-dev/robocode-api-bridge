@@ -386,7 +386,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BasicPeerRoutingTest.java",
-          "sha256": "8f65f12ca961084880791e5323f6deed9c151929cfa285f0324aeb665f36de2b"
+          "sha256": "137728606f962845b1bfb62554658ebd22381393bc4763d89eb11dc0f26aca22"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BotPeerDroidSelectionTest.java",
@@ -450,7 +450,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/FiredBulletTest.java",
-          "sha256": "2f73338be57a3ff35a35dfc377c84386bcdb99864030f53e97659fa3ace1466a"
+          "sha256": "84d5d9eeb3e6cf189cf94e72ac67b373e2cc427e80ca4c1389bcd38eb205d4fc"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
@@ -514,7 +514,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
-          "sha256": "04d9b4d1ea832b1029a8fa235c9ed11ebc094f25b04b1171d1fcf116f8e49ef5"
+          "sha256": "87a895f0279000719acd874d047dd61c20b9f70038697030d407eaee44108a3a"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StandardPeerRoutingTest.java",
@@ -2573,6 +2573,13 @@
         {
           "id": "ROUTE-024",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_ALateShotCountsUntilItIsFired",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
           "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_ANewRoundForgetsTheShot",
           "type": "Unit",
           "direction": "negative"
@@ -2581,6 +2588,13 @@
           "id": "ROUTE-024",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
           "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_ARefusedShotChangesNothing",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_AShotTheRobotCanNoLongerPayIsNotCounted",
           "type": "Unit",
           "direction": "negative"
         },
