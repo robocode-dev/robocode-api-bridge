@@ -83,6 +83,11 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     /** What the shot of the present turn costs and heats the gun by, which the server's numbers do not contain yet. */
     private volatile double firedEnergy;
     private volatile double firedHeat;
+    /**
+     * Whether a handler inside the present call of go() has sent the turn itself. The call then sends nothing more, so a
+     * shot from later in that handler still waits for the next call.
+     */
+    private volatile boolean sentByHandler;
 
     /** Whether the robot has stopped and not resumed; as in Classic, each round starts as stopped. */
     private boolean stopped = true;
@@ -513,7 +518,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             return; // the round is over
         }
         enteredTurnNoted = true;
-        forgetShot();
+        if (!sentByHandler) forgetShot();
         currentRobotStatus.set(status);
         owedStatuses.keySet().removeIf(owed -> owed < turn - 2); // the Bot API's queue has dropped their ticks
         owedStatuses.put(turn, status);
@@ -628,13 +633,16 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         noteEnteredTurn(); // a handler that goes on in the turn the call around it has ended in
         int outerSentTurn = sentTurn;
         boolean outerEnteredTurnNoted = enteredTurnNoted;
+        boolean outerSentByHandler = sentByHandler;
         sentTurn = currentTurnOr(outerSentTurn);
         enteredTurnNoted = false;
+        sentByHandler = false;
         try {
             go.run();
         } finally {
             noteEnteredTurn(); // also when the handler is interrupted
             sentTurn = outerSentTurn;
+            sentByHandler = outerSentByHandler || enteredTurnNoted;
             enteredTurnNoted = outerEnteredTurnNoted;
         }
         if (hasNoEnergy()) {

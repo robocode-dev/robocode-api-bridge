@@ -137,6 +137,41 @@ class ShotOfTheTurnTest {
     }
 
     @Test
+    @DisplayName("ROUTE-024 negative: a call that sent nothing itself does not forget a shot from a handler in it")
+    void testROUTE024_UnitNegative_AnOuterCallKeepsTheShotOfItsHandler() {
+        // The Bot API first dispatches what is still queued for the turn. A handler that sends the turn itself goes on
+        // in the next one, and the call around it then sends nothing more.
+        peer.sendTurn(() -> {
+            peer.sendTurn(() -> nextTurn(50, 0));
+            peer.setFire(2);
+        });
+
+        assertReads(48, 1.4);
+        assertNull(peer.setFire(1));
+        peer.sendTurn(() -> bot.returning("getTurnNumber", 12).returning("getEnergy", 48.0));
+        assertReads(48, 0);
+    }
+
+    @Test
+    @DisplayName("ROUTE-024 positive: each turn a handler sends forgets its own shot")
+    void testROUTE024_UnitPositive_EachTurnAHandlerSendsForgetsItsShot() {
+        List<Double> read = new ArrayList<>();
+        peer.setFire(3);
+        peer.sendTurn(() -> {
+            nextTurn(47, 0);
+            peer.sendTurn(() -> bot.returning("getTurnNumber", 12));
+            read.add(peer.getEnergy());
+            peer.setFire(1);
+            peer.sendTurn(() -> bot.returning("getTurnNumber", 13).returning("getEnergy", 46.0));
+            read.add(peer.getEnergy());
+            peer.setFire(2);
+        });
+
+        assertEquals(List.of(47.0, 46.0), read);
+        assertReads(44, 1.4);
+    }
+
+    @Test
     @DisplayName("ROUTE-024 negative: a shot the Bot API refuses changes nothing")
     void testROUTE024_UnitNegative_ARefusedShotChangesNothing() {
         bot.returning("setFire", false).returning("getGunHeat", 0.7);
