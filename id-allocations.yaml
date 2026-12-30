@@ -5230,6 +5230,11 @@ claims:
       state: reserved
       prefix: ROUTE
       component: "23"
+    - id: ROUTE-024
+      kind: numeric
+      state: reserved
+      prefix: ROUTE
+      component: "24"
     - id: SBX-001
       kind: numeric
       state: reserved
@@ -5426,11 +5431,11 @@ high-water:
       state: reserved
       prefix: CAP
       component: "10"
-    - id: CH-053
+    - id: CH-054
       kind: numeric
       state: reserved
       prefix: CH
-      component: "53"
+      component: "54"
     - id: CRIT-010
       kind: numeric
       state: reserved
