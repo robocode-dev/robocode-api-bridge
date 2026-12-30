@@ -79,6 +79,22 @@ abstract class ConformanceTestBase implements RepeatedRuns.FreshRun {
         assertOnBothEnginesFixture(robotClass, source, enemyClass, null, expectation);
     }
 
+    /**
+     * Runs a probe against an opponent with both robots placed, so that neither meets a wall or the other by chance.
+     * {@code startPositions} is as in {@link ConformanceHarness#runPlaced}.
+     */
+    void assertOnBothEnginesPlaced(String robotClass, Path source, String enemyClass, String startPositions,
+                                   Expectation expectation) {
+        for (Engine engine : Engine.values()) {
+            String key = engine.name() + " " + robotClass + " vs " + enemyClass + " at " + startPositions;
+            BattleOutcome outcome = ran.computeIfAbsent(key,
+                    ignored -> harness.runPlaced(engine, robotClass, source, enemyClass, startPositions));
+            assertTrue(outcome.completed(),
+                    () -> "the battle did not complete on " + engine + " (" + outcome.summary() + ")");
+            expectation.check(outcome, engine);
+        }
+    }
+
     /** Runs a bridge-owned team fixture on both engines with one shared expectation. */
     void assertOnBothEnginesTeam(String teamClass, Path source, Expectation expectation) {
         assertOnBothEnginesTeam(teamClass, source, null, expectation);

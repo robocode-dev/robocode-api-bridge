@@ -17,6 +17,7 @@ class CommandEffectConformanceTest extends ConformanceTestBase {
 
     private static final String ROBOT = "conformance.probes.CommandEffectProbe";
     private static final String ENEMY = "sample.Target";
+    private static final String START_POSITIONS = "300,300,0;650,450,0";
     private static final Path SOURCE = ConformanceHarness.repoRoot().resolve(Path.of(
             "compat-test", "conformance-robots", "conformance", "probes", "CommandEffectProbe.java"));
 
@@ -40,7 +41,7 @@ class CommandEffectConformanceTest extends ConformanceTestBase {
 
     private Map<Engine, List<String>> effects() {
         Map<Engine, List<String>> effects = new EnumMap<>(Engine.class);
-        assertOnBothEngines(ROBOT, SOURCE, ENEMY, (outcome, engine) -> {
+        assertOnBothEnginesPlaced(ROBOT, SOURCE, ENEMY, START_POSITIONS, (outcome, engine) -> {
             List<String> lines = outcome.consoles().stream().flatMap(String::lines)
                     .filter(line -> line.startsWith("EFFECT ")).collect(Collectors.toList());
             assertTrue(lines.stream().anyMatch(line -> line.startsWith("EFFECT round 2: blocking gun and radar turns")),

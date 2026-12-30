@@ -15,6 +15,7 @@ class StopConformanceTest extends ConformanceTestBase {
 
     private static final String ROBOT = "conformance.probes.StopProbe";
     private static final String ENEMY = "sample.SittingDuck";
+    private static final String START_POSITIONS = "300,150,0;650,450,0";
     private static final Path SOURCE = ConformanceHarness.repoRoot().resolve(Path.of(
             "compat-test", "conformance-robots", "conformance", "probes", "StopProbe.java"));
     private static final Pattern REPORT = Pattern.compile(
@@ -45,7 +46,7 @@ class StopConformanceTest extends ConformanceTestBase {
     }
 
     private void assertReports(Check check) {
-        assertOnBothEngines(ROBOT, SOURCE, ENEMY, (outcome, engine) -> {
+        assertOnBothEnginesPlaced(ROBOT, SOURCE, ENEMY, START_POSITIONS, (outcome, engine) -> {
             Matcher report = REPORT.matcher(String.join("\n", outcome.consoles()));
             boolean firstRound = false;
             boolean laterRound = false;
