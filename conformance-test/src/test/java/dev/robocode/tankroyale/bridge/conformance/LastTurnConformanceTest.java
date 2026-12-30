@@ -19,6 +19,11 @@ class LastTurnConformanceTest extends ConformanceTestBase {
     private static final String ENEMY = "sample.Walls";
     private static final Path SOURCE = ConformanceHarness.repoRoot()
             .resolve("compat-test/conformance-robots/conformance/probes/LastTurnProbe.java");
+    private static final String MELEE_ROBOT = "conformance.probes.MeleeDeathProbe";
+    private static final Path MELEE_SOURCE = ConformanceHarness.repoRoot()
+            .resolve("compat-test/conformance-robots/conformance/probes/MeleeDeathProbe.java");
+    private static final int MELEE_PARTICIPANTS = 6;
+    private static final Pattern MELEE_DEATH = Pattern.compile("MeleeDeath:round=\\d+:([^;:]*):(\\d+);");
     private static final Pattern LAST_TURN = Pattern.compile("LastTurn:round=(\\d+):([^;]*);");
 
     @Test
@@ -50,6 +55,27 @@ class LastTurnConformanceTest extends ConformanceTestBase {
                             "round " + round + " on " + engine + ": " + turn);
                 }
             }
+        });
+    }
+
+    @Test
+    @DisplayName("EVT-029 negative: in a battle that goes on, a destroyed robot is not told what its last bullets hit")
+    void testEVT029_IntegrationNegative_NothingFollowsTheDeathInMelee() {
+        assertOnBothEngines(MELEE_ROBOT, MELEE_SOURCE, MELEE_PARTICIPANTS, (outcome, engine) -> {
+            int shotDown = 0;
+            int bulletsInTheAir = 0;
+            for (String console : outcome.consoles()) {
+                Matcher matcher = MELEE_DEATH.matcher(console);
+                while (matcher.find()) {
+                    String turn = matcher.group(1);
+                    assertTrue(turn.startsWith("status,") && turn.endsWith(",death"),
+                            "on " + engine + ": " + turn);
+                    if (turn.endsWith(",hit,death")) shotDown++; // the others die of Tank Royale's inactivity rule
+                    bulletsInTheAir += Integer.parseInt(matcher.group(2));
+                }
+            }
+            assertTrue(shotDown > 0 && bulletsInTheAir > 0, "no robot was shot down with bullets in the air on " + engine
+                    + " (" + shotDown + " shot down, " + outcome.summary() + ")");
         });
     }
 

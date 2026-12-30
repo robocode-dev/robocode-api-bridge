@@ -267,7 +267,8 @@ Feature: Event dispatch and timing parity
     When a battle of several rounds runs on classic Robocode and on Tank Royale through the bridge
     Then on both engines its last turn begins with the status and ends with the death, in every round
     And it does not go on after the turn it asked for, and no other event follows its death
-    # Proven by LastTurnConformanceTest with the bridge-owned LastTurnProbe against sample.Walls.
+    And the same holds for a robot that is destroyed in a battle that goes on, while bullets it has fired are still in the air
+    # Proven by LastTurnConformanceTest with the bridge-owned LastTurnProbe against sample.Walls and MeleeDeathProbe against copies of itself.
 
   @EVT-030
   Scenario: A winner that waits for a turn in onWin gets no more events of its last turn

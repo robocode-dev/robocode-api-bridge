@@ -1099,11 +1099,26 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * goes to the end of the queue; package access lets unit tests drive it.
      */
     void receiveDeathEvent(DeathEvent deathEvent) {
-        ownDeathTurn = deathEvent.getTurnNumber();
         if (ownEvents == null) {
             dispatchDeathEvent(deathEvent);
         } else {
+            dropEventsAfter(deathEvent.getTurnNumber());
+            ownDeathTurn = deathEvent.getTurnNumber();
             ownEvents.queue(new OwnDeathEvent(ownDeathTurn));
+        }
+    }
+
+    /**
+     * Tank Royale still tells a destroyed bot what its last bullets hit. When the robot's thread is stopped before it has
+     * handled the turn of the death, such a later turn can be on the queue already, and must not come before the death.
+     */
+    private void dropEventsAfter(int turn) {
+        if (queuedEvents == null) return;
+        Collection<? extends BotEvent> events = queuedEvents.get();
+        if (events.stream().noneMatch(event -> event.getTurnNumber() > turn)) return;
+        bot.clearEvents();
+        for (var event : events) {
+            if (event.getTurnNumber() <= turn) ownEvents.queue(event);
         }
     }
 
@@ -1145,7 +1160,12 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             }
         } finally {
             if (endedWithAllSpent(turnNumber)) {
-                runAfterLastTurn(() -> dispatchDeathEvent(new DeathEvent(turnNumber)));
+                if (ownEvents == null) {
+                    runAfterLastTurn(() -> dispatchDeathEvent(new DeathEvent(turnNumber)));
+                } else {
+                    ownDeathTurn = turnNumber;
+                    ownEvents.queue(new DeathEvent(turnNumber)); // the Bot API hands over its queue after this
+                }
             }
         }
     }

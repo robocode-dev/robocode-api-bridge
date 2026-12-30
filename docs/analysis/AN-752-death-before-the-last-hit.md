@@ -52,6 +52,8 @@ A robot whose dance would have ended by itself within a turn or two gets the oth
 
 A bullet that a destroyed robot fired can still hit something later in the round. Tank Royale tells the robot so, and Classic does not. The bridge now keeps such events from the robot.
 
+When a robot is destroyed, the Bot API stops its thread. In a battle with eight copies of a robot that shoots all the time, every one of 84 deaths on the bridge still came at once and on the robot's own thread, with the status, the hit and the death in that order and nothing after them, as on Classic. If the thread stops before it has handed the turn over, the Bot API hands it over when the round ends. A hit that is more than two turns old by then is lost, and the robot gets `onDeath` without it. That did not happen here, so it is known only from the code.
+
 ## Disposition
 
 Fixed in the bridge. Tank Royale's Bot APIs put a death first in all four languages, and their shared tests require it. Whether a Tank Royale bot should also learn of its last hit before its death is a question for Tank Royale.

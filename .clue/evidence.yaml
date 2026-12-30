@@ -181,6 +181,10 @@
           "sha256": "6dc4906c4a2b671627d04eaf2fcce22cc36c343ab9d0cde785ce865e51a6afd5"
         },
         {
+          "path": "compat-test/conformance-robots/conformance/probes/MeleeDeathProbe.java",
+          "sha256": "0277f9e4c26362a4746f21049bd48480d18d00dff097dfddaf864ec85776f5e7"
+        },
+        {
           "path": "compat-test/conformance-robots/conformance/probes/MeleeScanProbe.java",
           "sha256": "94bd8576ede8392687c4587867cf280d08fbf226a38f9f21951fbc9fc382a9e4"
         },
@@ -322,7 +326,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/LastTurnConformanceTest.java",
-          "sha256": "bbf45987673ff1b82bc24186ff24868853699f8fd5ee9449b53d5676c2c585c6"
+          "sha256": "8f4ae26b35ce9b9e740caf25d32eab32351bb1355803a5e0409318c2e2913db2"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/LateStatusConformanceTest.java",
@@ -502,7 +506,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
-          "sha256": "047f959a0fbe91bf8ef148922476be523bb8d371006e29a43022ed63b0512678"
+          "sha256": "38cc5e9e67b16d544096bd6d36dd0c1e13f920d5bc3c47f88b4074e2bf767fb4"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
@@ -1065,6 +1069,13 @@
           "id": "EVT-029",
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/LastTurnConformanceTest.java",
           "subject": "LastTurnConformanceTest.testEVT029_IntegrationNegative_ADestroyedRobotDoesNotGoOn",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-029",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/LastTurnConformanceTest.java",
+          "subject": "LastTurnConformanceTest.testEVT029_IntegrationNegative_NothingFollowsTheDeathInMelee",
           "type": "Integration",
           "direction": "negative"
         },
@@ -2401,6 +2412,13 @@
         {
           "id": "EVT-028",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
+          "subject": "LastTurnTest.testEVT028_UnitNegative_ALaterTurnDoesNotComeBeforeTheDeath",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-028",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
           "subject": "LastTurnTest.testEVT028_UnitNegative_ALivingRobotDoesNotDie",
           "type": "Unit",
           "direction": "negative"
@@ -2458,6 +2476,13 @@
           "id": "EVT-028",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
           "subject": "LastTurnTest.testEVT028_UnitPositive_TheDeathComesLastAfterTheRound",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-028",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
+          "subject": "LastTurnTest.testEVT028_UnitPositive_TheDeathOfASpentRobotComesLast",
           "type": "Unit",
           "direction": "positive"
         },

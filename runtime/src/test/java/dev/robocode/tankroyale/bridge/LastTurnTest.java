@@ -173,6 +173,30 @@ class LastTurnTest {
     }
 
     @Test
+    @DisplayName("EVT-028 negative: a later turn that comes before the robot has handled its last one is not told at all")
+    void testEVT028_UnitNegative_ALaterTurnDoesNotComeBeforeTheDeath() {
+        arrive(tick(10, new DeathEvent(10), scan(10)));
+        arrive(tick(11, crossed(11)));
+
+        invoke("dispatchEvents", int.class, 11);
+
+        assertEquals(List.of("scan", "death@9"), handled);
+    }
+
+    @Test
+    @DisplayName("EVT-028 positive: when nobody has energy left, the death comes last after the round")
+    void testEVT028_UnitPositive_TheDeathOfASpentRobotComesLast() {
+        TickEvent last = tick(10, 0, scan(10), crossed(10));
+        arrive(last);
+        peer.dispatchRoundEnded(new RoundEndedEvent(1, 10, null));
+        handled.add("round ended");
+
+        invoke("dispatchEvents", int.class, 10); // what the Bot API hands over when the round has ended
+
+        assertEquals(List.of("round ended", "crossed", "scan", "death@9"), handled);
+    }
+
+    @Test
     @DisplayName("EVT-030 positive: a winner whose onWin waits for a turn gets no more events of its last turn")
     void testEVT030_UnitPositive_NothingFollowsAnInterruptedVictoryDance() {
         always("own5", 5);
@@ -213,16 +237,23 @@ class LastTurnTest {
 
     /** What the Bot API does when the next tick comes. */
     private void turn(int turn, BotEvent... events) {
-        TickEvent tick = tick(turn, events);
+        arrive(tick(turn, events));
+        invoke("dispatchEvents", int.class, turn);
+    }
+
+    private void arrive(TickEvent tick) {
         invoke("addEventsFromTick", TickEvent.class, tick);
         invoke("setTickEvent", TickEvent.class, tick);
         peer.recordArrivedTick(tick);
-        invoke("dispatchEvents", int.class, turn);
     }
 
     private static TickEvent tick(int turn, BotEvent... events) {
         boolean dead = List.of(events).stream().map(Object::getClass).collect(Collectors.toList()).contains(DeathEvent.class);
-        BotState state = new BotState(false, dead ? -1 : 100, 50, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+        return tick(turn, dead ? -1 : 100, events);
+    }
+
+    private static TickEvent tick(int turn, double energy, BotEvent... events) {
+        BotState state = new BotState(false, energy, 50, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
                 null, null, null, null, null, null, null, false);
         return new TickEvent(turn, 1, state, List.of(), List.of(events));
     }
