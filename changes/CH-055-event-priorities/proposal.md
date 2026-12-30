@@ -14,6 +14,8 @@ Classic makes an event with the priority the condition has when it is true, kept
 
 The Bot API gives a priority to a class of events and has one class for all custom events. The bridge therefore queues these events itself, with a class of its own for each priority. The Bot API's queue then does the rest, as it does for every other event. If a later Bot API does not let the bridge do so, the bridge warns once and works as today.
 
+`setEventPriority` and `getEventPriority` also follow Classic's rules for names and limits: a class name with its package, priorities from 0 to 99, system events that keep theirs, and a message for an unknown class where the bridge threw an exception.
+
 `Event.setPriority` in the runtime also ignored every priority within the limits. That is corrected, because `CustomEvent` depends on it. `getAllEvents()` gives a custom event with the robot's own condition and not with a copy.
 
 ## How it is checked

@@ -65,9 +65,9 @@ public class EventOrderProbe extends AdvancedRobot {
         });
     }
 
-    private void saw(String event) {
-        if (getTime() != time) {
-            time = getTime();
+    private void saw(String event, long eventTime) {
+        if (eventTime != time) {
+            time = eventTime;
             count();
         }
         if (order.indexOf(event + " ") < 0) order.append(event).append(' ');
@@ -90,41 +90,41 @@ public class EventOrderProbe extends AdvancedRobot {
 
     @Override
     public void onStatus(StatusEvent event) {
-        saw("status");
+        saw("status", event.getTime());
     }
 
     @Override
     public void onCustomEvent(CustomEvent event) {
-        saw(event.getCondition().getName());
+        saw(event.getCondition().getName(), event.getTime());
     }
 
     @Override
     public void onScannedRobot(ScannedRobotEvent event) {
-        saw("scan");
+        saw("scan", event.getTime());
     }
 
     @Override
     public void onHitByBullet(HitByBulletEvent event) {
-        saw("hitByBullet");
+        saw("hitByBullet", event.getTime());
     }
 
     @Override
     public void onBulletHit(BulletHitEvent event) {
-        saw("bulletHit");
+        saw("bulletHit", event.getTime());
     }
 
     @Override
     public void onBulletMissed(BulletMissedEvent event) {
-        saw("bulletMissed");
+        saw("bulletMissed", event.getTime());
     }
 
     @Override
     public void onBulletHitBullet(BulletHitBulletEvent event) {
-        saw("bulletHitBullet");
+        saw("bulletHitBullet", event.getTime());
     }
 
     @Override
     public void onHitWall(HitWallEvent event) {
-        saw("hitWall");
+        saw("hitWall", event.getTime());
     }
 }

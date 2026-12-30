@@ -17,6 +17,7 @@ import java.util.Map;
 final class OwnEvents {
 
     private static final int MAX_PRIORITY = 99;
+    private static final int DEFAULT_PRIORITY = 80;
 
     private final BaseBot bot;
     private final Object queue;
@@ -29,36 +30,38 @@ final class OwnEvents {
     /**
      * @param handlers the queue's event handlers by event class
      * @param handler  the Bot API's event handler for every class of these events
+     * @throws ReflectiveOperationException when a class of its own cannot be made, which shows here and not in a battle
      */
-    OwnEvents(BaseBot bot, Object queue, Method addEvent, Map<Class<?>, Object> handlers, Object handler) {
+    OwnEvents(BaseBot bot, Object queue, Method addEvent, Map<Class<?>, Object> handlers, Object handler)
+            throws ReflectiveOperationException {
         this.bot = bot;
         this.queue = queue;
         this.addEvent = addEvent;
         this.handlers = handlers;
         this.handler = handler;
+        eventClass(DEFAULT_PRIORITY);
     }
 
     /** Queues the event of a condition that is true in the given turn. */
     void add(robocode.Condition condition, int turnNumber) {
         int priority = Math.max(0, Math.min(MAX_PRIORITY, condition.getPriority()));
         try {
-            var eventClass = classes.get(priority);
-            if (eventClass == null) {
-                eventClass = register(priority);
-                classes.put(priority, eventClass);
-            }
-            addEvent.invoke(queue, eventClass.newInstance(turnNumber, condition));
+            addEvent.invoke(queue, eventClass(priority).newInstance(turnNumber, condition));
         } catch (ReflectiveOperationException failure) {
             throw new IllegalStateException("Could not queue a custom event", failure);
         }
     }
 
     @SuppressWarnings("unchecked")
-    private Constructor<? extends OwnEvent> register(int priority) throws ReflectiveOperationException {
+    private Constructor<? extends OwnEvent> eventClass(int priority) throws ReflectiveOperationException {
+        var known = classes.get(priority);
+        if (known != null) return known;
         var eventClass = new OwnEventLoader().load();
         bot.setEventPriority((Class<BotEvent>) (Class<?>) eventClass, priority);
         handlers.put(eventClass, handler);
-        return eventClass.getConstructor(int.class, robocode.Condition.class);
+        Constructor<? extends OwnEvent> constructor = eventClass.getConstructor(int.class, robocode.Condition.class);
+        classes.put(priority, constructor);
+        return constructor;
     }
 
     /** Loads {@link OwnEventOfPriority} once more, as a class of its own. */

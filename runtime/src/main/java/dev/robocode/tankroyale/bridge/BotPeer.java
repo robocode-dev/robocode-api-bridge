@@ -24,6 +24,7 @@ import java.io.Serializable;
 import java.util.*;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
@@ -94,7 +95,10 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private final Map<Integer, Integer> arrivedDeaths = new ConcurrentHashMap<>();
     private final Graphics2D graphics2D = new Graphics2DImpl();
 
-    private final Map<robocode.Condition, Condition> conditions = new ConcurrentHashMap<>();
+    /** The robot's custom conditions in the order it added them. Like Classic it can add the same one more than once. */
+    private final List<OncePerTurnCondition> conditions = new CopyOnWriteArrayList<>();
+    /** What the robot has set for events that are never sent to it here, by simple class name. */
+    private final Map<String, Integer> unusedEventPriorities = new HashMap<>();
     private final AtomicReference<RobotStatus> currentRobotStatus = new AtomicReference<>();
 
     private volatile boolean initialStatusDispatched;
@@ -293,20 +297,20 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     }
 
     private void setupEventPriorities() {
-        setEventPriority(robocode.WinEvent.class.getSimpleName(), 100);
-        setEventPriority(robocode.SkippedTurnEvent.class.getSimpleName(), 100);
-        setEventPriority(robocode.StatusEvent.class.getSimpleName(), 99);
-        setEventPriority(robocode.CustomEvent.class.getSimpleName(), 80);
-        setEventPriority(robocode.MessageEvent.class.getSimpleName(), MESSAGE_EVENT_PRIORITY);
-        setEventPriority(robocode.RobotDeathEvent.class.getSimpleName(), 70);
-        setEventPriority(robocode.BulletMissedEvent.class.getSimpleName(), 60);
-        setEventPriority(robocode.BulletHitBulletEvent.class.getSimpleName(), 55);
-        setEventPriority(robocode.BulletHitEvent.class.getSimpleName(), 50);
-        setEventPriority(robocode.HitRobotEvent.class.getSimpleName(), 40);
-        setEventPriority(robocode.HitWallEvent.class.getSimpleName(), 30);
-        setEventPriority(robocode.HitByBulletEvent.class.getSimpleName(), 20);
-        setEventPriority(robocode.ScannedRobotEvent.class.getSimpleName(), 10);
-        setEventPriority(robocode.DeathEvent.class.getSimpleName(), -1);
+        setBotEventPriority(robocode.WinEvent.class.getSimpleName(), 100);
+        setBotEventPriority(robocode.SkippedTurnEvent.class.getSimpleName(), 100);
+        setBotEventPriority(robocode.StatusEvent.class.getSimpleName(), 99);
+        setBotEventPriority(robocode.CustomEvent.class.getSimpleName(), 80);
+        setBotEventPriority(robocode.MessageEvent.class.getSimpleName(), MESSAGE_EVENT_PRIORITY);
+        setBotEventPriority(robocode.RobotDeathEvent.class.getSimpleName(), 70);
+        setBotEventPriority(robocode.BulletMissedEvent.class.getSimpleName(), 60);
+        setBotEventPriority(robocode.BulletHitBulletEvent.class.getSimpleName(), 55);
+        setBotEventPriority(robocode.BulletHitEvent.class.getSimpleName(), 50);
+        setBotEventPriority(robocode.HitRobotEvent.class.getSimpleName(), 40);
+        setBotEventPriority(robocode.HitWallEvent.class.getSimpleName(), 30);
+        setBotEventPriority(robocode.HitByBulletEvent.class.getSimpleName(), 20);
+        setBotEventPriority(robocode.ScannedRobotEvent.class.getSimpleName(), 10);
+        setBotEventPriority(robocode.DeathEvent.class.getSimpleName(), -1);
     }
 
     //-------------------------------------------------------------------------
@@ -1088,10 +1092,12 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     /** A custom event the bridge has queued at the priority of its condition. */
     private void dispatchOwnEvent(OwnEvent ownEvent) {
-        if (!bot.isRunning()) return; // The Bot API handles a round's last events, but none of the robot's own
+        // When the round has ended, another thread hands over the events that were left. The Bot API leaves its custom
+        // events out then, because a blocking call in their handler has no turn to wait for
+        if (!ownEvent.isQueuedByThisThread()) return;
         dispatchHeldTeamMessagesBefore(ownEvent);
         log("-> onCustomEvent");
-        dispatchRobotCallback(() -> advancedEvents.onCustomEvent(ownEvent.toRobocodeEvent()));
+        dispatchRobotCallback(() -> advancedEvents.onCustomEvent(ownEvent.getRobocodeEvent()));
     }
 
     /** A custom event the Bot API has queued, at the one priority it has for them all. */
@@ -1100,13 +1106,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
         var customEvent = (CustomEvent) botEvent;
         Condition trCondition = customEvent.getCondition();
-        if (trCondition == null) return;
-
-        Optional<Map.Entry<robocode.Condition, Condition>> optCondition = conditions.entrySet().stream()
-                .filter(entry -> trCondition.equals(entry.getValue())).findFirst();
-        if (optCondition.isPresent()) {
-            robocode.Condition condition = optCondition.get().getKey();
-            var robocodeEvent = new robocode.CustomEvent(condition);
+        if (trCondition instanceof OncePerTurnCondition) {
+            var robocodeEvent = new robocode.CustomEvent(((OncePerTurnCondition) trCondition).condition);
             robocodeEvent.setTime(IBotToRobotStatusMapper.toRobocodeTime(customEvent.getTurnNumber()));
             dispatchRobotCallback(() -> advancedEvents.onCustomEvent(robocodeEvent));
         }
@@ -1636,33 +1637,56 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         }
     }
 
+    /** Changes the priority of a class of events, by the same rules as Classic (EVT-024). */
     @Override
-    @SuppressWarnings("unchecked")
     public void setEventPriority(String eventClass, int priority) {
         log("setEventPriority()");
+        if (eventClass == null) return;
 
-        if ("PaintEvent".equals(eventClass)) {
-            // PaintEvent is not supported (yet) -> just ignore it as it is not crucial for the bot to run
+        String name = EventClassMapper.toSimpleName(eventClass);
+        if (!EventClassMapper.isEventClass(name)) {
+            System.out.println("SYSTEM: Unknown event class: " + eventClass);
             return;
         }
+        if (EventClassMapper.SYSTEM_EVENT_PRIORITIES.containsKey(name)) {
+            System.out.println("SYSTEM: You may not change the priority of a system event.");
+            return;
+        }
+        int allowed = Math.max(0, Math.min(99, priority));
+        if (allowed != priority) {
+            System.out.println("SYSTEM: Priority must be between 0 and 99");
+            System.out.println("SYSTEM: Priority for robocode." + name + " will be " + allowed);
+        }
+        if (EventClassMapper.UNUSED_EVENT_PRIORITIES.containsKey(name)) {
+            unusedEventPriorities.put(name, allowed);
+        } else {
+            setBotEventPriority(name, allowed);
+        }
+    }
 
-        var botEvent = EventClassMapper.toBotEventClass(eventClass);
-        bot.setEventPriority((Class<BotEvent>) botEvent, priority);
+    @SuppressWarnings("unchecked")
+    private void setBotEventPriority(String name, int priority) {
+        bot.setEventPriority((Class<BotEvent>) EventClassMapper.toBotEventClass(name), priority);
     }
 
     @Override
     @SuppressWarnings("unchecked")
     public int getEventPriority(String eventClass) {
         log("getEventPriority()");
-        var botEvent = EventClassMapper.toBotEventClass(eventClass);
-        return bot.getEventPriority((Class<BotEvent>) botEvent);
+        String name = eventClass == null ? "" : EventClassMapper.toSimpleName(eventClass);
+        if (!EventClassMapper.isEventClass(name)) return -1;
+        Integer fixed = EventClassMapper.SYSTEM_EVENT_PRIORITIES.get(name);
+        if (fixed != null) return fixed;
+        Integer unused = EventClassMapper.UNUSED_EVENT_PRIORITIES.get(name);
+        if (unused != null) return unusedEventPriorities.getOrDefault(name, unused);
+        return bot.getEventPriority((Class<BotEvent>) EventClassMapper.toBotEventClass(name));
     }
 
     @Override
     public void addCustomEvent(robocode.Condition condition) {
         log("addCustomEvent()");
-        Condition trCondition = new OncePerTurnCondition(condition);
-        conditions.put(condition, trCondition);
+        var trCondition = new OncePerTurnCondition(condition);
+        conditions.add(trCondition);
 
         bot.addCustomEvent(trCondition);
     }
@@ -1702,7 +1726,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                 conditionTestTurn = -1;
             }
             if (met && ownEvents != null) {
-                ownEvents.add(condition, turn);
+                // A test that outlasts its round has no robot left to tell
+                if (bot.getRoundNumber() == round) ownEvents.add(condition, turn);
                 return false; // the Bot API must not queue it as well
             }
             return met;
@@ -1712,9 +1737,12 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     @Override
     public void removeCustomEvent(robocode.Condition condition) {
         log("removeCustomEvent()");
-        Condition trCondition = conditions.get(condition);
-        if (trCondition != null) {
-            bot.removeCustomEvent(trCondition);
+        for (var trCondition : conditions) {
+            if (trCondition.condition.equals(condition)) {
+                conditions.remove(trCondition);
+                bot.removeCustomEvent(trCondition);
+                return; // one for each call, as in Classic
+            }
         }
     }
 
@@ -2157,7 +2185,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                 firstRobotInstanceUsed = true;
                 // Conditions registered before the battle started (e.g. in setPeer) were cleared
                 // by the Bot API at round start; re-register them for the first round.
-                conditions.values().forEach(bot::addCustomEvent);
+                conditions.forEach(bot::addCustomEvent);
                 return;
             }
             try {

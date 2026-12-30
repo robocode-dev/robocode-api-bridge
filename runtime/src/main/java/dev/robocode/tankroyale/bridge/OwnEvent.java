@@ -11,21 +11,22 @@ import dev.robocode.tankroyale.botapi.events.BotEvent;
  */
 public abstract class OwnEvent extends BotEvent {
 
-    private final robocode.Condition condition;
+    private final robocode.CustomEvent robocodeEvent;
+    private final Thread thread = Thread.currentThread();
 
     protected OwnEvent(int turnNumber, robocode.Condition condition) {
         super(turnNumber);
-        this.condition = condition;
+        robocodeEvent = new robocode.CustomEvent(condition);
+        robocodeEvent.setTime(IBotToRobotStatusMapper.toRobocodeTime(turnNumber));
     }
 
-    final robocode.Condition getCondition() {
-        return condition;
+    /** The event as the robot sees it, with the priority its condition had when it was true. */
+    final robocode.CustomEvent getRobocodeEvent() {
+        return robocodeEvent;
     }
 
-    /** The event as the robot sees it. */
-    final robocode.CustomEvent toRobocodeEvent() {
-        var event = new robocode.CustomEvent(condition);
-        event.setTime(IBotToRobotStatusMapper.toRobocodeTime(getTurnNumber()));
-        return event;
+    /** Whether the calling thread is the one that tested the condition, which is the robot's own in its round. */
+    final boolean isQueuedByThisThread() {
+        return Thread.currentThread() == thread;
     }
 }

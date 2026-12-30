@@ -37,7 +37,7 @@ final class AllEventsMapper {
                 var status = robotStatus != null ? robotStatus : IBotToRobotStatusMapper.map(bot);
                 event = StatusEventMapper.map(status);
             } else if (botEvent instanceof OwnEvent) {
-                event = ((OwnEvent) botEvent).toRobocodeEvent();
+                event = ((OwnEvent) botEvent).getRobocodeEvent();
             } else if (botEvent instanceof CustomEvent) {
                 event = CustomEventMapper.map((CustomEvent) botEvent);
             } else if (botEvent instanceof BulletHitWallEvent) {

@@ -42,7 +42,7 @@ A search of the classes of the collection's one-on-one, melee and team robots sh
 
 The search finds only numbers written in the code, so a priority a robot calculates is missed.
 
-`setEventPriority` behaves the same on both engines and was not part of the fault. Both keep the changes for the rounds that follow.
+`setEventPriority` gives the same order on both engines for the event classes robots name most, and both keep the changes for the rounds that follow. The review found differences around it, which the same change removes. Classic also takes the name of a class with its package, keeps the priority from 0 to 99, leaves system events alone and reports a class it does not know. The bridge stopped the robot with an exception for the first and the last, and passed the others on.
 
 ## What remains
 

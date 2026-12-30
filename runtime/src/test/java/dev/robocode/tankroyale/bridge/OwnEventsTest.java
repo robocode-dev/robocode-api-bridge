@@ -191,14 +191,66 @@ class OwnEventsTest {
     }
 
     @Test
-    @DisplayName("EVT-022 negative: a custom event left over when the round has ended is not handled")
+    @DisplayName("EVT-022 negative: a custom event left over when the round has ended is not handled by another thread")
     void testEVT022_UnitNegative_NoCustomEventIsHandledAfterTheRound() {
+        always("own5", 5);
+        actions.put("scan", () -> {
+            // The Bot API's socket thread hands over what is left while the robot's thread is still in a handler
+            Thread socket = new Thread(() -> {
+                invoke("setRunning", boolean.class, false);
+                resetPriorityOfHandler();
+                invoke("dispatchEvents", int.class, 10);
+            });
+            socket.start();
+            join(socket);
+        });
+
+        turn(10, scan(10));
+
+        assertEquals(List.of("tick", "scan"), handled);
+    }
+
+    @Test
+    @DisplayName("EVT-022 positive: the custom events of a turn are handled when the round ends meanwhile, as on Classic")
+    void testEVT022_UnitPositive_CustomEventsOfTheLastTurnAreHandled() {
         always("own5", 5);
         actions.put("scan", () -> invoke("setRunning", boolean.class, false));
 
         turn(10, scan(10));
 
-        assertEquals(List.of("tick", "scan"), handled);
+        assertEquals(List.of("tick", "scan", "own5"), handled);
+    }
+
+    @Test
+    @DisplayName("EVT-022 positive: a condition added twice gives two events, and each removal takes one away")
+    void testEVT022_UnitPositive_AConditionCanBeAddedTwice() {
+        Condition condition = always("own5", 5);
+        peer.addCustomEvent(condition);
+        turn(10);
+        assertEquals(List.of("tick", "own5", "own5"), handled);
+
+        handled.clear();
+        peer.removeCustomEvent(condition);
+        turn(11);
+        assertEquals(List.of("tick", "own5"), handled);
+
+        handled.clear();
+        peer.removeCustomEvent(condition);
+        turn(12);
+        assertEquals(List.of("tick"), handled);
+    }
+
+    @Test
+    @DisplayName("EVT-022 negative: a priority changed while the event waits changes neither its place nor its own priority")
+    void testEVT022_UnitNegative_ALaterPriorityDoesNotChangeAWaitingEvent() {
+        Condition condition = always("own5", 5);
+        always("own7", 7);
+        actions.put("scan", () -> condition.setPriority(60));
+
+        turn(10, scan(10));
+
+        assertEquals(List.of("tick", "scan", "own7", "own5"), handled);
+        assertEquals(List.of(7, 5), priorities());
     }
 
     @Test
@@ -215,6 +267,27 @@ class OwnEventsTest {
         assertSame(condition, listed.get(0).getCondition());
         assertEquals(5, listed.get(0).getPriority());
         assertEquals(9, listed.get(0).getTime(), "Classic's time is one less than Tank Royale's turn");
+    }
+
+    /** The Bot API starts these events outside any handler from 1.8.0 on; before that the robot's thread has ended. */
+    private void resetPriorityOfHandler() {
+        try {
+            var queueField = internals.getClass().getDeclaredField("eventQueue");
+            queueField.setAccessible(true);
+            var priority = queueField.getType().getDeclaredField("currentTopEventPriority");
+            priority.setAccessible(true);
+            priority.setInt(queueField.get(internals), Integer.MIN_VALUE);
+        } catch (ReflectiveOperationException failure) {
+            throw new AssertionError(failure);
+        }
+    }
+
+    private static void join(Thread thread) {
+        try {
+            thread.join();
+        } catch (InterruptedException interrupted) {
+            throw new AssertionError(interrupted);
+        }
     }
 
     /** What is handled after these depends on whether the Bot API goes on with the newer turn's events at once. */

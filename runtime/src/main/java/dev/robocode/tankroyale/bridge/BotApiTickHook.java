@@ -116,7 +116,7 @@ final class BotApiTickHook {
             subscribe.setAccessible(true);
             subscribe.invoke(handler, onOwnEvent);
             return new OwnEvents(bot, queue, addEvent, handlers, handler);
-        } catch (ReflectiveOperationException | RuntimeException failure) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             if (!warnedOfOwnEvents) {
                 warnedOfOwnEvents = true;
                 System.err.println("Robocode API bridge: a robot's custom events all have the same priority, because the"
