@@ -3,8 +3,9 @@ package dev.robocode.tankroyale.bridge;
 import dev.robocode.tankroyale.botapi.Bot;
 import dev.robocode.tankroyale.botapi.BotInfo;
 import dev.robocode.tankroyale.botapi.BotState;
+import dev.robocode.tankroyale.botapi.BulletState;
 import dev.robocode.tankroyale.botapi.events.BotEvent;
-import dev.robocode.tankroyale.botapi.events.BulletHitWallEvent;
+import dev.robocode.tankroyale.botapi.events.BulletHitBulletEvent;
 import dev.robocode.tankroyale.botapi.events.DeathEvent;
 import dev.robocode.tankroyale.botapi.events.RoundEndedEvent;
 import dev.robocode.tankroyale.botapi.events.ScannedBotEvent;
@@ -48,6 +49,7 @@ class LastTurnTest {
         var clear = queueField.getType().getDeclaredMethod("clear"); // as the Bot API does when a round starts
         clear.setAccessible(true);
         clear.invoke(queueField.get(internals));
+        invoke("setMyId", Integer.class, 1);
         invoke("setRunning", boolean.class, true);
     }
 
@@ -56,59 +58,78 @@ class LastTurnTest {
     void testEVT028_UnitPositive_TheDeathComesLast() {
         always("own0", 0);
 
-        turn(10, new DeathEvent(10), scan(10), missed(10));
+        turn(10, new DeathEvent(10), scan(10), crossed(10));
 
-        assertEquals(List.of("tick", "missed", "scan", "own0", "death@9"), handled);
+        assertEquals(List.of("crossed", "scan", "own0", "death@9"), handled);
     }
 
     @Test
-    @DisplayName("EVT-028 positive: a robot that makes a blocking call in its last turn dies at the call")
+    @DisplayName("EVT-028 positive: a blocking call in the last turn brings the death, and no other event follows")
     void testEVT028_UnitPositive_ABlockingCallInTheLastTurnBringsTheDeath() {
-        actions.put("missed", () -> {
-            peer.sendTurn(() -> handled.add("waits"));
-            handled.add("missed goes on");
+        always("own5", 5);
+        actions.put("crossed", () -> {
+            peer.sendTurn(this::waitForATurnThatDoesNotCome);
+            handled.add("crossed goes on");
         });
 
-        turn(10, new DeathEvent(10), scan(10), missed(10));
+        turn(10, new DeathEvent(10), scan(10), crossed(10));
 
-        assertEquals(List.of("tick", "missed", "death@9", "waits"), handled.subList(0, 4));
-        assertEquals(1, deaths());
+        assertEquals(List.of("crossed", "death@9"), handled);
     }
 
     @Test
     @DisplayName("EVT-028 positive: a robot that is destroyed during a blocking call in a handler dies at its next call")
     void testEVT028_UnitPositive_ADeathInsideAHandlerComesAtTheNextCall() {
         actions.put("scan", () -> {
-            peer.sendTurn(() -> turn(11, new DeathEvent(11), missed(11)));
+            peer.sendTurn(() -> turn(11, new DeathEvent(11), crossed(11)));
             handled.add("scan goes on");
-            peer.sendTurn(() -> handled.add("waits"));
+            peer.sendTurn(this::waitForATurnThatDoesNotCome);
         });
 
         turn(10, scan(10));
+        invoke("dispatchEvents", int.class, 11); // what the Bot API hands over when the round has ended
 
-        int goesOn = handled.indexOf("scan goes on");
-        assertEquals(List.of("scan goes on", "death@10", "waits"), handled.subList(goesOn, goesOn + 3));
-        assertEquals(1, deaths());
+        assertEquals(List.of("scan", "scan goes on", "death@10"), handled);
     }
 
     @Test
     @DisplayName("EVT-028 positive: a robot that clears its events in its last turn still dies")
     void testEVT028_UnitPositive_ClearingTheEventsKeepsTheDeath() {
-        actions.put("missed", () -> peer.clearAllEvents());
+        actions.put("crossed", () -> peer.clearAllEvents());
 
-        turn(10, new DeathEvent(10), scan(10), missed(10));
+        turn(10, new DeathEvent(10), scan(10), crossed(10));
 
-        assertEquals(List.of("tick", "missed", "death@9"), handled);
+        assertEquals(List.of("crossed", "death@9"), handled);
+    }
+
+    @Test
+    @DisplayName("EVT-028 positive: a robot that wins and is destroyed in one turn dies, also when onWin clears its events")
+    void testEVT028_UnitPositive_ClearingTheEventsInOnWinKeepsTheDeath() {
+        actions.put("win@9", () -> peer.clearAllEvents());
+
+        turn(10, new DeathEvent(10), scan(10), new WonRoundEvent(10));
+
+        assertEquals(List.of("win@9", "death@9"), handled);
+    }
+
+    @Test
+    @DisplayName("EVT-028 positive: a robot too slow for its last turn dies when the round ends its victory dance")
+    void testEVT028_UnitPositive_AnInterruptedVictoryDanceKeepsTheDeath() {
+        actions.put("win@9", this::waitForATurnThatDoesNotCome);
+
+        turn(10, new DeathEvent(10), scan(10), new WonRoundEvent(10));
+
+        assertEquals(List.of("win@9", "death@9"), handled);
     }
 
     @Test
     @DisplayName("EVT-028 positive: the robot finds the death that waits on its event list")
     void testEVT028_UnitPositive_TheWaitingDeathIsListed() {
         List<String> listed = new ArrayList<>();
-        actions.put("missed", () -> peer.getAllEvents()
+        actions.put("crossed", () -> peer.getAllEvents()
                 .forEach(event -> listed.add(event.getClass().getSimpleName() + "@" + event.getTime())));
 
-        turn(10, new DeathEvent(10), missed(10));
+        turn(10, new DeathEvent(10), crossed(10));
 
         assertEquals(List.of("DeathEvent@9"), listed);
     }
@@ -125,31 +146,30 @@ class LastTurnTest {
         socket.start();
         socket.join();
 
-        assertEquals(List.of("tick", "scan", "death@9"), handled);
+        assertEquals(List.of("scan", "death@9"), handled);
     }
 
     @Test
     @DisplayName("EVT-028 negative: a robot that is not destroyed does not die, also when it makes blocking calls")
     void testEVT028_UnitNegative_ALivingRobotDoesNotDie() {
-        actions.put("scan", () -> peer.sendTurn(() -> turn(11, missed(11))));
+        actions.put("scan", () -> peer.sendTurn(() -> turn(11, crossed(11))));
 
         turn(10, scan(10));
         turn(12, scan(12));
 
-        assertEquals(0, deaths());
+        assertEquals(List.of("scan", "crossed", "scan"), handled);
     }
 
     @Test
-    @DisplayName("EVT-028 negative: a robot dies once, also when its onDeath makes a blocking call and the round ends")
-    void testEVT028_UnitNegative_ARobotDiesOnce() {
-        actions.put("death@9", () -> peer.sendTurn(() -> handled.add("waits")));
+    @DisplayName("EVT-028 negative: a dead robot dies once and is told nothing more, not even of a later turn")
+    void testEVT028_UnitNegative_NothingFollowsTheDeath() {
+        actions.put("death@9", () -> peer.sendTurn(this::waitForATurnThatDoesNotCome));
 
         turn(10, new DeathEvent(10), scan(10));
-        peer.sendTurn(() -> turn(14, missed(14)));
+        turn(14, crossed(14));
         peer.dispatchRoundEnded(new RoundEndedEvent(1, 14, null));
 
-        assertEquals(List.of("tick", "scan", "death@9", "waits"), handled.subList(0, 4));
-        assertEquals(1, deaths());
+        assertEquals(List.of("scan", "death@9"), handled);
     }
 
     @Test
@@ -158,7 +178,7 @@ class LastTurnTest {
         always("own5", 5);
         actions.put("win@9", this::waitForATurnThatDoesNotCome);
 
-        turn(10, scan(10), missed(10), new WonRoundEvent(10));
+        turn(10, scan(10), crossed(10), new WonRoundEvent(10));
 
         assertEquals(List.of("win@9"), handled);
     }
@@ -166,18 +186,14 @@ class LastTurnTest {
     @Test
     @DisplayName("EVT-030 negative: a winner whose onWin makes no blocking call gets the other events after it")
     void testEVT030_UnitNegative_TheOtherEventsFollowAWinWithoutABlockingCall() {
-        turn(10, scan(10), missed(10), new WonRoundEvent(10));
+        turn(10, scan(10), crossed(10), new WonRoundEvent(10));
 
-        assertEquals(List.of("win@9", "tick", "missed", "scan"), handled);
+        assertEquals(List.of("win@9", "crossed", "scan"), handled);
     }
 
     /** Ends a blocking call as the Bot API does when the round has ended. */
     private void waitForATurnThatDoesNotCome() {
         invoke("waitForNextTurn", int.class, 10);
-    }
-
-    private long deaths() {
-        return handled.stream().filter(event -> event.startsWith("death")).count();
     }
 
     private void always(String name, int priority) {
@@ -215,8 +231,9 @@ class LastTurnTest {
         return new ScannedBotEvent(turn, 1, 2, 90, 150, 360, 5, 6);
     }
 
-    private static BotEvent missed(int turn) {
-        return new BulletHitWallEvent(turn, null);
+    private static BotEvent crossed(int turn) {
+        return new BulletHitBulletEvent(turn, new BulletState(3, 1, 1.5, 100, 200, 10, null),
+                new BulletState(4, 2, 2.5, 101, 201, 190, null));
     }
 
     private void invoke(String name, Class<?> parameterType, Object argument) {
@@ -239,18 +256,13 @@ class LastTurnTest {
         }
 
         @Override
-        public void onTick(TickEvent event) {
-            handle("tick");
-        }
-
-        @Override
         public void onScannedBot(ScannedBotEvent event) {
-            handle("scan");
+            peer.dispatchScannedRobotEvent(event);
         }
 
         @Override
-        public void onBulletHitWall(BulletHitWallEvent event) {
-            handle("missed");
+        public void onBulletHitBullet(BulletHitBulletEvent event) {
+            peer.dispatchBulletHitBulletEvent(event);
         }
 
         @Override
@@ -265,6 +277,16 @@ class LastTurnTest {
     }
 
     private final class DyingRobot extends AdvancedRobot {
+        @Override
+        public void onScannedRobot(robocode.ScannedRobotEvent event) {
+            handle("scan");
+        }
+
+        @Override
+        public void onBulletHitBullet(robocode.BulletHitBulletEvent event) {
+            handle("crossed");
+        }
+
         @Override
         public void onCustomEvent(robocode.CustomEvent event) {
             handle(event.getCondition().getName());

@@ -50,21 +50,21 @@ final class OwnEvents {
     void add(robocode.Condition condition, int turnNumber) {
         int priority = Math.max(0, Math.min(MAX_PRIORITY, condition.getPriority()));
         try {
-            addEvent.invoke(queue, eventClass(priority).newInstance(turnNumber, condition));
+            queue(eventClass(priority).newInstance(turnNumber, condition));
         } catch (ReflectiveOperationException failure) {
-            throw new IllegalStateException("Could not queue a custom event", failure);
+            throw new IllegalStateException("Could not make a custom event", failure);
         }
     }
 
     /**
-     * Puts the robot's death at the end of the queue. The Bot API sorts its queue only before it begins to hand over a
-     * turn's events, so a death added meanwhile comes after the others.
+     * Puts an event at the end of the queue. The Bot API sorts its queue only before it begins to hand over a turn's
+     * events, so an event added meanwhile comes after the others.
      */
-    void addDeath(int turnNumber) {
+    void queue(BotEvent event) {
         try {
-            addEvent.invoke(queue, new OwnDeathEvent(turnNumber));
+            addEvent.invoke(queue, event);
         } catch (ReflectiveOperationException failure) {
-            throw new IllegalStateException("Could not queue the robot's death", failure);
+            throw new IllegalStateException("Could not queue an event", failure);
         }
     }
 

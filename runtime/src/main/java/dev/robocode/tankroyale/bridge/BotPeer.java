@@ -81,8 +81,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private volatile int deliveredEnemyCount = -1;
     /** The turn of the robot's own death in this round, or {@link Integer#MAX_VALUE}. */
     private volatile int ownDeathTurn = Integer.MAX_VALUE;
-    /** Whether the robot's death in this round waits, or has waited, at the end of the Bot API's queue. */
-    private volatile boolean deathQueued;
     /** Whether the robot has been told of its death in this round. */
     private final AtomicBoolean deathHandled = new AtomicBoolean();
     /** The latest turn that showed the robot alive without energy and with enemies left, or -1. */
@@ -205,8 +203,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         if (bot instanceof BaseBot) {
             ownEvents = BotApiTickHook.ownEvents((BaseBot) bot, this::dispatchOwnEvent);
             var access = BotApiTickHook.subscribe((BaseBot) bot, this::recordArrived);
+            if (access != null) queuedEvents = access.queuedEvents;
             if (access != null && robot instanceof ITeamEvents) {
-                queuedEvents = access.queuedEvents;
                 dispatchContext = access.dispatchContext;
                 teamMessagesHeld = true;
             }
@@ -902,7 +900,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         }
     }
 
-    private void dispatchScannedRobotEvent(BotEvent botEvent) {
+    /** A scan the Bot API dispatches; package access lets unit tests drive it. */
+    void dispatchScannedRobotEvent(BotEvent botEvent) {
         dispatchHeldTeamMessagesBefore(botEvent);
         log("-> onScannedRobot");
         var scannedBotEvent = (ScannedBotEvent) botEvent;
@@ -1096,32 +1095,35 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      */
     void receiveDeathEvent(DeathEvent deathEvent) {
         ownDeathTurn = deathEvent.getTurnNumber();
-        if (deathHandled.get()) return;
         if (ownEvents == null) {
             dispatchDeathEvent(deathEvent);
         } else {
-            ownEvents.addDeath(ownDeathTurn);
-            deathQueued = true;
+            ownEvents.queue(new OwnDeathEvent(ownDeathTurn));
         }
     }
 
     /**
      * A destroyed robot is about to wait for a turn that does not come. Classic ends the handler it is in, drops the
-     * other events and calls {@code onDeath}.
+     * other events and team messages, and calls {@code onDeath}.
      */
     private void dieBeforeWaiting() {
         int deathTurn = ownDeathTurn;
-        if (robotTurn >= deathTurn) dispatchDeathEvent(new DeathEvent(deathTurn));
+        if (robotTurn >= deathTurn) die(deathTurn);
     }
 
     void dispatchDeathEvent(BotEvent botEvent) {
-        if (!deathHandled.compareAndSet(false, true)) return;
         ownDeathTurn = botEvent.getTurnNumber();
         dispatchHeldTeamMessagesBefore(botEvent);
+        die(ownDeathTurn);
+    }
+
+    /** Tells the robot of its death, once in a round. From then on it gets no more events of the round. */
+    private void die(int turn) {
+        if (!deathHandled.compareAndSet(false, true)) return;
         log("-> onDeath");
         var robocodeEvent = new robocode.DeathEvent();
-        robocodeEvent.setTime(IBotToRobotStatusMapper.toRobocodeTime(botEvent.getTurnNumber()));
-        dispatchRobotCallback(() -> basicEvents.onDeath(robocodeEvent));
+        robocodeEvent.setTime(IBotToRobotStatusMapper.toRobocodeTime(turn));
+        runRobotCallback(null, () -> basicEvents.onDeath(robocodeEvent));
     }
 
     /** The end of the round; package access lets unit tests drive it. */
@@ -1228,6 +1230,11 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      *              another handler, whose turns do not count against the messages that wait behind that message
      */
     private void dispatchRobotCallback(HeldTeamMessages.Batch batch, Runnable callback) {
+        if (deathHandled.get()) return; // Classic tells a dead robot nothing more, not even what its last bullets hit
+        runRobotCallback(batch, callback);
+    }
+
+    private void runRobotCallback(HeldTeamMessages.Batch batch, Runnable callback) {
         noteEnteredTurn();
         var outerBatch = handledBatch;
         handledBatch = batch;
@@ -1849,8 +1856,12 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     @Override
     public void clearAllEvents() {
         log("clearAllEvents()");
+        Collection<? extends BotEvent> events =
+                ownEvents == null || queuedEvents == null ? List.of() : queuedEvents.get();
         bot.clearEvents();
-        if (deathQueued && !deathHandled.get()) ownEvents.addDeath(ownDeathTurn); // Classic keeps its system events
+        for (var event : events) {
+            if (event.isCritical()) ownEvents.queue(event); // Classic keeps its system events
+        }
         heldTeamMessages.clear();
     }
 
@@ -2424,7 +2435,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             }
             deliveredEnemyCount = -1;
             ownDeathTurn = Integer.MAX_VALUE;
-            deathQueued = false;
             deathHandled.set(false);
             spentTurn = -1;
             deadOtherBots.clear();

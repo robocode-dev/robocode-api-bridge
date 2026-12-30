@@ -58,7 +58,7 @@ The order is open entries first, then deliberate, then closed.
 ### `robot-error-on-one-engine-without-located-trigger` — A robot's own error that occurs on one engine only, for a reason nobody located
 
 - Status: open
-- Analyses: AN-026, AN-043, AN-046, AN-065, AN-070, AN-112, AN-129, AN-132, AN-135, AN-144, AN-145, AN-153, AN-171, AN-177, AN-220, AN-232, AN-251, AN-252, AN-264, AN-265, AN-267, AN-275, AN-303, AN-307, AN-337, AN-341, AN-346, AN-347, AN-350, AN-356, AN-358, AN-377, AN-380, AN-425, AN-528, AN-697, AN-698, AN-701, AN-705
+- Analyses: AN-026, AN-043, AN-046, AN-065, AN-070, AN-112, AN-129, AN-132, AN-135, AN-144, AN-145, AN-153, AN-171, AN-177, AN-220, AN-232, AN-251, AN-252, AN-264, AN-265, AN-267, AN-275, AN-303, AN-307, AN-337, AN-341, AN-346, AN-347, AN-350, AN-356, AN-358, AN-377, AN-380, AN-425, AN-528, AN-697, AN-698, AN-701, AN-705, AN-752
 - Registry causes: none
 - Reproduction: not established
 - Users see: "not every robot behaves or scores exactly the same"
@@ -166,16 +166,16 @@ The order is open entries first, then deliberate, then closed.
 ### `round-end-handlers-on-network-thread` — Round-ended and battle-ended run on the Bot API's network thread, and the robot runs on after its round ends
 
 - Status: open
-- Analyses: AN-731
+- Analyses: AN-731, AN-752
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: only the order and thread of handlers in a round's last turn differ, and no robot is known to fail from it
+- Users see: "A robot's `onRoundEnded` and `onBattleEnded` can run while its other code still runs"
 - Lesson: A handler the Bot API calls outside its event queue runs on another thread than the robot, which Classic never does.
 
 ### `round-end-handler-has-no-more-turns` — A robot that has won a round gets more turns on Classic, and none on Tank Royale
 
 - Status: open
-- Analyses: AN-751
+- Analyses: AN-751, AN-752
 - Registry causes: none
 - Reproduction: deterministic
 - Users see: "skips the rest of its `onRoundEnded`"

@@ -46,9 +46,9 @@ No other robot with a large difference moved by more than its score varies from 
 
 ## What remains
 
-A robot whose dance would have ended by itself within a turn or two gets the other events of the turn on Classic. On the bridge the call ends the handler, and the events are dropped.
+A robot whose dance would have ended by itself within a turn or two gets the other events of the turn on Classic. On the bridge the call ends the handler, and the events are dropped. It has the same cause as `round-end-handler-has-no-more-turns`.
 
-A bullet that a destroyed robot fired can still hit something later in the round. Tank Royale tells the robot so, and Classic does not.
+A bullet that a destroyed robot fired can still hit something later in the round. Tank Royale tells the robot so, and Classic does not. The bridge now keeps such events from the robot.
 
 ## Disposition
 
