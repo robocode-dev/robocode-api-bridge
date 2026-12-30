@@ -4210,6 +4210,11 @@ claims:
       state: reserved
       prefix: CH
       component: "56"
+    - id: CH-057
+      kind: numeric
+      state: reserved
+      prefix: CH
+      component: "57"
     - id: CRIT-001
       kind: numeric
       state: reserved
@@ -5506,11 +5511,11 @@ high-water:
       state: reserved
       prefix: DES
       component: "10"
-    - id: EVT-026
+    - id: EVT-027
       kind: numeric
       state: reserved
       prefix: EVT
-      component: "26"
+      component: "27"
     - id: FIO-006
       kind: numeric
       state: reserved
