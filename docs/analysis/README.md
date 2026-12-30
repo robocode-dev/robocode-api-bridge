@@ -745,4 +745,5 @@ An incident where the corpus was green but later evidence contradicted it carrie
 - [AN-747 — Classic counts a robot as its own teammate, and the bridge did not](AN-747-a-robot-is-its-own-teammate.md) · `active` — Why Firestarter aimed at itself on the bridge and lost two fifths of its team's score.
 - [AN-748 — Classic counts a shot at once, and the bridge counted it a turn later](AN-748-a-shot-counts-at-once.md) · `active` — When a shot changes the energy and gun heat a robot reads, and whether that explains the robots that still score very differently.
 - [AN-749 — The bridge agrees with Classic 1.14.0, and Classic now refuses an attack robot when it loads it](AN-749-classic-1-14-0-check.md) · `active` — The bridge needs no change for Classic 1.14.0.
+- [AN-750 — Every custom event had the same priority on the bridge, so robots that act in one of low priority never saw their enemy](AN-750-custom-event-priorities.md) · `active` — Classic gives a custom event the priority of its condition.
 <!-- clue:index:end -->

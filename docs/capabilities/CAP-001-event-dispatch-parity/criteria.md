@@ -192,4 +192,34 @@ Feature: Event dispatch and timing parity
     Then the time moves on with every call on both engines
     And the turns give their statuses on both engines, apart from the few that end before the robot has acted in them
     # Proven by LateStatusConformanceTest with the bridge-owned LateStatusProbe.
+
+  @EVT-022
+  Scenario: A custom event has the priority of its condition
+    Test-type: Unit
+    Given a robot with custom conditions of different priorities
+    When some of them are true in a turn with other events
+    Then the events reach the robot by priority, whatever order the conditions were added in, and an engine event comes before a custom event of the same priority
+    And the priority is the one the condition has when it is true, no lower than 0 and no higher than 99
+    And while a custom event is handled, only events of higher priority are handled inside it, or one of the same priority if the handler is interruptible
+    And setEventPriority for custom events does not change the priority of a condition
+    And a condition the robot has added twice gives two events, and each removal takes away one of them
+
+  @EVT-023
+  Scenario: Events come in the same order on both engines when a robot changes their priorities
+    Test-type: Integration
+    Given a robot that changes the priorities of the engine's events and has custom events of several priorities
+    When the same battle runs on classic Robocode and on Tank Royale through the bridge
+    Then every turn's events come by priority on both engines, in every round
+    And a robot that acts in a custom event of the lowest priority sees its enemy meanwhile on both engines
+    # Proven by EventOrderConformanceTest with the bridge-owned EventOrderProbe and OwnEventLoopProbe.
+
+  @EVT-024
+  Scenario: A robot sets and reads the priority of an event class by Classic's rules
+    Test-type: Unit
+    Given a robot that calls setEventPriority or getEventPriority
+    When it names an event class, with or without the package
+    Then the priority of the class changes, kept from 0 to 99 with a message to the robot when it was outside
+    And a system event keeps its priority, and an unknown class is reported, without stopping the robot
+    And the priority of an event the bridge never sends can be set and read
+    And an event the robot has received keeps its priority when the robot calls setPriority on it
 ```

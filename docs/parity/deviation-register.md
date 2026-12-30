@@ -686,6 +686,22 @@ The order is open entries first, then deliberate, then closed.
 - Closed by: CH-041, `CustomConditionTimingTest.testEVT017_UnitPositive_TestsTheConditionOncePerTurnAtThatTurnsTime`, `CustomConditionTimingTest.testEVT017_UnitNegative_DoesNotFireATurnLateBeforeTheNextStatus`
 - Lesson: Robot code the Bot API calls on its own schedule sees the bridge's clock, so the two must agree on which turn it is.
 
+### `custom-events-share-one-priority` — Every custom event had the same priority
+
+- Status: closed
+- Analyses: AN-750
+- Registry causes: none
+- Closed by: CH-055, `OwnEventsTest.testEVT022_UnitPositive_EventsComeByPriority`, `OwnEventsTest.testEVT022_UnitPositive_AHigherEventComesInsideALowerCustomEvent`, `EventOrderConformanceTest.testEVT023_IntegrationNegative_TheLowestPriorityDoesNotKeepScansAway`
+- Lesson: When the Bot API holds a setting for each class of events and Classic holds it for each event, the values a robot chose are lost without any error.
+
+### `event-priority-names-and-limits` — setEventPriority refused names and accepted priorities that Classic does not
+
+- Status: closed
+- Analyses: AN-750
+- Registry causes: none
+- Closed by: CH-055, `EventPriorityRulesTest.testEVT024_UnitPositive_TakesTheNameWithOrWithoutThePackage`, `EventPriorityRulesTest.testEVT024_UnitNegative_AnUnknownEventClassIsReported`, `EventPriorityRulesTest.testEVT024_UnitNegative_AReceivedEventKeepsItsPriority`
+- Lesson: A method that takes a name as text has to accept every form Classic accepts, and fail the way Classic fails.
+
 ### `negative-energy-at-death` — A destroyed robot read a negative energy
 
 - Status: closed
