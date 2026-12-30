@@ -342,7 +342,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SandboxConformanceTest.java",
-          "sha256": "e1c11ed35c6fc9e96e536b6e5dabb867f670d9147cb4bf705bc8337e0e9784aa"
+          "sha256": "4a72ffc3e54f06bdb0ebca2b038f521bfeeb39086dd62ebfc0090d1d6a75544b"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SkippedTurnTelemetryConformanceTest.java",

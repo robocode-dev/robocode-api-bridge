@@ -17,7 +17,7 @@ A robot that makes blocking calls in an event handler gets the status of a new t
 
 ## Conditions
 
-The battles ran on 2026-12-28 on the maintainer's Windows 11 machine, with Classic 1.12.0 on Java 17. The probe robot, `LateStatusProbe`, scans in every turn and makes two blocking calls in its scan handler, so a newer scan always waits in the queue. It fights a copy of itself and reports after turn 150. The runner was a local build of Tank Royale's main branch. Three Bot APIs were compared: the published 1.5.0, a local build of the same main branch, and the published 1.5.0 with only `EventQueue.class` replaced by one that goes on to the newest turn a handler has waited for. Tank Royale has that repair on its main branch, but 1.7.0 does not.
+The battles ran on 2026-12-28 on the maintainer's Windows 11 machine, with Classic 1.11.1 on Java 17. The probe robot, `LateStatusProbe`, scans in every turn and makes two blocking calls in its scan handler, so a newer scan always waits in the queue. It fights a copy of itself and reports after turn 150. The runner was a local build of Tank Royale's main branch. Three Bot APIs were compared: the published 1.5.0, a local build of the same main branch, and the published 1.5.0 with only `EventQueue.class` replaced by one that goes on to the newest turn a handler has waited for. Tank Royale has that repair on its main branch, but 1.7.0 does not.
 
 ## Observations
 

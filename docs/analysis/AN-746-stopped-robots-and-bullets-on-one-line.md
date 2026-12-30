@@ -17,7 +17,7 @@ Two differences explain several of the largest score gaps in the LiteRumble swee
 
 ## Conditions
 
-The battles ran on 2026-12-29 on the maintainer's Windows 11 machine, with Classic 1.12.0 on Java 17 and local builds of Tank Royale's main branch and of the bridge's adaptation to it. Each robot fought a copy of itself. The numbers are from one battle per arm on each engine, so they show large gaps closing and not how small the remaining ones are.
+The battles ran on 2026-12-29 on the maintainer's Windows 11 machine, with Classic 1.11.1 on Java 17 and local builds of Tank Royale's main branch and of the bridge's adaptation to it. Each robot fought a copy of itself. The numbers are from one battle per arm on each engine, so they show large gaps closing and not how small the remaining ones are.
 
 ## Stopping
 

@@ -19,6 +19,23 @@ HARNESS_SPEC.loader.exec_module(harness)
 
 
 class ParityRegistryTest(unittest.TestCase):
+    def summarize_fatal(self, output):
+        with tempfile.TemporaryDirectory() as directory:
+            out_file = Path(directory) / "rc-result.json"
+            out_file.write_text(json.dumps({"ok": False, "fatal": "No robot found in repository matching: a.B 1.0"}),
+                                encoding="utf-8")
+            return harness.summarize_worker_result(out_file, 0, output, False, 1.0, engine="robocode")["errors"]
+
+    def test_robot_refused_at_load_reports_the_reason(self):
+        reason = "Preventing a.B from being loaded: a.B is not allowed to use java.net.ServerSocket.<init>"
+        line = f"Got an error with a.B: java.lang.ClassNotFoundException: {reason}\n"
+        self.assertEqual(["FATAL: No robot found in repository matching: a.B 1.0", reason],
+                         self.summarize_fatal(line + line))
+
+    def test_missing_robot_reports_no_refusal(self):
+        self.assertEqual(["FATAL: No robot found in repository matching: a.B 1.0"],
+                         self.summarize_fatal("Can't load 'a.B 1.0' because it is an invalid robot or team.\n"))
+
     def testHARN003_UnitPositive_ErrorSignatureUsesClassAndLegacyOrigin(self):
         signatures = registry.error_signatures([
             "java.lang.NullPointerException: boom\n"

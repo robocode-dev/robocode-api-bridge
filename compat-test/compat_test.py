@@ -759,6 +759,9 @@ def run_rc_battle(jar_path: Path, classname, version, opts, setup,
         out_file, returncode, output, timed_out, elapsed, engine="robocode")
 
 
+REFUSED_AT_LOAD = re.compile(r"Preventing \S+ from being loaded: .*")
+
+
 def summarize_worker_result(out_file, returncode, output, timed_out, elapsed, engine):
     result = {
         "ok": False, "completed": False, "score": None, "scores": [], "errors": [],
@@ -802,6 +805,9 @@ def summarize_worker_result(out_file, returncode, output, timed_out, elapsed, en
     errors = list(data.get("battleErrors", []))
     if data.get("fatal"):
         errors.insert(0, "FATAL: " + str(data["fatal"]).splitlines()[0])
+        # Classic refuses a robot that breaks its security rules while it loads it, says why only in its own log, and
+        # then has no such robot. Without the reason, a refused robot looks like a missing one.
+        errors.extend(dict.fromkeys(REFUSED_AT_LOAD.findall(output)))
 
     log_parts = []
     if data.get("fatal"):

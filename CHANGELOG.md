@@ -32,12 +32,12 @@
 - A robot that breaks Classic's security rules is disabled but keeps its energy, because Tank Royale does not let the bridge drain it as Classic does.
 - A few robots that the LiteRumble client still runs use something Classic 1.12.0 forbids, so the bridge refuses them as Classic 1.12.0 does.
 - With Tank Royale 1.5.0 and older, a team message can be lost when the sending robot is too slow for a turn. Tank Royale 1.6.0 fixes this.
-- When a sender is late for a turn, Classic can lose one of its messages or deliver one twice. On Tank Royale 1.6.0 the bridge delivers each message once.
+- When a sender is late for a turn, Classic can lose one of its messages, and versions before 1.14.0 can also deliver one twice. On Tank Royale 1.6.0 the bridge delivers each message once.
 - A robot that loads slowly can miss its first turn on Tank Royale, because Classic gives every robot extra time at the start of a round and Tank Royale does not.
 - When a robot calls `scan()` in `onScannedRobot`, or calls `setInterruptible(true)`, Classic lets a newer event interrupt the handler. On Tank Royale the robot finishes handling the old event first.
 - After a shot, the gun is ready to fire again one turn later on Tank Royale than on Classic.
 - When no bullet has hit a robot for 450 turns, Tank Royale takes energy from every robot. Classic does not as long as the robots spend energy, for example by firing.
-- Two bullets that meet on exactly the same line, for example when two robots shoot at each other along a wall, destroy each other on Tank Royale. On Classic they pass through each other.
+- Two bullets that meet on exactly the same line, for example when two robots shoot at each other along a wall, destroy each other on Tank Royale and on Classic 1.14.0. On older Classic versions they pass through each other.
 - If every participant in a battle scores zero, Tank Royale gives every row rank zero.
 - When the last robots destroy each other in the same turn, Tank Royale can tell both that they won the round.
 - Tank Royale 1.4.0 can report one bullet's outcome more than once, and can let a robot scan an opponent before that turn's damage is applied. Tank Royale 1.5.0 fixes both.

@@ -124,7 +124,7 @@ The order is open entries first, then deliberate, then closed.
 - Analyses: AN-726
 - Registry causes: none
 - Reproduction: intermittent (cause: AN-726)
-- Users see: "Classic can lose one of its messages or deliver one twice"
+- Users see: "Classic can lose one of its messages, and versions before 1.14.0 can also deliver one twice"
 - Lesson: Classic is the reference, but a probe must check what Classic really does under stress before it calls a difference a bridge fault.
 
 ### `external-team-members-not-staged` — Team members packaged in other jars are not imported
@@ -351,13 +351,13 @@ The order is open entries first, then deliberate, then closed.
 - Users see: "no bullet has hit a robot for 450 turns"
 - Lesson: Two engines can share the number of a limit and count different things towards it.
 
-### `last-shot-below-smallest-bullet` — A robot with less than 0.1 energy cannot fire its last shot
+### `last-shot-below-smallest-bullet` — A robot with less than 0.1 energy cannot fire its last shot, which Classic before 1.14.0 lets it do
 
 - Status: open
 - Analyses: AN-743
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: the shot Classic fires does almost no damage, and no robot is known to depend on it
+- Users see: not user-facing: the shot Classic before 1.14.0 fires does almost no damage, and no robot is known to depend on it
 - Lesson: The order in which two limits are applied decides what happens when they conflict.
 
 ### `gun-and-radar-stop-without-energy` — A robot without energy stops at once and cannot turn its gun or radar, and forgets the turns it had ordered
@@ -369,7 +369,7 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: it matters only to a robot that fires its last energy and gets some back when that bullet or an earlier one hits. If it ordered its radar to turn forever only once, it stays blind until it orders a turn again. Where Classic lets the robot roll to a stop over a few turns, it stops at once, and if it gets energy back it first drives on at the velocity it had. No robot is known to fail from it
 - Lesson: What an engine stops for a robot without energy has to be checked for each part of the robot.
 
-### `bullets-on-one-line-collide` — Two bullets on exactly the same line collide on Tank Royale and pass through each other on Classic
+### `bullets-on-one-line-collide` — Two bullets on exactly the same line collide on Tank Royale and pass through each other on Classic before 1.14.0
 
 - Status: open
 - Analyses: AN-746
@@ -846,4 +846,4 @@ The score difference is within the noise band or below the confirmation threshol
 
 The analysis records a method, a tool, an inventory or a release check and describes no difference between the engines.
 
-- Analyses: AN-001, AN-003, AN-004, AN-010, AN-013, AN-016, AN-700, AN-717, AN-719, AN-720, AN-740
+- Analyses: AN-001, AN-003, AN-004, AN-010, AN-013, AN-016, AN-700, AN-717, AN-719, AN-720, AN-740, AN-749

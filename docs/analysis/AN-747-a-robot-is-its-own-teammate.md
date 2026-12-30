@@ -17,7 +17,7 @@ reversal-cost: low
 
 ## Conditions
 
-The battles ran on 2026-12-29 on the maintainer's Windows 11 machine while a robot sweep ran beside them, with Classic 1.12.0 on Java 17, the Tank Royale 1.7.0 runner and the 1.5.0 Bot API. Each entry fought a copy of itself for five rounds. The two arms differ only in the bridge, built from the same source with and without the fix. There is one battle per arm on each engine, so the numbers show a large gap closing and not how small the remaining one is.
+The battles ran on 2026-12-29 on the maintainer's Windows 11 machine while a robot sweep ran beside them, with Classic 1.11.1 on Java 17, the Tank Royale 1.7.0 runner and the 1.5.0 Bot API. Each entry fought a copy of itself for five rounds. The two arms differ only in the bridge, built from the same source with and without the fix. There is one battle per arm on each engine, so the numbers show a large gap closing and not how small the remaining one is.
 
 ## The cause
 
