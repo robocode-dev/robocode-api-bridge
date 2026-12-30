@@ -4440,6 +4440,11 @@ claims:
       state: reserved
       prefix: EVT
       component: "26"
+    - id: EVT-027
+      kind: numeric
+      state: reserved
+      prefix: EVT
+      component: "27"
     - id: FIO-001
       kind: numeric
       state: reserved
@@ -5501,11 +5506,11 @@ high-water:
       state: reserved
       prefix: DES
       component: "10"
-    - id: EVT-025
+    - id: EVT-026
       kind: numeric
       state: reserved
       prefix: EVT
-      component: "25"
+      component: "26"
     - id: FIO-006
       kind: numeric
       state: reserved
