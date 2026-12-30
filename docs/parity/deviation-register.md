@@ -699,7 +699,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: closed
 - Analyses: AN-750
 - Registry causes: none
-- Closed by: CH-055, `EventPriorityRulesTest.testEVT024_UnitPositive_TakesTheNameWithOrWithoutThePackage`, `EventPriorityRulesTest.testEVT024_UnitNegative_AnUnknownEventClassIsReported`
+- Closed by: CH-055, `EventPriorityRulesTest.testEVT024_UnitPositive_TakesTheNameWithOrWithoutThePackage`, `EventPriorityRulesTest.testEVT024_UnitNegative_AnUnknownEventClassIsReported`, `EventPriorityRulesTest.testEVT024_UnitNegative_AReceivedEventKeepsItsPriority`
 - Lesson: A method that takes a name as text has to accept every form Classic accepts, and fail the way Classic fails.
 
 ### `negative-energy-at-death` — A destroyed robot read a negative energy

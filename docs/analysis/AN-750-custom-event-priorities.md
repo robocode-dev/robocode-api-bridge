@@ -2,7 +2,7 @@
 id: AN-750
 type: analysis
 status: active
-links: [CAP-001, EVT-022, EVT-023, CAP-007, IDR-001]
+links: [CAP-001, EVT-022, EVT-023, EVT-024, CAP-007, IDR-001]
 carried-by: [REG-001]
 title: Every custom event had the same priority on the bridge, so robots that act in one of low priority never saw their enemy
 provenance: inferred
@@ -45,6 +45,8 @@ The search finds only numbers written in the code, so a priority a robot calcula
 `setEventPriority` gives the same order on both engines for the event classes robots name most, and both keep the changes for the rounds that follow. The review found differences around it, which the same change removes. Classic also takes the name of a class with its package, keeps the priority from 0 to 99, leaves system events alone and reports a class it does not know. The bridge stopped the robot with an exception for the first and the last, and passed the others on.
 
 Classic also keeps a list of conditions, so a condition the robot adds twice gives two events in a turn, and each removal takes away one. The bridge kept each condition once.
+
+`Event.setPriority` ignored every priority within the limits. It now sets the priority until the robot has received the event, as on Classic. One small difference remains: the bridge takes an event with a time for a received one, so a robot that makes an event itself has to set the priority before the time. The bridge's `setTime` already worked that way, and no event a robot makes itself reaches the queue.
 
 ## What remains
 
