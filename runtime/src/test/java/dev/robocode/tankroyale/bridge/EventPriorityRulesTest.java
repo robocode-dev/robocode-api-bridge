@@ -5,6 +5,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import robocode.CustomEvent;
+import robocode.WinEvent;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
@@ -46,7 +48,28 @@ class EventPriorityRulesTest {
             assertEquals(ScannedBotEvent.class, call.args[0]);
             assertEquals(98, call.args[1]);
         }
+        for (String name : List.of("PaintEvent", "robocode.PaintEvent")) {
+            assertEquals(5, peer.getEventPriority(name));
+        }
         assertEquals("", printed.toString());
+    }
+
+    @Test
+    @DisplayName("EVT-024 negative: an event the robot has received, and a system event, keep their priority")
+    void testEVT024_UnitNegative_AReceivedEventKeepsItsPriority() {
+        CustomEvent event = new CustomEvent(null, 20);
+        event.setPriority(30);
+        assertEquals(30, event.getPriority());
+
+        event.setTime(7);
+        event.setPriority(40);
+        assertEquals(30, event.getPriority());
+        assertTrue(printed.toString().contains("SYSTEM: The priority of an event cannot be changed"), printed::toString);
+
+        WinEvent win = new WinEvent();
+        int priority = win.getPriority();
+        win.setPriority(40);
+        assertEquals(priority, win.getPriority());
     }
 
     @Test

@@ -458,7 +458,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventPriorityRulesTest.java",
-          "sha256": "1f6c908203d2932111f8cc3d4dd2b2f9270d1a604ad1815820184643cb2e5f31"
+          "sha256": "347de2932ad97253668a53658a597346328dc2ef5c7956aa019cbdce0a319dab"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventTimeMappingTest.java",
@@ -2085,6 +2085,13 @@
           "subject": "EventPriorityDefaultsTest.testEVT016_UnitPositive_SetsClassicDefaultPriorityForEveryMappedEvent",
           "type": "Unit",
           "direction": "positive"
+        },
+        {
+          "id": "EVT-024",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventPriorityRulesTest.java",
+          "subject": "EventPriorityRulesTest.testEVT024_UnitNegative_AReceivedEventKeepsItsPriority",
+          "type": "Unit",
+          "direction": "negative"
         },
         {
           "id": "EVT-024",

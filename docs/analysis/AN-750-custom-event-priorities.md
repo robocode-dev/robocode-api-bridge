@@ -44,6 +44,8 @@ The search finds only numbers written in the code, so a priority a robot calcula
 
 `setEventPriority` gives the same order on both engines for the event classes robots name most, and both keep the changes for the rounds that follow. The review found differences around it, which the same change removes. Classic also takes the name of a class with its package, keeps the priority from 0 to 99, leaves system events alone and reports a class it does not know. The bridge stopped the robot with an exception for the first and the last, and passed the others on.
 
+Classic also keeps a list of conditions, so a condition the robot adds twice gives two events in a turn, and each removal takes away one. The bridge kept each condition once.
+
 ## What remains
 
 With Bot APIs before 1.8.0, a handler that the robot has made interruptible is not interrupted when a status comes first, because the Bot API's queue then forgets which event it is handling. That is part of a limitation the register already holds, and it goes away with Tank Royale 1.8.0.

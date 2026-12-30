@@ -221,4 +221,5 @@ Feature: Event dispatch and timing parity
     Then the priority of the class changes, kept from 0 to 99 with a message to the robot when it was outside
     And a system event keeps its priority, and an unknown class is reported, without stopping the robot
     And the priority of an event the bridge never sends can be set and read
+    And an event the robot has received keeps its priority when the robot calls setPriority on it
 ```

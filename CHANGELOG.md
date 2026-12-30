@@ -26,7 +26,7 @@
 - A custom event is now handled at the priority of its condition, as in Classic. On the bridge all custom events had priority 80, so a robot that does its work in a custom event of low priority, such as `cs.Nene`, never saw its enemy.
 - `setEventPriority` and `getEventPriority` now also take the full name of an event class, such as `robocode.ScannedRobotEvent`, and report an unknown name in the robot's console, as in Classic. Both stopped the robot with an exception. A priority outside 0 to 99 is adjusted, and system events keep theirs.
 - A custom condition that a robot adds twice now gives two events in a turn, as in Classic.
-- `Event.setPriority` now sets the priority. The bridge ignored every value from 0 to 99.
+- `Event.setPriority` now sets the priority. The bridge ignored every value from 0 to 99. As in Classic, an event the robot has received keeps its priority.
 - `isTeammate` now answers true for the robot's own name, as in Classic. A robot that keeps itself on its list of robots took itself for an enemy, so `cb.fire.Firestarter` aimed at itself and missed most of its shots.
 
 ### Known limitations
