@@ -239,4 +239,12 @@ Feature: Event dispatch and timing parity
     Then the robot gets onRoundEnded and then onDeath once, and no onWin
     And it plays the next round, also when its onDeath makes a blocking call
     # Proven by SpentRobotConformanceTest with the bridge-owned SpentRobotProbe against sample.SittingDuck.
+
+  @EVT-027
+  Scenario: A robot plays the next round after a blocking call in onRoundEnded
+    Test-type: Integration
+    Given a robot that turns in onRoundEnded, when no turn is left
+    When a battle of several rounds runs on both engines
+    Then the robot starts and ends every round on both engines
+    # Proven by RoundEndTurnConformanceTest with the bridge-owned RoundEndTurnProbe against sample.SittingDuck. (single-direction): a robot that is cut off reports no more rounds, so the missing line is the behavior this criterion detects.
 ```

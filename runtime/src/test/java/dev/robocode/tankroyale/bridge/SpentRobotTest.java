@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Acceptance evidence for EVT-025: when every robot has run out of energy, Classic destroys them all, while Tank Royale
@@ -63,6 +64,45 @@ class SpentRobotTest {
         endRound(1E-9, 1);
 
         assertEquals(List.of("onDeath"), robot.handlerCalls());
+    }
+
+    @Test
+    @DisplayName("EVT-025 positive: a robot that is still handling the turn before the last one dies too")
+    void testEVT025_UnitPositive_ARobotThatIsBehindDies() {
+        var before = tick(LAST_TURN - 1, 0, 1);
+        peer.recordArrivedTick(before);
+        peer.recordArrivedTick(tick(LAST_TURN, 0, 1));
+        peer.dispatchStatusEvent(before);
+        int handled = robot.handlerCalls().size();
+        peer.dispatchWinEvent(new WonRoundEvent(LAST_TURN));
+        peer.dispatchRoundEnded(new RoundEndedEvent(1, LAST_TURN, null));
+
+        assertEquals(List.of("onDeath"), robot.handlerCalls().subList(handled, robot.handlerCalls().size()));
+    }
+
+    @Test
+    @DisplayName("EVT-025 positive: a robot dies although its onRoundEnded fails")
+    void testEVT025_UnitPositive_ARobotDiesAlthoughItsRoundEndedHandlerFails() {
+        var failing = new FailingRobot();
+        peer = new BotPeer(failing, RecordingBot.create().returning("getMyId", 7).asBot());
+
+        assertThrows(IllegalStateException.class, () -> endRound(0, 1));
+
+        assertEquals(1, failing.deaths);
+    }
+
+    private static final class FailingRobot extends robocode.AdvancedRobot {
+        private int deaths;
+
+        @Override
+        public void onRoundEnded(robocode.RoundEndedEvent event) {
+            throw new IllegalStateException("in onRoundEnded");
+        }
+
+        @Override
+        public void onDeath(robocode.DeathEvent event) {
+            deaths++;
+        }
     }
 
     @Test

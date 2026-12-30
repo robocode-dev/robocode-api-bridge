@@ -219,6 +219,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         if (teamMessagesHeld) heldTeamMessages.recordArrived(tick.getEvents(), queuedEvents);
     }
 
+    /** Only for ticks as they arrive: the robot can still handle an older one when the round ends. */
     private void noteSpent(TickEvent tick) {
         var state = tick.getBotState();
         if (state != null && ownDeathTurn == Integer.MAX_VALUE && state.getEnemyCount() > 0
@@ -862,7 +863,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                 }
             }
         }
-        noteSpent(tickEvent);
     }
 
     void dispatchInitialStatusEvent() {
@@ -1099,13 +1099,16 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         int turnNumber = roundEndedEvent.getTurnNumber();
         int newTotalTurns = totalTurns.addAndGet(turnNumber);
 
-        if (basicEvents instanceof IBasicEvents3) {
-            var event = new robocode.RoundEndedEvent(roundEndedEvent.getRoundNumber() - 1, turnNumber, newTotalTurns);
-            event.setTime(IBotToRobotStatusMapper.toRobocodeTime(turnNumber));
-            runAfterLastTurn(() -> ((IBasicEvents3) basicEvents).onRoundEnded(event));
-        }
-        if (endedWithAllSpent(turnNumber)) {
-            runAfterLastTurn(() -> dispatchDeathEvent(new DeathEvent(turnNumber)));
+        try {
+            if (basicEvents instanceof IBasicEvents3) {
+                var event = new robocode.RoundEndedEvent(roundEndedEvent.getRoundNumber() - 1, turnNumber, newTotalTurns);
+                event.setTime(IBotToRobotStatusMapper.toRobocodeTime(turnNumber));
+                runAfterLastTurn(() -> ((IBasicEvents3) basicEvents).onRoundEnded(event));
+            }
+        } finally {
+            if (endedWithAllSpent(turnNumber)) {
+                runAfterLastTurn(() -> dispatchDeathEvent(new DeathEvent(turnNumber)));
+            }
         }
     }
 

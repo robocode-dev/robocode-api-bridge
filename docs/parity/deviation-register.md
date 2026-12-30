@@ -350,6 +350,14 @@ The order is open entries first, then deliberate, then closed.
 - Closed by: CH-056, `SpentRobotTest.testEVT025_UnitPositive_ASpentRobotDiesWhenTheRoundEnds`, `SpentRobotTest.testEVT025_UnitNegative_NobodyWinsWhenEveryRobotIsSpent`, `SpentRobotConformanceTest.testEVT026_IntegrationPositive_EveryRobotDiesWhenAllAreSpent`
 - Lesson: When the server takes a shortcut that ends a round early, the bridge has to give the events Classic would have given on the way.
 
+### `blocking-call-at-round-end-cuts-off-robot` — A blocking call in onRoundEnded stopped the robot for the rest of the battle
+
+- Status: closed
+- Analyses: AN-751
+- Registry causes: none
+- Closed by: CH-056, `RoundEndTurnConformanceTest.testEVT027_IntegrationPositive_ABlockingCallInOnRoundEndedDoesNotEndTheBattle`
+- Lesson: An error the Bot API uses to end a robot's call must not reach the Bot API's own connection thread, so every handler the bridge runs there has to stop it.
+
 ### `inactivity-counts-hits-only` — Robots that fire without hitting anything are drained as inactive
 
 - Status: open

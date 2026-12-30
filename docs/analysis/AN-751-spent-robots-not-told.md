@@ -2,7 +2,7 @@
 id: AN-751
 type: analysis
 status: active
-links: [CAP-001, EVT-025, EVT-026]
+links: [CAP-001, EVT-025, EVT-026, EVT-027]
 carried-by: [REG-001]
 title: Robots that had all run out of energy were not told that they died, so WhiteFang never began to fight
 provenance: inferred
@@ -35,11 +35,19 @@ Tank Royale's `TurnProcessor.isRoundOver` ends the round when no bot has energy 
 
 The change only matters to robots that act on their own death, or on a win, in such a round.
 
-## Blocking calls in onDeath
+## Blocking calls after the last turn
 
 The bridge calls `onDeath` right after `onRoundEnded`, on the Bot API's own thread. There the Bot API ends a blocking call with an error. In the published Bot API 1.5.0 nothing catches that error around `onRoundEnded`, and it then reaches the connection to the server, which stops delivering messages to the bot. The bridge therefore keeps the error to itself. The probe turns in `onDeath` and still plays the next round.
 
+The same fault already hit robots with a blocking call in `onRoundEnded`. `RoundEndTurnProbe` shoots down `sample.SittingDuck` and turns when a round has ended. In four rounds it scored 720 on Classic. The bridge before the change scored 180, because the robot was cut off after the first round, and the bridge with the change scored 720. The change therefore covers both handlers.
+
 ## What remains
+
+On Classic a blocking call in `onRoundEnded` returns at once and the rest of the handler runs. On the bridge the handler ends at the call.
+
+Tank Royale 1.7.0 and earlier can also end a round with teams while a teammate still has energy. A member without energy then gets `onDeath`, although the team would fight on in Classic. The early end is a fault in Tank Royale, corrected for 1.8.0.
+
+The Bot API queues the message that a round is won just before the bridge sees the tick it came with. A robot that catches up in exactly that moment could still get `onWin`.
 
 The first round of the probe's battle on Classic shows neither the end of the round nor the death in the robot's console. The later rounds do. The cause was not examined.
 
