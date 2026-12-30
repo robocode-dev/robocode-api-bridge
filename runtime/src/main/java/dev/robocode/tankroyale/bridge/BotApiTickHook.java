@@ -8,13 +8,14 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
  * Reaches the Bot API internals the bridge needs to keep team messages the Bot API's event queue
- * would discard (see {@link HeldTeamMessages}) and to know of a death as soon as it arrives. The Bot
- * API offers no public way to do any of it.
+ * would discard (see {@link HeldTeamMessages}), to know of a death as soon as it arrives, and to give each of the
+ * robot's custom events its own priority (see {@link OwnEvents}). The Bot API offers no public way to do any of it.
  *
  * <ul>
  *     <li>Its internal notice that a tick has arrived, published on its socket thread before the
@@ -29,10 +30,12 @@ import java.util.function.Supplier;
  *     {@code currentTopEventPriority}, so that a message the bridge delivers itself runs as one the
  *     queue dispatched: no event of the same or lower priority is dispatched inside its handler,
  *     and an interruptible handler is interrupted as the queue would interrupt it.</li>
+ *     <li>The queue's {@code addEvent(BotEvent)} and its {@code botEventHandlers.eventHandlerMap}, to queue and handle
+ *     events of a class the Bot API does not know.</li>
  * </ul>
  *
  * <p>The tests {@code HeldTeamMessagesTest.botApiStillOffersTheTickHook},
- * {@code botApiQueueCanBeReadWithoutAgingIt} and {@code botApiDispatchContextCanBeRaised} fail
+ * {@code botApiQueueCanBeReadWithoutAgingIt} and {@code botApiDispatchContextCanBeRaised}, and {@code OwnEventsTest} fail
  * when a Bot API upgrade changes any of these, and should they still fail at run time, the bridge
  * warns once and runs as before, without the protection.
  */
@@ -42,6 +45,7 @@ final class BotApiTickHook {
     static final int PRIORITY = 1000;
 
     private static volatile boolean warned;
+    private static volatile boolean warnedOfOwnEvents;
 
     private BotApiTickHook() {
     }
@@ -87,6 +91,36 @@ final class BotApiTickHook {
                         + " may be lost and a robot in a team may count a dead teammate late, because the"
                         + " bridge cannot reach this Tank Royale Bot API's tick notice"
                         + " or event queue: " + failure);
+            }
+            return null;
+        }
+    }
+
+    /**
+     * Returns the way to queue the robot's custom events, each at its own priority, with {@code onOwnEvent} as their
+     * handler. Returns null, after one warning, when the Bot API does not allow it.
+     */
+    static OwnEvents ownEvents(BaseBot bot, Consumer<OwnEvent> onOwnEvent) {
+        try {
+            Object queue = eventQueue(bot);
+            Method addEvent = queue.getClass().getDeclaredMethod("addEvent", BotEvent.class);
+            addEvent.setAccessible(true);
+            Object botEventHandlers = accessible(queue.getClass().getDeclaredField("botEventHandlers")).get(queue);
+            @SuppressWarnings("unchecked")
+            var handlers = (Map<Class<?>, Object>)
+                    accessible(botEventHandlers.getClass().getDeclaredField("eventHandlerMap")).get(botEventHandlers);
+            var eventHandler = Class.forName(queue.getClass().getPackageName() + ".EventHandler").getDeclaredConstructor();
+            eventHandler.setAccessible(true);
+            Object handler = eventHandler.newInstance();
+            Method subscribe = handler.getClass().getDeclaredMethod("subscribe", Consumer.class);
+            subscribe.setAccessible(true);
+            subscribe.invoke(handler, onOwnEvent);
+            return new OwnEvents(bot, queue, addEvent, handlers, handler);
+        } catch (ReflectiveOperationException | RuntimeException failure) {
+            if (!warnedOfOwnEvents) {
+                warnedOfOwnEvents = true;
+                System.err.println("Robocode API bridge: a robot's custom events all have the same priority, because the"
+                        + " bridge cannot reach this Tank Royale Bot API's event queue: " + failure);
             }
             return null;
         }

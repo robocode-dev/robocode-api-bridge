@@ -61,6 +61,7 @@ class TeamMessagesOfOneTurnTest {
     private final BotPeer peer = new BotPeer(new TeamStubRobot(), bot);
 
     TeamMessagesOfOneTurnTest() {
+        bot.call("setRunning", boolean.class, true); // a round is on, as custom events need
         bot.call("setMyId", Integer.class, MY_ID);
         bot.call("setGameSetup", GameSetup.class, new GameSetup("classic", 800, 600, 10, 0.1, 450, 30000, 1000000));
         bot.call("setTeammateIds", Set.class, Set.of(TEAMMATE, OTHER_TEAMMATE));

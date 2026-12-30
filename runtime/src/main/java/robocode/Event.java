@@ -128,6 +128,8 @@ public abstract class Event implements Comparable<Event>, Serializable {
             System.out.println("SYSTEM: Priority must be between 0 and 99");
             System.out.println("SYSTEM: Priority for " + this.getClass().getName() + " will be 99");
             priority = 99;
+        } else {
+            priority = newPriority;
         }
     }
 

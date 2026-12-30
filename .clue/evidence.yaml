@@ -141,6 +141,10 @@
           "sha256": "bf40c2def4e4fbe2af54448407de48766732e2629d8cf81d6250eab37838b3a2"
         },
         {
+          "path": "compat-test/conformance-robots/conformance/probes/EventOrderProbe.java",
+          "sha256": "3c00ca8618fc34f74494b7fcabaf473b13774dd0921d7e83501d4cb79b1a725d"
+        },
+        {
           "path": "compat-test/conformance-robots/conformance/probes/EventPriorityProbe.java",
           "sha256": "64539155dff5bfe6d6ba7b7202b62235d52094c536dee9c36ef2953430c8e422"
         },
@@ -179,6 +183,10 @@
         {
           "path": "compat-test/conformance-robots/conformance/probes/NoSkippedTurnProbe.java",
           "sha256": "d19b63fd670a099a65b7be2a15393da4136ef57361fb54a94f4304ba88fd6f7a"
+        },
+        {
+          "path": "compat-test/conformance-robots/conformance/probes/OwnEventLoopProbe.java",
+          "sha256": "35096ccfce906e18ac7bb5127b862c3ef03b7f7611c71dd04e64e82de6fc31eb"
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/SkippedTurnProbe.java",
@@ -263,6 +271,10 @@
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/Engine.java",
           "sha256": "873b802f6ba634f2b1e85ba26b1a2223f2bf856c5b57cb3326f362117913d587"
+        },
+        {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/EventOrderConformanceTest.java",
+          "sha256": "66333090bc7b0654f01bcda31f01adbe2fe58ffb5565a188e3a70c6db5f1c397"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/EventPriorityConformanceTest.java",
@@ -477,6 +489,10 @@
           "sha256": "a26660b8ca612580518807e70d7f6db49e23179738b8c7c84e3dceee67e5cb2e"
         },
         {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/OwnEventsTest.java",
+          "sha256": "bb6af57f855bbe25b5560ef4b2ee72d75e1b710eb705a3bf5aa26b4431eb14ed"
+        },
+        {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/PeerSurfaceCoverageTest.java",
           "sha256": "47fdc616a04d5b9a7997ad5a72e0061e65dc7f88765e693e3b8be221ecc927b4"
         },
@@ -538,7 +554,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamMessagesOfOneTurnTest.java",
-          "sha256": "fa8f882d3fca22a247d13ec7982617b8e92b8902c159b9e9173dcc9f0cfd2b92"
+          "sha256": "5cdc4102c31310668a15ffa2005744f86e0a0bd34f805c457b1aaefa1968627f"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
@@ -880,6 +896,20 @@
           "id": "EVT-006",
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/CustomEventsConformanceTest.java",
           "subject": "CustomEventsConformanceTest.testEVT006_IntegrationPositive_RemovedCustomEventStopsFiring",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-023",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/EventOrderConformanceTest.java",
+          "subject": "EventOrderConformanceTest.testEVT023_IntegrationNegative_TheLowestPriorityDoesNotKeepScansAway",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-023",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/EventOrderConformanceTest.java",
+          "subject": "EventOrderConformanceTest.testEVT023_IntegrationPositive_EventsComeByPriority",
           "type": "Integration",
           "direction": "positive"
         },
@@ -2364,6 +2394,83 @@
           "id": "API-010",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ObservableSurfaceMapTest.java",
           "subject": "ObservableSurfaceMapTest.testAPI010_UnitPositive_MapHasAConsistentRowForEveryRobotFacingMemberOfThePinnedClassicApi",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-022",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/OwnEventsTest.java",
+          "subject": "OwnEventsTest.testEVT022_UnitNegative_AHandlerThatIsNotInterruptibleGoesOn",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-022",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/OwnEventsTest.java",
+          "subject": "OwnEventsTest.testEVT022_UnitNegative_ALowerCustomEventWaitsForAHigherHandler",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-022",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/OwnEventsTest.java",
+          "subject": "OwnEventsTest.testEVT022_UnitNegative_NoCustomEventIsHandledAfterTheRound",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-022",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/OwnEventsTest.java",
+          "subject": "OwnEventsTest.testEVT022_UnitNegative_SetEventPriorityDoesNotChangeAConditionsPriority",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-022",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/OwnEventsTest.java",
+          "subject": "OwnEventsTest.testEVT022_UnitPositive_ACustomEventInterruptsAnInterruptibleHandlerOfItsPriority",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-022",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/OwnEventsTest.java",
+          "subject": "OwnEventsTest.testEVT022_UnitPositive_AHigherEventComesInsideALowerCustomEvent",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-022",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/OwnEventsTest.java",
+          "subject": "OwnEventsTest.testEVT022_UnitPositive_AWaitingCustomEventIsListed",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-022",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/OwnEventsTest.java",
+          "subject": "OwnEventsTest.testEVT022_UnitPositive_EventsComeByChangedPriorities",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-022",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/OwnEventsTest.java",
+          "subject": "OwnEventsTest.testEVT022_UnitPositive_EventsComeByPriority",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-022",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/OwnEventsTest.java",
+          "subject": "OwnEventsTest.testEVT022_UnitPositive_ThePriorityIsReadWhenTheConditionIsTrue",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-022",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/OwnEventsTest.java",
+          "subject": "OwnEventsTest.testEVT022_UnitPositive_TheSamePriorityKeepsTheOrder",
           "type": "Unit",
           "direction": "positive"
         },

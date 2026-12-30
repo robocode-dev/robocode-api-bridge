@@ -137,6 +137,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * one the queue dispatched; see {@link BotApiTickHook}.
      */
     private volatile BotApiTickHook.DispatchContext dispatchContext;
+    /** Queues the robot's custom events at their own priorities, or null when the Bot API must do it at one. */
+    private OwnEvents ownEvents;
     /** The Tank Royale turn of the robot's latest execution in this round, or -1 before the first. */
     private volatile int executionTurn = -1;
     /** The messages sent with the one whose handler is the innermost robot callback, or null when it is another. */
@@ -188,6 +190,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      */
     private void followArrivingTicks() {
         if (bot instanceof BaseBot) {
+            ownEvents = BotApiTickHook.ownEvents((BaseBot) bot, this::dispatchOwnEvent);
             var access = BotApiTickHook.subscribe((BaseBot) bot, this::recordArrived);
             if (access != null && robot instanceof ITeamEvents) {
                 queuedEvents = access.queuedEvents;
@@ -1083,6 +1086,15 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         dispatchRobotCallback(() -> basicEvents.onBulletHitBullet(robocodeEvent));
     }
 
+    /** A custom event the bridge has queued at the priority of its condition. */
+    private void dispatchOwnEvent(OwnEvent ownEvent) {
+        if (!bot.isRunning()) return; // The Bot API handles a round's last events, but none of the robot's own
+        dispatchHeldTeamMessagesBefore(ownEvent);
+        log("-> onCustomEvent");
+        dispatchRobotCallback(() -> advancedEvents.onCustomEvent(ownEvent.toRobocodeEvent()));
+    }
+
+    /** A custom event the Bot API has queued, at the one priority it has for them all. */
     void dispatchCustomEvent(BotEvent botEvent) {
         log("-> onCustomEvent");
 
@@ -1661,7 +1673,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * in one turn, and the first time before the bridge has delivered that turn's status, so the
      * robot's clock still shows the previous turn. A condition true at one turn then fired once
      * more, a turn late (AN-731). This wrapper tests the robot's condition once per Bot API turn,
-     * with {@link #getTime()} showing that turn while it runs.
+     * with {@link #getTime()} showing that turn while it runs. When the condition is true, the
+     * bridge queues its event itself, at the condition's own priority (EVT-022).
      */
     private final class OncePerTurnCondition extends Condition {
         private final robocode.Condition condition;
@@ -1682,11 +1695,17 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             testedRound = round;
             testedTurn = turn;
             conditionTestTurn = turn;
+            boolean met;
             try {
-                return condition.test();
+                met = condition.test();
             } finally {
                 conditionTestTurn = -1;
             }
+            if (met && ownEvents != null) {
+                ownEvents.add(condition, turn);
+                return false; // the Bot API must not queue it as well
+            }
+            return met;
         }
     }
 

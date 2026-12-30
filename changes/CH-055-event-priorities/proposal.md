@@ -6,7 +6,7 @@ links: [P-001, CAP-001, IDR-001]
 title: Give each custom event the priority of its condition
 ---
 
-On Classic a robot gives each custom condition its own priority, and the event of the condition is handled at that priority among the turn's other events. On the bridge they all have priority 80, and the robot gets them in the order it added them. A robot such as `cx.Nene`, which does everything in a custom event of priority 0, then never sees its enemy while it acts. No milestone names this change. It serves the parity campaign, and the maintainer asked for it on 2026-12-30, with good tests of the priorities robots change most often.
+On Classic a robot gives each custom condition its own priority, and the event of the condition is handled at that priority among the turn's other events. On the bridge they all have priority 80, and the robot gets them in the order it added them. A robot such as `cs.Nene`, which does everything in a custom event of priority 0, then never sees its enemy while it acts. No milestone names this change. It serves the parity campaign, and the maintainer asked for it on 2026-12-30, with good tests of the priorities robots change most often.
 
 ## The rule
 
