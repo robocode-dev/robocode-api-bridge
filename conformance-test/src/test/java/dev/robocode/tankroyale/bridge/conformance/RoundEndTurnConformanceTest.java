@@ -24,7 +24,7 @@ class RoundEndTurnConformanceTest extends ConformanceTestBase {
         assertOnBothEngines(ROBOT, SOURCE, ENEMY, (outcome, engine) -> {
             assertTrue(configuredRounds() > 1, "one round does not show that the robot plays the next one");
             for (int round = 0; round < configuredRounds(); round++) {
-                for (String line : new String[] {"RoundEndTurn:started=" + round, "RoundEndTurn:ended=" + round}) {
+                for (String line : new String[] {"RoundEndTurn:started=" + round + ";", "RoundEndTurn:ended=" + round + ";"}) {
                     assertTrue(outcome.anyConsoleContains(line),
                             () -> "no " + line + " on " + engine + " (" + outcome.summary() + ")");
                 }
@@ -37,7 +37,7 @@ class RoundEndTurnConformanceTest extends ConformanceTestBase {
     void testEVT027_IntegrationNegative_NoRoundIsReportedTwice() {
         assertOnBothEngines(ROBOT, SOURCE, ENEMY, (outcome, engine) -> {
             for (int round = 0; round < configuredRounds(); round++) {
-                for (String line : new String[] {"RoundEndTurn:started=" + round, "RoundEndTurn:ended=" + round}) {
+                for (String line : new String[] {"RoundEndTurn:started=" + round + ";", "RoundEndTurn:ended=" + round + ";"}) {
                     int seen = outcome.countsOf(line).stream().mapToInt(Integer::intValue).sum();
                     assertTrue(seen <= 1, () -> line + " " + seen + " times on " + engine);
                 }

@@ -41,6 +41,7 @@
 - When a sender is late for a turn, Classic can lose one of its messages, and versions before 1.14.0 can also deliver one twice. On Tank Royale 1.6.0 the bridge delivers each message once.
 - A robot that loads slowly can miss its first turn on Tank Royale, because Classic gives every robot extra time at the start of a round and Tank Royale does not.
 - When a robot calls `scan()` in `onScannedRobot`, or calls `setInterruptible(true)`, Classic lets a newer event interrupt the handler. On Tank Royale the robot finishes handling the old event first.
+- After a round, Classic gives a robot that is still alive some more turns. Tank Royale does not, so a robot that waits for a turn there, for example with `turnRight()`, skips the rest of its `onRoundEnded`.
 - After a shot, the gun is ready to fire again one turn later on Tank Royale than on Classic.
 - When no bullet has hit a robot for 450 turns, Tank Royale takes energy from every robot. Classic does not as long as the robots spend energy, for example by firing.
 - Two bullets that meet on exactly the same line, for example when two robots shoot at each other along a wall, destroy each other on Tank Royale and on Classic 1.14.0. On older Classic versions they pass through each other.

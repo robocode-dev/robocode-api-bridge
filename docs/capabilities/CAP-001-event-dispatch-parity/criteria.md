@@ -243,7 +243,7 @@ Feature: Event dispatch and timing parity
   @EVT-027
   Scenario: A robot plays the next round after a blocking call in onRoundEnded
     Test-type: Integration
-    Given a robot that turns in onRoundEnded, when no turn is left
+    Given a robot that turns in onRoundEnded, when Tank Royale has no turn left for it
     When a battle of several rounds runs on both engines
     Then the robot starts and ends every round once on both engines
     # Proven by RoundEndTurnConformanceTest with the bridge-owned RoundEndTurnProbe against sample.SittingDuck.

@@ -43,7 +43,7 @@ The same fault already hit robots with a blocking call in `onRoundEnded`. `Round
 
 ## What remains
 
-On Classic a blocking call in `onRoundEnded` returns at once and the rest of the handler runs. On the bridge the handler ends at the call.
+Classic lets the robots that are alive go on for about 120 turns after a round (`Battle.shutdownTurn`), so a robot that has won can turn in `onRoundEnded` and then finish the handler. The probe did so in each of the four rounds. On the bridge the handler ends at the call in every round. A destroyed robot's handler ends there on Classic too.
 
 Tank Royale 1.7.0 and earlier can also end a round with teams while a teammate still has energy. A member without energy then gets `onDeath`, although the team would fight on in Classic. The early end is a fault in Tank Royale, corrected for 1.8.0.
 

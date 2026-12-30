@@ -5,11 +5,11 @@ import robocode.RoundEndedEvent;
 import robocode.ScannedRobotEvent;
 import robocode.util.Utils;
 
-/** Shoots an enemy that stands still, and turns when a round has ended, when there is no turn left to do it in. */
+/** Shoots an enemy that stands still, and turns when a round has ended. Tank Royale has no turn left for that then. */
 public class RoundEndTurnProbe extends AdvancedRobot {
     @Override
     public void run() {
-        out.println("RoundEndTurn:started=" + getRoundNum());
+        out.println("RoundEndTurn:started=" + getRoundNum() + ";");
         while (true) {
             turnRadarRight(45);
         }
@@ -23,7 +23,7 @@ public class RoundEndTurnProbe extends AdvancedRobot {
 
     @Override
     public void onRoundEnded(RoundEndedEvent event) {
-        out.println("RoundEndTurn:ended=" + getRoundNum());
+        out.println("RoundEndTurn:ended=" + getRoundNum() + ";");
         turnRight(90);
     }
 }

@@ -181,6 +181,15 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: only the order and thread of handlers in a round's last turn differ, and no robot is known to fail from it
 - Lesson: A handler the Bot API calls outside its event queue runs on another thread than the robot, which Classic never does.
 
+### `round-end-handler-has-no-more-turns` — A robot that has won a round gets more turns on Classic, and none on Tank Royale
+
+- Status: open
+- Analyses: AN-751
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: "skips the rest of its `onRoundEnded`"
+- Lesson: Classic lets the survivors go on for a while after a round, so a handler for its end may take turns there, but a server that ends the round at once has none to give.
+
 ### `skipped-turn-events-after-status` — Skipped-turn events arrive after the turn's status and dated by the skipped turn
 
 - Status: open
@@ -341,22 +350,6 @@ The order is open entries first, then deliberate, then closed.
 - Reproduction: intermittent (cause: AN-744)
 - Users see: "not every robot behaves or scores exactly the same"
 - Lesson: A missing event can come from the turn itself being cut short, so the answers sent in each turn have to be counted beside the events received.
-
-### `spent-robots-not-told-of-death` — Robots that had all run out of energy were not told that they died
-
-- Status: closed
-- Analyses: AN-751
-- Registry causes: none
-- Closed by: CH-056, `SpentRobotTest.testEVT025_UnitPositive_ASpentRobotDiesWhenTheRoundEnds`, `SpentRobotTest.testEVT025_UnitNegative_NobodyWinsWhenEveryRobotIsSpent`, `SpentRobotConformanceTest.testEVT026_IntegrationPositive_EveryRobotDiesWhenAllAreSpent`
-- Lesson: When the server takes a shortcut that ends a round early, the bridge has to give the events Classic would have given on the way.
-
-### `blocking-call-at-round-end-cuts-off-robot` — A blocking call in onRoundEnded stopped the robot for the rest of the battle
-
-- Status: closed
-- Analyses: AN-751
-- Registry causes: none
-- Closed by: CH-056, `RoundEndTurnConformanceTest.testEVT027_IntegrationPositive_ABlockingCallInOnRoundEndedDoesNotEndTheBattle`
-- Lesson: An error the Bot API uses to end a robot's call must not reach the Bot API's own connection thread, so every handler the bridge runs there has to stop it.
 
 ### `inactivity-counts-hits-only` — Robots that fire without hitting anything are drained as inactive
 
@@ -717,6 +710,22 @@ The order is open entries first, then deliberate, then closed.
 - Registry causes: none
 - Closed by: CH-055, `EventPriorityRulesTest.testEVT024_UnitPositive_TakesTheNameWithOrWithoutThePackage`, `EventPriorityRulesTest.testEVT024_UnitNegative_AnUnknownEventClassIsReported`, `EventPriorityRulesTest.testEVT024_UnitNegative_AReceivedEventKeepsItsPriority`
 - Lesson: A method that takes a name as text has to accept every form Classic accepts, and fail the way Classic fails.
+
+### `spent-robots-not-told-of-death` — Robots that had all run out of energy were not told that they died
+
+- Status: closed
+- Analyses: AN-751
+- Registry causes: none
+- Closed by: CH-056, `SpentRobotTest.testEVT025_UnitPositive_ASpentRobotDiesWhenTheRoundEnds`, `SpentRobotTest.testEVT025_UnitNegative_NobodyWinsWhenEveryRobotIsSpent`, `SpentRobotConformanceTest.testEVT026_IntegrationPositive_EveryRobotDiesWhenAllAreSpent`
+- Lesson: When the server takes a shortcut that ends a round early, the bridge has to give the events Classic would have given on the way.
+
+### `blocking-call-at-round-end-cuts-off-robot` — A blocking call in onRoundEnded stopped the robot for the rest of the battle
+
+- Status: closed
+- Analyses: AN-751
+- Registry causes: none
+- Closed by: CH-056, `RoundEndTurnConformanceTest.testEVT027_IntegrationPositive_ABlockingCallInOnRoundEndedDoesNotEndTheBattle`
+- Lesson: An error the Bot API uses to end a robot's call must not reach the Bot API's own connection thread, so a handler the bridge runs there between rounds has to stop it.
 
 ### `negative-energy-at-death` — A destroyed robot read a negative energy
 

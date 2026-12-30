@@ -190,7 +190,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/RoundEndTurnProbe.java",
-          "sha256": "638ac22105790f2f98cbb50e271af99f7bda15bc33a1fd601c7202f9edda3e37"
+          "sha256": "f089059c07e821382c18cb2f48cb94c210d2c015d32310c5d189b9700cbfb140"
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/SkippedTurnProbe.java",
@@ -358,7 +358,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RoundEndTurnConformanceTest.java",
-          "sha256": "75135711fd47cefb75b3e82f62c963e95d46adca2c15a75258ec854ad71dc2df"
+          "sha256": "9de696df4ffb6ef0940e816a2a810a67d240927a4791ac0ad5b00c607f8a4add"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RoundOutcomeEventsConformanceTest.java",
