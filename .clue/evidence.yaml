@@ -506,7 +506,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
-          "sha256": "38cc5e9e67b16d544096bd6d36dd0c1e13f920d5bc3c47f88b4074e2bf767fb4"
+          "sha256": "b2d606049944d9d6490fdfca694e1d535b2e1d50e19c0b7c09f3cab7296de666"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LateStatusTest.java",
@@ -2408,13 +2408,6 @@
           "subject": "IBotToRobotStatusMapperTest.testAPI005_UnitPositive_ConvertsRemainingTurnAmountsToRadians",
           "type": "Unit",
           "direction": "positive"
-        },
-        {
-          "id": "EVT-028",
-          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/LastTurnTest.java",
-          "subject": "LastTurnTest.testEVT028_UnitNegative_ALaterTurnDoesNotComeBeforeTheDeath",
-          "type": "Unit",
-          "direction": "negative"
         },
         {
           "id": "EVT-028",

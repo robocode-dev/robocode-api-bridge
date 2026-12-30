@@ -15,7 +15,7 @@ The register has had this difference as `win-or-death-before-final-status`, with
 - The bridge keeps the Bot API's death event back and puts it at the end of the same queue, so the robot gets `onDeath` after the turn's other events, once.
 - When a handler of a destroyed robot makes a blocking call, the robot gets `onDeath` at once. Classic ends the handler there, drops the other events and calls `onDeath`. On Tank Royale the handler waits for a turn that does not come.
 - A robot that clears its events in its last turn still gets `onDeath`, and `getAllEvents()` lists the death that waits. Both are as on Classic, which keeps its system events when a robot clears the others.
-- Nothing follows the death. Classic tells a dead robot nothing more, while Tank Royale still sends it what its last bullets hit.
+- Nothing follows the death, as on Classic. The other events of the turn are dropped when a blocking call has brought it.
 - A robot that is destroyed while one of its handlers waits still gets the hit first, when the hit has a higher priority than that handler.
 - When the Bot API ends a blocking call in `onWin` because the round is over, the turn's other events are dropped. On Classic the robot goes on for about 120 turns there, and those events are gone by then. Booring showed this while the change was made: it dances in `onWin` and failed on a hit that came after the dance.
 

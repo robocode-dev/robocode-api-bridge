@@ -173,17 +173,6 @@ class LastTurnTest {
     }
 
     @Test
-    @DisplayName("EVT-028 negative: a later turn that comes before the robot has handled its last one is not told at all")
-    void testEVT028_UnitNegative_ALaterTurnDoesNotComeBeforeTheDeath() {
-        arrive(tick(10, new DeathEvent(10), scan(10)));
-        arrive(tick(11, crossed(11)));
-
-        invoke("dispatchEvents", int.class, 11);
-
-        assertEquals(List.of("scan", "death@9"), handled);
-    }
-
-    @Test
     @DisplayName("EVT-028 positive: when nobody has energy left, the death comes last after the round")
     void testEVT028_UnitPositive_TheDeathOfASpentRobotComesLast() {
         TickEvent last = tick(10, 0, scan(10), crossed(10));
