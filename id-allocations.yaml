@@ -4435,6 +4435,11 @@ claims:
       state: reserved
       prefix: EVT
       component: "25"
+    - id: EVT-026
+      kind: numeric
+      state: reserved
+      prefix: EVT
+      component: "26"
     - id: FIO-001
       kind: numeric
       state: reserved
@@ -5456,11 +5461,11 @@ high-water:
       state: reserved
       prefix: ADR
       component: "3"
-    - id: AN-750
+    - id: AN-751
       kind: numeric
       state: reserved
       prefix: AN
-      component: "750"
+      component: "751"
     - id: API-012
       kind: numeric
       state: reserved
