@@ -358,7 +358,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RoundEndTurnConformanceTest.java",
-          "sha256": "006aecfc643f225887b85beaebd9dc93586b7720c85e54a06569b6df0e8992ea"
+          "sha256": "75135711fd47cefb75b3e82f62c963e95d46adca2c15a75258ec854ad71dc2df"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RoundOutcomeEventsConformanceTest.java",
@@ -1167,6 +1167,13 @@
           "subject": "RobotDeathEventsConformanceTest.testEVT014_IntegrationPositive_SurvivorReceivesAnotherRobotsDeath",
           "type": "Integration",
           "direction": "positive"
+        },
+        {
+          "id": "EVT-027",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RoundEndTurnConformanceTest.java",
+          "subject": "RoundEndTurnConformanceTest.testEVT027_IntegrationNegative_NoRoundIsReportedTwice",
+          "type": "Integration",
+          "direction": "negative"
         },
         {
           "id": "EVT-027",

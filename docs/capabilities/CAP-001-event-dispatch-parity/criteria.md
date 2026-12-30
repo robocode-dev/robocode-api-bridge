@@ -245,6 +245,6 @@ Feature: Event dispatch and timing parity
     Test-type: Integration
     Given a robot that turns in onRoundEnded, when no turn is left
     When a battle of several rounds runs on both engines
-    Then the robot starts and ends every round on both engines
-    # Proven by RoundEndTurnConformanceTest with the bridge-owned RoundEndTurnProbe against sample.SittingDuck. (single-direction): a robot that is cut off reports no more rounds, so the missing line is the behavior this criterion detects.
+    Then the robot starts and ends every round once on both engines
+    # Proven by RoundEndTurnConformanceTest with the bridge-owned RoundEndTurnProbe against sample.SittingDuck.
 ```
