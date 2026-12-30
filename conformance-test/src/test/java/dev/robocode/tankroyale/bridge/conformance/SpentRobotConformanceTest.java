@@ -19,7 +19,7 @@ class SpentRobotConformanceTest extends ConformanceTestBase {
     private static final String ENEMY = "sample.SittingDuck";
     private static final Path SOURCE = ConformanceHarness.repoRoot()
             .resolve("compat-test/conformance-robots/conformance/probes/SpentRobotProbe.java");
-    private static final Pattern TOLD = Pattern.compile("Spent:round=(\\d+):(?:t=\\d+:)?(\\w+)");
+    private static final Pattern TOLD = Pattern.compile("(?:Spent|Told):round=(\\d+):(?:t=\\d+:)?(\\w+)");
 
     @Test
     @DisplayName("EVT-026 positive: every robot dies when none has energy left, and plays the next round")
@@ -27,8 +27,8 @@ class SpentRobotConformanceTest extends ConformanceTestBase {
         assertOnBothEngines(ROBOT, SOURCE, ENEMY, (outcome, engine) -> {
             int rounds = configuredRounds();
             assertTrue(rounds > 1, "one round does not show that the robot plays the next one");
-            // Classic leaves out what the robot is told at the end of the first round
-            for (int round = engine == Engine.CLASSIC ? 1 : 0; round < rounds; round++) {
+            // The robot prints in the next round what it was told, so nothing is known of the last one
+            for (int round = 0; round < rounds - 1; round++) {
                 assertEquals(List.of("started", "roundEnded", "death"), told(outcome, round),
                         "round " + round + " on " + engine + " (" + outcome.summary() + ")");
             }

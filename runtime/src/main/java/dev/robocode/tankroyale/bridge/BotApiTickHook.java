@@ -97,10 +97,10 @@ final class BotApiTickHook {
     }
 
     /**
-     * Returns the way to queue the robot's custom events, each at its own priority, with {@code onOwnEvent} as their
-     * handler. Returns null, after one warning, when the Bot API does not allow it.
+     * Returns the way to queue the robot's custom events, each at its own priority, and its death, with
+     * {@code onOwnEvent} as their handler. Returns null, after one warning, when the Bot API does not allow it.
      */
-    static OwnEvents ownEvents(BaseBot bot, Consumer<OwnEvent> onOwnEvent) {
+    static OwnEvents ownEvents(BaseBot bot, Consumer<BotEvent> onOwnEvent) {
         try {
             Object queue = eventQueue(bot);
             Method addEvent = queue.getClass().getDeclaredMethod("addEvent", BotEvent.class);
@@ -119,8 +119,8 @@ final class BotApiTickHook {
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             if (!warnedOfOwnEvents) {
                 warnedOfOwnEvents = true;
-                System.err.println("Robocode API bridge: a robot's custom events all have the same priority, because the"
-                        + " bridge cannot reach this Tank Royale Bot API's event queue: " + failure);
+                System.err.println("Robocode API bridge: a robot's custom events all have the same priority and its death"
+                        + " comes before the other events of the turn, because the bridge cannot reach this Tank Royale Bot API's event queue: " + failure);
             }
             return null;
         }

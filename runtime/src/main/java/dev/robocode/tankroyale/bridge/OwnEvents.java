@@ -10,7 +10,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Puts the robot's custom events on the Bot API's event queue, each at the priority of its condition, as Classic does.
+ * Puts events of the bridge's own on the Bot API's event queue: the robot's custom events, each at the priority of its
+ * condition, and its death after the other events of its last turn, as Classic does.
  * The queue then orders them among the other events, also inside the handler of another event, and lets them interrupt
  * and be interrupted.
  */
@@ -18,6 +19,7 @@ final class OwnEvents {
 
     private static final int MAX_PRIORITY = 99;
     private static final int DEFAULT_PRIORITY = 80;
+    private static final int DEATH_PRIORITY = -1;
 
     private final BaseBot bot;
     private final Object queue;
@@ -40,24 +42,42 @@ final class OwnEvents {
         this.handlers = handlers;
         this.handler = handler;
         eventClass(DEFAULT_PRIORITY);
+        bot.setEventPriority(eventClassOf(OwnDeathEvent.class), DEATH_PRIORITY);
+        handlers.put(OwnDeathEvent.class, handler);
     }
 
     /** Queues the event of a condition that is true in the given turn. */
     void add(robocode.Condition condition, int turnNumber) {
         int priority = Math.max(0, Math.min(MAX_PRIORITY, condition.getPriority()));
         try {
-            addEvent.invoke(queue, eventClass(priority).newInstance(turnNumber, condition));
+            queue(eventClass(priority).newInstance(turnNumber, condition));
         } catch (ReflectiveOperationException failure) {
-            throw new IllegalStateException("Could not queue a custom event", failure);
+            throw new IllegalStateException("Could not make a custom event", failure);
+        }
+    }
+
+    /**
+     * Puts an event at the end of the queue. The Bot API sorts its queue only before it begins to hand over a turn's
+     * events, so an event added meanwhile comes after the others.
+     */
+    void queue(BotEvent event) {
+        try {
+            addEvent.invoke(queue, event);
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Could not queue an event", failure);
         }
     }
 
     @SuppressWarnings("unchecked")
+    private static Class<BotEvent> eventClassOf(Class<?> eventClass) {
+        return (Class<BotEvent>) eventClass;
+    }
+
     private Constructor<? extends OwnEvent> eventClass(int priority) throws ReflectiveOperationException {
         var known = classes.get(priority);
         if (known != null) return known;
         var eventClass = new OwnEventLoader().load();
-        bot.setEventPriority((Class<BotEvent>) (Class<?>) eventClass, priority);
+        bot.setEventPriority(eventClassOf(eventClass), priority);
         handlers.put(eventClass, handler);
         Constructor<? extends OwnEvent> constructor = eventClass.getConstructor(int.class, robocode.Condition.class);
         classes.put(priority, constructor);

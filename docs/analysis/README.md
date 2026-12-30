@@ -747,4 +747,5 @@ An incident where the corpus was green but later evidence contradicted it carrie
 - [AN-749 — The bridge agrees with Classic 1.14.0, and Classic now refuses an attack robot when it loads it](AN-749-classic-1-14-0-check.md) · `active` — The bridge needs no change for Classic 1.14.0.
 - [AN-750 — Every custom event had the same priority on the bridge, so robots that act in one of low priority never saw their enemy](AN-750-custom-event-priorities.md) · `active` — Classic gives a custom event the priority of its condition.
 - [AN-751 — Robots that had all run out of energy were not told that they died, so WhiteFang never began to fight](AN-751-spent-robots-not-told.md) · `active` — When every robot has run out of energy and no bullet flies, Classic destroys them all and each gets `onDeath`.
+- [AN-752 — A robot's death came before the bullet that destroyed it, so Booring failed and robots that learn missed their last hit](AN-752-death-before-the-last-hit.md) · `active` — On the bridge a robot got `onDeath` before every other event of the turn it was destroyed in, at every death.
 <!-- clue:index:end -->

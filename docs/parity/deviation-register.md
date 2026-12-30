@@ -58,7 +58,7 @@ The order is open entries first, then deliberate, then closed.
 ### `robot-error-on-one-engine-without-located-trigger` — A robot's own error that occurs on one engine only, for a reason nobody located
 
 - Status: open
-- Analyses: AN-026, AN-043, AN-046, AN-065, AN-070, AN-112, AN-129, AN-132, AN-135, AN-144, AN-145, AN-153, AN-171, AN-177, AN-220, AN-232, AN-251, AN-252, AN-264, AN-265, AN-267, AN-275, AN-303, AN-307, AN-337, AN-341, AN-346, AN-347, AN-350, AN-356, AN-358, AN-377, AN-380, AN-425, AN-528, AN-697, AN-698, AN-701, AN-705
+- Analyses: AN-026, AN-043, AN-046, AN-065, AN-070, AN-112, AN-129, AN-132, AN-135, AN-144, AN-145, AN-153, AN-171, AN-177, AN-220, AN-232, AN-251, AN-252, AN-264, AN-265, AN-267, AN-275, AN-303, AN-307, AN-337, AN-341, AN-346, AN-347, AN-350, AN-356, AN-358, AN-377, AN-380, AN-425, AN-528, AN-697, AN-698, AN-701, AN-705, AN-752
 - Registry causes: none
 - Reproduction: not established
 - Users see: "not every robot behaves or scores exactly the same"
@@ -163,28 +163,19 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: fixed in Tank Royale 1.4.0, the oldest release the bridge supports, though no bridge test proves the score
 - Lesson: Scoring differences show only in confirmed score runs, so a server-side scoring fix needs a score check of its own.
 
-### `win-or-death-before-final-status` — A win or death arrives before the final turn's status and other events
-
-- Status: open
-- Analyses: AN-731, AN-744
-- Registry causes: none
-- Reproduction: deterministic
-- Users see: not user-facing: only the order of handlers in a round's last turn differs, and no robot is known to fail from it
-- Lesson: The Bot API dispatches critical events ahead of everything else in the turn, so their order has to be checked against Classic, not only their arrival.
-
 ### `round-end-handlers-on-network-thread` — Round-ended and battle-ended run on the Bot API's network thread, and the robot runs on after its round ends
 
 - Status: open
-- Analyses: AN-731
+- Analyses: AN-731, AN-752
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: only the order and thread of handlers in a round's last turn differ, and no robot is known to fail from it
+- Users see: "A robot's `onRoundEnded` and `onBattleEnded` can run while its other code still runs"
 - Lesson: A handler the Bot API calls outside its event queue runs on another thread than the robot, which Classic never does.
 
 ### `round-end-handler-has-no-more-turns` — A robot that has won a round gets more turns on Classic, and none on Tank Royale
 
 - Status: open
-- Analyses: AN-751
+- Analyses: AN-751, AN-752
 - Registry causes: none
 - Reproduction: deterministic
 - Users see: "skips the rest of its `onRoundEnded`"
@@ -279,14 +270,6 @@ The order is open entries first, then deliberate, then closed.
 - Reproduction: deterministic
 - Users see: not user-facing: when a teammate sent several messages in one turn, the messages behind the first can still be pending and delivered where Classic has discarded them as two turns old. That happens when the handler of another event makes a blocking call while they wait, when the handler of one of them is busy for some turns before its blocking call, or when the robot has made that handler interruptible. Only the turns sent by the handlers of those messages themselves discard them. No robot is known to fail from it
 - Lesson: An age can only be counted the way Classic counts it where the bridge runs the same handlers at the same moments, so the bridge counts where it is sure and otherwise keeps the message.
-
-### `recovered-team-message-aged-before-it-could-be-delivered` — A team message that arrived while a slow handler ran could be lost when the robot then stalled
-
-- Status: closed
-- Analyses: AN-741
-- Registry causes: none
-- Closed by: `85a1fa5`, `TeamMessagesOfOneTurnTest.testTEAM002_UnitPositive_AMessageLoadedInAHandlerSurvivesAStallOutsideTheHandlers`
-- Lesson: A message's age must not include turns in which the bridge had no way to deliver it.
 
 ### `status-before-waiting-team-message` — A blocking call in a message handler runs onStatus while an older message still waits
 
@@ -446,6 +429,14 @@ The order is open entries first, then deliberate, then closed.
 - Registry causes: none
 - Closed by: CH-048, `HeldTeamMessagesTest.testTEAM007_UnitPositive_TheOtherRecoveredMessagesArePendingInTheHandler`
 - Lesson: An event being handled is no longer pending in Classic, so a message the bridge delivers itself has to leave the pending lists before its handler runs.
+
+### `recovered-team-message-aged-before-it-could-be-delivered` — A team message that arrived while a slow handler ran could be lost when the robot then stalled
+
+- Status: closed
+- Analyses: AN-741
+- Registry causes: none
+- Closed by: `85a1fa5`, `TeamMessagesOfOneTurnTest.testTEAM002_UnitPositive_AMessageLoadedInAHandlerSurvivesAStallOutsideTheHandlers`
+- Lesson: A message's age must not include turns in which the bridge had no way to deliver it.
 
 ### `recovered-team-message-siblings-not-pending` — A recovered team message's handler did not see the other recovered messages as pending
 
@@ -726,6 +717,22 @@ The order is open entries first, then deliberate, then closed.
 - Registry causes: none
 - Closed by: CH-056, `RoundEndTurnConformanceTest.testEVT027_IntegrationPositive_ABlockingCallInOnRoundEndedDoesNotEndTheBattle`
 - Lesson: An error the Bot API uses to end a robot's call must not reach the Bot API's own connection thread, so a handler the bridge runs there between rounds has to stop it.
+
+### `win-or-death-before-final-status` — A death arrived before the other events of the robot's last turn
+
+- Status: closed
+- Analyses: AN-731, AN-744, AN-752
+- Registry causes: none
+- Closed by: CH-057, `LastTurnTest.testEVT028_UnitPositive_TheDeathComesLast`, `LastTurnConformanceTest.testEVT029_IntegrationPositive_TheDeathComesAfterTheHit`
+- Lesson: The Bot API dispatches critical events ahead of everything else in the turn, so their order has to be checked against Classic, not only their arrival.
+
+### `events-after-interrupted-win` — A robot that dances in onWin got the other events of its last turn after it
+
+- Status: closed
+- Analyses: AN-752
+- Registry causes: none
+- Closed by: CH-057, `LastTurnTest.testEVT030_UnitPositive_NothingFollowsAnInterruptedVictoryDance`
+- Lesson: When a call that Classic lets go on ends early, the events that Classic would have dropped meanwhile must not follow it.
 
 ### `negative-energy-at-death` — A destroyed robot read a negative energy
 

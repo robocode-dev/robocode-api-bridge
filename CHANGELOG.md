@@ -29,6 +29,8 @@
 - `Event.setPriority` now sets the priority. The bridge ignored every value from 0 to 99. As in Classic, an event the robot has received keeps its priority.
 - When every robot has run out of energy, each now gets `onDeath` and nobody gets `onWin`, as in Classic. On the bridge a robot was only told that the round had ended, so a robot that plays differently after it has died, such as `dsekercioglu.mega.WhiteFang`, never did.
 - A robot that makes a blocking call in `onRoundEnded`, such as `turnRight`, now plays all rounds. The call cut it off from the server, so it took no part in the rounds that followed.
+- A robot now gets `onDeath` after the other events of its last turn, as in Classic. On the bridge `onDeath` came first, so a robot that saves what it has learned there missed the bullet that destroyed it, and one that clears its data there, such as `jw.Booring`, could fail on that bullet.
+- A robot that makes a blocking call in `onWin`, such as a victory dance, no longer gets the other events of the round's last turn after it, as in Classic.
 - `isTeammate` now answers true for the robot's own name, as in Classic. A robot that keeps itself on its list of robots took itself for an enemy, so `cb.fire.Firestarter` aimed at itself and missed most of its shots.
 
 ### Known limitations
@@ -42,6 +44,7 @@
 - A robot that loads slowly can miss its first turn on Tank Royale, because Classic gives every robot extra time at the start of a round and Tank Royale does not.
 - When a robot calls `scan()` in `onScannedRobot`, or calls `setInterruptible(true)`, Classic lets a newer event interrupt the handler. On Tank Royale the robot finishes handling the old event first.
 - After a round, Classic gives a robot that is still alive some more turns. Tank Royale does not, so a robot that waits for a turn there, for example with `turnRight()`, skips the rest of its `onRoundEnded`.
+- A robot's `onRoundEnded` and `onBattleEnded` can run while its other code still runs, which never happens in Classic. A robot that empties its lists there, such as `gre.svman4.Morfeas`, can then fail in some battles.
 - After a shot, the gun is ready to fire again one turn later on Tank Royale than on Classic.
 - When no bullet has hit a robot for 450 turns, Tank Royale takes energy from every robot. Classic does not as long as the robots spend energy, for example by firing.
 - Two bullets that meet on exactly the same line, for example when two robots shoot at each other along a wall, destroy each other on Tank Royale and on Classic 1.14.0. On older Classic versions they pass through each other.
