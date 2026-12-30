@@ -13,6 +13,7 @@
 - A negative value in `setMaxTurnRate` or `setMaxVelocity` now counts by its size, as in Classic. The bridge made it zero, so a `RateControlRobot` could not drive backwards.
 - A robot that passes `NaN` to `setMaxTurnRate` or `setMaxVelocity` now keeps its former maximum, as in Classic. In earlier versions it could stop with an exception.
 - A shot stronger than 3 now costs the robot 3 energy, as in Classic. Tank Royale fired a bullet of power 3 but took the whole requested power, so a robot that asked for a very strong shot lost almost all its energy at once.
+- `getEnergy()` and `getGunHeat()` now count a shot as soon as the robot has fired it, as in Classic, and a second shot in the same turn is refused. On the bridge both changed a turn later, and the second shot replaced the first.
 - A shot weaker than 0.1 is now fired with power 0.1, and a robot with less energy than a shot costs fires with the energy it has left, down to 0.1, as in Classic. In earlier versions neither was fired.
 - An opponent without energy now always reads as 0 in scans, collisions and bullet hits, as in Classic, rather than as a negative value when it is destroyed.
 - `setAdjustRadarForGunTurn` now also makes the radar independent of the body, as in Classic, unless the robot has set `setAdjustRadarForRobotTurn` itself.

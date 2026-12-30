@@ -734,6 +734,14 @@ The order is open entries first, then deliberate, then closed.
 - Closed by: `95daa48`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_TreatsTheRobotsOwnNameAsATeammate`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_TreatsTheOwnNameAsATeammateWithoutATeam`
 - Lesson: A team method needs a test with the robot itself as the subject, because Classic counts it in some answers and leaves it out of others.
 
+### `shot-counted-a-turn-late` — A shot changed the robot's energy and gun heat only in the next turn
+
+- Status: closed
+- Analyses: AN-748
+- Registry causes: none
+- Closed by: CH-054, `ShotOfTheTurnTest.testROUTE024_UnitPositive_AShotCountsAtOnce`, `ShotOfTheTurnTest.testROUTE024_UnitPositive_ASecondShotInTheTurnIsRefused`, `CommandEffectConformanceTest.testROUTE017_IntegrationPositive_CommandsHaveClassicsEffect`
+- Lesson: A command can change what the robot reads before the turn is sent, so a probe has to read the state both right after the command and after the turn.
+
 ### `classic-others-count-includes-teammates` — getOthers() left out a team robot's teammates
 
 - Status: closed

@@ -63,6 +63,8 @@ class FiredBulletTest {
         bot.returning("getX", x).returning("getY", y);
         Bullet bullet = peer.setFire(power);
         peer.registerFiredBullet(state(bulletId, MY_ID, power, x, y));
+        int turn = bot.asBot().getTurnNumber() + 1;
+        peer.sendTurn(() -> bot.returning("getTurnNumber", turn)); // the gun has room for one shot a turn
         return bullet;
     }
 

@@ -80,6 +80,10 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     /** The turn of the robot's own death in this round, or {@link Integer#MAX_VALUE}. */
     private volatile int ownDeathTurn = Integer.MAX_VALUE;
 
+    /** What the shot of the present turn costs and heats the gun by, which the server's numbers do not contain yet. */
+    private volatile double firedEnergy;
+    private volatile double firedHeat;
+
     /** Whether the robot has stopped and not resumed; as in Classic, each round starts as stopped. */
     private boolean stopped = true;
     private double stoppedDistance;
@@ -341,7 +345,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             // that is substituting `while(true)` by modifying the bytecode of the run() method.
             return -1;
         }
-        return IBotToRobotStatusMapper.toRobocodeEnergy(bot.getEnergy());
+        return IBotToRobotStatusMapper.toRobocodeEnergy(bot.getEnergy() - firedEnergy);
     }
 
     /** Returns the energy for a transformed interface robot running on the current bot thread. */
@@ -394,7 +398,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     @Override
     public double getGunHeat() {
         log("getGunHeat()");
-        return bot.getGunHeat();
+        return bot.getGunHeat() + firedHeat;
     }
 
     @Override
@@ -509,9 +513,15 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             return; // the round is over
         }
         enteredTurnNoted = true;
+        forgetShot();
         currentRobotStatus.set(status);
         owedStatuses.keySet().removeIf(owed -> owed < turn - 2); // the Bot API's queue has dropped their ticks
         owedStatuses.put(turn, status);
+    }
+
+    private void forgetShot() {
+        firedEnergy = 0;
+        firedHeat = 0;
     }
 
     private void countArrivedDeaths(int turn) {
@@ -526,6 +536,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         robotTurn = -1;
         owedStatuses.clear();
         sentTurn = -1;
+        forgetShot();
         enteredTurnNoted = true; // the initial status stands for every turn before the first call
         disabledForRound = disabledInFirstRound;
         disabledInFirstRound = false;
@@ -1336,6 +1347,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         if (rejectNaNFirepower(power) || isDisabled()) {
             return null;
         }
+        if (firedHeat > 0) {
+            return null; // the gun is hot from the turn's first shot, which a second one would replace in the Bot API
+        }
         // Tank Royale limits the power of the bullet, but takes the whole requested power from the robot's energy
         double firepower = Math.min(Math.max(power, Rules.MIN_BULLET_POWER), Rules.MAX_BULLET_POWER);
         double energy = bot.getEnergy();
@@ -1348,6 +1362,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             }
         }
         if (bot.setFire(firepower)) {
+            firedEnergy = firepower;
+            firedHeat = Rules.getGunHeat(firepower);
             return createAndAddBullet(firepower);
         }
         return null;
@@ -1664,6 +1680,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             if (round == testedRound && turn == testedTurn) {
                 return false;
             }
+            noteEnteredTurn(); // the Bot API tests conditions before the turn's first handler
             testedRound = round;
             testedTurn = turn;
             conditionTestTurn = turn;

@@ -34,9 +34,10 @@ That negative half is doing most of the work. A method that routes to the wrong 
 
 ## Classic's rules for commands
 
-`BotPeer` applies five rules that Classic's engine has and the Bot API or Tank Royale's server does not:
+`BotPeer` applies rules that Classic's engine has and the Bot API or Tank Royale's server does not:
 
 - **Power.** `setFire` limits the power itself, because the server takes the requested power from the robot's energy even when it fires a weaker bullet. The server also refuses a shot that takes all the energy. The last shot therefore leaves a remainder below the 1E-6 that the server counts as nothing, and every robot reads that remainder as zero. The Bot API cancels moves and turns only at exactly zero, and its blocking calls wait for them, so the bridge cancels them when the energy has run out. The server also stops changing the velocity of such a robot, so `BotPeer` waits for a blocking move itself, and every robot reads that velocity as zero.
+- **The shot of the turn.** The Bot API shows the energy and gun heat of the turn's tick until the next tick, and a second `setFire` replaces the first. Classic counts a shot at once and refuses the second. `BotPeer` therefore keeps what the shot costs and heats, adds it to what the robot reads, and forgets it in `noteEnteredTurn`, where the robot first gets control back in the next turn. The Bot API tests custom conditions before it calls any handler, so a condition notes the turn too (`AN-748`).
 - **Radar independence.** The bridge remembers whether the robot has set the radar's independence of the body in this round. Until then that flag follows the one for the gun.
 - **Stopping.** The Bot API's stop makes every order wait until the bot resumes. In Classic, stopping only saves the orders and sets them to 0, so a stopped robot can still move. `BotPeer` therefore keeps the saved orders itself and uses the Bot API's ordinary setters. As in Classic, a round starts with the robot marked as stopped, and what was saved is kept between rounds (`AN-746`).
 - **Fire assistance.** The Bot API changes it together with the radar's independence of the gun, so the bridge sets it again after each change of that flag.

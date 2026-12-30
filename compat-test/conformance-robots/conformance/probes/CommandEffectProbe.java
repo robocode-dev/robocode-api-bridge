@@ -147,6 +147,9 @@ public class CommandEffectProbe extends AdvancedRobot {
         coolDown();
         double energy = getEnergy();
         Bullet bullet = setFireBullet(power);
+        report("shot of " + power + " costs at once", energy - getEnergy());
+        report("shot of " + power + " heats the gun at once to", getGunHeat());
+        report("a second shot in the turn is refused", setFireBullet(3) == null ? 1 : 0);
         execute();
         report("shot of " + power + " costs", energy - getEnergy());
         report("shot of " + power + " has power", bullet == null ? -1 : bullet.getPower());
