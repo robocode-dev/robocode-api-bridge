@@ -60,6 +60,7 @@ class PeerSurfaceCoverageTest {
             "BasicPeerRoutingTest.java",
             "StandardPeerRoutingTest.java",
             "AdvancedPeerRoutingTest.java",
+            "StopResumeTest.java",
             "TeamAndJuniorPeerRoutingTest.java",
             "EventListRoutingTest.java",
             "StatusAndPeerAgreementTest.java");

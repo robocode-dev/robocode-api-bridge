@@ -120,6 +120,14 @@ public abstract class Event implements Comparable<Event>, Serializable {
      * @see AdvancedRobot#setEventPriority(String, int)
      */
     public final void setPriority(int newPriority) {
+        if (isCriticalEvent()) {
+            return; // the priority of a system event is fixed
+        }
+        if (time != null) {
+            System.out.println(
+                    "SYSTEM: The priority of an event cannot be changed after it has been added the event queue.");
+            return;
+        }
         if (newPriority < 0) {
             System.out.println("SYSTEM: Priority must be between 0 and 99");
             System.out.println("SYSTEM: Priority for " + this.getClass().getName() + " will be 0");
@@ -128,6 +136,8 @@ public abstract class Event implements Comparable<Event>, Serializable {
             System.out.println("SYSTEM: Priority must be between 0 and 99");
             System.out.println("SYSTEM: Priority for " + this.getClass().getName() + " will be 99");
             priority = 99;
+        } else {
+            priority = newPriority;
         }
     }
 

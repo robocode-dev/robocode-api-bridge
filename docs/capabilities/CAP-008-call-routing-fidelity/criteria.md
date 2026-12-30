@@ -11,7 +11,7 @@ reversal-cost: low
 
 # CAP-008 — acceptance criteria
 
-Proven by unit tests driving the peer against a recording fake, with no engine present, except `ROUTE-017` and `ROUTE-019`, which run a robot on both engines. Each test carries its criterion, proof type, and direction in its own name.
+Proven by unit tests driving the peer against a recording fake, with no engine present, except `ROUTE-017`, `ROUTE-019` and `ROUTE-022`, which run a robot on both engines. Each test carries its criterion, proof type, and direction in its own name.
 
 ```gherkin
 Feature: Bot API call-routing fidelity
@@ -42,6 +42,17 @@ Feature: Bot API call-routing fidelity
     And a robot with too little energy for Tank Royale's smallest shot does not fire
     And the firing call makes no movement or turning call
     And once the energy has run out, every move and turn the robot had left is cancelled and its blocking calls return
+
+  @ROUTE-024
+  Scenario: A shot counts at once, as in Classic
+    Test-type: Unit
+    Given a robot that has fired in its present turn
+    When it reads its energy or gun heat, or fires again, before the turn is sent
+    Then its energy is lower by the power of the shot, and its gun heat is higher by the heat of the shot
+    And the second shot is refused and the first one stays as it was
+    And once the server has fired the shot, the robot's handlers, custom conditions and run() read the server's numbers alone
+    And a turn that ends before the shot has reached the server does not give the energy back
+    And the status of the turn keeps the numbers the turn began with
 
   @ROUTE-003
   Scenario: Each colour reaches its own Bot API setter
@@ -75,7 +86,7 @@ Feature: Bot API call-routing fidelity
     Then it reaches the matching Bot API call alone, carrying its argument rather than an assumed value
     And stop(overwrite) reaches IBot.stop(overwrite) with the boolean preserved
 
-  @ROUTE-015
+  @ROUTE-015 @retired
   Scenario: Stopping, resuming and the independence flags take effect as in Classic
     Test-type: Unit
     Given a robot that stops with an overwrite flag, resumes, or sets one independence flag
@@ -92,6 +103,34 @@ Feature: Bot API call-routing fidelity
     Then the body's turn is taken once from the turn the radar has left, by the server or by the bridge
     And the version of the server decides which of them does it
     And no other combination of the flags takes anything from the radar
+
+  @ROUTE-023
+  Scenario: The independence flags take effect as in Classic
+    Test-type: Unit
+    Given a robot that sets or reads one independence flag, or turns its radar
+    When the call is routed
+    Then it reaches the matching Bot API call, carrying its argument rather than an assumed value
+    And the radar's independence of the gun also decides its independence of the body, until the robot sets that flag itself
+    And no other independence flag changes
+
+  @ROUTE-021
+  Scenario: Stopping and resuming replace the robot's orders as in Classic
+    Test-type: Unit
+    Given a robot that stops, with or without overwriting, and resumes
+    When the calls are routed
+    Then stopping saves what is left of its orders and sets them to 0, and resuming brings them back
+    And a second stop, or the first of a round, saves only when it overwrites
+    And a stopped robot's new orders are carried out
+    And resuming a robot that has already resumed changes nothing
+    And resuming before the first stop of a round replaces its orders with what was saved last, also in an earlier round, or with none
+
+  @ROUTE-022
+  Scenario: A robot stops, moves while stopped and resumes on both engines
+    Test-type: Integration
+    Given a robot that stops on its way, moves and turns while it is stopped, and resumes
+    When it runs on Classic and on Tank Royale through the bridge
+    Then it turns and moves as far on both, within the tolerance older servers' braking needs
+    And its first stop of the battle leaves nothing to go on with, while a later round's first stop goes on with what an earlier round saved
 
   @ROUTE-016
   Scenario: Fire assistance and the start of a round follow Classic

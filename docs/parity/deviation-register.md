@@ -58,7 +58,7 @@ The order is open entries first, then deliberate, then closed.
 ### `robot-error-on-one-engine-without-located-trigger` — A robot's own error that occurs on one engine only, for a reason nobody located
 
 - Status: open
-- Analyses: AN-026, AN-043, AN-046, AN-065, AN-070, AN-112, AN-129, AN-132, AN-135, AN-144, AN-145, AN-153, AN-171, AN-177, AN-220, AN-232, AN-251, AN-252, AN-264, AN-265, AN-267, AN-275, AN-303, AN-307, AN-337, AN-341, AN-346, AN-347, AN-350, AN-356, AN-358, AN-377, AN-380, AN-425, AN-528, AN-697, AN-698, AN-701, AN-705
+- Analyses: AN-026, AN-043, AN-046, AN-065, AN-070, AN-112, AN-129, AN-132, AN-135, AN-144, AN-145, AN-153, AN-171, AN-177, AN-220, AN-232, AN-251, AN-252, AN-264, AN-265, AN-267, AN-275, AN-303, AN-307, AN-337, AN-341, AN-346, AN-347, AN-350, AN-356, AN-358, AN-377, AN-380, AN-425, AN-528, AN-697, AN-698, AN-701, AN-705, AN-752
 - Registry causes: none
 - Reproduction: not established
 - Users see: "not every robot behaves or scores exactly the same"
@@ -124,7 +124,7 @@ The order is open entries first, then deliberate, then closed.
 - Analyses: AN-726
 - Registry causes: none
 - Reproduction: intermittent (cause: AN-726)
-- Users see: "Classic can lose one of its messages or deliver one twice"
+- Users see: "Classic can lose one of its messages, and versions before 1.14.0 can also deliver one twice"
 - Lesson: Classic is the reference, but a probe must check what Classic really does under stress before it calls a difference a bridge fault.
 
 ### `external-team-members-not-staged` — Team members packaged in other jars are not imported
@@ -163,23 +163,23 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: fixed in Tank Royale 1.4.0, the oldest release the bridge supports, though no bridge test proves the score
 - Lesson: Scoring differences show only in confirmed score runs, so a server-side scoring fix needs a score check of its own.
 
-### `win-or-death-before-final-status` — A win or death arrives before the final turn's status and other events
-
-- Status: open
-- Analyses: AN-731, AN-744
-- Registry causes: none
-- Reproduction: deterministic
-- Users see: not user-facing: only the order of handlers in a round's last turn differs, and no robot is known to fail from it
-- Lesson: The Bot API dispatches critical events ahead of everything else in the turn, so their order has to be checked against Classic, not only their arrival.
-
 ### `round-end-handlers-on-network-thread` — Round-ended and battle-ended run on the Bot API's network thread, and the robot runs on after its round ends
 
 - Status: open
-- Analyses: AN-731
+- Analyses: AN-731, AN-752
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: only the order and thread of handlers in a round's last turn differ, and no robot is known to fail from it
+- Users see: "A robot's `onRoundEnded` and `onBattleEnded` can run while its other code still runs"
 - Lesson: A handler the Bot API calls outside its event queue runs on another thread than the robot, which Classic never does.
+
+### `round-end-handler-has-no-more-turns` — A robot that has won a round gets more turns on Classic, and none on Tank Royale
+
+- Status: open
+- Analyses: AN-751, AN-752
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: "skips the rest of its `onRoundEnded`"
+- Lesson: Classic lets the survivors go on for a while after a round, so a handler for its end may take turns there, but a server that ends the round at once has none to give.
 
 ### `skipped-turn-events-after-status` — Skipped-turn events arrive after the turn's status and dated by the skipped turn
 
@@ -262,14 +262,6 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: when a teammate sent several messages in one turn, the messages behind the first can still be pending and delivered where Classic has discarded them as two turns old. That happens when the handler of another event makes a blocking call while they wait, when the handler of one of them is busy for some turns before its blocking call, or when the robot has made that handler interruptible. Only the turns sent by the handlers of those messages themselves discard them. No robot is known to fail from it
 - Lesson: An age can only be counted the way Classic counts it where the bridge runs the same handlers at the same moments, so the bridge counts where it is sure and otherwise keeps the message.
 
-### `recovered-team-message-aged-before-it-could-be-delivered` — A team message that arrived while a slow handler ran could be lost when the robot then stalled
-
-- Status: closed
-- Analyses: AN-741
-- Registry causes: none
-- Closed by: `85a1fa5`, `TeamMessagesOfOneTurnTest.testTEAM002_UnitPositive_AMessageLoadedInAHandlerSurvivesAStallOutsideTheHandlers`
-- Lesson: A message's age must not include turns in which the bridge had no way to deliver it.
-
 ### `status-before-waiting-team-message` — A blocking call in a message handler runs onStatus while an older message still waits
 
 - Status: open
@@ -333,13 +325,13 @@ The order is open entries first, then deliberate, then closed.
 - Users see: "no bullet has hit a robot for 450 turns"
 - Lesson: Two engines can share the number of a limit and count different things towards it.
 
-### `last-shot-below-smallest-bullet` — A robot with less than 0.1 energy cannot fire its last shot
+### `last-shot-below-smallest-bullet` — A robot with less than 0.1 energy cannot fire its last shot, which Classic before 1.14.0 lets it do
 
 - Status: open
 - Analyses: AN-743
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: the shot Classic fires does almost no damage, and no robot is known to depend on it
+- Users see: not user-facing: the shot Classic before 1.14.0 fires does almost no damage, and no robot is known to depend on it
 - Lesson: The order in which two limits are applied decides what happens when they conflict.
 
 ### `gun-and-radar-stop-without-energy` — A robot without energy stops at once and cannot turn its gun or radar, and forgets the turns it had ordered
@@ -368,6 +360,15 @@ The order is open entries first, then deliberate, then closed.
 - Reproduction: deterministic
 - Users see: "a team has no leader with extra energy"
 - Lesson: Tank Royale 1.8.0 has the rule, and the entry stays open while the bridge supports older servers.
+
+### `bullets-on-one-line-collide` — Two bullets on exactly the same line collide on Tank Royale and pass through each other on Classic before 1.14.0
+
+- Status: open
+- Analyses: AN-746
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: "meet on exactly the same line"
+- Lesson: A robot measured against a copy of itself meets situations that are rare against others, so a large gap there says little about its other battles.
 
 ### `opponent-identity-hidden` — Tank Royale hides opponents' real names
 
@@ -452,6 +453,14 @@ The order is open entries first, then deliberate, then closed.
 - Registry causes: none
 - Closed by: CH-048, `HeldTeamMessagesTest.testTEAM007_UnitPositive_TheOtherRecoveredMessagesArePendingInTheHandler`
 - Lesson: An event being handled is no longer pending in Classic, so a message the bridge delivers itself has to leave the pending lists before its handler runs.
+
+### `recovered-team-message-aged-before-it-could-be-delivered` — A team message that arrived while a slow handler ran could be lost when the robot then stalled
+
+- Status: closed
+- Analyses: AN-741
+- Registry causes: none
+- Closed by: `85a1fa5`, `TeamMessagesOfOneTurnTest.testTEAM002_UnitPositive_AMessageLoadedInAHandlerSurvivesAStallOutsideTheHandlers`
+- Lesson: A message's age must not include turns in which the bridge had no way to deliver it.
 
 ### `recovered-team-message-siblings-not-pending` — A recovered team message's handler did not see the other recovered messages as pending
 
@@ -613,12 +622,20 @@ The order is open entries first, then deliberate, then closed.
 - Closed by: CH-023, `EventTimeMappingTest.testAPI008_UnitPositive_MapsScansAndMessagesToClassicTime`, `EventTimeMappingTest.testAPI008_UnitNegative_DoesNotExposeOneBasedTimeOnFirstTurn`
 - Lesson: Every value that carries a time must use the same clock as getTime().
 
+### `stopped-robot-ignored-its-orders` — A robot that had stopped stood still until it resumed
+
+- Status: closed
+- Analyses: AN-746
+- Registry causes: none
+- Closed by: CH-053, `StopResumeTest.testROUTE021_UnitNegative_AStoppedRobotCanMove`, `StopConformanceTest.testROUTE022_IntegrationPositive_AStoppedRobotMovesAndResumes`
+- Lesson: Two methods with the same name can follow different rules, so passing a call on needs a test of its effect and not only of its arrival.
+
 ### `classic-stop-overwrite-explicitly-rejected-by-bridge` — stop(true) was rejected instead of overwriting a stored stop
 
 - Status: closed
 - Analyses: AN-730
 - Registry causes: `classic-stop-overwrite-explicitly-rejected-by-bridge`
-- Closed by: CH-020, `StandardPeerRoutingTest.testROUTE015_UnitPositive_RoutesStopOverwriteArgument`
+- Closed by: CH-020, `StopResumeTest.testROUTE021_UnitPositive_ASecondStopSavesOnlyWhenItOverwrites`
 - Lesson: An unsupported-call guard turns a Classic feature into an error, so every guard needs a reason Classic shares.
 
 ### `packaged-data-resources` — Data files packaged in a robot jar were not available
@@ -693,6 +710,54 @@ The order is open entries first, then deliberate, then closed.
 - Closed by: CH-041, `CustomConditionTimingTest.testEVT017_UnitPositive_TestsTheConditionOncePerTurnAtThatTurnsTime`, `CustomConditionTimingTest.testEVT017_UnitNegative_DoesNotFireATurnLateBeforeTheNextStatus`
 - Lesson: Robot code the Bot API calls on its own schedule sees the bridge's clock, so the two must agree on which turn it is.
 
+### `custom-events-share-one-priority` — Every custom event had the same priority
+
+- Status: closed
+- Analyses: AN-750
+- Registry causes: none
+- Closed by: CH-055, `OwnEventsTest.testEVT022_UnitPositive_EventsComeByPriority`, `OwnEventsTest.testEVT022_UnitPositive_AHigherEventComesInsideALowerCustomEvent`, `EventOrderConformanceTest.testEVT023_IntegrationNegative_TheLowestPriorityDoesNotKeepScansAway`
+- Lesson: When the Bot API holds a setting for each class of events and Classic holds it for each event, the values a robot chose are lost without any error.
+
+### `event-priority-names-and-limits` — setEventPriority refused names and accepted priorities that Classic does not
+
+- Status: closed
+- Analyses: AN-750
+- Registry causes: none
+- Closed by: CH-055, `EventPriorityRulesTest.testEVT024_UnitPositive_TakesTheNameWithOrWithoutThePackage`, `EventPriorityRulesTest.testEVT024_UnitNegative_AnUnknownEventClassIsReported`, `EventPriorityRulesTest.testEVT024_UnitNegative_AReceivedEventKeepsItsPriority`
+- Lesson: A method that takes a name as text has to accept every form Classic accepts, and fail the way Classic fails.
+
+### `spent-robots-not-told-of-death` — Robots that had all run out of energy were not told that they died
+
+- Status: closed
+- Analyses: AN-751
+- Registry causes: none
+- Closed by: CH-056, `SpentRobotTest.testEVT025_UnitPositive_ASpentRobotDiesWhenTheRoundEnds`, `SpentRobotTest.testEVT025_UnitNegative_NobodyWinsWhenEveryRobotIsSpent`, `SpentRobotConformanceTest.testEVT026_IntegrationPositive_EveryRobotDiesWhenAllAreSpent`
+- Lesson: When the server takes a shortcut that ends a round early, the bridge has to give the events Classic would have given on the way.
+
+### `blocking-call-at-round-end-cuts-off-robot` — A blocking call in onRoundEnded stopped the robot for the rest of the battle
+
+- Status: closed
+- Analyses: AN-751
+- Registry causes: none
+- Closed by: CH-056, `RoundEndTurnConformanceTest.testEVT027_IntegrationPositive_ABlockingCallInOnRoundEndedDoesNotEndTheBattle`
+- Lesson: An error the Bot API uses to end a robot's call must not reach the Bot API's own connection thread, so a handler the bridge runs there between rounds has to stop it.
+
+### `win-or-death-before-final-status` — A death arrived before the other events of the robot's last turn
+
+- Status: closed
+- Analyses: AN-731, AN-744, AN-752
+- Registry causes: none
+- Closed by: CH-057, `LastTurnTest.testEVT028_UnitPositive_TheDeathComesLast`, `LastTurnConformanceTest.testEVT029_IntegrationPositive_TheDeathComesAfterTheHit`
+- Lesson: The Bot API dispatches critical events ahead of everything else in the turn, so their order has to be checked against Classic, not only their arrival.
+
+### `events-after-interrupted-win` — A robot that dances in onWin got the other events of its last turn after it
+
+- Status: closed
+- Analyses: AN-752
+- Registry causes: none
+- Closed by: CH-057, `LastTurnTest.testEVT030_UnitPositive_NothingFollowsAnInterruptedVictoryDance`
+- Lesson: When a call that Classic lets go on ends early, the events that Classic would have dropped meanwhile must not follow it.
+
 ### `negative-energy-at-death` — A destroyed robot read a negative energy
 
 - Status: closed
@@ -732,6 +797,22 @@ The order is open entries first, then deliberate, then closed.
 - Registry causes: `bridge-bullet-identity-and-blocking-fire`
 - Closed by: `e28f76f`, `673b300`, `FiredBulletTest.testAPI012_UnitPositive_EveryLaterEventCarriesTheFiredBullet`, `FiredBulletTest.testAPI012_UnitPositive_BlockingFireReturnsTheBulletItsEventCarries`
 - Lesson: A robot that compares Bullet objects across events needs the same instance every time, which a test that only checks that a fire happened does not prove.
+
+### `robot-not-its-own-teammate` — isTeammate() said no to the robot's own name
+
+- Status: closed
+- Analyses: AN-747
+- Registry causes: none
+- Closed by: `95daa48`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_TreatsTheRobotsOwnNameAsATeammate`, `TeamAndJuniorPeerRoutingTest.testROUTE009_UnitPositive_TreatsTheOwnNameAsATeammateWithoutATeam`
+- Lesson: A team method needs a test with the robot itself as the subject, because Classic counts it in some answers and leaves it out of others.
+
+### `shot-counted-a-turn-late` — A shot changed the robot's energy and gun heat only in the next turn
+
+- Status: closed
+- Analyses: AN-748
+- Registry causes: none
+- Closed by: CH-054, `ShotOfTheTurnTest.testROUTE024_UnitPositive_AShotCountsAtOnce`, `ShotOfTheTurnTest.testROUTE024_UnitPositive_ASecondShotInTheTurnIsRefused`, `CommandEffectConformanceTest.testROUTE017_IntegrationPositive_CommandsHaveClassicsEffect`
+- Lesson: A command can change what the robot reads before the turn is sent, so a probe has to read the state both right after the command and after the turn.
 
 ### `classic-others-count-includes-teammates` — getOthers() left out a team robot's teammates
 
@@ -837,4 +918,4 @@ The score difference is within the noise band or below the confirmation threshol
 
 The analysis records a method, a tool, an inventory or a release check and describes no difference between the engines.
 
-- Analyses: AN-001, AN-003, AN-004, AN-010, AN-013, AN-016, AN-700, AN-717, AN-719, AN-720, AN-740
+- Analyses: AN-001, AN-003, AN-004, AN-010, AN-013, AN-016, AN-700, AN-717, AN-719, AN-720, AN-740, AN-749

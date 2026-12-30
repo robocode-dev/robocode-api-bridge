@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SandboxConformanceTest extends ConformanceTestBase {
 
     private static final String PREVENTING = "SYSTEM: Preventing ";
+    private static final String PREVENTING_LOAD = "Preventing %s from being loaded: ";
     private static final String TOO_MANY_THREADS = "SYSTEM: Robots are only allowed to create up to 5 threads!";
 
     @Test
@@ -80,13 +81,23 @@ class SandboxConformanceTest extends ConformanceTestBase {
      * harness keeps only the tail of a long console, and a robot that keeps attacking pushes the one "SYSTEM:" line
      * out of it with the stack traces it prints, so the exception, which every attempt raises again, is the reliable
      * sign.
+     *
+     * Since 1.11.2 Classic refuses some of these robots already when it loads them, and names the robot and the rule
+     * it broke. There is no battle then, so only Classic, and only with that reason, may end without one.
      */
     private void assertStopped(String robot) {
-        assertOnBothEngines(robot, (outcome, engine) ->
-                assertTrue(outcome.anyConsoleContains(PREVENTING + robot)
-                                || outcome.errors().stream().anyMatch(e -> e.contains("SecurityException: Preventing " + robot)),
-                        () -> robot + " was not stopped on " + engine + " (" + outcome.summary() + ")\n"
-                                + String.join("\n---\n", outcome.consoles())));
+        for (Engine engine : Engine.values()) {
+            BattleOutcome outcome = outcomeFor(engine, robot);
+            if (engine == Engine.CLASSIC && outcome.errors().stream()
+                    .anyMatch(e -> e.startsWith(PREVENTING_LOAD.formatted(robot)))) {
+                continue;
+            }
+            assertTrue(outcome.completed(), () -> "the battle did not complete on " + engine + " (" + outcome.summary() + ")");
+            assertTrue(outcome.anyConsoleContains(PREVENTING + robot)
+                            || outcome.errors().stream().anyMatch(e -> e.contains("SecurityException: Preventing " + robot)),
+                    () -> robot + " was not stopped on " + engine + " (" + outcome.summary() + ")\n"
+                            + String.join("\n---\n", outcome.consoles()));
+        }
     }
 
     private void assertNotStopped(String robot) {

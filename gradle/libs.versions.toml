@@ -8,7 +8,7 @@ tank-royale-bot-api = "1.5.0"
 
 # Classic's published robot API, used only as the reference the runtime's API is compared with (API-009).
 # Raise it when Classic releases a new version; dependencyUpdates reports one.
-robocode-classic-api = "1.12.0"
+robocode-classic-api = "1.14.0"
 
 benmanes-versions = "0.61.0"  # ./gradlew dependencyUpdates
 

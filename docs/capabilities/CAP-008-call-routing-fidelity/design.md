@@ -32,15 +32,15 @@ Not "the call succeeded". Each names the Bot API method reached and the argument
 
 That negative half is doing most of the work. A method that routes to the wrong neighbour still compiles, still runs, and still produces a battle; only an assertion that the neighbour was untouched distinguishes it.
 
-`Robot.stop(boolean)` preserves its overwrite flag by calling the matching `IBot.stop(boolean)` overload. The routing tests check the `true` flag reaches that overload and that no neighbouring stop or resume call is made.
-
 ## Classic's rules for commands
 
-`BotPeer` applies five rules that Classic's engine has and the Bot API or Tank Royale's server does not:
+`BotPeer` applies rules that Classic's engine has and the Bot API or Tank Royale's server does not:
 
 - **Power.** `setFire` limits the power itself, because the server takes the requested power from the robot's energy even when it fires a weaker bullet. The server also refuses a shot that takes all the energy. The last shot therefore leaves a remainder below the 1E-6 that the server counts as nothing, and every robot reads that remainder as zero. The Bot API cancels moves and turns only at exactly zero, and its blocking calls wait for them, so the bridge cancels them when the energy has run out. The server also stops changing the velocity of such a robot, so `BotPeer` waits for a blocking move itself, and every robot reads that velocity as zero.
+- **The shot of the turn.** The Bot API shows the energy and gun heat of the turn's tick until the next tick, and a second `setFire` replaces the first. Classic counts a shot at once and refuses the second. The Bot API also keeps the firepower until a tick reports the shot as fired. While it does, `BotPeer` subtracts that power from the energy the robot reads, shows the heat of the shot, and refuses another one. A turn that ends before the shot has reached the server therefore does not give the energy back. A shot that the server refuses, because the robot has lost the energy for it meanwhile, is not counted (`AN-748`).
 - **Radar independence.** The bridge remembers whether the robot has set the radar's independence of the body in this round. Until then that flag follows the one for the gun.
 - **The radar and the body's turn.** With the gun and radar both independent of the body and the radar following the gun, Classic makes up for the body twice, and the radar turns against it. Tank Royale's server copied this up to 1.7.0. For later servers, which `ServerRules` tells by their version, `RadarBodyTurn` works out the body's coming turn as the server will, and `BotPeer` takes it from the turn the radar has left just before each turn is sent. A robot reads the same remaining turn as in Classic. The server's version decides who does it, so it never happens twice.
+- **Stopping.** The Bot API's stop makes every order wait until the bot resumes. In Classic, stopping only saves the orders and sets them to 0, so a stopped robot can still move. `BotPeer` therefore keeps the saved orders itself and uses the Bot API's ordinary setters. As in Classic, a round starts with the robot marked as stopped, and what was saved is kept between rounds (`AN-746`).
 - **Fire assistance.** The Bot API changes it together with the radar's independence of the gun, so the bridge sets it again after each change of that flag.
 - **A new round.** Classic creates new commands for each round, while one Bot API bot lives through the battle. `beginRoundRun` puts the flags and limits back before the new robot runs.
 

@@ -65,7 +65,8 @@ public class TrBattleWorker {
         Map<String, Object> result = new HashMap<>();
         int exitCode;
         try {
-            runBattle(botDirs, rounds, width, height, turnTimeoutMicros, result);
+            runBattle(botDirs, rounds, width, height, turnTimeoutMicros,
+                    Boolean.parseBoolean(opt.get("initial-positions")), result);
             exitCode = Boolean.TRUE.equals(result.get("ok")) ? 0 : 1;
         } catch (Throwable t) {
             result.put("ok", false);
@@ -113,8 +114,13 @@ public class TrBattleWorker {
     }
 
     private static void runBattle(List<Path> botDirs, int rounds, int width, int height, int turnTimeoutMicros,
-                                  Map<String, Object> result) {
-        try (BattleRunner runner = BattleRunner.create(b -> b.embeddedServer())) {
+                                  boolean initialPositions, Map<String, Object> result) {
+        try (BattleRunner runner = BattleRunner.create(b -> {
+            b.embeddedServer();
+            if (initialPositions) {
+                enableInitialPositions(b);
+            }
+        })) {
             BattleSetup setup = BattleSetup.classic(s -> {
                 s.setNumberOfRounds(rounds);
                 s.setArenaWidth(width);
@@ -156,6 +162,17 @@ public class TrBattleWorker {
                 participants.add(p);
             }
             result.put("participants", participants);
+        }
+    }
+
+    /** Runners up to 1.7.0 do not have the option. The bots then start at random, as without the harness option. */
+    private static void enableInitialPositions(Object builder) {
+        try {
+            builder.getClass().getMethod("enableInitialPositions").invoke(builder);
+        } catch (NoSuchMethodException e) {
+            Logger.getLogger("dev.robocode.tankroyale").warning("this runner cannot place bots, so they start at random");
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
         }
     }
 

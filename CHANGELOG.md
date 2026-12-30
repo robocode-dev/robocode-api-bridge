@@ -19,6 +19,7 @@
 - A negative value in `setMaxTurnRate` or `setMaxVelocity` now counts by its size, as in Classic. The bridge made it zero, so a `RateControlRobot` could not drive backwards.
 - A robot that passes `NaN` to `setMaxTurnRate` or `setMaxVelocity` now keeps its former maximum, as in Classic. In earlier versions it could stop with an exception.
 - A shot stronger than 3 now costs the robot 3 energy, as in Classic. Tank Royale fired a bullet of power 3 but took the whole requested power, so a robot that asked for a very strong shot lost almost all its energy at once.
+- `getEnergy()` and `getGunHeat()` now count a shot as soon as the robot has fired it, as in Classic, and a second shot in the same turn is refused. On the bridge both changed a turn later, and the second shot replaced the first.
 - A shot weaker than 0.1 is now fired with power 0.1, and a robot with less energy than a shot costs fires with the energy it has left, down to 0.1, as in Classic. In earlier versions neither was fired.
 - An opponent without energy now always reads as 0 in scans, collisions and bullet hits, as in Classic, rather than as a negative value when it is destroyed.
 - `setAdjustRadarForGunTurn` now also makes the radar independent of the body, as in Classic, unless the robot has set `setAdjustRadarForRobotTurn` itself.
@@ -26,7 +27,17 @@
 - `turnAheadLeft`, `turnAheadRight`, `turnBackLeft` and `turnBackRight` of a `JuniorRobot` now drive the same curve as in Classic. The bridge turned the robot the opposite way or not at all.
 - A `JuniorRobot` that drives curves in an endless loop now stops when it dies or the round ends. Its thread kept running and slowed down the rounds that followed.
 - A robot that makes blocking calls in an event handler now gets `onStatus` for those turns as in Classic, and `getTime()` and `getOthers()` no longer lag behind. The bridge dropped a status that had to wait for an older event, so a `JuniorRobot` could miss its shots.
+- A robot that has called `stop()` or `setStop()` can now move and turn before it calls `resume()`, as in Classic. On the bridge it stood still until then, and some robots did so for whole battles.
 - A new round now starts with the full turn rate and velocity and with the independence flags off, as in Classic. In earlier versions they stayed as the robot had set them in the round before.
+- A custom event is now handled at the priority of its condition, as in Classic. On the bridge all custom events had priority 80, so a robot that does its work in a custom event of low priority, such as `cs.Nene`, never saw its enemy.
+- `setEventPriority` and `getEventPriority` now also take the full name of an event class, such as `robocode.ScannedRobotEvent`, and report an unknown name in the robot's console, as in Classic. Both stopped the robot with an exception. A priority outside 0 to 99 is adjusted, and system events keep theirs.
+- A custom condition that a robot adds twice now gives two events in a turn, as in Classic.
+- `Event.setPriority` now sets the priority. The bridge ignored every value from 0 to 99. As in Classic, an event the robot has received keeps its priority.
+- When every robot has run out of energy, each now gets `onDeath` and nobody gets `onWin`, as in Classic. On the bridge a robot was only told that the round had ended, so a robot that plays differently after it has died, such as `dsekercioglu.mega.WhiteFang`, never did.
+- A robot that makes a blocking call in `onRoundEnded`, such as `turnRight`, now plays all rounds. The call cut it off from the server, so it took no part in the rounds that followed.
+- A robot now gets `onDeath` after the other events of its last turn, as in Classic. On the bridge `onDeath` came first, so a robot that saves what it has learned there missed the bullet that destroyed it, and one that clears its data there, such as `jw.Booring`, could fail on that bullet.
+- A robot that makes a blocking call in `onWin`, such as a victory dance, no longer gets the other events of the round's last turn after it, as in Classic.
+- `isTeammate` now answers true for the robot's own name, as in Classic. A robot that keeps itself on its list of robots took itself for an enemy, so `cb.fire.Firestarter` aimed at itself and missed most of its shots.
 
 ### Known limitations
 
@@ -35,10 +46,13 @@
 - A robot that breaks Classic's security rules is disabled but keeps its energy, because Tank Royale does not let the bridge drain it as Classic does.
 - A few robots that the LiteRumble client still runs use something Classic 1.12.0 forbids, so the bridge refuses them as Classic 1.12.0 does.
 - With Tank Royale 1.5.0 and older, a team message can be lost when the sending robot is too slow for a turn. Tank Royale 1.6.0 fixes this.
-- When a sender is late for a turn, Classic can lose one of its messages or deliver one twice. On Tank Royale 1.6.0 the bridge delivers each message once.
+- When a sender is late for a turn, Classic can lose one of its messages, and versions before 1.14.0 can also deliver one twice. On Tank Royale 1.6.0 the bridge delivers each message once.
 - A robot that loads slowly can miss its first turn on Tank Royale, because Classic gives every robot extra time at the start of a round. Tank Royale 1.7.0 and later also give the first turn more time, but less than Classic.
+- After a round, Classic gives a robot that is still alive some more turns. Tank Royale does not, so a robot that waits for a turn there, for example with `turnRight()`, skips the rest of its `onRoundEnded`.
+- A robot's `onRoundEnded` and `onBattleEnded` can run while its other code still runs, which never happens in Classic. A robot that empties its lists there, such as `gre.svman4.Morfeas`, can then fail in some battles.
 - On Tank Royale 1.7.0 and older, the gun is ready to fire again one turn later than on Classic, a team has no leader with extra energy but gets points for hitting its own members, and robots brake, turn and ram by rules that differ from Classic's. Tank Royale 1.8.0 fixes this.
 - When no bullet has hit a robot for 450 turns, Tank Royale takes energy from every robot. Classic does not as long as the robots spend energy, for example by firing.
+- Two bullets that meet on exactly the same line, for example when two robots shoot at each other along a wall, destroy each other on Tank Royale and on Classic 1.14.0. On older Classic versions they pass through each other.
 - If every participant in a battle scores zero, Tank Royale gives every row rank zero.
 - When the last robots destroy each other in the same turn, Tank Royale can tell both that they won the round.
 - Tank Royale 1.4.0 can report one bullet's outcome more than once, and can let a robot scan an opponent before that turn's damage is applied. Tank Royale 1.5.0 fixes both.

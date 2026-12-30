@@ -201,4 +201,89 @@ Feature: Event dispatch and timing parity
     Then on both engines a handler that has called setInterruptible(true), or that calls scan(), is interrupted by the newer scan
     And on both engines a handler that has done neither comes to its end
     # Proven by InterruptedScanConformanceTest with the bridge-owned InterruptedScanProbe (AN-742, AN-745).
+
+  @EVT-022
+  Scenario: A custom event has the priority of its condition
+    Test-type: Unit
+    Given a robot with custom conditions of different priorities
+    When some of them are true in a turn with other events
+    Then the events reach the robot by priority, whatever order the conditions were added in, and an engine event comes before a custom event of the same priority
+    And the priority is the one the condition has when it is true, no lower than 0 and no higher than 99
+    And while a custom event is handled, only events of higher priority are handled inside it, or one of the same priority if the handler is interruptible
+    And setEventPriority for custom events does not change the priority of a condition
+    And a condition the robot has added twice gives two events, and each removal takes away one of them
+
+  @EVT-023
+  Scenario: Events come in the same order on both engines when a robot changes their priorities
+    Test-type: Integration
+    Given a robot that changes the priorities of the engine's events and has custom events of several priorities
+    When the same battle runs on classic Robocode and on Tank Royale through the bridge
+    Then every turn's events come by priority on both engines, in every round
+    And a robot that acts in a custom event of the lowest priority sees its enemy meanwhile on both engines
+    # Proven by EventOrderConformanceTest with the bridge-owned EventOrderProbe and OwnEventLoopProbe.
+
+  @EVT-024
+  Scenario: A robot sets and reads the priority of an event class by Classic's rules
+    Test-type: Unit
+    Given a robot that calls setEventPriority or getEventPriority
+    When it names an event class, with or without the package
+    Then the priority of the class changes, kept from 0 to 99 with a message to the robot when it was outside
+    And a system event keeps its priority, and an unknown class is reported, without stopping the robot
+    And the priority of an event the bridge never sends can be set and read
+    And an event the robot has received keeps its priority when the robot calls setPriority on it
+
+  @EVT-025
+  Scenario: A robot without energy dies when the round ends with enemies left
+    Test-type: Unit
+    Given a robot that has run out of energy, or has only the remainder of its last shot
+    When the round ends while the robot is not destroyed and enemies are left
+    Then the robot gets onDeath once, and no onWin
+    And a robot without energy that is the last one left wins, a destroyed robot gets onDeath once, and a robot with energy gets neither
+
+  @EVT-026
+  Scenario: Every robot dies when no robot has energy left
+    Test-type: Integration
+    Given two robots that never fire
+    When the inactivity rule has taken all their energy on classic Robocode and on Tank Royale through the bridge
+    Then the robot gets onRoundEnded and then onDeath once, and no onWin
+    And it plays the next round, also when its onDeath makes a blocking call
+    # Proven by SpentRobotConformanceTest with the bridge-owned SpentRobotProbe against sample.SittingDuck.
+
+  @EVT-027
+  Scenario: A robot plays the next round after a blocking call in onRoundEnded
+    Test-type: Integration
+    Given a robot that turns in onRoundEnded, when Tank Royale has no turn left for it
+    When a battle of several rounds runs on both engines
+    Then the robot starts and ends every round once on both engines
+    # Proven by RoundEndTurnConformanceTest with the bridge-owned RoundEndTurnProbe against sample.SittingDuck.
+
+  @EVT-028
+  Scenario: A robot handles its death after the other events of its last turn
+    Test-type: Unit
+    Given a robot that is destroyed in a turn with other events
+    When it handles that turn
+    Then it gets onDeath once, after the turn's other events
+    And a blocking call in a handler brings onDeath at once
+    And a robot that is destroyed while a handler waits still gets the turn's events of a higher priority before its death
+    And no other event of the round follows onDeath
+    And the robot dies also when it has cleared its events, and finds the death that waits on its event list
+    And a robot that is not destroyed does not get onDeath
+
+  @EVT-029
+  Scenario: A robot gets its death after the bullet that destroyed it
+    Test-type: Integration
+    Given a robot that stands still until it is shot down, and that turns in onHitByBullet in every other round
+    When a battle of several rounds runs on classic Robocode and on Tank Royale through the bridge
+    Then on both engines its last turn begins with the status and ends with the death, in every round
+    And it does not go on after the turn it asked for, and no other event follows its death
+    And the same holds for a robot that is destroyed in a battle that goes on, while bullets it has fired are still in the air
+    # Proven by LastTurnConformanceTest with the bridge-owned LastTurnProbe against sample.Walls and MeleeDeathProbe against copies of itself.
+
+  @EVT-030
+  Scenario: A winner that waits for a turn in onWin gets no more events of its last turn
+    Test-type: Unit
+    Given a robot that wins a round in a turn with other events
+    When its onWin makes a blocking call after the round's last turn
+    Then the robot gets none of the turn's other events
+    And a robot whose onWin makes no blocking call gets them after onWin
 ```

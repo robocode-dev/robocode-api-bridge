@@ -749,12 +749,17 @@ def run_rc_battle(jar_path: Path, classname, version, opts, setup,
     if (opponent_selectors or enemy_class) and getattr(opts, "seed", None) is not None:
         # The observer repeats a case with a different Classic battle each time (HARN-012).
         cmd.extend(["--seed", str(opts.seed)])
+    if getattr(opts, "start_positions", None):
+        cmd.extend(["--start-positions", opts.start_positions])
     started = time.monotonic()
     returncode, output, timed_out = run_java(cmd, cwd=home_dir, timeout=opts.timeout)
     elapsed = time.monotonic() - started
 
     return summarize_worker_result(
         out_file, returncode, output, timed_out, elapsed, engine="robocode")
+
+
+REFUSED_AT_LOAD = re.compile(r"Preventing \S+ from being loaded: .*")
 
 
 def summarize_worker_result(out_file, returncode, output, timed_out, elapsed, engine):
@@ -800,6 +805,9 @@ def summarize_worker_result(out_file, returncode, output, timed_out, elapsed, en
     errors = list(data.get("battleErrors", []))
     if data.get("fatal"):
         errors.insert(0, "FATAL: " + str(data["fatal"]).splitlines()[0])
+        # Classic refuses a robot that breaks its security rules while it loads it, says why only in its own log, and
+        # then has no such robot. Without the reason, a refused robot looks like a missing one.
+        errors.extend(dict.fromkeys(REFUSED_AT_LOAD.findall(output)))
 
     log_parts = []
     if data.get("fatal"):
@@ -1030,6 +1038,26 @@ def java_env_for_skipped_turn_telemetry(enabled):
     return env
 
 
+def tank_royale_position(classic_position):
+    """Turns Classic's "x,y,heading" into Tank Royale's "x,y,direction". Classic counts clockwise from north and
+    Tank Royale counterclockwise from east."""
+    x, y, heading = (float(value) for value in classic_position.split(","))
+    return f"{x:g},{y:g},{(90 - heading) % 360:g}"
+
+
+def place_bots(bot_dirs, start_positions):
+    """Writes each bot's start position into its JSON files. A copy has two: one the booter reads and one the
+    wrapped robot reads."""
+    positions = start_positions.split(";")
+    if len(positions) != len(bot_dirs):
+        raise ValueError(f"{len(positions)} start positions for {len(bot_dirs)} robots")
+    for bot_dir, position in zip(bot_dirs, positions):
+        for config in bot_dir.glob("*.json"):
+            data = json.loads(config.read_text(encoding="utf-8"))
+            data["initialPosition"] = tank_royale_position(position)
+            config.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
 def stage_bot_dirs(bot_dir: Path, participants):
     """Returns the list of bot directories for a battle: the original plus enough copies
     to reach the division's participant count."""
@@ -1168,6 +1196,9 @@ def run_tr_battle(jar_path: Path, classname, version, opts, setup, rc_signatures
     ]
     if opts.turn_timeout_micros is not None:
         cmd.extend(["--turn-timeout", str(opts.turn_timeout_micros)])
+    if getattr(opts, "start_positions", None):
+        place_bots(bot_dirs, opts.start_positions)
+        cmd.extend(["--initial-positions", "true"])
     started = time.monotonic()
     watcher = None
     if rc_signatures is not None:
@@ -1533,6 +1564,9 @@ def parse_args():
                       help="participant count for --conformance")
     conf.add_argument("--seed", type=int, default=None,
                       help="Classic's random seed for a battle against --enemy-class (default 0)")
+    conf.add_argument("--start-positions", metavar="X,Y,HEADING;...",
+                      help="where each robot starts in every round, with Classic's heading. On Tank Royale it needs a "
+                           "runner newer than 1.7.0; an older one starts the robots at random")
 
     trace = p.add_argument_group("trace mode (HARN-005)")
     trace.add_argument("--trace", action="store_true",

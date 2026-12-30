@@ -3,6 +3,7 @@ import robocode.control.BattlefieldSpecification;
 import robocode.control.BattleSpecification;
 import robocode.control.RobocodeEngine;
 import robocode.control.RandomFactory;
+import robocode.control.RobotSetup;
 import robocode.control.RobotSpecification;
 import robocode.control.events.BattleAdaptor;
 import robocode.control.events.BattleCompletedEvent;
@@ -69,7 +70,8 @@ public class RcBattleWorker {
                 // A stated seed replays a different but still repeatable battle (HARN-012).
                 RandomFactory.resetDeterministic(Long.parseLong(opt.getOrDefault("seed", "0")));
             }
-            runBattle(home, rounds, width, height, participants, select, enemySelects, result);
+            runBattle(home, rounds, width, height, participants, select, enemySelects,
+                    startPositions(opt.get("start-positions")), result);
             exitCode = Boolean.TRUE.equals(result.get("ok")) ? 0 : 1;
         } catch (Throwable t) {
             result.put("ok", false);
@@ -82,7 +84,8 @@ public class RcBattleWorker {
     }
 
     private static void runBattle(File home, int rounds, int width, int height, int participantCount,
-                                  String select, String enemySelects, Map<String, Object> result) {
+                                  String select, String enemySelects, RobotSetup[] startPositions,
+                                  Map<String, Object> result) {
         Collector collector = new Collector();
         RobocodeEngine engine = new RobocodeEngine(home);
         try {
@@ -98,10 +101,18 @@ public class RcBattleWorker {
             }
             result.put("selected", participants[0].getNameAndVersion());
 
-            BattleSpecification battle = new BattleSpecification(
-                    rounds,
-                    new BattlefieldSpecification(width, height),
-                    participants);
+            if (startPositions != null && startPositions.length != participants.length) {
+                result.put("ok", false);
+                result.put("fatal", startPositions.length + " start positions for " + participants.length + " robots");
+                return;
+            }
+            BattlefieldSpecification battlefield = new BattlefieldSpecification(width, height);
+            BattleSpecification battle = new BattleSpecification(rounds, battlefield, participants);
+            if (startPositions != null) {
+                battle = new BattleSpecification(battlefield, rounds, battle.getInactivityTime(),
+                        battle.getGunCoolingRate(), battle.getSentryBorderSize(), battle.getHideEnemyNames(),
+                        participants, startPositions);
+            }
 
             engine.runBattle(battle, true); // blocks until the battle is over
         } finally {
@@ -147,6 +158,20 @@ public class RcBattleWorker {
         }
         result.put("consoles", consoles);
         result.put("messages", collector.messages);
+    }
+
+    /** Reads "x,y,heading;x,y,heading", one for each robot, or null when the robots start at random. */
+    private static RobotSetup[] startPositions(String text) {
+        if (text == null) {
+            return null;
+        }
+        String[] robots = text.split(";");
+        RobotSetup[] setups = new RobotSetup[robots.length];
+        for (int i = 0; i < robots.length; i++) {
+            String[] values = robots[i].split(",");
+            setups[i] = new RobotSetup(Double.valueOf(values[0]), Double.valueOf(values[1]), Double.valueOf(values[2]));
+        }
+        return setups;
     }
 
     /**

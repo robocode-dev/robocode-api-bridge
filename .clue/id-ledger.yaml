@@ -1976,6 +1976,7 @@ events:
     - {id: ROUTE-017, kind: numeric, state: live, prefix: ROUTE, component: "17"}
     - {id: ROUTE-002, kind: numeric, state: retired, prefix: ROUTE, component: "2"}
     - {id: ROUTE-013, kind: numeric, state: retired, prefix: ROUTE, component: "13"}
+    - {id: ROUTE-015, kind: numeric, state: retired, prefix: ROUTE, component: "15"}
     - {id: PHY-010, kind: numeric, state: reserved, prefix: PHY, component: "10"}
     - {id: PHY-010, kind: numeric, state: live, prefix: PHY, component: "10"}
     - {id: PHY-009, kind: numeric, state: retired, prefix: PHY, component: "9"}
@@ -1990,6 +1991,9 @@ events:
     - {id: CH-051-tasks, kind: opaque, state: live}
     - {id: CH-051-open-questions, kind: opaque, state: live}
     - {id: CH-052, kind: numeric, state: reserved, prefix: CH, component: "52"}
+    - {id: AN-745, kind: numeric, state: reserved, prefix: AN, component: "745"}
+    - {id: CH-052, kind: numeric, state: reserved, prefix: CH, component: "52"}
+    - {id: EVT-021, kind: numeric, state: reserved, prefix: EVT, component: "21"}
     - {id: ROUTE-018, kind: numeric, state: reserved, prefix: ROUTE, component: "18"}
     - {id: ROUTE-019, kind: numeric, state: reserved, prefix: ROUTE, component: "19"}
     - {id: ROUTE-020, kind: numeric, state: reserved, prefix: ROUTE, component: "20"}
@@ -2004,6 +2008,78 @@ events:
     - {id: EVT-021, kind: numeric, state: live, prefix: EVT, component: "21"}
     - {id: ROUTE-019, kind: numeric, state: live, prefix: ROUTE, component: "19"}
     - {id: AN-745, kind: numeric, state: live, prefix: AN, component: "745"}
+    - {id: CH-053, kind: numeric, state: reserved, prefix: CH, component: "53"}
+    - {id: ROUTE-021, kind: numeric, state: reserved, prefix: ROUTE, component: "21"}
+    - {id: AN-746, kind: numeric, state: reserved, prefix: AN, component: "746"}
+    - {id: CH-053, kind: numeric, state: live, prefix: CH, component: "53"}
+    - {id: ROUTE-021, kind: numeric, state: live, prefix: ROUTE, component: "21"}
+    - {id: AN-746, kind: numeric, state: live, prefix: AN, component: "746"}
+    - {id: CH-053-tasks, kind: opaque, state: live}
+    - {id: CH-053-open-questions, kind: opaque, state: live}
+    - {id: ROUTE-022, kind: numeric, state: reserved, prefix: ROUTE, component: "22"}
+    - {id: ROUTE-022, kind: numeric, state: live, prefix: ROUTE, component: "22"}
+    - {id: ROUTE-023, kind: numeric, state: reserved, prefix: ROUTE, component: "23"}
+    - {id: ROUTE-023, kind: numeric, state: live, prefix: ROUTE, component: "23"}
+    - {id: AN-747, kind: numeric, state: reserved, prefix: AN, component: "747"}
+    - {id: AN-747, kind: numeric, state: live, prefix: AN, component: "747"}
+    - {id: CH-054, kind: numeric, state: reserved, prefix: CH, component: "54"}
+    - {id: ROUTE-024, kind: numeric, state: reserved, prefix: ROUTE, component: "24"}
+    - {id: AN-748, kind: numeric, state: reserved, prefix: AN, component: "748"}
+    - {id: CH-054, kind: numeric, state: live, prefix: CH, component: "54"}
+    - {id: CH-054-tasks, kind: opaque, state: live}
+    - {id: CH-054-open-questions, kind: opaque, state: live}
+    - {id: ROUTE-024, kind: numeric, state: live, prefix: ROUTE, component: "24"}
+    - {id: AN-748, kind: numeric, state: live, prefix: AN, component: "748"}
+    - {id: CH-054, kind: numeric, state: retired, prefix: CH, component: "54"}
+    - {id: CH-054-tasks, kind: opaque, state: retired}
+    - {id: CH-054-open-questions, kind: opaque, state: retired}
+    - {id: AN-749, kind: numeric, state: reserved, prefix: AN, component: "749"}
+    - {id: AN-749, kind: numeric, state: live, prefix: AN, component: "749"}
+    - {id: CH-055, kind: numeric, state: reserved, prefix: CH, component: "55"}
+    - {id: EVT-022, kind: numeric, state: reserved, prefix: EVT, component: "22"}
+    - {id: EVT-023, kind: numeric, state: reserved, prefix: EVT, component: "23"}
+    - {id: CH-055, kind: numeric, state: live, prefix: CH, component: "55"}
+    - {id: CH-055-tasks, kind: opaque, state: live}
+    - {id: CH-055-open-questions, kind: opaque, state: live}
+    - {id: EVT-022, kind: numeric, state: live, prefix: EVT, component: "22"}
+    - {id: EVT-023, kind: numeric, state: live, prefix: EVT, component: "23"}
+    - {id: AN-750, kind: numeric, state: reserved, prefix: AN, component: "750"}
+    - {id: AN-750, kind: numeric, state: live, prefix: AN, component: "750"}
+    - {id: EVT-024, kind: numeric, state: reserved, prefix: EVT, component: "24"}
+    - {id: EVT-024, kind: numeric, state: live, prefix: EVT, component: "24"}
+    - {id: CH-055, kind: numeric, state: retired, prefix: CH, component: "55"}
+    - {id: CH-055-tasks, kind: opaque, state: retired}
+    - {id: CH-055-open-questions, kind: opaque, state: retired}
+    - {id: CH-056, kind: numeric, state: reserved, prefix: CH, component: "56"}
+    - {id: EVT-025, kind: numeric, state: reserved, prefix: EVT, component: "25"}
+    - {id: AN-751, kind: numeric, state: reserved, prefix: AN, component: "751"}
+    - {id: CH-056, kind: numeric, state: live, prefix: CH, component: "56"}
+    - {id: CH-056-tasks, kind: opaque, state: live}
+    - {id: CH-056-open-questions, kind: opaque, state: live}
+    - {id: EVT-025, kind: numeric, state: live, prefix: EVT, component: "25"}
+    - {id: AN-751, kind: numeric, state: live, prefix: AN, component: "751"}
+    - {id: EVT-026, kind: numeric, state: reserved, prefix: EVT, component: "26"}
+    - {id: EVT-026, kind: numeric, state: live, prefix: EVT, component: "26"}
+    - {id: CH-056, kind: numeric, state: retired, prefix: CH, component: "56"}
+    - {id: CH-056-tasks, kind: opaque, state: retired}
+    - {id: CH-056-open-questions, kind: opaque, state: retired}
+    - {id: EVT-027, kind: numeric, state: reserved, prefix: EVT, component: "27"}
+    - {id: EVT-027, kind: numeric, state: live, prefix: EVT, component: "27"}
+    - {id: CH-057, kind: numeric, state: reserved, prefix: CH, component: "57"}
+    - {id: CH-057, kind: numeric, state: live, prefix: CH, component: "57"}
+    - {id: CH-057, kind: numeric, state: retired, prefix: CH, component: "57"}
+    - {id: CH-057-tasks, kind: opaque, state: live}
+    - {id: CH-057-tasks, kind: opaque, state: retired}
+    - {id: CH-057-open-questions, kind: opaque, state: live}
+    - {id: CH-057-open-questions, kind: opaque, state: retired}
+    - {id: EVT-028, kind: numeric, state: reserved, prefix: EVT, component: "28"}
+    - {id: EVT-028, kind: numeric, state: live, prefix: EVT, component: "28"}
+    - {id: AN-752, kind: numeric, state: reserved, prefix: AN, component: "752"}
+    - {id: AN-752, kind: numeric, state: live, prefix: AN, component: "752"}
+    - {id: EVT-029, kind: numeric, state: reserved, prefix: EVT, component: "29"}
+    - {id: EVT-029, kind: numeric, state: live, prefix: EVT, component: "29"}
+    - {id: EVT-030, kind: numeric, state: reserved, prefix: EVT, component: "30"}
+    - {id: EVT-030, kind: numeric, state: live, prefix: EVT, component: "30"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}

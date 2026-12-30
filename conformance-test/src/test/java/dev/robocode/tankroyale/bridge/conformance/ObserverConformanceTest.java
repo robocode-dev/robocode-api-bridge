@@ -39,7 +39,6 @@ class ObserverConformanceTest extends ConformanceTestBase {
             "docs", "parity", "deviation-register.md"));
     private static final List<String> SAMPLE_ROBOTS = List.of("sample.SpinBot", "sample.Walls");
 
-    private static final String WIN_OR_DEATH_EARLY = "win-or-death-before-final-status";
     private static final String ROUND_END_THREAD = "round-end-handlers-on-network-thread";
     private static final String SKIPPED_TURN_AFTER_STATUS = "skipped-turn-events-after-status";
     private static final String ROUND_THREAD_STARTS_LATE = "round-thread-starts-after-second-turn";
@@ -57,9 +56,6 @@ class ObserverConformanceTest extends ConformanceTestBase {
             new Accounted(ObserverComparison.Dimension.TRANSITION, "terminal when the probe .*", ROUND_END_THREAD),
             // Only once the round has ended: a break earlier in the round is a new difference.
             new Accounted(ObserverComparison.Dimension.INVARIANT, "(I1|I3) at round end", ROUND_END_THREAD),
-            // A win or death is handled before the status and the other events of the final turn.
-            new Accounted(ObserverComparison.Dimension.ORDER, "(De|Wi)/\\w+|\\w+/(De|Wi)",
-                    "Classic \\[\\w+ before (De|Wi)], bridge \\[(De|Wi) before \\w+]", WIN_OR_DEATH_EARLY),
             // Skipped-turn events follow the status and carry the skipped turn's own time (AN-732).
             new Accounted(ObserverComparison.Dimension.ORDER, "Sk/St", SKIPPED_TURN_AFTER_STATUS),
             new Accounted(ObserverComparison.Dimension.ARRIVAL, "Sk", SKIPPED_TURN_AFTER_STATUS),
