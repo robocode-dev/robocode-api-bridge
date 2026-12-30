@@ -29,6 +29,8 @@ The Bot API's `EventQueue` sorts critical events first, and by priority only aft
 
 If a destroyed robot makes a blocking call in a handler, Classic's `RobotPeer.executeImpl` throws a `DeathException`. The remaining events are then dropped, and only `onDeath` follows.
 
+A robot can also be destroyed while one of its handlers waits for a turn, for example in `onScannedRobot`. The Bot API then hands over only events with a higher priority than that handler. Its own death stood first with the lowest priority of all, so nothing behind it came through and the robot never learned of the hit. The unit test for this case failed until the bridge gave that event a priority above every handler.
+
 ## The two faults in Booring
 
 `jw.Booring` forgets its target when a round has ended for it, in `onDeath` and in `onWin`. Its `onHitByBullet` needs the target.
@@ -38,7 +40,7 @@ If a destroyed robot makes a blocking call in a handler, Classic's `RobotPeer.ex
 
 ## Effect on robots
 
-Booring had no score on the bridge, because the harness stops a battle when a robot fails in a way it does not on Classic. With both corrections it was at -6% in two of two measurements.
+Booring had no score on the bridge, because the harness stops a battle when a robot fails in a way it does not on Classic. With both corrections it had a score in each of three measurements, from -6% to -4%.
 
 `simonton.beta.LifelongObsession` still fails, and so does `gre.svman4.Morfeas` in some battles. Morfeas clears a list in `onRoundEnded`, which the bridge calls on another thread while the robot still goes through that list (`round-end-handlers-on-network-thread`). LifelongObsession has not been explained. `dam.MogBot` and `xiongan.Xiongan` fail on reading their own data files, on Classic too.
 
