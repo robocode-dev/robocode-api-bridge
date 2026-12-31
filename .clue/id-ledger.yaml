@@ -2080,6 +2080,12 @@ events:
     - {id: EVT-029, kind: numeric, state: live, prefix: EVT, component: "29"}
     - {id: EVT-030, kind: numeric, state: reserved, prefix: EVT, component: "30"}
     - {id: EVT-030, kind: numeric, state: live, prefix: EVT, component: "30"}
+    - {id: ROUTE-025, kind: numeric, state: reserved, prefix: ROUTE, component: "25"}
+    - {id: AN-753, kind: numeric, state: reserved, prefix: AN, component: "753"}
+    - {id: PDR-011, kind: numeric, state: reserved, prefix: PDR, component: "11"}
+    - {id: ROUTE-025, kind: numeric, state: live, prefix: ROUTE, component: "25"}
+    - {id: AN-753, kind: numeric, state: live, prefix: AN, component: "753"}
+    - {id: PDR-011, kind: numeric, state: live, prefix: PDR, component: "11"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}

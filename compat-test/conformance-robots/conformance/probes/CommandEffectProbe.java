@@ -87,6 +87,24 @@ public class CommandEffectProbe extends AdvancedRobot {
         report("radar follows body, body flag off", turnOnce(8)[RADAR]);
         setAdjustRadarForGunTurn(true);
         report("radar follows body, gun flag set again", turnOnce(8)[RADAR]);
+        // A radar that follows an independent gun turns against the body in Classic, and keeps what it lost
+        setAdjustRadarForRobotTurn(true);
+        setAdjustRadarForGunTurn(false);
+        long time;
+        double radarHeading;
+        do { // again if the robot misses the turn on a busy machine
+            setTurnRight(8);
+            setTurnRadarRight(20);
+            time = getTime();
+            radarHeading = getRadarHeading();
+            execute();
+        } while (getTime() != time + 1);
+        report("radar follows independent gun", Utils.normalRelativeAngleDegrees(getRadarHeading() - radarHeading));
+        report("radar follows independent gun, what is left", getRadarTurnRemaining());
+        setTurnRadarRight(0);
+        execute();
+        setAdjustRadarForRobotTurn(false);
+        setAdjustRadarForGunTurn(true);
         // Left for the next round, where Classic has forgotten it as it has the flags and the maximum velocity
         setMaxTurnRate(5);
     }

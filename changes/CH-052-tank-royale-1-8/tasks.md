@@ -15,3 +15,4 @@ title: Tasks for following Classic with Tank Royale 1.8.0
 - [x] Two-engine tests with local builds of the runner and the Bot API
 - [x] Known limitations in the guide, the changelog and the register
 - [x] Change the fixed Bot API version to 1.8.0 when it is on Maven Central, and test again
+- [x] Require Tank Royale 1.8.0, warn on an older server (ROUTE-025), remove the rules for older servers, and record the decision

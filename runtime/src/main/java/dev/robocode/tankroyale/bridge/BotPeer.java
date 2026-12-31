@@ -42,8 +42,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     private static final ThreadLocal<BotPeer> CURRENT_ROBOT_PEER = new ThreadLocal<>();
     private static final int MESSAGE_EVENT_PRIORITY = 75;
-    // Below the 1E-6 under which Tank Royale's server treats a bot as having no energy
-    private static final double ENERGY_LEFT_BY_LAST_SHOT = 5e-7;
 
     private static final String SKIPPED_TURN_TELEMETRY_PROPERTY =
             "robocode.bridge.skippedTurnTelemetry";
@@ -70,6 +68,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private volatile boolean radarForBodyTurnSet;
     // The turn in which the body's turn was last taken from the radar
     private int radarBodyTurnTakenTurn = -1;
+    private boolean serverVersionChecked;
     private volatile boolean disabledInFirstRound;
     private final boolean disabledEveryRound;
 
@@ -442,11 +441,11 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * Returns the power of the shot that the server has not fired yet, or 0. Classic counts a shot at once, but the Bot
      * API's energy and gun heat contain it only when the server has fired it. Until then the Bot API keeps the firepower,
      * also over a turn that ended before the shot reached the server. The server does not fire with a hot gun, or when
-     * the robot has lost the energy for the shot meanwhile; Tank Royale 1.7.0 also refuses one that takes all of it.
+     * the robot has lost the energy for the shot meanwhile.
      */
     private double waitingShot() {
         double firepower = bot.getFirepower();
-        return firepower > 0 && bot.getGunHeat() <= 0 && bot.getEnergy() > firepower ? firepower : 0;
+        return firepower > 0 && bot.getGunHeat() <= 0 && bot.getEnergy() >= firepower ? firepower : 0;
     }
 
     @Override
@@ -467,8 +466,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         var teammates = bot.getTeammateIds();
         int enemies = deliveredEnemyCount >= 0 ? deliveredEnemyCount : bot.getEnemyCount();
         if (teammates == null) return enemies;
-        // Tank Royale counts the living enemies without the living teammates, but older servers with them once the robot has died
-        if (robotTurn >= ownDeathTurn && ServerRules.areFromBefore18(bot.getVersion())) return enemies;
+        // Tank Royale counts the living enemies without the living teammates
         return enemies + (int) teammates.stream().filter(id -> !countedDeadBots.contains(id)).count();
     }
 
@@ -582,7 +580,23 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         enteredTurnNoted = true; // the initial status stands for every turn before the first call
         disabledForRound = disabledInFirstRound;
         disabledInFirstRound = false;
+        warnAboutOldServer();
         resetCommandsForRound();
+    }
+
+    private void warnAboutOldServer() {
+        if (serverVersionChecked) return;
+        serverVersionChecked = true;
+        String version;
+        try {
+            version = bot.getVersion();
+        } catch (RuntimeException noHandshake) {
+            return;
+        }
+        if (ServerVersion.isTooOld(version)) {
+            System.out.println("SYSTEM: This server is Tank Royale " + version + ", but this version of the bridge needs"
+                    + " Tank Royale " + ServerVersion.MINIMUM + " or later. The robot will not play as it does in Classic Robocode.");
+        }
     }
 
     // Classic gives a robot fresh commands each round, where only its colors are kept. The Bot API's bot lives through
@@ -619,7 +633,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     }
 
     // Classic cancels a robot's move and body turn when its energy runs out. The Bot API cancels everything, but only at
-    // exactly zero, so with the remainder of a last shot a blocking turn would wait for a turn the server does not make.
+    // exactly zero, so with a remainder the server counts as none a blocking turn would wait for a turn that never comes.
     private boolean hasNoEnergy() {
         try {
             return IBotToRobotStatusMapper.toRobocodeEnergy(bot.getEnergy()) == 0;
@@ -666,7 +680,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private void takeBodyTurnFromRadar() {
         if (!bot.isAdjustGunForBodyTurn() || !bot.isAdjustRadarForBodyTurn() || bot.isAdjustRadarForGunTurn()) return;
         double remaining = bot.getRadarTurnRemaining();
-        if (Double.isInfinite(remaining) || ServerRules.areFromBefore18(bot.getVersion())) return;
+        if (Double.isInfinite(remaining)) return;
         int turn;
         double bodyTurn;
         try {
@@ -1184,8 +1198,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     /**
      * Runs a handler on the Bot API's own thread, after the last turn of the round. The Bot API ends a blocking call in
-     * it with an error, because there is no turn to wait for. Before version 1.8.0 that error also stops the bot from
-     * getting any more messages, so it must not leave the handler.
+     * it with an error, because there is no turn to wait for. That is no fault of the robot, so it does not leave the
+     * handler.
      */
     private static void runAfterLastTurn(Runnable handler) {
         try {
@@ -1508,16 +1522,10 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         if (waitingShot() > 0) {
             return null; // the gun is hot from that shot, which this one would replace in the Bot API
         }
-        // Tank Royale limits the power of the bullet, but takes the whole requested power from the robot's energy
-        double firepower = Math.min(Math.max(power, Rules.MIN_BULLET_POWER), Rules.MAX_BULLET_POWER);
-        double energy = bot.getEnergy();
-        if (firepower >= energy) {
-            // Classic fires with the energy left. Tank Royale refuses a shot that takes all of it, but counts this
-            // little left as none.
-            firepower = energy - ENERGY_LEFT_BY_LAST_SHOT;
-            if (firepower < Rules.MIN_BULLET_POWER) {
-                return null; // Tank Royale has no weaker bullet
-            }
+        // As Classic, a robot with less energy than the shot costs fires with the energy it has left
+        double firepower = Math.min(Math.min(Math.max(power, Rules.MIN_BULLET_POWER), Rules.MAX_BULLET_POWER), bot.getEnergy());
+        if (firepower < Rules.MIN_BULLET_POWER) {
+            return null; // Tank Royale has no weaker bullet
         }
         if (bot.setFire(firepower)) {
             return createAndAddBullet(firepower);

@@ -21,8 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * <p>
  * Tank Royale's enemy count leaves teammates out, so a team robot of two teammates and three
  * enemies has five others in Classic but an enemy count of three. The enemy count is kept at
- * values that differ from every expected answer, so reading it back cannot pass. Up to 1.7.0, Tank
- * Royale's server counts the living teammates of a robot that has died as its enemies too; later servers do not.
+ * values that differ from every expected answer, so reading it back cannot pass.
  */
 class TeamOthersCountTest {
 
@@ -78,26 +77,8 @@ class TeamOthersCountTest {
     }
 
     @Test
-    @DisplayName("TEAM-004 negative: onDeath does not count the living teammates twice")
+    @DisplayName("TEAM-004 negative: onDeath does not leave the living teammates out")
     void testTEAM004_UnitNegative_TheCountInOnDeathIsRight() {
-        bot.returning("getVersion", "1.7.0");
-        assertEquals(5, tick(3));
-
-        peer.sendTurn(() -> {
-            turn++;
-            peer.recordArrivedTick(new TickEvent(turn, 1, state(4), List.of(),
-                    List.of(new DeathEvent(turn), new BotDeathEvent(turn, ENEMY))));
-            bot.returning("getTurnNumber", turn).returning("getEnemyCount", 4);
-            peer.dispatchDeathEvent(new DeathEvent(turn)); // before the turn's tick, as the Bot API does
-            assertEquals(4, peer.getOthers(), "two teammates and two enemies are left");
-        });
-        assertEquals(4, peer.getOthers());
-    }
-
-    @Test
-    @DisplayName("TEAM-004 negative: onDeath does not leave the living teammates out on a server that counts only enemies")
-    void testTEAM004_UnitNegative_TheCountInOnDeathIsRightOnNewerServers() {
-        bot.returning("getVersion", "1.8.0");
         assertEquals(5, tick(3));
 
         peer.sendTurn(() -> {
@@ -114,11 +95,10 @@ class TeamOthersCountTest {
     @Test
     @DisplayName("TEAM-004 negative: the robot's own death and a repeated death report do not lower the count")
     void testTEAM004_UnitNegative_OwnDeathAndRepeatedReportsAreNotCounted() {
-        bot.returning("getVersion", "1.7.0");
         assertEquals(5, tick(3));
         assertEquals(4, tick(3, new BotDeathEvent(turn + 1, TEAMMATE_B)));
         assertEquals(4, tick(3, new BotDeathEvent(turn + 1, TEAMMATE_B)), "the same teammate reported dead again");
-        assertEquals(4, tick(4, new DeathEvent(turn + 1)), "the robot's own death is not one of the others");
+        assertEquals(4, tick(3, new DeathEvent(turn + 1)), "the robot's own death is not one of the others");
         assertEquals(4, peer.getOthers());
     }
 }

@@ -2,15 +2,17 @@
 
 ## [Unreleased]
 
-Use this version with Tank Royale 1.8.0, whose battles are closest to Classic. Bridge 1.1.0 and older turn some robots' radar wrongly on Tank Royale 1.8.0. This version also works with Tank Royale 1.4.0 and later.
+**This version needs Tank Royale 1.8.0 or a later 1.x release.** Upgrade Tank Royale first, and then import your robots again with this version. If you stay on Tank Royale 1.4.0 to 1.7.0, keep using bridge 1.1.0. Do not use bridge 1.1.0 or older with Tank Royale 1.8.0, because it turns some robots' radar wrongly there.
 
 ### Changed
 
+- The oldest supported Tank Royale version is now 1.8.0 instead of 1.4.0. Its server follows Classic in several rules that older servers do not: the gun is ready to fire again in the same turn as in Classic, robots brake, turn and ram as in Classic, and a team gets no points for hitting its own members.
+- When the server is older than that, each robot now says so in its console at the start of the battle.
 - The bridge now carries the Tank Royale 1.8.0 Bot API instead of 1.5.0.
 
 ### Added
 
-- The first member of an imported team is now its leader on Tank Royale 1.8.0 and later, as in Classic. It starts with 200 energy, or 220 if it is a droid, and each teammate still in the battle loses 30 energy when it is destroyed.
+- The first member of an imported team is now its leader, as in Classic. It starts with 200 energy, or 220 if it is a droid, and each teammate still in the battle loses 30 energy when it is destroyed.
 
 ### Fixed
 
@@ -51,17 +53,15 @@ Use this version with Tank Royale 1.8.0, whose battles are closest to Classic. B
 - Tank Royale hides opponents' identities, so a robot that depends on an opponent's real name, class, package or version can behave differently.
 - A robot that breaks Classic's security rules is disabled but keeps its energy, because Tank Royale does not let the bridge drain it as Classic does.
 - A few robots that the LiteRumble client still runs use something Classic 1.12.0 forbids, so the bridge refuses them as Classic 1.12.0 does.
-- With Tank Royale 1.5.0 and older, a team message can be lost when the sending robot is too slow for a turn. Tank Royale 1.6.0 fixes this.
-- When a sender is late for a turn, Classic can lose one of its messages, and versions before 1.14.0 can also deliver one twice. On Tank Royale 1.6.0 the bridge delivers each message once.
-- A robot that loads slowly can miss its first turn on Tank Royale, because Classic gives every robot extra time at the start of a round. Tank Royale 1.7.0 and later also give the first turn more time, but less than Classic.
+- When a sender is late for a turn, Classic can lose one of its messages, and versions before 1.14.0 can also deliver one twice. The bridge delivers each message once.
+- When a robot is too slow for a turn on Tank Royale, its next orders can overtake the late ones. Two of its team messages can then arrive in the wrong order, and the robot follows the older orders for a turn.
+- A robot that loads slowly can miss its first turn on Tank Royale, because Classic gives every robot extra time at the start of a round. Tank Royale also gives the first turn more time, but less than Classic.
 - After a round, Classic gives a robot that is still alive some more turns. Tank Royale does not, so a robot that waits for a turn there, for example with `turnRight()`, skips the rest of its `onRoundEnded`.
 - A robot's `onRoundEnded` and `onBattleEnded` can run while its other code still runs, which never happens in Classic. A robot that empties its lists there, such as `gre.svman4.Morfeas`, can then fail in some battles.
-- On Tank Royale 1.7.0 and older, the gun is ready to fire again one turn later than on Classic, a team has no leader with extra energy but gets points for hitting its own members, and robots brake, turn and ram by rules that differ from Classic's. Tank Royale 1.8.0 fixes this.
-- When no bullet has hit a robot for 450 turns, Tank Royale takes energy from every robot each turn: 1 on Tank Royale 1.8.0 and later, and 0.1 on older versions. Classic takes 0.1, and takes nothing as long as the robots spend energy, for example by firing.
+- When no bullet has hit a robot for 450 turns, Tank Royale takes 1 energy from every robot each turn. Classic takes 0.1, and takes nothing as long as the robots spend energy, for example by firing.
 - Two bullets that meet on exactly the same line, for example when two robots shoot at each other along a wall, destroy each other on Tank Royale and on Classic 1.14.0. On older Classic versions they pass through each other.
 - If every participant in a battle scores zero, Tank Royale gives every row rank zero.
 - When the last robots destroy each other in the same turn, Tank Royale can tell both that they won the round.
-- Tank Royale 1.4.0 can report one bullet's outcome more than once, and can let a robot scan an opponent before that turn's damage is applied. Tank Royale 1.5.0 fixes both.
 - A team whose members are packaged in other jars cannot be imported yet.
 
 ## [1.1.0] - 2026-12-17 - Classic's robot sandbox and team message fixes

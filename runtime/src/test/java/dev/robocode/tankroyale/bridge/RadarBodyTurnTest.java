@@ -25,7 +25,7 @@ class RadarBodyTurnTest {
         peer = new BotPeer(new StubRobot(), bot.asBot());
         flags(true, true, false);
         // The Bot API counts a turn to the left as positive
-        bot.returning("getVersion", "1.7.1").returning("getTurnNumber", 5)
+        bot.returning("getTurnNumber", 5)
                 .returning("getTurnRate", 8.0).returning("getRadarTurnRemaining", 30.0);
     }
 
@@ -80,19 +80,6 @@ class RadarBodyTurnTest {
         peer.beginRoundRun();
         sendTurn();
         assertTrue(bot.called("setTurnRadarLeft"));
-    }
-
-    @Test
-    @DisplayName("ROUTE-018 negative: a server that takes the body's turn from the radar itself is left to do it")
-    void testROUTE018_UnitNegative_OlderServerDoesItItself() {
-        for (String version : new String[] {"1.4.0", "1.6.0", "1.7.0"}) {
-            bot.returning("getVersion", version);
-            sendTurn();
-            assertFalse(bot.called("setTurnRadarLeft"), version);
-        }
-        for (String version : new String[] {"1.7.1", "1.8.0", "1.10.0", "2.0.0", "1.8.0-SNAPSHOT"}) {
-            assertFalse(ServerRules.areFromBefore18(version), version);
-        }
     }
 
     @Test

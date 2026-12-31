@@ -58,7 +58,7 @@
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/CommandTest.java",
-          "sha256": "35935c6803095868b89cd79b0461184d27f55e3851dec6c0c166771781da4433"
+          "sha256": "50277dfc72892eef0634b49956e2b55cd69b2bcbeae584ca51a7fd550e3ca566"
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/JsonReader.java",
@@ -66,7 +66,7 @@
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/MachineInterfaceTest.java",
-          "sha256": "a1d11d337408d1b9d1ff6fa7f288d29f9bb3c399aab0ced1c6b3950864cc8c14"
+          "sha256": "bf06ad1983d6313360be1b6e577087552eb86e39008e4cc36e833b1cc6e8b8f4"
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/PromptDecisionTest.java",
@@ -146,7 +146,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/CommandEffectProbe.java",
-          "sha256": "60f0816e7ecc4b69a4d093a5b301930f98b59b2e75dd5bed1fc3b90c79ba592a"
+          "sha256": "9126a8b3bfacc93a87a9123839949486cc330025d6d551bb1f79ec9530d94b95"
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/CustomEventRemovalProbe.java",
@@ -246,11 +246,11 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/stallteams/StallReceiver.java",
-          "sha256": "81f73d41301607c37dacef6889ab9e0f14c1617d1ba7a0f7703f57c7764eca38"
+          "sha256": "ed287a03b2cb85fa0d210ffd4cdc3be8784095976458fd5a6bee744ad4c904fe"
         },
         {
           "path": "compat-test/conformance-robots/conformance/stallteams/StallSender.java",
-          "sha256": "f05bb4de64f267c4739547d69d2e216822d9b669a650d7267895e1ea8d873871"
+          "sha256": "6f8147a535dd788fbb6240f84395a672249d725c3cce1af3fdee3e719ff60761"
         },
         {
           "path": "compat-test/conformance-robots/conformance/stallteams/StallTeam.team",
@@ -282,7 +282,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/BattleOutcome.java",
-          "sha256": "d6ac4c006d306ed3549d1cb19fd14cdec8c70f7c87031221f13aa152f55ec879"
+          "sha256": "d34bb1c7f7863598808a45cfd257a41a411406d476f5006bc2e5e814b5ff6c82"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/BlockingScanConformanceTest.java",
@@ -338,7 +338,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/GunCoolingConformanceTest.java",
-          "sha256": "ed5724bf50ac6dc2ee075386b410c0108a09617b51139e43a55a13e84b63fbad"
+          "sha256": "73f64457877aa0a95e85226c6e099f86b224118033d992606cbc462b26d519d9"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/IndependenceFlagConformanceTest.java",
@@ -430,15 +430,15 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/StalledReceiverTeamMessageConformanceTest.java",
-          "sha256": "3b06db9a5179c3ae7ee77d3deb98723fb13b3aac2b4267bc29c73cca43a82842"
+          "sha256": "f1c1e26ddf6650b1681f1edd14d8923cfe1adb4c305383fdbd80469f029dc9b6"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/StopConformanceTest.java",
-          "sha256": "31a40facb0d9540b56922320abeee12ae739c15338682ac9afc0d22d8815af08"
+          "sha256": "b6fe585df9d220a82bcaca444b7ae84269b99429d18449327a636a4dae6ae5cb"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/TeamLeaderConformanceTest.java",
-          "sha256": "5e69aef0a6d5c2914c21773f210447149c0b7fa0e6d7809ceaefa5b44b2b216b"
+          "sha256": "7a6dc056e9baa2d72e495b659c426b1d7ed3d1eb82dfabef334d00c8975dfd0c"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/TeamSupportConformanceTest.java",
@@ -466,7 +466,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BasicPeerRoutingTest.java",
-          "sha256": "137728606f962845b1bfb62554658ebd22381393bc4763d89eb11dc0f26aca22"
+          "sha256": "e025450432d09a5c9802d11c55dba571863017bce13e8fa1b82348efad1536f2"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BotPeerDroidSelectionTest.java",
@@ -566,7 +566,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/OwnEventsTest.java",
-          "sha256": "14a77a68bb76125fc9e7bde2b477f2a8ea8183caad419bbe059e552685c2d473"
+          "sha256": "2e3bf07d60fdd65e9bc1002e370b7dbbaf6f5ae7c0161b910691ce7868027a67"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/PeerSurfaceCoverageTest.java",
@@ -578,7 +578,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RadarBodyTurnTest.java",
-          "sha256": "086db2bcf42025f8e4bbf8939d87a563ed936a3d69998b7d690016135a0eaae7"
+          "sha256": "2691f7b0c704ecdbeb55e28412f9aa72bff85348b4989589e4e5286b1b80e5a1"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RecordingBot.java",
@@ -609,8 +609,12 @@
           "sha256": "20109191c2e77449ed60aaf542f613edabad193da98b13593696f0138a225d80"
         },
         {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ServerVersionWarningTest.java",
+          "sha256": "34ab338d3e0b7ecd5127edc4e05d6728906d9f3535c0ca4de86974c52d87e5dd"
+        },
+        {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
-          "sha256": "abcbd6dd77db1040c16ff848b0f740dae188c4ca45c94c4c39071cb72bce53f6"
+          "sha256": "9d7c9f2318800fc26315847dc4f7623ac6de9bd535e45b8e52e8782ddf5aaeba"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/SpentRobotTest.java",
@@ -642,7 +646,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
-          "sha256": "a569cd103898e270273216db88f49303dff9d461de2c3a4532f4b2ff40f6751b"
+          "sha256": "1262b3c0776bfa35e806952c3ec61aa7bb13e1b4e1cd9392430f25318873aee1"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/sandbox/RobotCodeSandboxTest.java",
@@ -2855,13 +2859,6 @@
         {
           "id": "ROUTE-018",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RadarBodyTurnTest.java",
-          "subject": "RadarBodyTurnTest.testROUTE018_UnitNegative_OlderServerDoesItItself",
-          "type": "Unit",
-          "direction": "negative"
-        },
-        {
-          "id": "ROUTE-018",
-          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RadarBodyTurnTest.java",
           "subject": "RadarBodyTurnTest.testROUTE018_UnitNegative_OtherFlagsLeaveTheRadarAlone",
           "type": "Unit",
           "direction": "negative"
@@ -3056,6 +3053,27 @@
           "direction": "positive"
         },
         {
+          "id": "ROUTE-025",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ServerVersionWarningTest.java",
+          "subject": "ServerVersionWarningTest.testROUTE025_UnitNegative_AMissingHandshakeDoesNotStopTheRound",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-025",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ServerVersionWarningTest.java",
+          "subject": "ServerVersionWarningTest.testROUTE025_UnitNegative_NoWarningForASupportedOrUnknownVersion",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-025",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ServerVersionWarningTest.java",
+          "subject": "ServerVersionWarningTest.testROUTE025_UnitPositive_AnOldServerIsReportedOnce",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
           "id": "ROUTE-024",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
           "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_ALateShotCountsUntilItIsFired",
@@ -3079,14 +3097,14 @@
         {
           "id": "ROUTE-024",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
-          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_AShotThatTakesAllTheEnergyIsNotCounted",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_AShotTheRobotCanNoLongerPayIsNotCounted",
           "type": "Unit",
           "direction": "negative"
         },
         {
           "id": "ROUTE-024",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
-          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_AShotTheRobotCanNoLongerPayIsNotCounted",
+          "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_AShotTheRobotHasLostTheEnergyForIsNotCounted",
           "type": "Unit",
           "direction": "negative"
         },
@@ -3934,13 +3952,6 @@
           "id": "TEAM-004",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
           "subject": "TeamOthersCountTest.testTEAM004_UnitNegative_TheCountInOnDeathIsRight",
-          "type": "Unit",
-          "direction": "negative"
-        },
-        {
-          "id": "TEAM-004",
-          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/TeamOthersCountTest.java",
-          "subject": "TeamOthersCountTest.testTEAM004_UnitNegative_TheCountInOnDeathIsRightOnNewerServers",
           "type": "Unit",
           "direction": "negative"
         },

@@ -190,7 +190,7 @@ Feature: Event dispatch and timing parity
     Given a robot that makes blocking calls in its scan handler while it scans in every turn
     When the same battle runs on classic Robocode and on Tank Royale through the bridge
     Then the time moves on with every call on both engines
-    And the turns give their statuses on both engines, apart from the few that end before the robot has acted in them
+    And the turns give their statuses on both engines, apart from those the robot was too slow for
     # Proven by LateStatusConformanceTest with the bridge-owned LateStatusProbe.
 
   @EVT-021

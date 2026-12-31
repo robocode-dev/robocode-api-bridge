@@ -10,8 +10,8 @@ import java.io.IOException;
  * It starts after the round's first turns, where a cold sender can be late, and Classic then loses or
  * repeats the late turn's messages; the probe measures a late receiver only. Because Classic can still do so
  * later in a round (AN-726), the end marker also carries how many of the window's turns the sender was late for.
- * A late turn that carries the end marker or follows it can lose the marker itself on Tank Royale 1.5.0 and older
- * (AN-739), and the marker cannot count it, so the sender then prints StallSenderLateAfterEnd for the round.
+ * A late turn that carries the end marker or follows it could lose the marker itself on Tank Royale 1.5.0 and
+ * older (AN-739), and the marker cannot count it, so the sender then prints StallSenderLateAfterEnd for the round.
  */
 public class StallSender extends TeamRobot {
     private int lateInWindow;

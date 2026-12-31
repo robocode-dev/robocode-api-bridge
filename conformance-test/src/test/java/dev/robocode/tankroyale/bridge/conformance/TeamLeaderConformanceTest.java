@@ -8,7 +8,6 @@ import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /**
  * Acceptance evidence for TEAM-009: the first member of an imported team is its leader, with Classic's rules. A member
@@ -26,7 +25,6 @@ class TeamLeaderConformanceTest extends ConformanceTestBase {
     @DisplayName("TEAM-009: the leader starts with 200 energy, and each teammate loses 30 when it is destroyed")
     void testTEAM009_IntegrationPositive_TheLeaderHasClassicsRules() {
         assertOnBothEnginesTeam(TEAM, SOURCE, (outcome, engine) -> {
-            assumeLeadersExist(outcome, engine);
             assertEquals(TEAM_INSTANCES * configuredRounds(), outcome.countOf("LeaderEnergy:200"),
                     () -> "not every leader started with 200 energy on " + engine + " (" + outcome.summary() + ")");
             assertTrue(outcome.anyConsoleContains("LeaderDeathCost:"),
@@ -54,10 +52,5 @@ class TeamLeaderConformanceTest extends ConformanceTestBase {
             assertEquals(expected, outcome.countOf("DroidEnergy:120"),
                     () -> "the droid started with other energy on " + engine + " (" + outcome.summary() + ")");
         });
-    }
-
-    private static void assumeLeadersExist(BattleOutcome outcome, Engine engine) {
-        assumeFalse(engine == Engine.BRIDGE && outcome.runnerAtMost(1, 7, 0),
-                "Tank Royale has team leaders from 1.8.0");
     }
 }

@@ -269,7 +269,7 @@ class OwnEventsTest {
         assertEquals(9, listed.get(0).getTime(), "Classic's time is one less than Tank Royale's turn");
     }
 
-    /** The Bot API starts these events outside any handler from 1.8.0 on; before that the robot's thread has ended. */
+    /** The Bot API starts these events outside any handler. */
     private void resetPriorityOfHandler() {
         try {
             var queueField = internals.getClass().getDeclaredField("eventQueue");

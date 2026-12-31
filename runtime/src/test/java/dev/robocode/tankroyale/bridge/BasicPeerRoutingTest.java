@@ -121,10 +121,8 @@ class BasicPeerRoutingTest {
             bot.returning("getEnergy", energy);
             bot.clear();
 
-            assertEquals(energy, peer.setFire(3).getPower(), 1e-6);
-            double sent = bot.onlyCall("setFire").doubleArg(0);
-            assertEquals(energy, sent, 1e-6);
-            assertTrue(sent < energy, "Tank Royale refuses a shot that takes all the energy");
+            assertEquals(energy, peer.setFire(3).getPower());
+            assertEquals(energy, bot.onlyCall("setFire").doubleArg(0));
         }
     }
 

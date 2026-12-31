@@ -56,7 +56,7 @@ class ShotOfTheTurnTest {
     @DisplayName("ROUTE-024 positive: a shot with the last energy leaves exactly none")
     void testROUTE024_UnitPositive_TheLastShotLeavesNoEnergy() {
         bot.returning("getEnergy", 1.5);
-        assertNotNull(peer.setFire(3));
+        assertEquals(1.5, peer.setFire(3).getPower());
         assertEquals(0.0, peer.getEnergy());
     }
 
@@ -207,12 +207,12 @@ class ShotOfTheTurnTest {
     }
 
     @Test
-    @DisplayName("ROUTE-024 negative: a shot that would take all the robot's energy, which the server refuses, is not counted")
-    void testROUTE024_UnitNegative_AShotThatTakesAllTheEnergyIsNotCounted() {
+    @DisplayName("ROUTE-024 negative: a shot the robot has lost the energy for meanwhile, which the server refuses, is not counted")
+    void testROUTE024_UnitNegative_AShotTheRobotHasLostTheEnergyForIsNotCounted() {
         peer.setFire(3);
-        peer.sendTurn(() -> turnWithoutTheShot(3));
+        peer.sendTurn(() -> turnWithoutTheShot(2));
 
-        assertReads(3, 0);
+        assertReads(2, 0);
         assertNotNull(peer.setFire(3));
     }
 

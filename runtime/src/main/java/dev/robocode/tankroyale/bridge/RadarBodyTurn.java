@@ -5,7 +5,7 @@ import robocode.Rules;
 /**
  * The body turn that Classic takes from the turn a radar has left, when the radar is independent of the body but follows
  * a gun that is independent of the body too. The gun has already made up for the body's turn, so such a radar turns
- * against the body. Tank Royale's server did the same up to 1.7.0. Later servers do not, so the bridge does it for them.
+ * against the body. Tank Royale's server does not do this, so the bridge does.
  */
 final class RadarBodyTurn {
 

@@ -46,7 +46,7 @@ The whole two-engine suite passed with the local runner and Bot API. With the pu
 - **Radar.** Classic takes the body's turn from the radar when the gun is independent of the body and the radar follows the gun. Servers up to 1.7.0 do the same and later ones do not, so the bridge does it for the later ones.
 - **Others after death.** Servers up to 1.7.0 count a destroyed bot's living teammates as its enemies, and later ones do not. The bridge adds the living teammates itself on the later ones.
 
-The bridge reads the server's version for both. It treats an unknown version as a new server.
+The bridge first read the server's version for both. On 2026-12-31 the maintainer chose to require Tank Royale 1.8.0 instead ([PDR-011](../decisions/PDR-011-require-tank-royale-1-8-0.md)), so it now always follows the later servers' rules.
 
 ## The published release
 
@@ -55,7 +55,9 @@ On 2026-12-31 the two-engine suite ran twice with the published 1.8.0 runner and
 - **Robot with too many threads (`SBX-006`), first run.** Neither of the two robots in the battle was stopped, in any of five rounds. The battle completed, and the consoles held nothing after the connection. The test then passed five times in a row, in 42 battles of one round with up to twelve at a time, and in the second run. The bridge counts the threads in every turn, so one slow turn does not explain it. The cause is not known, because the test did not keep the battle's log. It does now.
 - **Scans in a melee (`EVT-010`), second run.** One robot reported 11 scans in a turn with 9 opponents. It counted from one status to the next, and a robot that was too slow for a turn gets that turn's scans but no status for it. The robot now counts by the scans' own time, and the test passed, with 8 as the highest count. Five repeats with the old counting had passed as well.
 
-Tank Royale 1.8.0 also takes 1 energy from every robot in each turn after 450 turns without a hit, where older versions and Classic take 0.1. The guide and the changelog say so.
+Tank Royale 1.8.0 also takes 1 energy from every robot in each turn after 450 turns without a hit (`INACTIVITY_DAMAGE` in the server's `rules.kt`), where older versions and Classic take 0.1. That is a new difference from Classic, made on purpose so that such rounds end sooner.
+
+Its server also corrects how robots move and ram, which the bridge cannot do for older servers. Up to 1.7.0 a robot turns after it has moved instead of before, can brake by more than 2 units in a turn when it changes direction, and loses 0.6 energy instead of 1.2 when two robots drive into each other.
 
 ## What still differs
 
