@@ -1566,7 +1566,7 @@ def parse_args():
                       help="Classic's random seed for a battle against --enemy-class (default 0)")
     conf.add_argument("--start-positions", metavar="X,Y,HEADING;...",
                       help="where each robot starts in every round, with Classic's heading. On Tank Royale it needs a "
-                           "runner newer than 1.7.0; an older one starts the robots at random")
+                           "runner of 1.8.0 or later")
 
     trace = p.add_argument_group("trace mode (HARN-005)")
     trace.add_argument("--trace", action="store_true",

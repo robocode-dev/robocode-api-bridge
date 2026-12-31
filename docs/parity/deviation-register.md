@@ -396,7 +396,7 @@ The order is open entries first, then deliberate, then closed.
 - Analyses: AN-723, AN-724
 - Registry causes: none
 - Closed by: CH-052, which requires a Tank Royale release with the fix, `StalledReceiverTeamMessageConformanceTest.testTEAM002_IntegrationPositive_StalledReceiverGetsEveryMessage`
-- Lesson: A fix released upstream still leaves the difference open for every older release the bridge supports.
+- Lesson: A fix released upstream still leaves the difference open for every older release the bridge supports, and its test shows the fix only when a busy machine makes a sender late, which it has done.
 
 ### `gun-ready-one-turn-late` — After a shot the gun is ready one turn later than on Classic
 

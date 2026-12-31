@@ -77,7 +77,7 @@ CH-041 fixed two of the causes AN-731's spike found, the swapped hit-by-bullet a
 
 A rule test can fail because a robot started close to a wall or the other robot. With `--start-positions "x,y,heading;x,y,heading"` the harness starts each robot of a conformance battle in the same place in every round on both engines. The heading is Classic's, and the harness converts it to Tank Royale's direction. `assertOnBothEnginesPlaced` is the same option for a test.
 
-Classic takes the positions through its Control API. On Tank Royale the harness writes them into the staged bots' JSON files and calls the runner's `enableInitialPositions()`, which runners up to 1.7.0 do not have. With such a runner the robots start at random and the runner log says so, so a probe still has to find a free way by itself. Score battles always start at random, because one start position can favor a robot.
+Classic takes the positions through its Control API. On Tank Royale the harness writes them into the staged bots' JSON files and calls the runner's `enableInitialPositions()`. A runner older than 1.8.0 does not have it, and the battle then fails with a message that says so. Score battles always start at random, because one start position can favor a robot.
 
 ## Known false positives
 

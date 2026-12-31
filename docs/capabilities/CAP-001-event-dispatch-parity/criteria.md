@@ -235,7 +235,7 @@ Feature: Event dispatch and timing parity
   @EVT-025
   Scenario: A robot without energy dies when the round ends with enemies left
     Test-type: Unit
-    Given a robot that has run out of energy, or has only the remainder of its last shot
+    Given a robot that has run out of energy, or has only a remainder the server counts as none
     When the round ends while the robot is not destroyed and enemies are left
     Then the robot gets onDeath once, and no onWin
     And a robot without energy that is the last one left wins, a destroyed robot gets onDeath once, and a robot with energy gets neither

@@ -250,7 +250,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/stallteams/StallSender.java",
-          "sha256": "6f8147a535dd788fbb6240f84395a672249d725c3cce1af3fdee3e719ff60761"
+          "sha256": "490537a98cfda9c756568ca607225f14a16f82ad1d322eaff27405f9bc2277bb"
         },
         {
           "path": "compat-test/conformance-robots/conformance/stallteams/StallTeam.team",
@@ -302,7 +302,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ConformanceHarness.java",
-          "sha256": "60f67d21dcfe8139708237c5375769f197c5ce3b787615d668b1ddf681d6683d"
+          "sha256": "2d1e0773b75869247c386e50b8c4016670e75e7949bedbbd4a5d464257d79e58"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ConformanceTestBase.java",
@@ -510,7 +510,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
-          "sha256": "83987f45782746c04f1dc00a4991e6b3decf9e88b8ff184e1515477b6fd82180"
+          "sha256": "e6443f146c8fcf30769bc80da03a55cbefca34e88350a64d58cf26c134fe826b"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventClassMapperTest.java",
@@ -610,7 +610,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ServerVersionWarningTest.java",
-          "sha256": "34ab338d3e0b7ecd5127edc4e05d6728906d9f3535c0ca4de86974c52d87e5dd"
+          "sha256": "6abb31f8d0dd0186fbb521550ca8995aca6d9488eea5010534fd1c5b57ff28b4"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
@@ -618,7 +618,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/SpentRobotTest.java",
-          "sha256": "2a33b82fbd10b17bfeb3601767ede95a0751d02417a9bc495b046cb878f1d970"
+          "sha256": "bab2d96edbb3aa5849b3fb793e614c2c056e8bd70130abf45f6f24c1b42a4b82"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/StandardPeerRoutingTest.java",
@@ -2089,6 +2089,13 @@
         {
           "id": "PHY-010",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
+          "subject": "EnergyFloorTest.testPHY010_UnitPositive_ARemainderCountedAsNoneReadsAsZero",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "PHY-010",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
           "subject": "EnergyFloorTest.testPHY010_UnitPositive_AnotherRobotWithoutEnergyReadsAsZero",
           "type": "Unit",
           "direction": "positive"
@@ -2097,13 +2104,6 @@
           "id": "PHY-010",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
           "subject": "EnergyFloorTest.testPHY010_UnitPositive_NegativeEnergyReadsAsZeroOnBothPaths",
-          "type": "Unit",
-          "direction": "positive"
-        },
-        {
-          "id": "PHY-010",
-          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
-          "subject": "EnergyFloorTest.testPHY010_UnitPositive_RemainderOfALastShotReadsAsZero",
           "type": "Unit",
           "direction": "positive"
         },
@@ -3074,6 +3074,13 @@
           "direction": "positive"
         },
         {
+          "id": "ROUTE-025",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ServerVersionWarningTest.java",
+          "subject": "ServerVersionWarningTest.testROUTE025_UnitPositive_TheMinimumIsTheCommandsMinimum",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
           "id": "ROUTE-024",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ShotOfTheTurnTest.java",
           "subject": "ShotOfTheTurnTest.testROUTE024_UnitNegative_ALateShotCountsUntilItIsFired",
@@ -3230,6 +3237,13 @@
         {
           "id": "EVT-025",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/SpentRobotTest.java",
+          "subject": "SpentRobotTest.testEVT025_UnitPositive_ARemainderCountedAsNoneIsNoEnergy",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-025",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/SpentRobotTest.java",
           "subject": "SpentRobotTest.testEVT025_UnitPositive_ARobotDiesAlthoughItsRoundEndedHandlerFails",
           "type": "Unit",
           "direction": "positive"
@@ -3245,13 +3259,6 @@
           "id": "EVT-025",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/SpentRobotTest.java",
           "subject": "SpentRobotTest.testEVT025_UnitPositive_ASpentRobotDiesWhenTheRoundEnds",
-          "type": "Unit",
-          "direction": "positive"
-        },
-        {
-          "id": "EVT-025",
-          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/SpentRobotTest.java",
-          "subject": "SpentRobotTest.testEVT025_UnitPositive_TheRemainderOfALastShotIsNoEnergy",
           "type": "Unit",
           "direction": "positive"
         },

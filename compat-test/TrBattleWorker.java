@@ -165,12 +165,12 @@ public class TrBattleWorker {
         }
     }
 
-    /** Runners up to 1.7.0 do not have the option. The bots then start at random, as without the harness option. */
+    /** Called by name, because runners up to 1.7.0, which a battle without start positions can still use, do not have it. */
     private static void enableInitialPositions(Object builder) {
         try {
             builder.getClass().getMethod("enableInitialPositions").invoke(builder);
         } catch (NoSuchMethodException e) {
-            Logger.getLogger("dev.robocode.tankroyale").warning("this runner cannot place bots, so they start at random");
+            throw new IllegalStateException("start positions need a Tank Royale runner of 1.8.0 or later", e);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }

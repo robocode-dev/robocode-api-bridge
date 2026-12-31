@@ -128,7 +128,7 @@ Feature: Bot API call-routing fidelity
     Test-type: Integration
     Given a robot that stops on its way, moves and turns while it is stopped, and resumes
     When it runs on Classic and on Tank Royale through the bridge
-    Then it turns and moves as far on both
+    Then it turns as far on both, and moves as far to within a few units, because a robot that misses a turn stops later
     And its first stop of the battle leaves nothing to go on with, while a later round's first stop goes on with what an earlier round saved
 
   @ROUTE-016

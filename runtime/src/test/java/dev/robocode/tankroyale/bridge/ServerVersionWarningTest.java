@@ -6,8 +6,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -49,6 +53,17 @@ class ServerVersionWarningTest {
                     && warning.contains("needs Tank Royale 1.8.0 or later"), version + ": " + warning);
             assertEquals("", printedInRound(version), "in the next round of " + version);
         }
+    }
+
+    @Test
+    @DisplayName("ROUTE-025 positive: the warning names the minimum the command states")
+    void testROUTE025_UnitPositive_TheMinimumIsTheCommandsMinimum() throws IOException {
+        Properties compatibility = new Properties();
+        Path file = Path.of(System.getProperty("repository.root"), "cli", "compatibility.properties");
+        try (var reader = Files.newBufferedReader(file)) {
+            compatibility.load(reader);
+        }
+        assertEquals(compatibility.getProperty("tankRoyale.minimum"), ServerVersion.MINIMUM);
     }
 
     @Test
