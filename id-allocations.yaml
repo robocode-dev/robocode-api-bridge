@@ -5320,6 +5320,11 @@ claims:
       state: reserved
       prefix: ROUTE
       component: "24"
+    - id: ROUTE-025
+      kind: numeric
+      state: reserved
+      prefix: ROUTE
+      component: "25"
     - id: SBX-001
       kind: numeric
       state: reserved
@@ -5531,11 +5536,11 @@ high-water:
       state: reserved
       prefix: DES
       component: "10"
-    - id: EVT-029
+    - id: EVT-030
       kind: numeric
       state: reserved
       prefix: EVT
-      component: "29"
+      component: "30"
     - id: FIO-006
       kind: numeric
       state: reserved
