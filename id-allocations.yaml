@@ -5080,6 +5080,11 @@ claims:
       state: reserved
       prefix: PDR
       component: "10"
+    - id: PDR-011
+      kind: numeric
+      state: reserved
+      prefix: PDR
+      component: "11"
     - id: PHY-001
       kind: numeric
       state: reserved
@@ -5501,11 +5506,11 @@ high-water:
       state: reserved
       prefix: ADR
       component: "3"
-    - id: AN-752
+    - id: AN-753
       kind: numeric
       state: reserved
       prefix: AN
-      component: "752"
+      component: "753"
     - id: API-012
       kind: numeric
       state: reserved
