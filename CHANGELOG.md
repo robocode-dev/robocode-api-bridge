@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+Use this version with Tank Royale 1.8.0, whose battles are closest to Classic. Bridge 1.1.0 and older turn some robots' radar wrongly on Tank Royale 1.8.0. This version also works with Tank Royale 1.4.0 and later.
+
+### Changed
+
+- The bridge now carries the Tank Royale 1.8.0 Bot API instead of 1.5.0.
+
 ### Added
 
 - The first member of an imported team is now its leader on Tank Royale 1.8.0 and later, as in Classic. It starts with 200 energy, or 220 if it is a droid, and each teammate still in the battle loses 30 energy when it is destroyed.
@@ -51,7 +57,7 @@
 - After a round, Classic gives a robot that is still alive some more turns. Tank Royale does not, so a robot that waits for a turn there, for example with `turnRight()`, skips the rest of its `onRoundEnded`.
 - A robot's `onRoundEnded` and `onBattleEnded` can run while its other code still runs, which never happens in Classic. A robot that empties its lists there, such as `gre.svman4.Morfeas`, can then fail in some battles.
 - On Tank Royale 1.7.0 and older, the gun is ready to fire again one turn later than on Classic, a team has no leader with extra energy but gets points for hitting its own members, and robots brake, turn and ram by rules that differ from Classic's. Tank Royale 1.8.0 fixes this.
-- When no bullet has hit a robot for 450 turns, Tank Royale takes energy from every robot. Classic does not as long as the robots spend energy, for example by firing.
+- When no bullet has hit a robot for 450 turns, Tank Royale takes energy from every robot each turn: 1 on Tank Royale 1.8.0 and later, and 0.1 on older versions. Classic takes 0.1, and takes nothing as long as the robots spend energy, for example by firing.
 - Two bullets that meet on exactly the same line, for example when two robots shoot at each other along a wall, destroy each other on Tank Royale and on Classic 1.14.0. On older Classic versions they pass through each other.
 - If every participant in a battle scores zero, Tank Royale gives every row rank zero.
 - When the last robots destroy each other in the same turn, Tank Royale can tell both that they won the round.

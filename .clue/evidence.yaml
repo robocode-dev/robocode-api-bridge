@@ -214,7 +214,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/MeleeScanProbe.java",
-          "sha256": "94bd8576ede8392687c4587867cf280d08fbf226a38f9f21951fbc9fc382a9e4"
+          "sha256": "d5bc37fa54ff782c69c95351a1c9a0e8816a0f15d87029d249eb083f6a39f299"
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/NoSkippedTurnProbe.java",
@@ -282,7 +282,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/BattleOutcome.java",
-          "sha256": "d48421fd1f68476db2f9f56998a1309953722248518d1e45c034243655abfd26"
+          "sha256": "d6ac4c006d306ed3549d1cb19fd14cdec8c70f7c87031221f13aa152f55ec879"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/BlockingScanConformanceTest.java",
@@ -302,7 +302,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ConformanceHarness.java",
-          "sha256": "b4d0b72c0abf22e3d7210baa849b79c9d131e382861085cbcbebe3b6df4cfb25"
+          "sha256": "60f67d21dcfe8139708237c5375769f197c5ce3b787615d668b1ddf681d6683d"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ConformanceTestBase.java",
@@ -414,7 +414,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SandboxConformanceTest.java",
-          "sha256": "4a72ffc3e54f06bdb0ebca2b038f521bfeeb39086dd62ebfc0090d1d6a75544b"
+          "sha256": "a0d03643daa709f50ae09aab1666d1ce7ce910b22832b2942a2ad7ca19990d3e"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/SkippedTurnTelemetryConformanceTest.java",

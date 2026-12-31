@@ -21,7 +21,7 @@ The server's version decides which rule the bridge follows, because the bridge p
 
 ## What waits
 
-The bridge's fixed Bot API version changes to 1.8.0 when it is on Maven Central. Until then this branch is tested with a Bot API and a runner built from Tank Royale's main, as the policy on local builds allows. The corrected test and the texts hold only with that Bot API, so the change is offered for acceptance together with the version change, and nothing is pushed or released before that.
+The bridge's fixed Bot API version changes to 1.8.0 when it is on Maven Central, which it has been since 2026-12-31. Until then this branch was tested with a Bot API and a runner built from Tank Royale's main, as the policy on local builds allows. The corrected test and the texts hold only with that Bot API, so the change is offered for acceptance together with the version change, and nothing is pushed or released before that.
 
 ## How it is checked
 

@@ -23,16 +23,18 @@ final class BattleOutcome {
     private final String detail;
     private final String skippedTurnTelemetry;
     private final String runnerVersion;
+    private final List<String> battleLog;
 
     private static final Pattern RELEASE = Pattern.compile("^(\\d+)\\.(\\d+)\\.(\\d+)");
 
     BattleOutcome(boolean completed, List<String> consoles, List<String> errors,
                   Double score, String detail, String skippedTurnTelemetry) {
-        this(completed, consoles, errors, score, detail, skippedTurnTelemetry, null);
+        this(completed, consoles, errors, score, detail, skippedTurnTelemetry, null, List.of());
     }
 
     BattleOutcome(boolean completed, List<String> consoles, List<String> errors,
-                  Double score, String detail, String skippedTurnTelemetry, String runnerVersion) {
+                  Double score, String detail, String skippedTurnTelemetry, String runnerVersion,
+                  List<String> battleLog) {
         this.completed = completed;
         this.consoles = List.copyOf(consoles);
         this.errors = List.copyOf(errors);
@@ -40,6 +42,7 @@ final class BattleOutcome {
         this.detail = detail;
         this.skippedTurnTelemetry = skippedTurnTelemetry;
         this.runnerVersion = runnerVersion;
+        this.battleLog = List.copyOf(battleLog);
     }
 
     boolean completed() {
@@ -64,6 +67,14 @@ final class BattleOutcome {
 
     String skippedTurnTelemetry() {
         return skippedTurnTelemetry;
+    }
+
+    /**
+     * When Tank Royale's bots joined, were ready and left, and the game started and ended, with the server's warnings.
+     * It is empty on Classic. A robot that never acted leaves no other trace.
+     */
+    List<String> battleLog() {
+        return battleLog;
     }
 
     /** The Tank Royale release the runner jar was built as, or null on Classic or when it could not be read. */

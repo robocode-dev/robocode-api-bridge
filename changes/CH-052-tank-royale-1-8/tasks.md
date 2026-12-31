@@ -14,4 +14,4 @@ title: Tasks for following Classic with Tank Royale 1.8.0
 - [x] A team's leader has Classic's rules on both engines, with a criterion of its own
 - [x] Two-engine tests with local builds of the runner and the Bot API
 - [x] Known limitations in the guide, the changelog and the register
-- [ ] Change the fixed Bot API version to 1.8.0 when it is on Maven Central, and test again
+- [x] Change the fixed Bot API version to 1.8.0 when it is on Maven Central, and test again

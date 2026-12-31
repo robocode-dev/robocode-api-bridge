@@ -9,7 +9,7 @@ provenance: verified
 
 # CAP-006 — design
 
-Team behavior runs through both engines, including classic-name parity with the default Tank Royale 1.5.0 Bot API and its matched runner. `TEAM-002` is active with two-engine evidence; the overall capability remains draft pending the corpus activation requirements named in its status.
+Team behavior runs through both engines, including classic-name parity with the default Tank Royale 1.8.0 Bot API and its matched runner. `TEAM-002` is active with two-engine evidence; the overall capability remains draft pending the corpus activation requirements named in its status.
 
 ## What exists
 

@@ -58,7 +58,8 @@ class SandboxConformanceTest extends ConformanceTestBase {
         assertOnBothEngines(robot, (outcome, engine) ->
                 assertTrue(outcome.anyConsoleContains(TOO_MANY_THREADS),
                         () -> robot + " was not stopped for its threads on " + engine + " (" + outcome.summary() + ")\n"
-                                + String.join("\n---\n", outcome.consoles())));
+                                + String.join("\n---\n", outcome.consoles())
+                                + "\n--- battle log\n" + String.join("\n", outcome.battleLog())));
     }
 
     @Test

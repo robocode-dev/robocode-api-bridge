@@ -1979,6 +1979,19 @@ def package_test_team_jar(class_dir: Path, team_class, source_dir: Path, out_dir
     return jar_path, None
 
 
+def battle_log(out_file: Path):
+    """When the bots joined, were ready and left, and the game started and ended, with every warning.
+
+    A robot that never acted leaves nothing in its own console, so this is what tells whether it had a battle."""
+    try:
+        with open(out_file, encoding="utf-8") as f:
+            lines = json.load(f).get("runnerLog", [])
+    except (json.JSONDecodeError, OSError):
+        return []
+    plain = [re.sub(r"\x1b\[[0-9;]*m", "", line) for line in lines]
+    return [line for line in plain if re.search(r"Bot (joined|ready|left)|[Gg]ame|WARN|ERROR|SEVERE", line)]
+
+
 def runner_version(runner_jar):
     """The Tank Royale release a runner jar was built as, from its manifest, or None when unreadable."""
     try:
@@ -2098,6 +2111,7 @@ def run_conformance(opts):
             staging_dirs.append(WORK_DIR / "tr-bots-enemy")
         result["consoles"] = collect_bot_consoles(staging_dirs)
         result["runner_version"] = runner_version(opts.runner_jar)
+        result["battle_log"] = battle_log(WORK_DIR / "tr-result.json")
     if "skipped_turn_telemetry" not in result:
         result["skipped_turn_telemetry"] = {
             "status": "unavailable" if opts.capture_skipped_turns else "disabled",
