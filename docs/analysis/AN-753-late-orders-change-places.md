@@ -19,7 +19,7 @@ When a robot is too slow for a turn, its late orders and those for the next turn
 
 `ClientWebSocketsHandler.processMessage` in the server hands every message from a client to a pool with as many threads as the machine has processors. Two messages from the same robot can therefore run at the same time. Each waits for the lock in `GameServer.handleBotIntent`, and nothing says that the older one gets it first. `BotIntent.mergeLater` then puts the messages of the one that came last behind the others, and lets its other orders win. Read in Tank Royale at `93271a27c`, just after the 1.8.0 release.
 
-The server sends its messages to the clients through the same pool, so by the same reading two ticks to a slow client could change places as well. That has not been observed.
+The ticks the server sends to a robot do not go through the pool, so they keep their order.
 
 ## Observation
 
@@ -27,4 +27,4 @@ On 2026-12-31 the test of a receiver that falls behind ran with the published Ta
 
 ## Consequence
 
-The test allows a round in which a sender was late to have messages in another order, but still requires each of them exactly once. A correction belongs in Tank Royale: handle the messages of one client one at a time, in the order they arrive.
+The test allows a round in which a sender was late to have messages in another order, but still requires each of them exactly once. The correction is on Tank Royale's main branch since 2026-12-31, after 1.8.0: the server handles the messages of one client one at a time, in the order they arrive. The first release with it is not published yet.
