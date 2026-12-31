@@ -2086,6 +2086,9 @@ events:
     - {id: ROUTE-025, kind: numeric, state: live, prefix: ROUTE, component: "25"}
     - {id: AN-753, kind: numeric, state: live, prefix: AN, component: "753"}
     - {id: PDR-011, kind: numeric, state: live, prefix: PDR, component: "11"}
+    - {id: CH-052, kind: numeric, state: retired, prefix: CH, component: "52"}
+    - {id: CH-052-tasks, kind: opaque, state: retired}
+    - {id: CH-052-open-questions, kind: opaque, state: retired}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}
