@@ -310,17 +310,19 @@ Feature: Event dispatch and timing parity
     Given a robot that is hit by a bullet, or hits a wall, while it moves and turns
     When it reads the bearing of the hit, in the handler or from the event lists
     Then the bearing of a bullet is the direction the bullet came from, against the robot's heading before the turn of the hit
-    And the bearing of a wall is the direction of that wall, against the heading after that turn, and in a corner it is that of the top or the bottom wall
+    And the bearing of a wall is the direction of that wall, against the heading after that turn
+    And in a corner it is the top or the bottom wall when the robot ran into both walls in the turn, and the side wall when it drove along the top or the bottom wall
     And a robot that handles the event in a later turn reads the same bearing
 
   @EVT-034
   Scenario: A robot is told the same about its hits on both engines
     Test-type: Integration
-    Given a robot that drives and turns with blocking calls, runs into all four walls, fires with fireBullet() and is shot at
+    Given a robot that drives and turns with blocking calls, runs into all four walls and along the top wall into a corner, fires with fireBullet() and is shot at
     When a battle with the same start positions runs on classic Robocode and on Tank Royale through the bridge
-    Then on both engines every bearing of a bullet and of a wall follows that rule
+    Then on both engines the bearings of the bullets and the walls follow that rule
     And no hit by one of its own bullets reaches it more than a turn late
-    # Proven by HitInformationConformanceTest with the bridge-owned HitInformationProbe against sample.TrackFire.
+    # Proven by HitInformationConformanceTest with the bridge-owned HitInformationProbe against sample.TrackFire. The probe leaves out walls it hits at a slant near a
+    # corner, and hits by bullets that it handles late.
 
   @EVT-035
   Scenario: A robot is told of a hit by a bullet from fireBullet() without waiting for its next shot
@@ -329,5 +331,5 @@ Feature: Event dispatch and timing parity
     When the bullet hits another robot in a later turn
     Then the robot is told at once, with the Bullet that fireBullet() returned
     And a hit in the turn of the shot is told before the robot's next turn, whichever blocking call sends it
-    And a handler that waits for a turn while fireBullet() has not returned is not told of that bullet's hit
+    And a handler that waits for a turn is not told of it while fireBullet() has not returned, or when the handler's event has a higher priority
 ```

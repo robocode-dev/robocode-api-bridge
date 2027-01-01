@@ -29,13 +29,22 @@ public class HitInformationProbe extends AdvancedRobot {
         setAdjustRadarForGunTurn(true);
         setTurnRadarRight(Double.POSITIVE_INFINITY);
         double next = 90 * (getRoundNum() % 4) + 20;
-        while (true) {
+        for (int leg = 1; ; leg++) {
+            if (leg % 4 == 0) driveAlongTheTopIntoACorner(leg % 8 == 0 ? 90 : 270);
             turnRight(Utils.normalRelativeAngleDegrees(next - getHeading()));
             setTurnRight(25); // so that it also turns while it is hit
             ahead(900);
             back(60);
             next += 110;
         }
+    }
+
+    private void driveAlongTheTopIntoACorner(double along) {
+        turnRight(Utils.normalRelativeAngleDegrees(-getHeading()));
+        ahead(900);
+        turnRight(Utils.normalRelativeAngleDegrees(along - getHeading()));
+        ahead(900);
+        back(60);
     }
 
     @Override
@@ -67,9 +76,15 @@ public class HitInformationProbe extends AdvancedRobot {
         if (event.getTime() != getTime()) return;
         boolean atSide = Math.min(getX(), getBattleFieldWidth() - getX()) < 18.01;
         boolean atEnd = Math.min(getY(), getBattleFieldHeight() - getY()) < 18.01;
+        double alongTop = getX() < 100 ? 270 : 90;
+        if (atSide && getY() > getBattleFieldHeight() - 18.01
+                && Math.abs(Utils.normalRelativeAngleDegrees(getHeading() - alongTop)) < 1e-6) {
+            report("wall=corner error=" + number(event.getBearing() - (alongTop - getHeading())));
+            return;
+        }
         boolean nearCorner = Math.min(getX(), getBattleFieldWidth() - getX()) < 40
                 && Math.min(getY(), getBattleFieldHeight() - getY()) < 40;
-        if (nearCorner || atSide == atEnd) return; // in a corner Classic can have hit both walls in the turn
+        if (nearCorner || atSide == atEnd) return; // at a slant Classic can have hit both walls in the turn
         String wall = atSide ? getX() < 100 ? "left" : "right" : getY() < 100 ? "bottom" : "top";
         double direction = atSide ? getX() < 100 ? 270 : 90 : getY() < 100 ? 180 : 0;
         report("wall=" + wall + " error=" + number(event.getBearing() - (direction - getHeading())));

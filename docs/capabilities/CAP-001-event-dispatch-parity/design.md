@@ -32,9 +32,9 @@ A winner's blocking call in `onWin` ends at once on Tank Royale, while Classic l
 
 With Bot APIs before 1.8.0, a status that comes in the middle of a handler makes the queue forget that the handler is interruptible. The bridge does not make up for that.
 
-The bearings in `HitByBulletEvent` and `HitWallEvent` belong to the turn of the hit, while the bot's getters give the turn the robot is in. `ArrivedStates` therefore keeps the robot's place and direction for its latest turns. Classic moves the bullets before the robots, so a bullet's bearing is taken against the direction the robot had a turn earlier, and a wall's against the direction after the turn. Tank Royale's `HitWallEvent` does not say which wall it was, so the bridge takes the nearest one, and the top or the bottom wall where two are equally near.
+The bearings in `HitByBulletEvent` and `HitWallEvent` belong to the turn of the hit, while the bot's getters give the turn the robot is in. `ArrivedStates` therefore keeps the robot's place and direction for its latest turns. Classic moves the bullets before the robots, so a bullet's bearing is taken against the direction the robot had a turn earlier, and a wall's against the direction after the turn. Tank Royale's `HitWallEvent` does not say which wall it was, so the bridge takes the nearest one. In a corner two are equally near. Classic gives the top or the bottom wall if the robot ran into both in the turn. A robot that drives along the top or the bottom wall runs into the side wall only, so the bridge then gives that one.
 
-A blocking `fireBullet()` must return its `Bullet` before the robot is told what that bullet hit. `BotPeer` holds back such a hit only while that call is on its way. What it has held back it delivers before the robot's next turn, whichever blocking call sends it.
+A blocking `fireBullet()` must return its `Bullet` before the robot is told what that bullet hit. `BotPeer` holds back such a hit only while that call is on its way. What it has held back it delivers before the robot's next turn, whichever blocking call sends it, unless a handler of the same or a higher priority is running.
 
 ## What this replaced, and why the shape matters
 

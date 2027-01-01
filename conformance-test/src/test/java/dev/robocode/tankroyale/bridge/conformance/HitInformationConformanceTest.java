@@ -43,7 +43,7 @@ class HitInformationConformanceTest extends ConformanceTestBase {
                 walls.add(hit.group(1));
                 assertEquals(0, Double.parseDouble(hit.group(2)), ROUNDING, hit.group() + " on " + engine);
             }
-            assertEquals(Set.of("bottom", "left", "right", "top"), walls, "walls hit on " + engine);
+            assertEquals(Set.of("bottom", "corner", "left", "right", "top"), walls, "walls hit on " + engine);
         });
     }
 

@@ -19,7 +19,10 @@ final class HitWallEventMapper {
         return event;
     }
 
-    /** The bearing in radians of the wall the robot hit. As Classic, the top or the bottom wall in a corner. */
+    /**
+     * The bearing in radians of the wall the robot hit. As Classic, the top or the bottom wall when it ran into two walls
+     * in the turn. A robot that drives along one wall into a corner runs into the other wall only.
+     */
     static double bearing(HitWallEvent hitWallEvent, IBot bot, ArrivedStates states) {
         int turn = hitWallEvent.getTurnNumber();
         double x = states.x(turn);
@@ -27,7 +30,8 @@ final class HitWallEventMapper {
         double toSide = Math.min(x, bot.getArenaWidth() - x);
         double toEnd = Math.min(y, bot.getArenaHeight() - y);
         double wall;
-        if (toEnd <= toSide + ROUNDING) {
+        boolean alongEnd = Math.abs(Math.sin(Math.toRadians(states.direction(turn)))) < ROUNDING;
+        if (toEnd < toSide - ROUNDING || toEnd <= toSide + ROUNDING && !alongEnd) {
             wall = y > toEnd ? 90 : 270;
         } else {
             wall = x > toSide ? 0 : 180;

@@ -13,7 +13,7 @@ reversal-cost: low
 
 ## Finding and consumer
 
-Eleven robots from the LiteRumble collection whose scores differ most were compared turn by turn. Three times the bridge told the robot something wrong, and four times a call or an event had another timing than on Classic. Two of Tank Royale's own rules explain much of the rest for some robots. Four robots remain unexplained. The consumers are the bridge's event handling, the deviation register, and the change that is to correct the timing.
+Eleven robots from the LiteRumble collection whose scores differ most were compared turn by turn. Three times the bridge told the robot something wrong, and four times a call or an event had another timing than on Classic. Two of Tank Royale's own rules explain much of the rest for some robots. HVilela, Eraser and ButtHead remain unexplained, and so does part of the difference of GangBang and Prototype. The consumers are the bridge's event handling, the deviation register, and the change that is to correct the timing.
 
 ## Conditions
 
@@ -82,7 +82,7 @@ GangBang, LuthersTest and HVilela were closer in both battles than in either bat
 
 ## A test that fails now and then
 
-`ObserverConformanceTest` compares two sample robots event by event, and it failed in 6 of 35 runs with the corrections and in 1 of 44 without them, with the same kind of difference: the robot missed a turn or two and was told of it at another time than Classic tells it. The robots of that test use none of the corrected code. In a direct count, with both builds running at the same time, neither missed a turn in about 400,000 turns each. The failures therefore come from pauses of the busy machine and not from the corrections. What the bridge tells after such a pause is a difference of its own, and it has not been examined here.
+`ObserverConformanceTest` compares two sample robots event by event, and it failed in 6 of 35 runs with the corrections and in 1 of 44 without them, with the same kind of difference: the robot missed a turn or two and was told of it at another time than Classic tells it. The robots of that test use none of the corrected code. In a direct count, with both builds running at the same time, neither missed a turn in about 400,000 turns each. The failures therefore most likely come from pauses of the busy machine and not from the corrections. What the bridge tells after such a pause is a difference of its own, and it has not been examined here.
 
 ## What remains
 

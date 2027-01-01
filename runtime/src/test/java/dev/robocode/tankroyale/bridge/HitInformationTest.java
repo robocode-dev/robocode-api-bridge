@@ -83,12 +83,18 @@ class HitInformationTest {
         double[][] hits = { // x, y, direction, bearing
                 {300, 582, 90, 0}, {300, 582, 70, -20}, {300, 18, 290, 20}, {18, 300, 160, -20}, {782, 300, 20, 20},
                 {18, 30, 180, 0}, {782, 570, 30, 30}, // a side wall near a corner
-                {18, 18, 225, -45}}; // in a corner, where Classic gives the bottom wall
+                {18, 18, 225, -45}, {782, 582, 45, -45}, // into both walls of a corner, where Classic gives the bottom or the top
+                {782, 582, 0, 0}, {18, 582, 180, 0}, {782, 18, 0, 0}, {18, 18, 180, 0}, {782, 582, 180, 180}, // along those
+                {782, 582, 90, 0}, {18, 18, 270, 0}}; // along a side wall
         int turn = 30;
         for (double[] hit : hits) {
             arrive(++turn, hit[0], hit[1], hit[2]);
             peer.dispatchHitWallEvent(new HitWallEvent(turn));
-            assertEquals(hit[3], bearingTold(), 1e-9, "at " + hit[0] + "," + hit[1] + " direction " + hit[2]);
+            String where = "at " + hit[0] + "," + hit[1] + " direction " + hit[2];
+            assertEquals(0, robocode.util.Utils.normalRelativeAngleDegrees(hit[3] - bearingTold()), 1e-9, where);
+            bot.returning("getEvents", List.<BotEvent>of(new HitWallEvent(turn)));
+            double listed = peer.getHitWallEvents().get(0).getBearing();
+            assertEquals(0, robocode.util.Utils.normalRelativeAngleDegrees(hit[3] - listed), 1e-9, where + " in the list");
         }
     }
 
@@ -152,6 +158,22 @@ class HitInformationTest {
         });
         peer.fire(3);
         peer.sendTurn(() -> { });
+
+        assertEquals(List.of("onBulletHit"), robot.handlerCalls());
+    }
+
+    @Test
+    @DisplayName("EVT-035 negative: a held hit waits while a handler of a higher priority runs")
+    void testEVT035_UnitNegative_AHeldHitWaitsForAHandlerOfAHigherPriority() {
+        bot.returning("getEventPriority", 50);
+        arrive(12, 300, 300, 90);
+        var handled = new HitWallEvent(13);
+        peer.dispatchContext().runAs(handled, 60, () -> {
+            fire(41, true);
+            peer.sendTurn(() -> { });
+            assertEquals(List.of(), robot.handlerCalls());
+        });
+        peer.dispatchContext().runAs(handled, 40, () -> peer.sendTurn(() -> { }));
 
         assertEquals(List.of("onBulletHit"), robot.handlerCalls());
     }

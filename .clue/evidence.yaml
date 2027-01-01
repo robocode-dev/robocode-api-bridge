@@ -190,7 +190,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/HitInformationProbe.java",
-          "sha256": "61a9e7aa0e971401f75fef82d0aa181d8e872e03141c144a76d907aef95035a1"
+          "sha256": "fc3d6dfa84e094697888a4a76c14d129f9157deb9b86b4b8a12bd7eb19b78638"
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/IndependenceFlagProbe.java",
@@ -350,7 +350,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/HitInformationConformanceTest.java",
-          "sha256": "01dcb98ee70b77eec47239765fadffe2475b190438362ef139e1fc8ed734f54e"
+          "sha256": "898a766ed94e917c82c99b458e580867cd754cb21e16d4e9aa9684cd23c37474"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/IndependenceFlagConformanceTest.java",
@@ -558,7 +558,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HitInformationTest.java",
-          "sha256": "f1c356accaba0db8104e87434664f269ae1b98e7071168695a02be68b32feb25"
+          "sha256": "98a8b5f26a5bc8a3bf47c44bce34ac6eefe568ec3d8756550b2eac44c1af2639"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/IBotToRobotStatusMapperTest.java",
@@ -2548,6 +2548,13 @@
           "id": "EVT-035",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HitInformationTest.java",
           "subject": "HitInformationTest.testEVT035_UnitNegative_AHandlerDuringFireDoesNotGetTheHeldHit",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-035",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HitInformationTest.java",
+          "subject": "HitInformationTest.testEVT035_UnitNegative_AHeldHitWaitsForAHandlerOfAHigherPriority",
           "type": "Unit",
           "direction": "negative"
         },

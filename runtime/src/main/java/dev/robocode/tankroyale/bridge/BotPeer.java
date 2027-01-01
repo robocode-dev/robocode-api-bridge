@@ -1046,13 +1046,35 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     /** Delivers the hits that came while fire() was still about to return their bullet, before the robot's next turn. */
     private void dispatchDeferredBulletHitEvents() {
-        List<BulletHitBotEvent> events;
-        synchronized (deferredBulletHitLock) {
-            if (deferredBulletHitEvents.isEmpty()) return;
-            events = deferredBulletHitEvents.stream().filter(event -> !isAwaitingCaller(event)).collect(Collectors.toList());
-            deferredBulletHitEvents.removeAll(events);
+        for (var event = nextDeferredBulletHit(); event != null; event = nextDeferredBulletHit()) {
+            var hit = event;
+            var context = dispatchContext;
+            if (context == null) {
+                dispatchBulletHitEventNow(hit);
+            } else {
+                context.runAs(hit, bulletHitPriority(), () -> dispatchBulletHitEventNow(hit));
+            }
         }
-        events.forEach(this::dispatchBulletHitEventNow);
+    }
+
+    /** Takes one hit that need not wait: its bullet has been returned, and no handler of its priority or above runs. */
+    private BulletHitBotEvent nextDeferredBulletHit() {
+        synchronized (deferredBulletHitLock) {
+            if (deferredBulletHitEvents.isEmpty()) return null;
+            var context = dispatchContext;
+            if (context != null && context.currentPriority() >= bulletHitPriority()) return null;
+            for (var event : deferredBulletHitEvents) {
+                if (isAwaitingCaller(event)) continue;
+                deferredBulletHitEvents.remove(event);
+                return event;
+            }
+            return null;
+        }
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private int bulletHitPriority() {
+        return bot.getEventPriority((Class) BulletHitBotEvent.class);
     }
 
     private void dispatchBulletHitEventNow(BulletHitBotEvent bulletHitBotEvent) {
