@@ -163,6 +163,24 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: fixed in Tank Royale 1.4.0, older than the oldest release the bridge supports, though no bridge test proves the score
 - Lesson: Scoring differences show only in confirmed score runs, so a server-side scoring fix needs a score check of its own.
 
+### `round-end-after-the-last-turns-events` — A robot is told that the round or the battle has ended after the other events of its last turn, and on Classic before them
+
+- Status: open
+- Analyses: AN-731, AN-752
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: only the order of the last turn's events differs, and no robot is known to fail from it
+- Lesson: Tank Royale tells of the end of a round in a message of its own after the last turn, so a robot has as a rule handled that turn before the bridge knows that it was the last.
+
+### `robot-runs-on-after-its-round` — A robot can go through its loop once more when the round has ended, and then reads an energy of -1
+
+- Status: open
+- Analyses: AN-731
+- Registry causes: none
+- Reproduction: intermittent (cause: AN-731)
+- Users see: not user-facing: nothing the robot orders then counts, it ends at its next blocking call, and no robot is known to fail from it
+- Lesson: The Bot API ends the robot's wait for a turn when the round ends, but stops the robot only at its next wait, so the code in between runs once without a new turn.
+
 ### `round-end-handler-has-no-more-turns` — A robot that has won a round gets more turns on Classic, and none on Tank Royale
 
 - Status: open

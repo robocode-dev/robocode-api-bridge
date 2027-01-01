@@ -12,8 +12,8 @@ import java.util.Map;
  * robots before the comparison was built.
  *
  * The record is synchronized because the bridge calls the round-end handlers from the Bot API's
- * network thread (a registered deviation), and an unsynchronized buffer then printed one turn
- * twice, which the comparison read as reversed event orders.
+ * network thread, and an unsynchronized buffer once printed one turn twice, which the comparison
+ * read as reversed event orders. The bridge now stops the robot's own thread first.
  *
  * Line formats, all prefixed with "OBS ":
  *   r=R t=T start others=N        run() started in round R at time T
