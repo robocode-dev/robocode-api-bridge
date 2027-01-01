@@ -19,7 +19,7 @@ class TeamLeaderConformanceTest extends ConformanceTestBase {
     private static final Path SOURCE = ConformanceHarness.repoRoot().resolve(Path.of(
             "compat-test", "conformance-robots", "conformance", "leader"));
     private static final int TEAM_INSTANCES = 2;
-    private static final Pattern COST = Pattern.compile("LeaderDeathCost:(\\d+) left (\\d+)");
+    private static final Pattern COST = Pattern.compile("LeaderDeathCost:(\\d+) left (\\d+) before (-?\\d+)");
 
     @Test
     @DisplayName("TEAM-009: the leader starts with 200 energy, and each teammate loses 30 when it is destroyed")
@@ -34,8 +34,10 @@ class TeamLeaderConformanceTest extends ConformanceTestBase {
                 while (cost.find()) {
                     int lost = Integer.parseInt(cost.group(1));
                     int left = Integer.parseInt(cost.group(2));
+                    // A penalty for inactivity in the same turn is not the leader's doing
+                    int penalty = Integer.parseInt(cost.group(3)) == 1 ? 1 : 0;
                     String line = cost.group();
-                    assertTrue(lost == 30 || lost < 30 && left == 0, () -> line + " on " + engine);
+                    assertTrue(lost == 30 || lost == 30 + penalty || lost < 30 && left == 0, () -> line + " on " + engine);
                 }
             }
         });

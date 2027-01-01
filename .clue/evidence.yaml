@@ -134,7 +134,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/leader/Watcher.java",
-          "sha256": "1cc53bc146a1ba76a1c273cca8601971a641c8efe1e9e02acd534a2b74a3382e"
+          "sha256": "48e252faf68bbc10a32424ec288babe2aec2d951160641c42e8905d06a6c7e73"
         },
         {
           "path": "compat-test/conformance-robots/conformance/observer/ObserverProbe.java",
@@ -446,7 +446,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/TeamLeaderConformanceTest.java",
-          "sha256": "7a6dc056e9baa2d72e495b659c426b1d7ed3d1eb82dfabef334d00c8975dfd0c"
+          "sha256": "990626b703b4b5eb8851a03f3fb36ec4fcd115f2de100980fa942d7fc18218f2"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/TeamSupportConformanceTest.java",
