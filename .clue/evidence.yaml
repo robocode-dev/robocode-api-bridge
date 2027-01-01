@@ -189,6 +189,10 @@
           "sha256": "c0fbdcbb9bc28299d64da79d0bb820a314561cb067154210c53e0dcc19c2fb8f"
         },
         {
+          "path": "compat-test/conformance-robots/conformance/probes/HitInformationProbe.java",
+          "sha256": "fc3d6dfa84e094697888a4a76c14d129f9157deb9b86b4b8a12bd7eb19b78638"
+        },
+        {
           "path": "compat-test/conformance-robots/conformance/probes/IndependenceFlagProbe.java",
           "sha256": "6c410834709d20d72aef9658c981c94935deccb4e6b2d337137d13e6fcc6f97e"
         },
@@ -343,6 +347,10 @@
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/GunCoolingConformanceTest.java",
           "sha256": "73f64457877aa0a95e85226c6e099f86b224118033d992606cbc462b26d519d9"
+        },
+        {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/HitInformationConformanceTest.java",
+          "sha256": "898a766ed94e917c82c99b458e580867cd754cb21e16d4e9aa9684cd23c37474"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/IndependenceFlagConformanceTest.java",
@@ -542,11 +550,15 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/FiredBulletTest.java",
-          "sha256": "84d5d9eeb3e6cf189cf94e72ac67b373e2cc427e80ca4c1389bcd38eb205d4fc"
+          "sha256": "a0ba0e74741f0085cf8c15eb08abf7991a430df5cd16cfb7e1a471516110af6a"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
           "sha256": "04e7f78fb6619f0e820f032e1016226e22cee514b8d2bbd9380c52eb488ef3c4"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HitInformationTest.java",
+          "sha256": "e660447c7aee0b9d055ca08ff992d94ba162b742675cc95745fdb121c4a4e7c6"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/IBotToRobotStatusMapperTest.java",
@@ -1101,6 +1113,20 @@
           "id": "ROUTE-019",
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/GunCoolingConformanceTest.java",
           "subject": "GunCoolingConformanceTest.testROUTE019_IntegrationPositive_TheGunIsReadyAfterClassicsTurns",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-034",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/HitInformationConformanceTest.java",
+          "subject": "HitInformationConformanceTest.testEVT034_IntegrationNegative_NoOwnHitWaitsForALaterShot",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-034",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/HitInformationConformanceTest.java",
+          "subject": "HitInformationConformanceTest.testEVT034_IntegrationPositive_BearingsFollowClassicsRule",
           "type": "Integration",
           "direction": "positive"
         },
@@ -2487,6 +2513,62 @@
           "id": "TEAM-007",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
           "subject": "HeldTeamMessagesTest.testTEAM007_UnitPositive_TheOtherRecoveredMessagesArePendingInTheHandler",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-033",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HitInformationTest.java",
+          "subject": "HitInformationTest.testEVT033_UnitNegative_LaterMovesDoNotChangeTheBearings",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-033",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HitInformationTest.java",
+          "subject": "HitInformationTest.testEVT033_UnitPositive_ABulletsBearingIsWhereItCameFrom",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-033",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HitInformationTest.java",
+          "subject": "HitInformationTest.testEVT033_UnitPositive_AWallsBearingPointsAtThatWall",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-033",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HitInformationTest.java",
+          "subject": "HitInformationTest.testEVT033_UnitPositive_TheEventListsGiveTheSameBearings",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-035",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HitInformationTest.java",
+          "subject": "HitInformationTest.testEVT035_UnitNegative_AHandlerDuringFireDoesNotGetTheHeldHit",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-035",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HitInformationTest.java",
+          "subject": "HitInformationTest.testEVT035_UnitNegative_AHeldHitWaitsForAHandlerOfAHigherPriority",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-035",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HitInformationTest.java",
+          "subject": "HitInformationTest.testEVT035_UnitPositive_AHitAfterFireReturnedIsToldAtOnce",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-035",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HitInformationTest.java",
+          "subject": "HitInformationTest.testEVT035_UnitPositive_AHitDuringFireIsToldAtTheNextBlockingCall",
           "type": "Unit",
           "direction": "positive"
         },

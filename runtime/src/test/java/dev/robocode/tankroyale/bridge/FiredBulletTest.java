@@ -104,9 +104,7 @@ class FiredBulletTest {
         Bullet fired = peer.fire(3.0);
         bot.onCall("go", null);
 
-        // A hit on a bullet from a blocking fire() is held until the robot next executes (EVT-018).
         peer.dispatchBulletHitEvent(new BulletHitBotEvent(14, ENEMY_ID, state(51, MY_ID, 3.0, 160, 380), 16.0, 20.0));
-        peer.execute();
 
         assertNotNull(fired);
         assertSame(fired, events(BulletHitEvent.class).get(0).getBullet());

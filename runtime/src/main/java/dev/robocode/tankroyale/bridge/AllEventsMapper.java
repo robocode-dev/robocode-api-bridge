@@ -11,7 +11,7 @@ import java.util.Vector;
 
 final class AllEventsMapper {
 
-    public static List<Event> map(List<BotEvent> botEvents, IBot bot, RobotStatus robotStatus) {
+    public static List<Event> map(List<BotEvent> botEvents, IBot bot, RobotStatus robotStatus, ArrivedStates states) {
         if (botEvents == null) return new Vector<>();
 
         var events = new ArrayList<Event>();
@@ -50,9 +50,9 @@ final class AllEventsMapper {
             } else if (botEvent instanceof BulletHitBotEvent) {
                 event = BulletHitEventMapper.map((BulletHitBotEvent) botEvent, bot);
             } else if (botEvent instanceof HitByBulletEvent) {
-                event = HitByBulletEventMapper.map((HitByBulletEvent) botEvent, bot);
+                event = HitByBulletEventMapper.map((HitByBulletEvent) botEvent, bot, states);
             } else if (botEvent instanceof HitWallEvent) {
-                event = HitWallEventMapper.map((HitWallEvent) botEvent, bot);
+                event = HitWallEventMapper.map((HitWallEvent) botEvent, bot, states);
             } else if (botEvent instanceof HitBotEvent) {
                 event = HitRobotEventMapper.map((HitBotEvent) botEvent, bot);
             } else if (botEvent instanceof ScannedBotEvent) {

@@ -40,7 +40,7 @@ The order is open entries first, then deliberate, then closed.
 ### `confirmed-score-gap-without-located-cause` — Score gaps confirmed by repeated pairs without a located cause
 
 - Status: open
-- Analyses: AN-021, AN-031, AN-036, AN-102, AN-105, AN-110, AN-111, AN-114, AN-115, AN-116, AN-118, AN-119, AN-121, AN-122, AN-124, AN-125, AN-126, AN-127, AN-136, AN-138, AN-139, AN-147, AN-148, AN-149, AN-150, AN-151, AN-152, AN-154, AN-157, AN-158, AN-159, AN-161, AN-163, AN-164, AN-165, AN-166, AN-167, AN-169, AN-174, AN-175, AN-176, AN-178, AN-179, AN-180, AN-181, AN-253, AN-254, AN-255, AN-256, AN-257, AN-258, AN-259, AN-260, AN-261, AN-262, AN-263, AN-268, AN-270, AN-271, AN-276, AN-277, AN-278, AN-279, AN-280, AN-281, AN-286, AN-287, AN-288, AN-289, AN-290, AN-291, AN-292, AN-293, AN-295, AN-296, AN-297, AN-300, AN-301, AN-302, AN-304, AN-305, AN-378, AN-381, AN-382, AN-383, AN-386, AN-387, AN-390, AN-391, AN-393, AN-394, AN-395, AN-396, AN-397, AN-400, AN-401, AN-402, AN-403, AN-404, AN-405, AN-408, AN-410, AN-411, AN-412, AN-413, AN-415, AN-417, AN-418, AN-419, AN-420, AN-421, AN-422, AN-423, AN-424, AN-426, AN-429, AN-431, AN-432, AN-434, AN-436, AN-437, AN-438, AN-439, AN-440, AN-441, AN-443, AN-444, AN-445, AN-446, AN-447, AN-448, AN-449, AN-450, AN-451, AN-452, AN-453, AN-456, AN-458, AN-459, AN-461, AN-462, AN-463, AN-470, AN-473, AN-476, AN-477, AN-491, AN-493, AN-494, AN-495, AN-497, AN-498, AN-499, AN-500, AN-501, AN-502, AN-503, AN-505, AN-506, AN-507, AN-508, AN-509, AN-510, AN-511, AN-513, AN-514, AN-515, AN-517, AN-518, AN-519, AN-520, AN-521, AN-522, AN-523, AN-524, AN-525, AN-526, AN-527, AN-529, AN-530, AN-531, AN-532, AN-533, AN-535, AN-536, AN-538, AN-539, AN-540, AN-543, AN-544, AN-546, AN-547, AN-548, AN-549, AN-550, AN-551, AN-553, AN-554, AN-555, AN-556, AN-557, AN-558, AN-559, AN-560, AN-561, AN-562, AN-563, AN-564, AN-565, AN-566, AN-569, AN-570, AN-571, AN-572, AN-574, AN-576, AN-577, AN-578, AN-579, AN-580, AN-581, AN-582, AN-583, AN-584, AN-587, AN-588, AN-589, AN-590, AN-592, AN-593, AN-595, AN-596, AN-597, AN-598, AN-599, AN-600, AN-601, AN-602, AN-603, AN-604, AN-605, AN-606, AN-607, AN-608, AN-609, AN-610, AN-611, AN-612, AN-614, AN-615, AN-616, AN-617, AN-618, AN-619, AN-620, AN-622, AN-623, AN-625, AN-626, AN-627, AN-628, AN-629, AN-630, AN-631, AN-632, AN-633, AN-634, AN-635, AN-636, AN-638, AN-639, AN-641, AN-643, AN-644, AN-645, AN-647, AN-648, AN-649, AN-650, AN-651, AN-652, AN-653, AN-654, AN-655, AN-656, AN-662, AN-663, AN-664, AN-665, AN-667, AN-671, AN-672, AN-673, AN-674, AN-675, AN-676, AN-677, AN-678, AN-679, AN-680, AN-681, AN-682, AN-683, AN-684, AN-687, AN-688, AN-689, AN-690, AN-691, AN-692, AN-695
+- Analyses: AN-021, AN-031, AN-036, AN-102, AN-105, AN-110, AN-111, AN-114, AN-115, AN-116, AN-118, AN-119, AN-121, AN-122, AN-124, AN-125, AN-126, AN-127, AN-136, AN-138, AN-139, AN-147, AN-148, AN-149, AN-150, AN-151, AN-152, AN-154, AN-157, AN-158, AN-159, AN-161, AN-163, AN-164, AN-165, AN-166, AN-167, AN-169, AN-174, AN-175, AN-176, AN-178, AN-179, AN-180, AN-181, AN-253, AN-254, AN-255, AN-256, AN-257, AN-258, AN-259, AN-260, AN-261, AN-262, AN-263, AN-268, AN-270, AN-271, AN-276, AN-277, AN-278, AN-279, AN-280, AN-281, AN-286, AN-287, AN-288, AN-289, AN-290, AN-291, AN-292, AN-293, AN-295, AN-296, AN-297, AN-300, AN-301, AN-302, AN-304, AN-305, AN-378, AN-381, AN-382, AN-383, AN-386, AN-387, AN-390, AN-391, AN-393, AN-394, AN-395, AN-396, AN-397, AN-400, AN-401, AN-402, AN-403, AN-404, AN-405, AN-408, AN-410, AN-411, AN-412, AN-413, AN-415, AN-417, AN-418, AN-419, AN-420, AN-421, AN-422, AN-423, AN-424, AN-426, AN-429, AN-431, AN-432, AN-434, AN-436, AN-437, AN-438, AN-439, AN-440, AN-441, AN-443, AN-444, AN-445, AN-446, AN-447, AN-448, AN-449, AN-450, AN-451, AN-452, AN-453, AN-456, AN-458, AN-459, AN-461, AN-462, AN-463, AN-470, AN-473, AN-476, AN-477, AN-491, AN-493, AN-494, AN-495, AN-497, AN-498, AN-499, AN-500, AN-501, AN-502, AN-503, AN-505, AN-506, AN-507, AN-508, AN-509, AN-510, AN-511, AN-513, AN-514, AN-515, AN-517, AN-518, AN-519, AN-520, AN-521, AN-522, AN-523, AN-524, AN-525, AN-526, AN-527, AN-529, AN-530, AN-531, AN-532, AN-533, AN-535, AN-536, AN-538, AN-539, AN-540, AN-543, AN-544, AN-546, AN-547, AN-548, AN-549, AN-550, AN-551, AN-553, AN-554, AN-555, AN-556, AN-557, AN-558, AN-559, AN-560, AN-561, AN-562, AN-563, AN-564, AN-565, AN-566, AN-569, AN-570, AN-571, AN-572, AN-574, AN-576, AN-577, AN-578, AN-579, AN-580, AN-581, AN-582, AN-583, AN-584, AN-587, AN-588, AN-589, AN-590, AN-592, AN-593, AN-595, AN-596, AN-597, AN-598, AN-599, AN-600, AN-601, AN-602, AN-603, AN-604, AN-605, AN-606, AN-607, AN-608, AN-609, AN-610, AN-611, AN-612, AN-614, AN-615, AN-616, AN-617, AN-618, AN-619, AN-620, AN-622, AN-623, AN-625, AN-626, AN-627, AN-628, AN-629, AN-630, AN-631, AN-632, AN-633, AN-634, AN-635, AN-636, AN-638, AN-639, AN-641, AN-643, AN-644, AN-645, AN-647, AN-648, AN-649, AN-650, AN-651, AN-652, AN-653, AN-654, AN-655, AN-656, AN-662, AN-663, AN-664, AN-665, AN-667, AN-671, AN-672, AN-673, AN-674, AN-675, AN-676, AN-677, AN-678, AN-679, AN-680, AN-681, AN-682, AN-683, AN-684, AN-687, AN-688, AN-689, AN-690, AN-691, AN-692, AN-695, AN-754
 - Registry causes: undiagnosed unresolved cases, `unresolved-confirmed-team-score-gap`
 - Reproduction: not established
 - Users see: "not every robot behaves or scores exactly the same"
@@ -328,7 +328,7 @@ The order is open entries first, then deliberate, then closed.
 ### `inactivity-counts-hits-only` — Robots that fire without hitting anything are drained as inactive
 
 - Status: open
-- Analyses: AN-743
+- Analyses: AN-743, AN-754
 - Registry causes: none
 - Reproduction: deterministic
 - Users see: "no bullet has hit a robot for 450 turns"
@@ -382,11 +382,56 @@ The order is open entries first, then deliberate, then closed.
 ### `bullets-on-one-line-collide` — Two bullets on exactly the same line collide on Tank Royale and pass through each other on Classic before 1.14.0
 
 - Status: open
-- Analyses: AN-746
+- Analyses: AN-746, AN-754
 - Registry causes: none
 - Reproduction: deterministic
 - Users see: "meet on exactly the same line"
 - Lesson: A robot measured against a copy of itself meets situations that are rare against others, so a large gap there says little about its other battles.
+
+### `blocking-move-waits-for-standstill` — A blocking move from standstill takes one turn more than on Classic
+
+- Status: open
+- Analyses: AN-754
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: "not every robot behaves or scores exactly the same"
+- Lesson: A blocking call ends by Classic's own condition, and waiting for a tidier one costs every robot a turn per call.
+
+### `scan-in-scan-handler-takes-no-turn` — `scan()` in a scan handler can start the next handler without taking a turn
+
+- Status: open
+- Analyses: AN-754
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: "not every robot behaves or scores exactly the same"
+- Lesson: A call that Classic spends a turn on has to send that turn before anything can interrupt it.
+
+### `two-turn-old-events-delivered` — A robot still gets events that are two turns old, which Classic drops
+
+- Status: open
+- Analyses: AN-754
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: "not every robot behaves or scores exactly the same"
+- Lesson: Two queues with the same age limit can still differ by one turn in how they compare with it.
+
+### `large-turns-one-turn-short` — Some large blocking turns, such as `turnGunRight(360)`, take one turn less than on Classic
+
+- Status: open
+- Analyses: AN-754
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: "not every robot behaves or scores exactly the same"
+- Lesson: Classic counts the rest of a turn in radians, and its rounding error is something robots can measure.
+
+### `wall-damage-for-simple-robots` — Tank Royale takes energy at walls from every robot, where Classic spares those that are not advanced
+
+- Status: open
+- Analyses: AN-754
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: "Tank Royale takes energy from every robot that hits a wall"
+- Lesson: A rule that depends on the class a robot extends disappears on an engine that has one kind of bot.
 
 ### `opponent-identity-hidden` — Tank Royale hides opponents' real names
 
@@ -783,6 +828,30 @@ The order is open entries first, then deliberate, then closed.
 - Registry causes: none
 - Closed by: CH-056, `RoundEndTurnConformanceTest.testEVT027_IntegrationPositive_ABlockingCallInOnRoundEndedDoesNotEndTheBattle`
 - Lesson: An error the Bot API uses to end a robot's call must not reach the Bot API's own connection thread, so a handler the bridge runs there between rounds has to stop it.
+
+### `bullet-bearing-from-bullet-place` — The bearing of a bullet that hit the robot was the direction to the place where the bullet was
+
+- Status: closed
+- Analyses: AN-754
+- Registry causes: none
+- Closed by: CH-059, `HitInformationTest.testEVT033_UnitPositive_ABulletsBearingIsWhereItCameFrom`, `HitInformationConformanceTest.testEVT034_IntegrationPositive_BearingsFollowClassicsRule`
+- Lesson: A value that is right for a robot standing still and hit in the middle needs a test where neither holds.
+
+### `wall-bearing-mixed-units` — The bearing of a wall had no meaning at the top and bottom walls
+
+- Status: closed
+- Analyses: AN-754
+- Registry causes: none
+- Closed by: CH-059, `HitInformationTest.testEVT033_UnitPositive_AWallsBearingPointsAtThatWall`, `HitInformationConformanceTest.testEVT034_IntegrationPositive_BearingsFollowClassicsRule`
+- Lesson: Two methods with almost the same name, one in degrees and one in radians, need a test for every branch that picks between them.
+
+### `own-hit-held-until-next-shot` — A hit by a bullet from `fireBullet()` was told only when the robot fired or called `execute()` again
+
+- Status: closed
+- Analyses: AN-754
+- Registry causes: none
+- Closed by: CH-059, `HitInformationTest.testEVT035_UnitPositive_AHitAfterFireReturnedIsToldAtOnce`, `HitInformationConformanceTest.testEVT034_IntegrationNegative_NoOwnHitWaitsForALaterShot`
+- Lesson: Something held back for one call has to be released by every call that can come after it.
 
 ### `round-end-handlers-on-network-thread` — Round-ended and battle-ended ran while the robot's other code still ran
 
