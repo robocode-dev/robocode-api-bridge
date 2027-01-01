@@ -39,7 +39,8 @@ class ObserverConformanceTest extends ConformanceTestBase {
             "docs", "parity", "deviation-register.md"));
     private static final List<String> SAMPLE_ROBOTS = List.of("sample.SpinBot", "sample.Walls");
 
-    private static final String ROUND_END_THREAD = "round-end-handlers-on-network-thread";
+    private static final String ROUND_END_COMES_LAST = "round-end-after-the-last-turns-events";
+    private static final String ROBOT_RUNS_ON = "robot-runs-on-after-its-round";
     private static final String SKIPPED_TURN_AFTER_STATUS = "skipped-turn-events-after-status";
     private static final String ROUND_THREAD_STARTS_LATE = "round-thread-starts-after-second-turn";
 
@@ -49,13 +50,12 @@ class ObserverConformanceTest extends ConformanceTestBase {
      * difference its entry does not describe.
      */
     private static final List<Accounted> ACCOUNTED = List.of(
-            // Round-ended and battle-ended run on the network thread, so they fall anywhere among the
-            // final turn's events, and the robot runs on afterwards reading an energy of -1.
-            new Accounted(ObserverComparison.Dimension.ORDER, "(RE|BE)/\\w+|\\w+/(RE|BE)", ROUND_END_THREAD),
-            new Accounted(ObserverComparison.Dimension.ARRIVAL, "RE|BE", ROUND_END_THREAD),
-            new Accounted(ObserverComparison.Dimension.TRANSITION, "terminal when the probe .*", ROUND_END_THREAD),
-            // Only once the round has ended: a break earlier in the round is a new difference.
-            new Accounted(ObserverComparison.Dimension.INVARIANT, "(I1|I3) at round end", ROUND_END_THREAD),
+            // Tank Royale tells of the end of a round and the battle after the last turn, and Classic in it.
+            new Accounted(ObserverComparison.Dimension.ORDER, "(RE|BE)/\\w+|\\w+/(RE|BE)", ROUND_END_COMES_LAST),
+            new Accounted(ObserverComparison.Dimension.TRANSITION, "terminal when the probe .*", ROUND_END_COMES_LAST),
+            // The robot can go on without a new turn when the round has ended. A break earlier in the round is a new
+            // difference.
+            new Accounted(ObserverComparison.Dimension.INVARIANT, "I1 at round end", ROBOT_RUNS_ON),
             // Skipped-turn events follow the status and carry the skipped turn's own time (AN-732).
             new Accounted(ObserverComparison.Dimension.ORDER, "Sk/St", SKIPPED_TURN_AFTER_STATUS),
             new Accounted(ObserverComparison.Dimension.ARRIVAL, "Sk", SKIPPED_TURN_AFTER_STATUS),
@@ -133,6 +133,8 @@ class ObserverConformanceTest extends ConformanceTestBase {
                 () -> "the battle against " + sample + " did not complete on " + engine + " (" + outcome.summary() + ")");
         String console = outcome.consoles().stream().filter(c -> c.contains("OBS r=")).findFirst().orElse(null);
         assertNotNull(console, () -> "the probe recorded nothing against " + sample + " on " + engine);
+        console.lines().filter(line -> line.contains(" viol=")).forEach(line ->
+                System.out.println("OBSERVER " + sample + " seed " + seed + " " + engine + " | " + line.trim()));
         if (engine == Engine.CLASSIC) assertAnotherSeedGaveAnotherBattle(sample, console);
         return ObserverComparison.parse(console);
     }

@@ -82,7 +82,7 @@
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/RunLoopRewriteTest.java",
-          "sha256": "56f281844e2d84fd01ed9cedab7f74d231954bee1b75af571a899a11223297a1"
+          "sha256": "d4abd834e743a41e178112cb80549bcb9890f400f5ac4fa9e3ea308c03d2fdcc"
         },
         {
           "path": "cli/src/test/java/dev/robocode/tankroyale/bridge/cli/SourceDiscoveryTest.java",
@@ -138,7 +138,7 @@
         },
         {
           "path": "compat-test/conformance-robots/conformance/observer/ObserverProbe.java",
-          "sha256": "bfaccb6b47c23ba481ad4c63cb23317d80b79260099d3edff0a33e76866c8558"
+          "sha256": "b5d8568ff747de80d1eeb854abacd5502e1fa1ebf859eae5a078ca25aafe6e33"
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/BlockingScanProbe.java",
@@ -223,6 +223,10 @@
         {
           "path": "compat-test/conformance-robots/conformance/probes/OwnEventLoopProbe.java",
           "sha256": "35096ccfce906e18ac7bb5127b862c3ef03b7f7611c71dd04e64e82de6fc31eb"
+        },
+        {
+          "path": "compat-test/conformance-robots/conformance/probes/RoundEndOverlapProbe.java",
+          "sha256": "473c278059d49d35d461153027dc27f32c6746ca29fa0c748e042a756bc4be0f"
         },
         {
           "path": "compat-test/conformance-robots/conformance/probes/RoundEndTurnProbe.java",
@@ -382,7 +386,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/ObserverConformanceTest.java",
-          "sha256": "80752f48ed401ae798b966b160045b933ff12ed2afbeafc8a2f74247ace1ac4e"
+          "sha256": "f7fb8eb1ca4a18cd427425807dd3e244e2793950aed185f50716ecde63144c00"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RepeatVerdict.java",
@@ -403,6 +407,10 @@
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RobotDeathEventsConformanceTest.java",
           "sha256": "c87ca50a6d03257e1248ff0da1c84fc3ec9b23e819e08738c9c72731c3d31afa"
+        },
+        {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RoundEndOverlapConformanceTest.java",
+          "sha256": "32fd19f52dd4fcc390191ec46bd739c4b5fbde0456a9a9d1a16ecaf6f930b828"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RoundEndTurnConformanceTest.java",
@@ -603,6 +611,10 @@
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RoundCommandDefaultsTest.java",
           "sha256": "2ac0c912abced89d21a256727e12ac9059b7b1516cd013b3a71ca981080b3606"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RoundEndThreadTest.java",
+          "sha256": "1ebdd53ffb8a81f9747c4ba7b766d6a04142d0f1eda60642fc89383ec6622262"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ScannedRobotEventMapperTest.java",
@@ -1278,6 +1290,20 @@
           "id": "EVT-014",
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RobotDeathEventsConformanceTest.java",
           "subject": "RobotDeathEventsConformanceTest.testEVT014_IntegrationPositive_SurvivorReceivesAnotherRobotsDeath",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-032",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RoundEndOverlapConformanceTest.java",
+          "subject": "RoundEndOverlapConformanceTest.testEVT032_IntegrationNegative_OnRoundEndedDoesNotRunBesideTheRobotsOtherCode",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-032",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/RoundEndOverlapConformanceTest.java",
+          "subject": "RoundEndOverlapConformanceTest.testEVT032_IntegrationPositive_TheRobotHasStoppedWhenTheRoundEnds",
           "type": "Integration",
           "direction": "positive"
         },
@@ -3035,6 +3061,41 @@
           "id": "ROUTE-016",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RoundCommandDefaultsTest.java",
           "subject": "RoundCommandDefaultsTest.testROUTE016_UnitPositive_OrdinaryRobotKeepsFireAssistance",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-031",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RoundEndThreadTest.java",
+          "subject": "RoundEndThreadTest.testEVT031_UnitNegative_AHandlerDoesNotReadTheEndOfTheLoop",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-031",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RoundEndThreadTest.java",
+          "subject": "RoundEndThreadTest.testEVT031_UnitNegative_AStoppedRobotIsToldOnceAndNotInterrupted",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-031",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RoundEndThreadTest.java",
+          "subject": "RoundEndThreadTest.testEVT031_UnitPositive_AnEndlessLoopEndsBeforeTheWait",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-031",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RoundEndThreadTest.java",
+          "subject": "RoundEndThreadTest.testEVT031_UnitPositive_TheRobotHasStoppedWhenTheBattleEnds",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-031",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/RoundEndThreadTest.java",
+          "subject": "RoundEndThreadTest.testEVT031_UnitPositive_TheRobotHasStoppedWhenTheRoundEnds",
           "type": "Unit",
           "direction": "positive"
         },

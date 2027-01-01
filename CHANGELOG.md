@@ -1,5 +1,27 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- `onRoundEnded` and `onBattleEnded` now wait, for up to a second, until the robot has finished what it was doing in its last turn. In Classic they never run at the same time. On the bridge they could, and a robot that empties its lists there, such as `gre.svman4.Morfeas`, then failed in some battles.
+
+### Known limitations
+
+- Most robots behave as in Classic, but not every robot behaves or scores exactly the same yet.
+- Tank Royale hides opponents' identities, so a robot that depends on an opponent's real name, class, package or version can behave differently.
+- A robot that breaks Classic's security rules is disabled but keeps its energy, because Tank Royale does not let the bridge drain it as Classic does.
+- A few robots that the LiteRumble client still runs use something Classic 1.12.0 forbids, so the bridge refuses them as Classic 1.12.0 does.
+- When a sender is late for a turn, Classic can lose one of its messages, and versions before 1.14.0 can also deliver one twice. The bridge delivers each message once.
+- When a robot is too slow for a turn on Tank Royale, its next orders can overtake the late ones. Two of its team messages can then arrive in the wrong order, and the robot follows the older orders for a turn.
+- A robot that loads slowly can miss its first turn on Tank Royale, because Classic gives every robot extra time at the start of a round. Tank Royale also gives the first turn more time, but less than Classic.
+- After a round, Classic gives a robot that is still alive some more turns. Tank Royale does not, so a robot that waits for a turn there, for example with `turnRight()`, skips the rest of its `onRoundEnded`.
+- When no bullet has hit a robot for 450 turns, Tank Royale takes 1 energy from every robot each turn. Classic takes 0.1, and takes nothing as long as the robots spend energy, for example by firing.
+- Two bullets that meet on exactly the same line, for example when two robots shoot at each other along a wall, destroy each other on Tank Royale and on Classic 1.14.0. On older Classic versions they pass through each other.
+- If every participant in a battle scores zero, Tank Royale gives every row rank zero.
+- When the last robots destroy each other in the same turn, Tank Royale can tell both that they won the round.
+- A team whose members are packaged in other jars cannot be imported yet.
+
 ## [1.2.0] - 2027-01-01 - Battles by Classic's rules on Tank Royale 1.8.0
 
 **This version needs Tank Royale 1.8.0 or a later 1.x release.** Upgrade Tank Royale first, and then import your robots again with this version. If you stay on Tank Royale 1.4.0 to 1.7.0, keep using bridge 1.1.0. Do not use bridge 1.1.0 or older with Tank Royale 1.8.0, because it turns some robots' radar wrongly there.

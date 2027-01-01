@@ -286,4 +286,21 @@ Feature: Event dispatch and timing parity
     When its onWin makes a blocking call after the round's last turn
     Then the robot gets none of the turn's other events
     And a robot whose onWin makes no blocking call gets them after onWin
+
+  @EVT-031
+  Scenario: A robot's code has stopped when it is told that the round or the battle has ended
+    Test-type: Unit
+    Given a robot that is still at work in its last turn, for no longer than the Bot API waits for its thread
+    When the round ends, or the battle
+    Then its thread has finished before onRoundEnded or onBattleEnded is called
+    And an endless loop in its run() ends at once, also when it catches every error, while the handlers of a robot that calls getEnergy() read the energy it has
+    And a robot whose code has already stopped gets each of them once, and is not interrupted in them
+
+  @EVT-032
+  Scenario: onRoundEnded does not run beside the robot's other code
+    Test-type: Integration
+    Given a robot that calculates for a while in the last turn of a round
+    When a battle of several rounds runs on classic Robocode and on Tank Royale through the bridge
+    Then on both engines its onRoundEnded finds that calculation finished, or not begun
+    # Proven by RoundEndOverlapConformanceTest with the bridge-owned RoundEndOverlapProbe against sample.SittingDuck.
 ```

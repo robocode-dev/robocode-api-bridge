@@ -15,7 +15,8 @@ import java.util.function.Supplier;
 /**
  * Reaches the Bot API internals the bridge needs to keep team messages the Bot API's event queue
  * would discard (see {@link HeldTeamMessages}), to know of a death as soon as it arrives, and to give each of the
- * robot's custom events its own priority (see {@link OwnEvents}). The Bot API offers no public way to do any of it.
+ * robot's custom events its own priority (see {@link OwnEvents}), and to stop the robot's thread when a round ends. The
+ * Bot API offers no public way to do any of it.
  *
  * <ul>
  *     <li>Its internal notice that a tick has arrived, published on its socket thread before the
@@ -30,12 +31,14 @@ import java.util.function.Supplier;
  *     {@code currentTopEventPriority}, so that a message the bridge delivers itself runs as one the
  *     queue dispatched: no event of the same or lower priority is dispatched inside its handler,
  *     and an interruptible handler is interrupted as the queue would interrupt it.</li>
+ *     <li>{@code BaseBotInternals.stopThread()}, to stop the robot's thread before its handlers for the end of a round
+ *     and a battle. The Bot API calls it itself right after them.</li>
  *     <li>The queue's {@code addEvent(BotEvent)} and its {@code botEventHandlers.eventHandlerMap}, to queue and handle
  *     events of a class the Bot API does not know.</li>
  * </ul>
  *
  * <p>The tests {@code HeldTeamMessagesTest.botApiStillOffersTheTickHook},
- * {@code botApiQueueCanBeReadWithoutAgingIt} and {@code botApiDispatchContextCanBeRaised}, and {@code OwnEventsTest} fail
+ * {@code botApiQueueCanBeReadWithoutAgingIt} and {@code botApiDispatchContextCanBeRaised}, {@code OwnEventsTest} and {@code RoundEndThreadTest} fail
  * when a Bot API upgrade changes any of these, and should they still fail at run time, the bridge
  * warns once and runs as before, without the protection.
  */
@@ -46,6 +49,7 @@ final class BotApiTickHook {
 
     private static volatile boolean warned;
     private static volatile boolean warnedOfOwnEvents;
+    private static volatile boolean warnedOfStop;
 
     private BotApiTickHook() {
     }
@@ -123,6 +127,32 @@ final class BotApiTickHook {
                         + " comes before the other events of the turn, because the bridge cannot reach this Tank Royale Bot API's event queue: " + failure);
             }
             return null;
+        }
+    }
+
+    /**
+     * Returns the Bot API's own way to stop the robot's thread, which waits up to a second for it to finish. Returns one
+     * that does nothing, after one warning, when the Bot API does not allow it.
+     */
+    static Runnable threadStopper(BaseBot bot) {
+        try {
+            Object internals = internals(bot);
+            Method stopThread = internals.getClass().getDeclaredMethod("stopThread");
+            stopThread.setAccessible(true);
+            return () -> {
+                try {
+                    stopThread.invoke(internals);
+                } catch (ReflectiveOperationException failure) {
+                    throw new IllegalStateException("Could not stop the robot's thread", failure);
+                }
+            };
+        } catch (ReflectiveOperationException | RuntimeException failure) {
+            if (!warnedOfStop) {
+                warnedOfStop = true;
+                System.err.println("Robocode API bridge: a robot's onRoundEnded and onBattleEnded can run while its other code"
+                        + " still runs, because the bridge cannot stop this Tank Royale Bot API's bot thread: " + failure);
+            }
+            return () -> { };
         }
     }
 

@@ -163,14 +163,32 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: fixed in Tank Royale 1.4.0, older than the oldest release the bridge supports, though no bridge test proves the score
 - Lesson: Scoring differences show only in confirmed score runs, so a server-side scoring fix needs a score check of its own.
 
-### `round-end-handlers-on-network-thread` — Round-ended and battle-ended run on the Bot API's network thread, and the robot runs on after its round ends
+### `round-end-after-the-last-turns-events` — A robot is told that the round or the battle has ended after the other events of its last turn, and on Classic before them
 
 - Status: open
 - Analyses: AN-731, AN-752
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: "A robot's `onRoundEnded` and `onBattleEnded` can run while its other code still runs"
-- Lesson: A handler the Bot API calls outside its event queue runs on another thread than the robot, which Classic never does.
+- Users see: not user-facing: only the order of the last turn's events differs, and no robot is known to fail from it
+- Lesson: Tank Royale tells of the end of a round in a message of its own after the last turn, so a robot has as a rule handled that turn before the bridge knows that it was the last.
+
+### `round-end-handler-beside-long-work` — A robot that works for more than a second in its last turn is told that the round has ended meanwhile
+
+- Status: open
+- Analyses: AN-731
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: a robot must calculate for more than a second without a blocking call in the last turn, and no robot is known to do so
+- Lesson: The thread that waits for the robot also receives the next round, so the wait has to have an end.
+
+### `robot-runs-on-after-its-round` — A robot can go through its loop once more when the round has ended, without a new turn, and `run()` then reads an energy of -1
+
+- Status: open
+- Analyses: AN-731
+- Registry causes: none
+- Reproduction: intermittent (cause: AN-731)
+- Users see: not user-facing: nothing the robot orders then counts, it ends at its next blocking call, and no robot is known to fail from it
+- Lesson: The Bot API ends the robot's wait for a turn when the round ends, but stops the robot only at its next wait, so the code in between runs once without a new turn.
 
 ### `round-end-handler-has-no-more-turns` — A robot that has won a round gets more turns on Classic, and none on Tank Royale
 
@@ -765,6 +783,14 @@ The order is open entries first, then deliberate, then closed.
 - Registry causes: none
 - Closed by: CH-056, `RoundEndTurnConformanceTest.testEVT027_IntegrationPositive_ABlockingCallInOnRoundEndedDoesNotEndTheBattle`
 - Lesson: An error the Bot API uses to end a robot's call must not reach the Bot API's own connection thread, so a handler the bridge runs there between rounds has to stop it.
+
+### `round-end-handlers-on-network-thread` — Round-ended and battle-ended ran while the robot's other code still ran
+
+- Status: closed
+- Analyses: AN-731, AN-752
+- Registry causes: none
+- Closed by: CH-058, `RoundEndThreadTest.testEVT031_UnitPositive_TheRobotHasStoppedWhenTheRoundEnds`, `RoundEndOverlapConformanceTest.testEVT032_IntegrationNegative_OnRoundEndedDoesNotRunBesideTheRobotsOtherCode`
+- Lesson: A handler the Bot API calls outside its event queue runs on another thread than the robot, so the bridge has to stop the robot's thread before it.
 
 ### `win-or-death-before-final-status` — A death arrived before the other events of the robot's last turn
 
