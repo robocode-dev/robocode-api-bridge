@@ -2,9 +2,11 @@ package dev.robocode.tankroyale.bridge;
 
 import dev.robocode.tankroyale.botapi.BaseBot;
 import dev.robocode.tankroyale.botapi.events.BotEvent;
+import dev.robocode.tankroyale.botapi.events.TeamMessageEvent;
 import dev.robocode.tankroyale.botapi.events.TickEvent;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +35,8 @@ import java.util.function.Supplier;
  *     and an interruptible handler is interrupted as the queue would interrupt it.</li>
  *     <li>{@code BaseBotInternals.stopThread()}, to stop the robot's thread before its handlers for the end of a round
  *     and a battle. The Bot API calls it itself right after them.</li>
+ *     <li>{@code BaseBotInternals.execute(int)} and {@code thread}, to take a turn in a handler without handing over
+ *     waiting events first.</li>
  *     <li>The queue's {@code addEvent(BotEvent)} and its {@code botEventHandlers.eventHandlerMap}, to queue and handle
  *     events of a class the Bot API does not know.</li>
  * </ul>
@@ -58,10 +62,12 @@ final class BotApiTickHook {
     static final class Access {
         final Supplier<List<BotEvent>> queuedEvents;
         final DispatchContext dispatchContext;
+        final HandlerTurns handlerTurns;
 
-        Access(Supplier<List<BotEvent>> queuedEvents, DispatchContext dispatchContext) {
+        Access(Supplier<List<BotEvent>> queuedEvents, DispatchContext dispatchContext, HandlerTurns handlerTurns) {
             this.queuedEvents = queuedEvents;
             this.dispatchContext = dispatchContext;
+            this.handlerTurns = handlerTurns;
         }
     }
 
@@ -83,16 +89,18 @@ final class BotApiTickHook {
         try {
             Supplier<List<BotEvent>> queueReader = queueReader(bot);
             DispatchContext dispatchContext = dispatchContext(bot);
+            HandlerTurns handlerTurns = new HandlerTurns(bot);
             Object handler = onNextTurnHandler(bot);
             Method subscribe = handler.getClass().getDeclaredMethod("subscribe", Consumer.class, int.class);
             subscribe.setAccessible(true);
             subscribe.invoke(handler, onTickArrived, PRIORITY);
-            return new Access(queueReader, dispatchContext);
+            return new Access(queueReader, dispatchContext, handlerTurns);
         } catch (ReflectiveOperationException | RuntimeException failure) {
             if (!warned) {
                 warned = true;
                 System.err.println("Robocode API bridge: team messages to a robot that falls several turns behind"
-                        + " may be lost and a robot in a team may count a dead teammate late, because the"
+                        + " may be lost, a robot in a team may count a dead teammate late, and a scan can interrupt a"
+                        + " handler before its turn, because the"
                         + " bridge cannot reach this Tank Royale Bot API's tick notice"
                         + " or event queue: " + failure);
             }
@@ -262,6 +270,47 @@ final class BotApiTickHook {
                     topEvent.set(queue, oldTopEvent);
                 }
             } catch (ReflectiveOperationException failure) {
+                throw new IllegalStateException(failure);
+            }
+        }
+    }
+
+    /** Takes a turn for the handler that is running, without handing over events before the turn. */
+    static final class HandlerTurns {
+        private final Object internals;
+        private final List<BotEvent> events;
+        private final Field thread;
+        private final Method execute;
+
+        @SuppressWarnings("unchecked")
+        HandlerTurns(BaseBot bot) throws ReflectiveOperationException {
+            internals = internals(bot);
+            Object queue = eventQueue(bot);
+            events = (List<BotEvent>) accessible(queue.getClass().getDeclaredField("events")).get(queue);
+            thread = accessible(internals.getClass().getDeclaredField("thread"));
+            execute = internals.getClass().getDeclaredMethod("execute", int.class);
+            execute.setAccessible(true);
+        }
+
+        /**
+         * Drops the events that are two turns old in the next turn, except the critical ones and the team messages,
+         * whose age {@link HeldTeamMessages} looks after, and ends the given turn. Returns false without doing anything
+         * on another thread than the robot's, because the Bot API's {@code go()} ends such a call before it sends a turn.
+         */
+        boolean take(int turn) {
+            try {
+                if (thread.get(internals) != Thread.currentThread()) return false;
+                synchronized (events) {
+                    events.removeIf(event -> event.getTurnNumber() < turn && !event.isCritical()
+                            && !(event instanceof TeamMessageEvent));
+                }
+                execute.invoke(internals, turn);
+                return true;
+            } catch (InvocationTargetException failure) {
+                if (failure.getCause() instanceof Error) throw (Error) failure.getCause();
+                if (failure.getCause() instanceof RuntimeException) throw (RuntimeException) failure.getCause();
+                throw new IllegalStateException(failure.getCause());
+            } catch (IllegalAccessException failure) {
                 throw new IllegalStateException(failure);
             }
         }
