@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.2.0] - 2027-01-01 - Battles by Classic's rules on Tank Royale 1.8.0
 
 **This version needs Tank Royale 1.8.0 or a later 1.x release.** Upgrade Tank Royale first, and then import your robots again with this version. If you stay on Tank Royale 1.4.0 to 1.7.0, keep using bridge 1.1.0. Do not use bridge 1.1.0 or older with Tank Royale 1.8.0, because it turns some robots' radar wrongly there.
 
