@@ -293,7 +293,7 @@ Feature: Event dispatch and timing parity
     Given a robot that is still at work in its last turn, for no longer than the Bot API waits for its thread
     When the round ends, or the battle
     Then its thread has finished before onRoundEnded or onBattleEnded is called
-    And an endless loop in its run() ends at once, also when it catches every error, while the robot's handlers read the energy it has
+    And an endless loop in its run() ends at once, also when it catches every error, while the handlers of a robot that calls getEnergy() read the energy it has
     And a robot whose code has already stopped gets each of them once, and is not interrupted in them
 
   @EVT-032

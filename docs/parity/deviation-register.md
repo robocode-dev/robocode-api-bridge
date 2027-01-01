@@ -181,7 +181,7 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: a robot must calculate for more than a second without a blocking call in the last turn, and no robot is known to do so
 - Lesson: The thread that waits for the robot also receives the next round, so the wait has to have an end.
 
-### `robot-runs-on-after-its-round` — A robot can go through its loop once more when the round has ended, without a new turn
+### `robot-runs-on-after-its-round` — A robot can go through its loop once more when the round has ended, without a new turn, and `run()` then reads an energy of -1
 
 - Status: open
 - Analyses: AN-731
