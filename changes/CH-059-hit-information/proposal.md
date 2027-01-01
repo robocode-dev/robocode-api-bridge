@@ -14,7 +14,7 @@ Battles in which both engines give the robots the same start positions show the 
 
 - `HitByBulletEvent.getBearing()` is the direction to the place where the bullet is. Classic gives the direction the bullet came from, against the heading the robot had before the turn. The two agree only when the bullet flies through the middle of the robot. Robots turn by this number to get out of the way, as `sample.MyFirstRobot` does.
 - `HitWallEvent.getBearing()` has no meaning at the top and bottom walls, because the bridge gives degrees to a method that takes radians. At a side wall near a corner it can point at the wrong wall.
-- After `fire()` or `fireBullet()`, the bridge tells the robot of that bullet's hit only when the robot calls `fire()`, `fireBullet()` or `execute()` again. A robot that drives or turns with blocking calls meanwhile hears of it tens of turns late.
+- After a blocking `fireBullet()`, the bridge tells the robot of that bullet's hit only when the robot fires or calls `execute()` again. A robot that drives or turns with blocking calls meanwhile hears of it tens of turns late.
 
 ## What
 

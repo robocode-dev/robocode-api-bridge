@@ -5,6 +5,9 @@
 ### Fixed
 
 - `onRoundEnded` and `onBattleEnded` now wait, for up to a second, until the robot has finished what it was doing in its last turn. In Classic they never run at the same time. On the bridge they could, and a robot that empties its lists there, such as `gre.svman4.Morfeas`, then failed in some battles.
+- `HitByBulletEvent.getBearing()` now gives the direction the bullet came from, measured from the robot's heading before the turn, as in Classic. It gave the direction to the place where the bullet was, so a robot that turns by this number to get out of the way turned wrongly.
+- `HitWallEvent.getBearing()` now points at the wall the robot hit. At the top and bottom walls the number had no meaning, and near a corner it could point at the wrong wall.
+- After `fireBullet()`, a robot is now told of that bullet's hit when it happens. Before, a robot that went on with calls such as `ahead()` and `turnRight()` was told only when it fired again or called `execute()`, often many turns later.
 
 ### Known limitations
 
@@ -17,7 +20,8 @@
 - A robot that loads slowly can miss its first turn on Tank Royale, because Classic gives every robot extra time at the start of a round. Tank Royale also gives the first turn more time, but less than Classic.
 - After a round, Classic gives a robot that is still alive some more turns. Tank Royale does not, so a robot that waits for a turn there, for example with `turnRight()`, skips the rest of its `onRoundEnded`.
 - When no bullet has hit a robot for 450 turns, Tank Royale takes 1 energy from every robot each turn. Classic takes 0.1, and takes nothing as long as the robots spend energy, for example by firing.
-- Two bullets that meet on exactly the same line, for example when two robots shoot at each other along a wall, destroy each other on Tank Royale and on Classic 1.14.0. On older Classic versions they pass through each other.
+- Two bullets that meet on exactly the same line, for example when two robots shoot at each other along a wall, destroy each other on Tank Royale and on Classic 1.14.0. On Classic 1.14.0 they can still pass when that line is slanted, because of rounding, and on older versions they always pass through each other.
+- Tank Royale takes energy from every robot that hits a wall. Classic takes none from a robot that extends `Robot` or `JuniorRobot` and not `AdvancedRobot`.
 - If every participant in a battle scores zero, Tank Royale gives every row rank zero.
 - When the last robots destroy each other in the same turn, Tank Royale can tell both that they won the round.
 - A team whose members are packaged in other jars cannot be imported yet.
