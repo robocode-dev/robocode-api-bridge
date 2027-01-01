@@ -2113,6 +2113,9 @@ events:
     - {id: EVT-033, kind: numeric, state: live, prefix: EVT, component: "33"}
     - {id: EVT-034, kind: numeric, state: live, prefix: EVT, component: "34"}
     - {id: EVT-035, kind: numeric, state: live, prefix: EVT, component: "35"}
+    - {id: CH-059, kind: numeric, state: retired, prefix: CH, component: "59"}
+    - {id: CH-059-tasks, kind: opaque, state: retired}
+    - {id: CH-059-open-questions, kind: opaque, state: retired}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}
