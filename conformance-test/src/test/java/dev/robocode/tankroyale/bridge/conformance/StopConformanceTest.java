@@ -20,7 +20,7 @@ class StopConformanceTest extends ConformanceTestBase {
             "compat-test", "conformance-robots", "conformance", "probes", "StopProbe.java"));
     private static final Pattern REPORT = Pattern.compile(
             "StopProbe round=(\\d+) first=(\\d+) turned=(-?\\d+) whileStopped=(\\d+) resumed=(\\d+)");
-    /** Tank Royale up to 1.7.0 brakes a little differently, so a move can end some units off. */
+    /** A robot stopped at speed ends some units off when it misses a turn, also on Classic. */
     private static final int TOLERANCE = 8;
 
     @Test

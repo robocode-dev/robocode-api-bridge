@@ -190,8 +190,17 @@ Feature: Event dispatch and timing parity
     Given a robot that makes blocking calls in its scan handler while it scans in every turn
     When the same battle runs on classic Robocode and on Tank Royale through the bridge
     Then the time moves on with every call on both engines
-    And the turns give their statuses on both engines, apart from the few that end before the robot has acted in them
+    And the turns give their statuses on both engines, apart from those the robot was too slow for
     # Proven by LateStatusConformanceTest with the bridge-owned LateStatusProbe.
+
+  @EVT-021
+  Scenario: A newer scan ends an interruptible scan handler at its blocking call
+    Test-type: Integration
+    Given a robot that scans in nearly every turn, and that makes blocking calls in its scan handler
+    When the same battle runs on classic Robocode and on Tank Royale through the bridge
+    Then on both engines a handler that has called setInterruptible(true), or that calls scan(), is interrupted by the newer scan
+    And on both engines a handler that has done neither comes to its end
+    # Proven by InterruptedScanConformanceTest with the bridge-owned InterruptedScanProbe (AN-742, AN-745).
 
   @EVT-022
   Scenario: A custom event has the priority of its condition
@@ -226,7 +235,7 @@ Feature: Event dispatch and timing parity
   @EVT-025
   Scenario: A robot without energy dies when the round ends with enemies left
     Test-type: Unit
-    Given a robot that has run out of energy, or has only the remainder of its last shot
+    Given a robot that has run out of energy, or has only a remainder the server counts as none
     When the round ends while the robot is not destroyed and enemies are left
     Then the robot gets onDeath once, and no onWin
     And a robot without energy that is the last one left wins, a destroyed robot gets onDeath once, and a robot with energy gets neither

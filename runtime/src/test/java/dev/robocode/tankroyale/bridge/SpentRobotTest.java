@@ -59,8 +59,8 @@ class SpentRobotTest {
     }
 
     @Test
-    @DisplayName("EVT-025 positive: the remainder of a last shot counts as no energy")
-    void testEVT025_UnitPositive_TheRemainderOfALastShotIsNoEnergy() {
+    @DisplayName("EVT-025 positive: a remainder the server counts as none is no energy")
+    void testEVT025_UnitPositive_ARemainderCountedAsNoneIsNoEnergy() {
         endRound(1E-9, 1);
 
         assertEquals(List.of("onDeath"), robot.handlerCalls());

@@ -11,7 +11,7 @@ reversal-cost: high
 
 # CAP-006 — acceptance criteria
 
-`TEAM-001`, `TEAM-002`, and `TEAM-003` are active against `M-005` with two-engine integration evidence. Name-map conformance was first verified with the matched local Tank Royale 1.4.0 Bot API and runner, and the full two-engine suite passes with the published Tank Royale 1.5.0 Bot API and runner.
+`TEAM-001`, `TEAM-002`, and `TEAM-003` are active against `M-005` with two-engine integration evidence. Name-map conformance was first verified with the matched local Tank Royale 1.4.0 Bot API and runner, and the team tests pass with the published Tank Royale 1.8.0 pair, the oldest the bridge supports ([AN-745](../../analysis/AN-745-tank-royale-1-8-0-local-check.md)).
 
 ```gherkin
 Feature: Team robot support
@@ -44,9 +44,8 @@ Feature: Team robot support
     # a broadcast and directed message sent by a status handler while movement remains active.
     # StalledReceiverTeamMessageConformanceTest.testTEAM002_IntegrationPositive_StalledReceiverGetsEveryMessage
     # proves that a receiver which falls three or more turns behind still receives every message (AN-725).
-    # With a Tank Royale 1.5.0 or older runner it tolerates a round in which only a late sender's messages were
-    # lost, the server fault the register holds as tank-royale-team-message-lost-on-late-turn (AN-723, AN-738),
-    # and a missing report in a round whose sender was late right after its end marker, which that fault also explains (AN-739).
+    # When a sender was late, it allows the messages of that round in another order, but still each exactly once: the
+    # server fault the register holds as late-orders-change-places (AN-753).
     # BurstTeamMessageConformanceTest.testTEAM002_IntegrationPositive_EachMessageOfOneTurnIsQueuedOnItsOwn
     # proves that both engines list, clear, keep and discard the messages of one turn alike in the first one's handler.
     # HeldTeamMessagesTest.testTEAM002_UnitNegative_DiscardsAHeldMessageTwoOfTheRobotsTurnsAfterLoading,
@@ -120,4 +119,13 @@ Feature: Team robot support
     And the same holds when the bridge recovers the messages for a robot that stalled
     # Classic queues every message as an event of its own. A teammate's bridge packs the messages of one turn into
     # one Bot API message, so the receiving bridge has to take them apart again (AN-741).
+
+  @TEAM-009
+  Scenario: The first member of an imported team is its leader
+    Test-type: Integration
+    Given a Classic team whose first member is destroyed by a teammate
+    When the same battle runs on classic Robocode and on Tank Royale through the bridge
+    Then on both engines the first member starts with 200 energy, and the others with the usual energy
+    And on both engines each living teammate loses 30 energy when the leader is destroyed, or what it has left if that is less
+    # Proven by TeamLeaderConformanceTest. (AN-745)
 ```

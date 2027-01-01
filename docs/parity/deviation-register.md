@@ -73,14 +73,14 @@ The order is open entries first, then deliberate, then closed.
 - Users see: "can tell both that they won the round"
 - Lesson: Counting a per-round event over a battle exposes engine faults that a single round hides.
 
-### `tank-royale-team-message-lost-on-late-turn` — Tank Royale 1.5.0 and older drop the team messages of a sender that is late for a turn
+### `late-orders-change-places` — Tank Royale can handle a late robot's next orders before the late ones
 
 - Status: open
-- Analyses: AN-723, AN-724
+- Analyses: AN-753
 - Registry causes: none
-- Reproduction: intermittent (cause: AN-723)
-- Users see: "With Tank Royale 1.5.0 and older, a team message can be lost"
-- Lesson: A fix released upstream still leaves the difference open for every older release the bridge supports.
+- Reproduction: intermittent (cause: AN-753)
+- Users see: "its next orders can overtake the late ones"
+- Lesson: A server that handles one client's messages on several threads keeps their order only by luck.
 
 ### `tank-royale-duplicate-bullet-outcomes` — Tank Royale 1.4.0 can report more than one outcome for one bullet
 
@@ -88,7 +88,7 @@ The order is open entries first, then deliberate, then closed.
 - Analyses: AN-019
 - Registry causes: `tank-royale-duplicate-bullet-outcomes`
 - Reproduction: deterministic
-- Users see: "Tank Royale 1.4.0 can report"
+- Users see: not user-facing: fixed in Tank Royale 1.5.0, older than the oldest release the bridge supports, though no bridge test proves it
 - Lesson: A team robot that matches bullet outcomes to its own records is the most sensitive detector of duplicate events.
 
 ### `tank-royale-scan-before-turn-damage` — Tank Royale 1.4.0 scans before it applies the turn's damage
@@ -97,13 +97,13 @@ The order is open entries first, then deliberate, then closed.
 - Analyses: AN-020, AN-024
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: "Tank Royale 1.4.0 can report"
+- Users see: not user-facing: fixed in Tank Royale 1.5.0, older than the oldest release the bridge supports, though no bridge test proves it
 - Lesson: A score gap that disappears with a newer runner of the same version number points at the engine build, so runner artifacts belong in every observation.
 
 ### `first-turn-skip-cold-bot-api` — Slow-loading robots skip their first Tank Royale turn
 
 - Status: open
-- Analyses: AN-727, AN-728
+- Analyses: AN-727, AN-728, AN-745
 - Registry causes: none
 - Reproduction: intermittent (cause: AN-727)
 - Users see: "can miss its first turn"
@@ -160,7 +160,7 @@ The order is open entries first, then deliberate, then closed.
 - Analyses: AN-044
 - Registry causes: `tank-royale-team-survival-scoring`
 - Reproduction: deterministic
-- Users see: not user-facing: fixed in Tank Royale 1.4.0, the oldest release the bridge supports, though no bridge test proves the score
+- Users see: not user-facing: fixed in Tank Royale 1.4.0, older than the oldest release the bridge supports, though no bridge test proves the score
 - Lesson: Scoring differences show only in confirmed score runs, so a server-side scoring fix needs a score check of its own.
 
 ### `round-end-handlers-on-network-thread` — Round-ended and battle-ended run on the Bot API's network thread, and the robot runs on after its round ends
@@ -225,15 +225,6 @@ The order is open entries first, then deliberate, then closed.
 - Reproduction: deterministic
 - Users see: not user-facing: it needs a message handler made interruptible that makes a blocking call while the robot stalls, or while other messages the same teammate sent in that turn wait, and no robot is known to do so
 - Lesson: Classic's interruptible handlers restart on the next event of the same priority, so a rule about what may run inside a handler has to say which handlers it covers.
-
-### `interruptible-handler-not-interrupted` — A newer event does not interrupt an interruptible handler
-
-- Status: open
-- Analyses: AN-742
-- Registry causes: none
-- Reproduction: deterministic
-- Users see: "finishes handling the old event first"
-- Lesson: A test that only checks that an event arrives cannot tell an interrupted handler from one that ran to its end.
 
 ### `stalled-robot-keeps-outdated-events` — After a stall a robot still gets recent events that Classic discards, and one can come before a later recovered team message
 
@@ -316,24 +307,6 @@ The order is open entries first, then deliberate, then closed.
 - Users see: "keeps its energy"
 - Lesson: Tank Royale gives a bot no way to change its own energy, so a punishment Classic applies through energy can only be approximated by stopping the robot.
 
-### `gun-ready-one-turn-late` — After a shot the gun is ready one turn later than on Classic
-
-- Status: open
-- Analyses: AN-743
-- Registry causes: none
-- Reproduction: deterministic
-- Users see: "ready to fire again one turn later"
-- Lesson: Two engines can agree on every rate and still differ in which turn a rate first applies, so a rule has to be measured in turns.
-
-### `bot-api-answers-a-turn-twice` — A robot that makes blocking calls in a handler now and then misses a turn, because the Bot API answers the turn before twice
-
-- Status: open
-- Analyses: AN-744
-- Registry causes: none
-- Reproduction: intermittent (cause: AN-744)
-- Users see: "not every robot behaves or scores exactly the same"
-- Lesson: A missing event can come from the turn itself being cut short, so the answers sent in each turn have to be counted beside the events received.
-
 ### `inactivity-counts-hits-only` — Robots that fire without hitting anything are drained as inactive
 
 - Status: open
@@ -342,6 +315,24 @@ The order is open entries first, then deliberate, then closed.
 - Reproduction: deterministic
 - Users see: "no bullet has hit a robot for 450 turns"
 - Lesson: Two engines can share the number of a limit and count different things towards it.
+
+### `inactivity-takes-ten-times-more` — Tank Royale takes 1 energy per turn from inactive robots, where Classic takes 0.1
+
+- Status: open
+- Analyses: AN-745
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: "Tank Royale takes 1 energy from every robot each turn"
+- Lesson: A new release can remove many differences and still add one, so its own changes have to be read as well as its corrections.
+
+### `body-and-ram-rules-before-1-8-0` — Robots brake, turn and ram by other rules than Classic's on Tank Royale 1.7.0 and older
+
+- Status: open
+- Analyses: AN-745
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: fixed in Tank Royale 1.8.0, the oldest release the bridge supports, though no bridge test proves the ramming
+- Lesson: Rules that only show when robots collide or change direction need a probe of their own.
 
 ### `last-shot-below-smallest-bullet` — A robot with less than 0.1 energy cannot fire its last shot, which Classic before 1.14.0 lets it do
 
@@ -358,8 +349,17 @@ The order is open entries first, then deliberate, then closed.
 - Analyses: AN-743
 - Registry causes: none
 - Reproduction: deterministic
-- Users see: not user-facing: it matters only to a robot that fires its last energy and gets some back when that bullet or an earlier one hits. If it ordered its radar to turn forever only once, it stays blind until it orders a turn again. Where Classic lets the robot roll to a stop over a few turns, it stops at once, and if it gets energy back it first drives on at the velocity it had. No robot is known to fail from it
+- Users see: not user-facing: it matters only to a robot that fires its last energy and gets some back when that bullet or an earlier one hits. If it ordered its radar to turn forever only once, it stays blind until it orders a turn again. Where Classic lets the robot roll to a stop over a few turns, it stops at once. No robot is known to fail from it
 - Lesson: What an engine stops for a robot without energy has to be checked for each part of the robot.
+
+### `tank-royale-scores-hits-on-teammates` — Tank Royale 1.7.0 and older give a team points for hitting its own members
+
+- Status: open
+- Analyses: AN-745
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: fixed in Tank Royale 1.8.0, the oldest release the bridge supports, though no bridge test proves the score
+- Lesson: A fixture that does something no sensible robot does, such as shooting its own leader, reaches rules that ordinary battles hide.
 
 ### `bullets-on-one-line-collide` — Two bullets on exactly the same line collide on Tank Royale and pass through each other on Classic before 1.14.0
 
@@ -389,6 +389,54 @@ The order is open entries first, then deliberate, then closed.
 - Decision: IDR-012
 - Users see: "the LiteRumble client still runs"
 - Lesson: The rumble's client and the reference version can disagree about which robots may run, so following the reference is a choice about which of them the bridge matches.
+
+### `tank-royale-team-message-lost-on-late-turn` — Tank Royale 1.5.0 and older drop the team messages of a sender that is late for a turn
+
+- Status: closed
+- Analyses: AN-723, AN-724
+- Registry causes: none
+- Closed by: CH-052, which requires a Tank Royale release with the fix, `StalledReceiverTeamMessageConformanceTest.testTEAM002_IntegrationPositive_StalledReceiverGetsEveryMessage`
+- Lesson: A fix released upstream still leaves the difference open for every older release the bridge supports, and its test shows the fix only when a busy machine makes a sender late, which it has done.
+
+### `gun-ready-one-turn-late` — After a shot the gun is ready one turn later than on Classic
+
+- Status: closed
+- Analyses: AN-743, AN-745
+- Registry causes: none
+- Closed by: CH-052, which requires Tank Royale 1.8.0, `GunCoolingConformanceTest.testROUTE019_IntegrationPositive_TheGunIsReadyAfterClassicsTurns`
+- Lesson: Two engines can agree on every rate and still differ in which turn a rate first applies, so a rule has to be measured in turns.
+
+### `no-team-leader-before-1-8-0` — A team has no leader on Tank Royale 1.7.0 and older
+
+- Status: closed
+- Analyses: AN-745
+- Registry causes: none
+- Closed by: CH-052, which requires Tank Royale 1.8.0, `TeamLeaderConformanceTest.testTEAM009_IntegrationPositive_TheLeaderHasClassicsRules`
+- Lesson: A rule that only the server can apply has to be corrected there, and the bridge then has to require that server.
+
+### `bot-api-answers-a-turn-twice` — A robot that makes blocking calls in a handler now and then missed a turn, because the Bot API answered the turn before twice
+
+- Status: closed
+- Analyses: AN-744, AN-745
+- Registry causes: none
+- Closed by: Tank Royale `a01971581`, `LateStatusConformanceTest.testEVT020_IntegrationPositive_EveryTurnGivesAStatus`
+- Lesson: A missing event can come from the turn itself being cut short, so the answers sent in each turn have to be counted beside the events received.
+
+### `interruptible-handler-not-interrupted` — A newer event did not interrupt an interruptible handler
+
+- Status: closed
+- Analyses: AN-742, AN-745
+- Registry causes: none
+- Closed by: Tank Royale `ac1aa2f79`, `InterruptedScanConformanceTest.testEVT021_IntegrationPositive_ANewerScanInterruptsTheHandler`, `InterruptedScanConformanceTest.testEVT021_IntegrationNegative_AnOrdinaryHandlerIsNotInterrupted`
+- Lesson: A test that only checks that an event arrives cannot tell an interrupted handler from one that ran to its end.
+
+### `radar-follows-independent-gun` — Tank Royale 1.8.0 stopped turning a radar that follows an independent gun against the body
+
+- Status: closed
+- Analyses: AN-745
+- Registry causes: none
+- Closed by: CH-052, `RadarBodyTurnTest.testROUTE018_UnitPositive_BodyTurnIsTakenFromTheRadar`, `RadarBodyTurnTest.testROUTE018_UnitNegative_OtherFlagsLeaveTheRadarAlone`
+- Lesson: When Tank Royale corrects a fault it had copied from Classic, the bridge has to reproduce the fault itself.
 
 ### `late-status-dropped-and-clock-standing-still` — A status behind an older event never reached the robot, and its clock stood still
 

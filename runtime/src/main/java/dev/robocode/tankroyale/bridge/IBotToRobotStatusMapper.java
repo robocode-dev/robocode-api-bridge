@@ -22,8 +22,8 @@ final class IBotToRobotStatusMapper {
     }
 
     /**
-     * Tank Royale reports a destroyed bot's energy below zero, where Classic reports 0 (PHY-010). A robot that has
-     * fired its last energy has a remainder left that the server counts as none (ROUTE-014).
+     * Tank Royale reports a destroyed bot's energy below zero, where Classic reports 0 (PHY-010). The server
+     * also counts a remainder this small as none.
      */
     static double toRobocodeEnergy(double tankRoyaleEnergy) {
         return tankRoyaleEnergy < 1E-6 ? 0 : tankRoyaleEnergy;

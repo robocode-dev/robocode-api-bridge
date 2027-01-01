@@ -1990,6 +1990,7 @@ events:
     - {id: CH-051, kind: numeric, state: live, prefix: CH, component: "51"}
     - {id: CH-051-tasks, kind: opaque, state: live}
     - {id: CH-051-open-questions, kind: opaque, state: live}
+    - {id: CH-052, kind: numeric, state: reserved, prefix: CH, component: "52"}
     - {id: AN-745, kind: numeric, state: reserved, prefix: AN, component: "745"}
     - {id: CH-052, kind: numeric, state: reserved, prefix: CH, component: "52"}
     - {id: EVT-021, kind: numeric, state: reserved, prefix: EVT, component: "21"}
@@ -1997,6 +1998,16 @@ events:
     - {id: ROUTE-019, kind: numeric, state: reserved, prefix: ROUTE, component: "19"}
     - {id: ROUTE-020, kind: numeric, state: reserved, prefix: ROUTE, component: "20"}
     - {id: TEAM-009, kind: numeric, state: reserved, prefix: TEAM, component: "9"}
+    - {id: CH-052, kind: numeric, state: live, prefix: CH, component: "52"}
+    - {id: CH-052-tasks, kind: opaque, state: live}
+    - {id: CH-052-open-questions, kind: opaque, state: live}
+    - {id: TEAM-009, kind: numeric, state: live, prefix: TEAM, component: "9"}
+    - {id: ROUTE-018, kind: numeric, state: live, prefix: ROUTE, component: "18"}
+    - {id: AN-745, kind: numeric, state: reserved, prefix: AN, component: "745"}
+    - {id: EVT-021, kind: numeric, state: reserved, prefix: EVT, component: "21"}
+    - {id: EVT-021, kind: numeric, state: live, prefix: EVT, component: "21"}
+    - {id: ROUTE-019, kind: numeric, state: live, prefix: ROUTE, component: "19"}
+    - {id: AN-745, kind: numeric, state: live, prefix: AN, component: "745"}
     - {id: CH-053, kind: numeric, state: reserved, prefix: CH, component: "53"}
     - {id: ROUTE-021, kind: numeric, state: reserved, prefix: ROUTE, component: "21"}
     - {id: AN-746, kind: numeric, state: reserved, prefix: AN, component: "746"}
@@ -2069,6 +2080,15 @@ events:
     - {id: EVT-029, kind: numeric, state: live, prefix: EVT, component: "29"}
     - {id: EVT-030, kind: numeric, state: reserved, prefix: EVT, component: "30"}
     - {id: EVT-030, kind: numeric, state: live, prefix: EVT, component: "30"}
+    - {id: ROUTE-025, kind: numeric, state: reserved, prefix: ROUTE, component: "25"}
+    - {id: AN-753, kind: numeric, state: reserved, prefix: AN, component: "753"}
+    - {id: PDR-011, kind: numeric, state: reserved, prefix: PDR, component: "11"}
+    - {id: ROUTE-025, kind: numeric, state: live, prefix: ROUTE, component: "25"}
+    - {id: AN-753, kind: numeric, state: live, prefix: AN, component: "753"}
+    - {id: PDR-011, kind: numeric, state: live, prefix: PDR, component: "11"}
+    - {id: CH-052, kind: numeric, state: retired, prefix: CH, component: "52"}
+    - {id: CH-052-tasks, kind: opaque, state: retired}
+    - {id: CH-052-open-questions, kind: opaque, state: retired}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}

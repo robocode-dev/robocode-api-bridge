@@ -257,7 +257,7 @@ final class ConformanceHarness {
 
     /**
      * Runs a probe against an opponent, both placed in every round. {@code startPositions} is "x,y,heading;x,y,heading"
-     * with Classic's heading. A Tank Royale runner up to 1.7.0 cannot place bots, so there they start at random.
+     * with Classic's heading. It needs a Tank Royale runner of 1.8.0 or later.
      */
     BattleOutcome runPlaced(Engine engine, String robotClass, Path source, String enemyClass, String startPositions) {
         return run(engine, robotClass, source, enemyClass, null, false, null, null, startPositions);
@@ -397,7 +397,8 @@ final class ConformanceHarness {
                 score,
                 Json.scalar(json, "fatal"),
                 Json.object(json, "skipped_turn_telemetry"),
-                Json.scalar(json, "runner_version"));
+                Json.scalar(json, "runner_version"),
+                Json.stringArray(json, "battle_log"));
     }
 
     /** Starts a daemon thread that drains a pipe to EOF into {@code sink}. */

@@ -665,7 +665,7 @@ class TeamMessagesOfOneTurnTest {
 
         execute(1);
 
-        assertEquals(List.of("x", "x ended", "y", "y ended", "run", "late"), withoutTimes(),
+        assertEquals(List.of("x", "x ended", "y", "y ended", "late", "run"), withoutTimes(),
                 "Classic delivers it when y returns, so the turns after that have not made it older");
     }
 

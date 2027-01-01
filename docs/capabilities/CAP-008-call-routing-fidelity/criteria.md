@@ -11,7 +11,7 @@ reversal-cost: low
 
 # CAP-008 — acceptance criteria
 
-Proven by unit tests driving the peer against a recording fake, with no engine present, except `ROUTE-017` and `ROUTE-022`, which run a robot on both engines. Each test carries its criterion, proof type, and direction in its own name.
+Proven by unit tests driving the peer against a recording fake, with no engine present, except `ROUTE-017`, `ROUTE-019` and `ROUTE-022`, which run a robot on both engines. Each test carries its criterion, proof type, and direction in its own name.
 
 ```gherkin
 Feature: Bot API call-routing fidelity
@@ -95,6 +95,14 @@ Feature: Bot API call-routing fidelity
     And the radar's independence of the gun also decides its independence of the body, until the robot sets that flag itself
     And no other independence flag changes
 
+  @ROUTE-018
+  Scenario: A radar that follows an independent gun turns against the body, as in Classic
+    Test-type: Unit
+    Given a robot whose gun and radar are independent of the body, while the radar follows the gun
+    When a turn in which the body turns is sent
+    Then the body's turn is taken once from the turn the radar has left
+    And no other combination of the flags takes anything from the radar
+
   @ROUTE-023
   Scenario: The independence flags take effect as in Classic
     Test-type: Unit
@@ -120,7 +128,7 @@ Feature: Bot API call-routing fidelity
     Test-type: Integration
     Given a robot that stops on its way, moves and turns while it is stopped, and resumes
     When it runs on Classic and on Tank Royale through the bridge
-    Then it turns and moves as far on both, within the tolerance older servers' braking needs
+    Then it turns as far on both, and moves as far to within a few units, because a robot that misses a turn stops later
     And its first stop of the battle leaves nothing to go on with, while a later round's first stop goes on with what an earlier round saved
 
   @ROUTE-016
@@ -139,6 +147,22 @@ Feature: Bot API call-routing fidelity
     When it runs on Classic and on Tank Royale through the bridge
     Then its turns, velocity, energy and bullet powers are the same on both
     And each round starts with the same limits and flags on both
+
+  @ROUTE-019
+  Scenario: The gun is ready again after as many turns as on Classic
+    Test-type: Integration
+    Given a robot that fires as soon as its gun is ready
+    When it runs on Classic and on Tank Royale through the bridge
+    Then the turns from each shot to the next are the same on both
+    # Proven by GunCoolingConformanceTest (AN-743, AN-745).
+
+  @ROUTE-025
+  Scenario: A robot's console says when the Tank Royale server is too old
+    Test-type: Unit
+    Given a robot that starts a battle on a server whose version it can read
+    When that version is older than the oldest one the bridge supports
+    Then the robot's console names both versions once in the battle
+    And it says nothing on a supported server, or when the version is not known
 
   @ROUTE-006
   Scenario: A queued command is queued, not executed

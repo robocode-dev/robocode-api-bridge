@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Acceptance evidence for PHY-010: a robot reads no energy as exactly zero, its own and another's.
  *
  * Tank Royale reports a destroyed bot's energy as negative, so a robot that read its energy in
- * its last turn saw, for example, -10 where Classic shows 0 (AN-731). A robot that fired its last
- * energy has a remainder left that the server counts as none (ROUTE-014). Every path a robot can
+ * its last turn saw, for example, -10 where Classic shows 0 (AN-731). The server also
+ * counts a remainder below 1E-6 as none. Every path a robot can
  * read an energy through is checked, because each can look right on its own.
  */
 class EnergyFloorTest {
@@ -50,8 +50,8 @@ class EnergyFloorTest {
     }
 
     @Test
-    @DisplayName("PHY-010 positive: the remainder of a last shot reads as exactly 0 on the getter and the status")
-    void testPHY010_UnitPositive_RemainderOfALastShotReadsAsZero() {
+    @DisplayName("PHY-010 positive: a remainder the server counts as none reads as exactly 0 on the getter and the status")
+    void testPHY010_UnitPositive_ARemainderCountedAsNoneReadsAsZero() {
         RecordingBot bot = RecordingBot.create().returning("getEnergy", 5e-7).returning("getTurnNumber", 12);
 
         assertEquals(0.0, new BotPeer(new StubRobot(), bot.asBot()).getEnergy(), "the getter");

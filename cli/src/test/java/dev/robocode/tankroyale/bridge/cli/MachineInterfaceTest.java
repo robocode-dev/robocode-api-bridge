@@ -25,7 +25,7 @@ class MachineInterfaceTest {
         Map<String, Object> botApi = JsonReader.object(document.get("botApi"));
         assertTrue(CliTestSupport.BOT_API_JAR.getFileName().toString().contains("-" + botApi.get("version") + ".jar"), version.toString());
         Map<String, Object> tankRoyale = JsonReader.object(document.get("tankRoyale"));
-        assertEquals("1.4.0", tankRoyale.get("minimum"));
+        assertEquals("1.8.0", tankRoyale.get("minimum"));
         assertEquals("1", tankRoyale.get("compatibleMajor"));
         assertEquals("11", JsonReader.object(document.get("java")).get("minimum"));
         assertEquals("", version.stderr, version.toString());

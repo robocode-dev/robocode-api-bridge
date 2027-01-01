@@ -57,6 +57,8 @@ tasks {
             rootProject.file("guide/README.md"),
             rootProject.file("CHANGELOG.md"),
             rootProject.file(".clue/id-ledger.yaml"),
+            // The minimum Tank Royale version, which the runtime states too (ROUTE-025).
+            rootProject.file("cli/compatibility.properties"),
         )
         inputs.files(fileTree(rootDir) { include("docs/analysis/AN-*.md", "docs/decisions/*.md") })
         // Robot data directories resolve against the working directory, as they do in a generated bot directory.

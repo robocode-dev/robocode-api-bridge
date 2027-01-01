@@ -1,5 +1,7 @@
 package conformance.stallteams;
 
+import java.util.HashSet;
+import java.util.Set;
 import robocode.Droid;
 import robocode.MessageEvent;
 import robocode.SkippedTurnEvent;
@@ -19,6 +21,7 @@ public class StallReceiver extends TeamRobot implements Droid {
     private int skipped;
     private boolean stalled;
     private String firstGap;
+    private final Set<Integer> seen = new HashSet<>();
 
     @Override
     public void run() {
@@ -46,7 +49,7 @@ public class StallReceiver extends TeamRobot implements Droid {
             int senderLate = Integer.parseInt(parts[3].substring("late=".length()));
             boolean complete = received == sent && firstGap == null;
             String verdict = complete ? "StallOk" : senderLate > 0 ? "StallSenderLate" : "StallLost";
-            out.println(verdict + ":round=" + getRoundNum() + ":received=" + received + ":sent=" + sent
+            out.println(verdict + ":round=" + getRoundNum() + ":received=" + received + ":distinct=" + seen.size() + ":sent=" + sent
                     + ":skipped=" + skipped + ":senderLate=" + senderLate
                     + (firstGap == null ? "" : ":firstGap=" + firstGap));
             return;
@@ -57,6 +60,7 @@ public class StallReceiver extends TeamRobot implements Droid {
         }
         expected = seq + 1;
         received++;
+        seen.add(seq);
     }
 
     @Override

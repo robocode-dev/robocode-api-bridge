@@ -2,8 +2,6 @@ package dev.robocode.tankroyale.bridge.conformance;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * What one engine reported for one battle: whether it completed, what each participant
@@ -23,16 +21,17 @@ final class BattleOutcome {
     private final String detail;
     private final String skippedTurnTelemetry;
     private final String runnerVersion;
+    private final List<String> battleLog;
 
-    private static final Pattern RELEASE = Pattern.compile("^(\\d+)\\.(\\d+)\\.(\\d+)");
 
     BattleOutcome(boolean completed, List<String> consoles, List<String> errors,
                   Double score, String detail, String skippedTurnTelemetry) {
-        this(completed, consoles, errors, score, detail, skippedTurnTelemetry, null);
+        this(completed, consoles, errors, score, detail, skippedTurnTelemetry, null, List.of());
     }
 
     BattleOutcome(boolean completed, List<String> consoles, List<String> errors,
-                  Double score, String detail, String skippedTurnTelemetry, String runnerVersion) {
+                  Double score, String detail, String skippedTurnTelemetry, String runnerVersion,
+                  List<String> battleLog) {
         this.completed = completed;
         this.consoles = List.copyOf(consoles);
         this.errors = List.copyOf(errors);
@@ -40,6 +39,7 @@ final class BattleOutcome {
         this.detail = detail;
         this.skippedTurnTelemetry = skippedTurnTelemetry;
         this.runnerVersion = runnerVersion;
+        this.battleLog = List.copyOf(battleLog);
     }
 
     boolean completed() {
@@ -66,26 +66,17 @@ final class BattleOutcome {
         return skippedTurnTelemetry;
     }
 
+    /**
+     * When Tank Royale's bots joined, were ready and left, and the game started and ended, with the server's warnings.
+     * It is empty on Classic. A robot that never acted leaves no other trace.
+     */
+    List<String> battleLog() {
+        return battleLog;
+    }
+
     /** The Tank Royale release the runner jar was built as, or null on Classic or when it could not be read. */
     String runnerVersion() {
         return runnerVersion;
-    }
-
-    /**
-     * True when the Tank Royale runner is known to be the given release or older. An unknown version is
-     * not older, so a test that tolerates an old release's known fault stays strict when it cannot tell.
-     */
-    boolean runnerAtMost(int major, int minor, int patch) {
-        if (runnerVersion == null) return false;
-        Matcher matcher = RELEASE.matcher(runnerVersion);
-        if (!matcher.find()) return false;
-        int[] actual = {Integer.parseInt(matcher.group(1)), Integer.parseInt(matcher.group(2)),
-                Integer.parseInt(matcher.group(3))};
-        int[] limit = {major, minor, patch};
-        for (int i = 0; i < 3; i++) {
-            if (actual[i] != limit[i]) return actual[i] < limit[i];
-        }
-        return true;
     }
 
     /** True when any participant printed the marker. */

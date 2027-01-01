@@ -1,0 +1,5 @@
+#Robocode Robot Team
+team.members=conformance.leader.Leader,conformance.leader.Attacker,conformance.leader.Watcher
+team.version=1.0
+team.author.name=Robocode
+team.description=Bridge-owned team whose leader is destroyed by its own teammate

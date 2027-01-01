@@ -154,14 +154,14 @@ class OwnEventsTest {
             peer.removeCustomEvent(other);
             met[0] = true;
             peer.setInterruptible(true);
-            dispatch(tick(11)); // without a status, after which Bot APIs before 1.8.0 forget that the handler is interruptible
+            dispatch(tick(11));
             handled.add("other goes on");
         });
 
         turn(10);
         turn(11);
 
-        assertEquals(List.of("tick", "other", "tick", "restarts"), handled);
+        assertEquals(List.of("tick", "other", "restarts", "tick"), handled); // the second tick is the one of turn(11)
     }
 
     @Test
@@ -269,7 +269,7 @@ class OwnEventsTest {
         assertEquals(9, listed.get(0).getTime(), "Classic's time is one less than Tank Royale's turn");
     }
 
-    /** The Bot API starts these events outside any handler from 1.8.0 on; before that the robot's thread has ended. */
+    /** The Bot API starts these events outside any handler. */
     private void resetPriorityOfHandler() {
         try {
             var queueField = internals.getClass().getDeclaredField("eventQueue");
