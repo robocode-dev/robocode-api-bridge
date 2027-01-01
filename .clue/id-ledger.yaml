@@ -2093,8 +2093,11 @@ events:
     - {id: EVT-031, kind: numeric, state: reserved, prefix: EVT, component: "31"}
     - {id: EVT-032, kind: numeric, state: reserved, prefix: EVT, component: "32"}
     - {id: CH-058, kind: numeric, state: live, prefix: CH, component: "58"}
+    - {id: CH-058, kind: numeric, state: retired, prefix: CH, component: "58"}
     - {id: CH-058-tasks, kind: opaque, state: live}
+    - {id: CH-058-tasks, kind: opaque, state: retired}
     - {id: CH-058-open-questions, kind: opaque, state: live}
+    - {id: CH-058-open-questions, kind: opaque, state: retired}
     - {id: EVT-031, kind: numeric, state: live, prefix: EVT, component: "31"}
     - {id: EVT-032, kind: numeric, state: live, prefix: EVT, component: "32"}
 high-water:
