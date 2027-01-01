@@ -64,6 +64,26 @@ The differences are in percent of Classic's score. Each column has two battles, 
 
 Prototype, LuthersTest and GangBang come closer to Classic in both battles. Scrapple, Qetro, Fire and ButtHead vary too much for two battles to say anything.
 
+With only the three pieces of wrong information corrected, measured side by side with the bridge before, two battles each:
+
+| Robot | Bridge before | Only the information corrected |
+|---|---|---|
+| `davv.DOne` | -44, -50 | -45, -46 |
+| `mwj.A1176183` | -33, -43 | -32, -46 |
+| `lw.LuthersTest` | -32, -41 | -19, -30 |
+| `nexus.Prototype` | -22, -25 | -17, -27 |
+| `hvilela.HVilela` | +59, +75 | +52, +56 |
+| `slugzilla.ButtHead` | +131, +52 | +103, +120 |
+| `traker.Eraser` | +105, +105 | +131, +85 |
+| `dvogon.GangBang` | +109, +125 | +60, +85 |
+| `sadoner.killer`, for comparison | -1, -4 | -12, -3 |
+
+GangBang, LuthersTest and HVilela were closer in both battles than in either battle before. The ranges of several robots are wide enough that two battles do not prove an improvement, and no robot clearly became worse.
+
+## A test that fails now and then
+
+`ObserverConformanceTest` compares two sample robots event by event, and it failed in 6 of 35 runs with the corrections and in 1 of 44 without them, with the same kind of difference: the robot missed a turn or two and was told of it at another time than Classic tells it. The robots of that test use none of the corrected code. In a direct count, with both builds running at the same time, neither missed a turn in about 400,000 turns each. The failures therefore come from pauses of the busy machine and not from the corrections. What the bridge tells after such a pause is a difference of its own, and it has not been examined here.
+
 ## What remains
 
 HVilela, Eraser and ButtHead score much higher than on Classic, and nothing found here explains it. Part of GangBang's and Prototype's difference also remains.
