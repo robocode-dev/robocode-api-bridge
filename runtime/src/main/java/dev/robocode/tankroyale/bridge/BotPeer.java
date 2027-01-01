@@ -36,7 +36,6 @@ import static dev.robocode.tankroyale.bridge.AngleConverter.toRobocodeHeadingRad
 import static dev.robocode.tankroyale.bridge.ResultsMapper.map;
 import static java.lang.Math.toDegrees;
 import static java.lang.Math.toRadians;
-import static robocode.util.Utils.normalRelativeAngle;
 
 public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
@@ -85,6 +84,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private final IBot bot;
     private final Set<BulletPeer> firedBullets = Collections.newSetFromMap(new ConcurrentHashMap<>());
     private final Map<Integer, BulletPeer> mappedBullets = new ConcurrentHashMap<>();
+    private final ArrivedStates arrivedStates;
     private final Object deferredBulletHitLock = new Object();
     private final Set<BulletPeer> bulletsAwaitingCallerRegistration =
             Collections.newSetFromMap(new IdentityHashMap<>());
@@ -197,6 +197,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         this.robot = robot;
         disabledEveryRound = robot instanceof DisabledRobot;
         bot = suppliedBot != null ? suppliedBot : createBotImpl(robot, botInfo);
+        arrivedStates = new ArrivedStates(bot);
 
         robot.setOut(System.out); // Redirect output to "our" System.out, which Tank Royale is overriding
 
@@ -228,6 +229,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     }
 
     private void recordArrived(TickEvent tick) {
+        arrivedStates.record(tick);
         for (var event : tick.getEvents()) {
             if (event instanceof DeathEvent) ownDeathTurn = tick.getTurnNumber();
             if (event instanceof BotDeathEvent) {
@@ -678,6 +680,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * lets unit tests drive it without a server.
      */
     void prepareTurnSentByGo() {
+        dispatchDeferredBulletHitEvents();
         // Blocking Bot API calls advance turns internally. Flush here so messages
         // queued by the robot or an event handler reach the very next turn too.
         flushTeamMessages();
@@ -1026,10 +1029,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     /** A bullet event the Bot API dispatches; package access lets unit tests drive it. */
     void dispatchBulletHitEvent(BotEvent botEvent) {
         var bulletHitBotEvent = (BulletHitBotEvent) botEvent;
-        var bulletId = bulletHitBotEvent.getBullet().getBulletId();
         synchronized (deferredBulletHitLock) {
-            var bullet = mappedBullets.get(bulletId);
-            if (bullet != null && bulletsAwaitingCallerRegistration.contains(bullet)) {
+            if (isAwaitingCaller(bulletHitBotEvent)) {
                 deferredBulletHitEvents.add(bulletHitBotEvent);
                 return;
             }
@@ -1037,13 +1038,19 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         dispatchBulletHitEventNow(bulletHitBotEvent);
     }
 
+    /** Whether the fire() that shot this bullet has not returned it yet; called with the lock held. */
+    private boolean isAwaitingCaller(BulletHitBotEvent event) {
+        var bullet = mappedBullets.get(event.getBullet().getBulletId());
+        return bullet != null && bulletsAwaitingCallerRegistration.contains(bullet);
+    }
+
+    /** Delivers the hits that came while fire() was still about to return their bullet, before the robot's next turn. */
     private void dispatchDeferredBulletHitEvents() {
         List<BulletHitBotEvent> events;
         synchronized (deferredBulletHitLock) {
-            if (bulletsAwaitingCallerRegistration.isEmpty()) return;
-            bulletsAwaitingCallerRegistration.clear();
-            events = new ArrayList<>(deferredBulletHitEvents);
-            deferredBulletHitEvents.clear();
+            if (deferredBulletHitEvents.isEmpty()) return;
+            events = deferredBulletHitEvents.stream().filter(event -> !isAwaitingCaller(event)).collect(Collectors.toList());
+            deferredBulletHitEvents.removeAll(events);
         }
         events.forEach(this::dispatchBulletHitEventNow);
     }
@@ -1067,14 +1074,15 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         log("-> onHitByBullet");
         var hitByBulletEvent = (HitByBulletEvent) botEvent;
         BulletState bullet = hitByBulletEvent.getBullet();
-        double bearing = toRobocodeBearingRad(bot.bearingTo(bullet.getX(), bullet.getY()));
+        double bearing = HitByBulletEventMapper.bearing(hitByBulletEvent, arrivedStates);
         var robocodeEvent = new robocode.HitByBulletEvent(
                 bearing, BulletMapper.map(bullet, TankRoyaleBotNameResolver.getNameOrAlias(bot, bot.getMyId()), bot, this::resolveOwnBullet));
         robocodeEvent.setTime(IBotToRobotStatusMapper.toRobocodeTime(hitByBulletEvent.getTurnNumber()));
         dispatchRobotCallback(() -> basicEvents.onHitByBullet(robocodeEvent));
     }
 
-    private void dispatchHitWallEvent(BotEvent botEvent) {
+    /** A wall event the Bot API dispatches; package access lets unit tests drive it. */
+    void dispatchHitWallEvent(BotEvent botEvent) {
         dispatchHeldTeamMessagesBefore(botEvent);
         log("-> onHitWall");
         var hitWallEvent = (dev.robocode.tankroyale.botapi.events.HitWallEvent) botEvent;
@@ -1082,7 +1090,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         hitWallHandlerBlocked = false;
         suppressScansForBlockedWallHandler = scansHaveLowerPriorityThanWall();
         try {
-            var robocodeEvent = new robocode.HitWallEvent(calcBearingToWallRadians(bot.getDirection()));
+            var robocodeEvent = new robocode.HitWallEvent(HitWallEventMapper.bearing(hitWallEvent, bot, arrivedStates));
             robocodeEvent.setTime(IBotToRobotStatusMapper.toRobocodeTime(hitWallEvent.getTurnNumber()));
             dispatchRobotCallback(() -> basicEvents.onHitWall(robocodeEvent));
         } finally {
@@ -1551,7 +1559,13 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                 bulletsAwaitingCallerRegistration.add((BulletPeer) bullet);
             }
         }
-        executeRobotTurn();
+        try {
+            executeRobotTurn();
+        } finally {
+            synchronized (deferredBulletHitLock) {
+                bulletsAwaitingCallerRegistration.remove(bullet);
+            }
+        }
         return bullet;
     }
 
@@ -1972,7 +1986,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                     .filter(event -> !(event instanceof TickEvent && event.getTurnNumber() <= initialStatusTurn))
                     .collect(Collectors.toList());
         }
-        var events = AllEventsMapper.map(botEvents, bot, currentRobotStatus.get());
+        var events = AllEventsMapper.map(botEvents, bot, currentRobotStatus.get(), arrivedStates);
         events.addAll(activeSelfTeamMessageEvents);
         // Classic lists the oldest event first, and these are older than what the queue still holds.
         events.addAll(0, droppedTeamMessageEvents(queueSnapshot));
@@ -2199,26 +2213,6 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                 .filter(e -> e instanceof MessageEvent)
                 .map(e -> (MessageEvent) e)
                 .collect(Collectors.toList());
-    }
-
-    private double calcBearingToWallRadians(double directionDeg) {
-        int minX = 40;
-        int minY = 40;
-        int maxX = bot.getArenaWidth() - 40;
-        int maxY = bot.getArenaHeight() - 40;
-
-        double angle = 0;
-        if (getX() < minX) {
-            angle = bot.normalizeRelativeAngle(180 - directionDeg);
-        } else if (getX() > maxX) {
-            angle = bot.normalizeRelativeAngle(360 - directionDeg);
-        }
-        if (getY() < minY) {
-            angle = normalRelativeAngle(90 - directionDeg);
-        } else if (getY() > maxY) {
-            angle = normalRelativeAngle(270 - directionDeg);
-        }
-        return toRobocodeBearingRad(angle);
     }
 
     /**
@@ -2510,6 +2504,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             activeSelfTeamMessageEvents.clear();
             firedBullets.clear();
             mappedBullets.clear();
+            arrivedStates.clear();
             synchronized (deferredBulletHitLock) {
                 bulletsAwaitingCallerRegistration.clear();
                 deferredBulletHitEvents.clear();
