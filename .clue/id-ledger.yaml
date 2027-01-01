@@ -2100,6 +2100,12 @@ events:
     - {id: CH-058-open-questions, kind: opaque, state: retired}
     - {id: EVT-031, kind: numeric, state: live, prefix: EVT, component: "31"}
     - {id: EVT-032, kind: numeric, state: live, prefix: EVT, component: "32"}
+    - {id: CH-059, kind: numeric, state: reserved, prefix: CH, component: "59"}
+    - {id: EVT-033, kind: numeric, state: reserved, prefix: EVT, component: "33"}
+    - {id: ROUTE-026, kind: numeric, state: reserved, prefix: ROUTE, component: "26"}
+    - {id: AN-754, kind: numeric, state: reserved, prefix: AN, component: "754"}
+    - {id: EVT-034, kind: numeric, state: reserved, prefix: EVT, component: "34"}
+    - {id: EVT-035, kind: numeric, state: reserved, prefix: EVT, component: "35"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}
