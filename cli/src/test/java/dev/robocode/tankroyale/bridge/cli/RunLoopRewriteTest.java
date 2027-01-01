@@ -180,6 +180,9 @@ class RunLoopRewriteTest {
         peerRef.set(peer);
 
         // Bind the peer to this thread as the bot thread binds it before calling run().
+        var beginRoundThread = peerClass.getDeclaredMethod("beginRoundThread");
+        beginRoundThread.setAccessible(true);
+        beginRoundThread.invoke(peer);
         var current = peerClass.getDeclaredField("CURRENT_ROBOT_PEER");
         current.setAccessible(true);
         ThreadLocal<Object> binding = (ThreadLocal<Object>) current.get(null);

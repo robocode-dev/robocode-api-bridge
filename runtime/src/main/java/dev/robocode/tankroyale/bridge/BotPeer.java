@@ -41,6 +41,16 @@ import static robocode.util.Utils.normalRelativeAngle;
 public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     private static final ThreadLocal<BotPeer> CURRENT_ROBOT_PEER = new ThreadLocal<>();
+    /** On the thread that runs the robot through a round, that run. */
+    private static final ThreadLocal<RoundRun> ROUND_RUN = new ThreadLocal<>();
+
+    /** The robot's run through one round on a thread of its own. */
+    private static final class RoundRun {
+        /** Whether the round has ended, which ends the robot's endless loop. */
+        private volatile boolean ended;
+        /** How many of the robot's handlers are running on the thread, one inside another. */
+        private int handlers;
+    }
     private static final int MESSAGE_EVENT_PRIORITY = 75;
 
     private static final String SKIPPED_TURN_TELEMETRY_PROPERTY =
@@ -127,7 +137,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private volatile boolean enteredTurnNoted;
     /** The Bot API turn a custom condition is being tested for, or -1 outside a test (EVT-017). */
     private volatile int conditionTestTurn = -1;
-    private boolean stopThread;
+    /** The robot's run through the present round, or null before the first. */
+    private volatile RoundRun roundRun;
     private volatile int suppressScansThroughTurn = -1;
     private boolean hitWallHandlerActive;
     private boolean hitWallHandlerBlocked;
@@ -379,11 +390,10 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     public double getEnergy() {
         log("getEnergy()");
 
-        if (stopThread) {
-            // Sets the energy to a negative value to break `while(getEnergy() >= 0)` in the run() method which
-            // that is substituting `while(true)` by modifying the bytecode of the run() method.
-            return -1;
-        }
+        // The wrapper turns `while(true)` in the run() method into `while(getEnergy() >= 0)`, and a negative energy ends it
+        // when the round has ended. A handler, and any other thread, reads the energy the robot has.
+        var run = ROUND_RUN.get();
+        if (run != null && run.ended && run.handlers == 0) return -1;
         return IBotToRobotStatusMapper.toRobocodeEnergy(bot.getEnergy() - waitingShot());
     }
 
@@ -586,6 +596,13 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         disabledInFirstRound = false;
         warnAboutOldServer();
         resetCommandsForRound();
+    }
+
+    /** The present thread begins to run the robot through a round; package access for unit tests. */
+    void beginRoundThread() {
+        var run = new RoundRun();
+        ROUND_RUN.set(run);
+        roundRun = run;
     }
 
     private void warnAboutOldServer() {
@@ -1181,6 +1198,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
      * the robot's thread afterwards. Classic runs all of the robot's code on one thread, so that one is stopped first.
      */
     void dispatchRoundEnded(RoundEndedEvent roundEndedEvent) {
+        stopThread(); // first, so that an endless loop ends at once and is not waited for
+        if (robot instanceof robocode.JuniorRobot) robot.stopThread(); // its loop reads a field of its own
         threadStopper.run();
         log("-> onRoundEnded");
         int turnNumber = roundEndedEvent.getTurnNumber();
@@ -1309,6 +1328,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         noteEnteredTurn();
         var outerBatch = handledBatch;
         handledBatch = batch;
+        var run = ROUND_RUN.get();
+        if (run != null) run.handlers++;
         try {
             callback.run();
         } catch (Exception exception) {
@@ -1318,6 +1339,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             }
             exception.printStackTrace();
         } finally {
+            if (run != null) run.handlers--;
             handledBatch = outerBatch;
         }
     }
@@ -2301,7 +2323,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         public void run() { // Called by the Bot API on a new thread at the start of each round
             log("Bot.run()");
 
-            stopThread = false;
+            beginRoundThread();
             beginRoundRun();
             // As Classic's run thread, this thread passes the robot's class loader to every thread the robot starts,
             // which is how the robot's threads are counted
@@ -2338,7 +2360,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             // turns so that its event handlers keep firing. Restarting run() instead would rerun
             // setup code endlessly, and without go() no intent is ever sent to the server, making
             // every turn last the full turn timeout with the robot unable to act.
-            while (bot.isRunning() && !stopThread) {
+            while (bot.isRunning() && !roundRun.ended) {
                 BotPeer.this.execute();
             }
 
@@ -2532,6 +2554,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
     @Override
     public void stopThread() {
-        stopThread = true;
+        var run = roundRun;
+        if (run != null) run.ended = true;
     }
 }

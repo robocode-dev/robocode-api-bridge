@@ -53,9 +53,9 @@ class ObserverConformanceTest extends ConformanceTestBase {
             // Tank Royale tells of the end of a round and the battle after the last turn, and Classic in it.
             new Accounted(ObserverComparison.Dimension.ORDER, "(RE|BE)/\\w+|\\w+/(RE|BE)", ROUND_END_COMES_LAST),
             new Accounted(ObserverComparison.Dimension.TRANSITION, "terminal when the probe .*", ROUND_END_COMES_LAST),
-            // The robot can go on without a new turn when the round has ended, and its energy then reads -1. A break
-            // earlier in the round is a new difference.
-            new Accounted(ObserverComparison.Dimension.INVARIANT, "(I1|I3) at round end", ROBOT_RUNS_ON),
+            // The robot can go on without a new turn when the round has ended. A break earlier in the round is a new
+            // difference.
+            new Accounted(ObserverComparison.Dimension.INVARIANT, "I1 at round end", ROBOT_RUNS_ON),
             // Skipped-turn events follow the status and carry the skipped turn's own time (AN-732).
             new Accounted(ObserverComparison.Dimension.ORDER, "Sk/St", SKIPPED_TURN_AFTER_STATUS),
             new Accounted(ObserverComparison.Dimension.ARRIVAL, "Sk", SKIPPED_TURN_AFTER_STATUS),

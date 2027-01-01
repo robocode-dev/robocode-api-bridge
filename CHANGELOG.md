@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- `onRoundEnded` and `onBattleEnded` now wait until the robot has finished what it was doing in its last turn, as in Classic. They could run at the same time, and a robot that empties its lists there, such as `gre.svman4.Morfeas`, then failed in some battles.
+- `onRoundEnded` and `onBattleEnded` now wait, for up to a second, until the robot has finished what it was doing in its last turn. In Classic they never run at the same time. On the bridge they could, and a robot that empties its lists there, such as `gre.svman4.Morfeas`, then failed in some battles.
 
 ### Known limitations
 

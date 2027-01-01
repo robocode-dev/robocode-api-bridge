@@ -15,6 +15,7 @@ On Classic, one thread runs all of a robot's code, so `onRoundEnded` and `onBatt
 ## What
 
 - When a round or a battle ends, the bridge stops the robot's thread before it calls the robot's handler. It uses the Bot API's own way of stopping it, which the Bot API would use right after the handler.
+- Just before that, the bridge ends the endless loop of the robot's `run()`, as it did after the handler until now. A loop that catches every error would otherwise hold up the end of each round for a second. On the robot's thread the energy reads -1 from then on, but not in a handler, which now always reads the robot's own energy.
 - EVT-031 and EVT-032 in CAP-001 say so, with a unit test and a test on both engines.
 - The register entry is closed, and the guide no longer names the difference.
 
@@ -22,7 +23,7 @@ The change is plan-less: it follows from the gaps found in `AN-752`.
 
 ## What stays as it is
 
-- The Bot API waits at most one second for the robot's thread. A robot that calculates for longer than that in its last turn, without a blocking call, can still overlap. Waiting longer would hold back the server's messages, and with them the start of the next round.
+- The Bot API waits at most one second for the robot's thread. A robot that calculates for longer than that in its last turn, without a blocking call, can still overlap, and has a register entry (`round-end-handler-beside-long-work`). Waiting longer would hold back the server's messages, and with them the start of the next round.
 - Tank Royale tells of the end of a round only after the last turn, so `onRoundEnded` still comes after that turn's other events as a rule, and on Classic before them. The register entry covered this too, so it now has an entry of its own (`round-end-after-the-last-turns-events`).
 - A robot can still go through its loop once more without a new turn when the round has ended, now before its handlers and not beside them. That was part of the same register entry, and also has one of its own now (`robot-runs-on-after-its-round`).
 - Tank Royale still gives the robot no turns after a round (`round-end-handler-has-no-more-turns`).

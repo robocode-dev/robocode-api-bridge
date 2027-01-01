@@ -7,6 +7,7 @@ import dev.robocode.tankroyale.botapi.BotState;
 import dev.robocode.tankroyale.botapi.events.GameEndedEvent;
 import dev.robocode.tankroyale.botapi.events.RoundEndedEvent;
 import dev.robocode.tankroyale.botapi.events.TickEvent;
+import dev.robocode.tankroyale.botapi.events.WonRoundEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -33,6 +34,8 @@ class RoundEndThreadTest {
     private BotPeer peer;
     private Object internals;
     private Thread robotThread;
+    private volatile Runnable whenWon;
+    private double energyAtRoundEnd;
 
     @BeforeEach
     void setUp() throws ReflectiveOperationException {
@@ -71,8 +74,48 @@ class RoundEndThreadTest {
     }
 
     @Test
+    @DisplayName("EVT-031 positive: an endless loop that no error ends stops at once, and onRoundEnded reads the robot's energy")
+    void testEVT031_UnitPositive_AnEndlessLoopEndsBeforeTheWait() throws Exception {
+        start(() -> {
+            peer.beginRoundThread();
+            working.countDown();
+            while (peer.getEnergy() >= 0) Thread.onSpinWait(); // what the wrapper makes of while (true)
+            handle("loop left");
+        });
+        long start = System.nanoTime();
+
+        peer.dispatchRoundEnded(new RoundEndedEvent(1, 10, null));
+
+        assertEquals(List.of("loop left", "round ended"), handled);
+        assertEquals(100, energyAtRoundEnd);
+        assertTrue(System.nanoTime() - start < TimeUnit.MILLISECONDS.toNanos(900), "the bridge waited for the loop");
+    }
+
+    @Test
+    @DisplayName("EVT-031 negative: a handler that still runs when the round has ended reads the robot's energy, not the end of its loop")
+    void testEVT031_UnitNegative_AHandlerDoesNotReadTheEndOfTheLoop() throws Exception {
+        double[] energy = new double[2];
+        start(() -> {
+            peer.beginRoundThread();
+            working.countDown();
+            while (peer.getEnergy() >= 0) Thread.onSpinWait();
+            whenWon = () -> energy[0] = peer.getEnergy();
+            peer.dispatchWinEvent(new WonRoundEvent(10));
+            energy[1] = peer.getEnergy();
+        });
+
+        peer.dispatchRoundEnded(new RoundEndedEvent(1, 10, null));
+
+        assertEquals(100, energy[0]);
+        assertEquals(-1, energy[1]);
+    }
+
+    @Test
     @DisplayName("EVT-031 negative: a robot whose code has already stopped is told once of each, and is not interrupted in it")
-    void testEVT031_UnitNegative_AStoppedRobotIsToldOnceAndNotInterrupted() {
+    void testEVT031_UnitNegative_AStoppedRobotIsToldOnceAndNotInterrupted() throws Exception {
+        start(working::countDown);
+        robotThread.join(5000);
+
         peer.dispatchRoundEnded(new RoundEndedEvent(1, 10, null));
         peer.dispatchBattleEnded(gameEnded());
 
@@ -81,12 +124,17 @@ class RoundEndThreadTest {
 
     /** Lets the robot's thread calculate for a while without a blocking call, as in a turn it is slow in. */
     private void startWork() throws Exception {
-        robotThread = new Thread(() -> {
+        start(() -> {
             working.countDown();
             long end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(200);
             while (System.nanoTime() < end) Thread.onSpinWait();
             handle("work done");
         });
+    }
+
+    /** Starts the thread the Bot API runs the robot on, and waits until it is at work. */
+    private void start(Runnable code) throws Exception {
+        robotThread = new Thread(code);
         var thread = internals.getClass().getDeclaredField("thread");
         thread.setAccessible(true);
         thread.set(internals, robotThread);
@@ -114,7 +162,13 @@ class RoundEndThreadTest {
     private final class EndingRobot extends AdvancedRobot {
         @Override
         public void onRoundEnded(robocode.RoundEndedEvent event) {
+            energyAtRoundEnd = peer.getEnergy();
             handle("round ended");
+        }
+
+        @Override
+        public void onWin(robocode.WinEvent event) {
+            whenWon.run();
         }
 
         @Override

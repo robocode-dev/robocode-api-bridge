@@ -172,7 +172,16 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: only the order of the last turn's events differs, and no robot is known to fail from it
 - Lesson: Tank Royale tells of the end of a round in a message of its own after the last turn, so a robot has as a rule handled that turn before the bridge knows that it was the last.
 
-### `robot-runs-on-after-its-round` — A robot can go through its loop once more when the round has ended, and then reads an energy of -1
+### `round-end-handler-beside-long-work` — A robot that works for more than a second in its last turn is told that the round has ended meanwhile
+
+- Status: open
+- Analyses: AN-731
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: not user-facing: a robot must calculate for more than a second without a blocking call in the last turn, and no robot is known to do so
+- Lesson: The thread that waits for the robot also receives the next round, so the wait has to have an end.
+
+### `robot-runs-on-after-its-round` — A robot can go through its loop once more when the round has ended, without a new turn
 
 - Status: open
 - Analyses: AN-731
@@ -780,7 +789,7 @@ The order is open entries first, then deliberate, then closed.
 - Status: closed
 - Analyses: AN-731, AN-752
 - Registry causes: none
-- Closed by: CH-058, `RoundEndThreadTest.testEVT031_UnitPositive_TheRobotHasStoppedWhenTheRoundEnds`, `RoundEndOverlapConformanceTest.testEVT032_IntegrationNegative_NoHandlerRunsBesideTheRobotsOtherCode`
+- Closed by: CH-058, `RoundEndThreadTest.testEVT031_UnitPositive_TheRobotHasStoppedWhenTheRoundEnds`, `RoundEndOverlapConformanceTest.testEVT032_IntegrationNegative_OnRoundEndedDoesNotRunBesideTheRobotsOtherCode`
 - Lesson: A handler the Bot API calls outside its event queue runs on another thread than the robot, so the bridge has to stop the robot's thread before it.
 
 ### `win-or-death-before-final-status` — A death arrived before the other events of the robot's last turn
