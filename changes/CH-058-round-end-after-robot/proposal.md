@@ -31,6 +31,6 @@ The change is plan-less: it follows from the gaps found in `AN-752`.
 
 ## What was seen
 
-Morfeas met itself in battles of 35 rounds with the published runner of Tank Royale 1.8.0. With the released bridge 1.2.0 it failed with the exception in each of five runs, and the run gave no result. With the change each of five runs ended without an error, scored about as on Classic.
+Morfeas met itself in battles of 35 rounds with the published runner of Tank Royale 1.8.0. With the released bridge 1.2.0 it failed with the exception in each of five runs, and the run gave no result. With the change each of five runs ended without an error, with scores some percent below Classic's. Three more runs with the final code ended without an error too.
 
 The differential observer ran on two sample robots, repeatedly with and without the change. Without it, `onRoundEnded` came at a time other than the robot's in most runs, and with it in none. In a few battles of both, a robot went from time 0 to time 2 without being told of a skipped turn. That is not in the register and is left for a later look.
