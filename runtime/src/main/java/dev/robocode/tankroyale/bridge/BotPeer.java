@@ -151,6 +151,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private volatile BotApiTickHook.DispatchContext dispatchContext;
     /** Queues the robot's custom events at their own priorities, or null when the Bot API must do it at one. */
     private OwnEvents ownEvents;
+
+    /** Stops the robot's thread; see {@link BotApiTickHook}. */
+    private Runnable threadStopper = () -> { };
     /** The Tank Royale turn of the robot's latest execution in this round, or -1 before the first. */
     private volatile int executionTurn = -1;
     /** The messages sent with the one whose handler is the innermost robot callback, or null when it is another. */
@@ -203,6 +206,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private void followArrivingTicks() {
         if (bot instanceof BaseBot) {
             ownEvents = BotApiTickHook.ownEvents((BaseBot) bot, this::dispatchOwnEvent);
+            threadStopper = BotApiTickHook.threadStopper((BaseBot) bot);
             var access = BotApiTickHook.subscribe((BaseBot) bot, this::recordArrived);
             if (access != null) queuedEvents = access.queuedEvents;
             if (access != null && robot instanceof ITeamEvents) {
@@ -1172,8 +1176,12 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         runRobotCallback(null, () -> basicEvents.onDeath(robocodeEvent));
     }
 
-    /** The end of the round; package access lets unit tests drive it. */
+    /**
+     * The end of the round; package access lets unit tests drive it. The Bot API tells of it on its own thread and stops
+     * the robot's thread afterwards. Classic runs all of the robot's code on one thread, so that one is stopped first.
+     */
     void dispatchRoundEnded(RoundEndedEvent roundEndedEvent) {
+        threadStopper.run();
         log("-> onRoundEnded");
         int turnNumber = roundEndedEvent.getTurnNumber();
         int newTotalTurns = totalTurns.addAndGet(turnNumber);
@@ -1193,6 +1201,18 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
                     ownEvents.queue(new DeathEvent(turnNumber)); // the Bot API hands over its queue after this
                 }
             }
+        }
+    }
+
+    /** The end of the battle, told as {@link #dispatchRoundEnded}; package access lets unit tests drive it. */
+    void dispatchBattleEnded(GameEndedEvent gameEndedEvent) {
+        threadStopper.run();
+        log("-> onBattleEnded");
+        if (basicEvents instanceof IBasicEvents2) {
+            var event = new robocode.BattleEndedEvent(false,
+                    map(gameEndedEvent.getResults(), String.valueOf(bot.getMyId())));
+            event.setTime(IBotToRobotStatusMapper.toRobocodeTime(bot.getTurnNumber()));
+            ((IBasicEvents2) basicEvents).onBattleEnded(event);
         }
     }
 
@@ -2451,13 +2471,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         @Override
         public void onGameEnded(GameEndedEvent gameEndedEvent) {
             flushSkippedTurnTelemetry();
-            log("-> onBattleEnded");
-            if (basicEvents instanceof IBasicEvents2) {
-                var event = new robocode.BattleEndedEvent(false,
-                        map(gameEndedEvent.getResults(), String.valueOf(getMyId())));
-                event.setTime(IBotToRobotStatusMapper.toRobocodeTime(bot.getTurnNumber()));
-                ((IBasicEvents2) basicEvents).onBattleEnded(event);
-            }
+            dispatchBattleEnded(gameEndedEvent);
         }
 
         @Override

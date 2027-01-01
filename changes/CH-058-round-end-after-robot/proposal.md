@@ -24,3 +24,8 @@ The change is plan-less: it follows from the gaps found in `AN-752`.
 
 - The Bot API waits at most one second for the robot's thread. A robot that calculates for longer than that in its last turn, without a blocking call, can still overlap. Waiting longer would hold back the server's messages, and with them the start of the next round.
 - Tank Royale still gives the robot no turns after a round (`round-end-handler-has-no-more-turns`).
+- The process of a robot can be ended as soon as its battle is over, and handlers that have not finished then are cut off. That was so before. In the last round they now begin later if the robot is still at work.
+
+## What was seen
+
+Morfeas met itself in battles of 35 rounds with the published runner of Tank Royale 1.8.0. With the released bridge 1.2.0 it failed with the exception in each of five runs, and the run gave no result. With the change each of five runs ended without an error, scored about as on Classic.

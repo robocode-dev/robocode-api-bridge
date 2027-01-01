@@ -163,15 +163,6 @@ The order is open entries first, then deliberate, then closed.
 - Users see: not user-facing: fixed in Tank Royale 1.4.0, older than the oldest release the bridge supports, though no bridge test proves the score
 - Lesson: Scoring differences show only in confirmed score runs, so a server-side scoring fix needs a score check of its own.
 
-### `round-end-handlers-on-network-thread` — Round-ended and battle-ended run on the Bot API's network thread, and the robot runs on after its round ends
-
-- Status: open
-- Analyses: AN-731, AN-752
-- Registry causes: none
-- Reproduction: deterministic
-- Users see: "A robot's `onRoundEnded` and `onBattleEnded` can run while its other code still runs"
-- Lesson: A handler the Bot API calls outside its event queue runs on another thread than the robot, which Classic never does.
-
 ### `round-end-handler-has-no-more-turns` — A robot that has won a round gets more turns on Classic, and none on Tank Royale
 
 - Status: open
@@ -765,6 +756,14 @@ The order is open entries first, then deliberate, then closed.
 - Registry causes: none
 - Closed by: CH-056, `RoundEndTurnConformanceTest.testEVT027_IntegrationPositive_ABlockingCallInOnRoundEndedDoesNotEndTheBattle`
 - Lesson: An error the Bot API uses to end a robot's call must not reach the Bot API's own connection thread, so a handler the bridge runs there between rounds has to stop it.
+
+### `round-end-handlers-on-network-thread` — Round-ended and battle-ended ran while the robot's other code still ran
+
+- Status: closed
+- Analyses: AN-731, AN-752
+- Registry causes: none
+- Closed by: CH-058, `RoundEndThreadTest.testEVT031_UnitPositive_TheRobotHasStoppedWhenTheRoundEnds`, `RoundEndOverlapConformanceTest.testEVT032_IntegrationNegative_NoHandlerRunsBesideTheRobotsOtherCode`
+- Lesson: A handler the Bot API calls outside its event queue runs on another thread than the robot, so the bridge has to stop the robot's thread before it.
 
 ### `win-or-death-before-final-status` — A death arrived before the other events of the robot's last turn
 
