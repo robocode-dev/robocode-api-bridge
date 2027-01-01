@@ -1,5 +1,7 @@
 package dev.robocode.tankroyale.bridge;
 
+import dev.robocode.tankroyale.botapi.Bot;
+import dev.robocode.tankroyale.botapi.BotInfo;
 import dev.robocode.tankroyale.botapi.BotState;
 import dev.robocode.tankroyale.botapi.BulletState;
 import dev.robocode.tankroyale.botapi.events.BotEvent;
@@ -164,18 +166,45 @@ class HitInformationTest {
 
     @Test
     @DisplayName("EVT-035 negative: a held hit waits while a handler of a higher priority runs")
-    void testEVT035_UnitNegative_AHeldHitWaitsForAHandlerOfAHigherPriority() {
-        bot.returning("getEventPriority", 50);
-        arrive(12, 300, 300, 90);
-        var handled = new HitWallEvent(13);
-        peer.dispatchContext().runAs(handled, 60, () -> {
-            fire(41, true);
+    void testEVT035_UnitNegative_AHeldHitWaitsForAHandlerOfAHigherPriority() throws ReflectiveOperationException {
+        // With the Bot API's own queue, as in a battle, and a robot that is not in a team.
+        var info = BotInfo.builder().setName("hits").setVersion("1").addAuthor("test").build();
+        var realBot = new Bot(info) {
+            private Runnable onGo = () -> { };
+
+            @Override
+            public void go() {
+                onGo.run();
+            }
+        };
+        peer = new BotPeer(robot, realBot);
+        Object internals = BotApiTickHook.internals(realBot);
+        invoke(internals, "setMyId", Integer.class, MY_ID);
+        BotState state = new BotState(false, 100, 50, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+                null, null, null, null, null, null, null, false);
+        invoke(internals, "setTickEvent", TickEvent.class, new TickEvent(12, 1, state, List.of(), List.of()));
+        realBot.onGo = () -> {
+            register(41);
+            peer.dispatchBulletHitEvent(hit(13, 41));
+        };
+        var queue = BotApiTickHook.dispatchContext(realBot);
+        var event = new HitWallEvent(13);
+
+        queue.runAs(event, 51, () -> { // onBulletHit has priority 50
+            peer.fire(3);
             peer.sendTurn(() -> { });
-            assertEquals(List.of(), robot.handlerCalls());
+            assertEquals(List.of(), robot.handlerCalls(), "a handler of a higher priority is running");
         });
-        peer.dispatchContext().runAs(handled, 40, () -> peer.sendTurn(() -> { }));
+        queue.runAs(event, 49, () -> peer.sendTurn(() -> { }));
 
         assertEquals(List.of("onBulletHit"), robot.handlerCalls());
+    }
+
+    private static void invoke(Object target, String name, Class<?> type, Object argument)
+            throws ReflectiveOperationException {
+        var method = target.getClass().getDeclaredMethod(name, type);
+        method.setAccessible(true);
+        method.invoke(target, argument);
     }
 
     private robocode.Bullet fire(int bulletId, boolean hitInTheSameTurn) {

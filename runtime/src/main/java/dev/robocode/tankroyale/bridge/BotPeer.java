@@ -220,10 +220,10 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
             ownEvents = BotApiTickHook.ownEvents((BaseBot) bot, this::dispatchOwnEvent);
             threadStopper = BotApiTickHook.threadStopper((BaseBot) bot);
             var access = BotApiTickHook.subscribe((BaseBot) bot, this::recordArrived);
-            if (access != null) queuedEvents = access.queuedEvents;
-            if (access != null && robot instanceof ITeamEvents) {
+            if (access != null) {
+                queuedEvents = access.queuedEvents;
                 dispatchContext = access.dispatchContext;
-                teamMessagesHeld = true;
+                teamMessagesHeld = robot instanceof ITeamEvents;
             }
         }
     }

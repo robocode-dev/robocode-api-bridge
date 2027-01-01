@@ -558,7 +558,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HitInformationTest.java",
-          "sha256": "98a8b5f26a5bc8a3bf47c44bce34ac6eefe568ec3d8756550b2eac44c1af2639"
+          "sha256": "e660447c7aee0b9d055ca08ff992d94ba162b742675cc95745fdb121c4a4e7c6"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/IBotToRobotStatusMapperTest.java",
