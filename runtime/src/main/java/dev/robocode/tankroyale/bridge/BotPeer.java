@@ -766,15 +766,34 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     boolean takeTurnInHandler() {
         var turns = handlerTurns;
         int turn = currentTurnOr(-1);
-        var context = dispatchContext;
-        if (turns == null || context == null || turn < 0 || context.currentPriority() == Integer.MIN_VALUE
-                || !turns.isRobotsThread()) return false;
-        synchronized (deferredBulletHitLock) {
-            deferredBulletHitEvents.removeIf(event -> event.getTurnNumber() < turn);
+        if (turns == null || turn < 0 || !turns.isHandlerRunning() || !turns.isRobotsThread()) return false;
+        for (var fired : turns.takeFiredBullets()) {
+            try {
+                registerFiredBullet(fired.getBullet());
+            } catch (BotException unknown) {
+                unknown.printStackTrace(); // as the Bot API does when it hands over the report
+            }
         }
-        turns.takeFiredBullets().forEach(event -> registerFiredBullet(event.getBullet()));
+        List<BotEvent> dropped = new ArrayList<>(turns.dropOldEvents(turn));
+        synchronized (deferredBulletHitLock) {
+            deferredBulletHitEvents.removeIf(hit -> hit.getTurnNumber() < turn && dropped.add(hit));
+        }
+        dropped.forEach(this::endBullet);
         turns.take(turn);
         return true;
+    }
+
+    /** Ends the robot's bullet of an event the robot does not get. Classic updates a bullet apart from its event. */
+    private void endBullet(BotEvent event) {
+        if (event instanceof BulletHitBotEvent) {
+            var hit = (BulletHitBotEvent) event;
+            resolveOwnBullet(hit.getBullet(), TankRoyaleBotNameResolver.getNameOrAlias(bot, hit.getVictimId()));
+        } else if (event instanceof BulletHitWallEvent) {
+            resolveOwnBullet(((BulletHitWallEvent) event).getBullet(), null);
+        } else if (event instanceof BulletHitBulletEvent) {
+            resolveOwnBullet(((BulletHitBulletEvent) event).getBullet(), null);
+            resolveOwnBullet(((BulletHitBulletEvent) event).getHitBullet(), null);
+        }
     }
 
     private int currentTurnOr(int noTurn) {

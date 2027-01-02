@@ -7,6 +7,8 @@ import dev.robocode.tankroyale.botapi.BulletState;
 import dev.robocode.tankroyale.botapi.events.BotEvent;
 import dev.robocode.tankroyale.botapi.events.BulletFiredEvent;
 import dev.robocode.tankroyale.botapi.events.BulletHitBotEvent;
+import dev.robocode.tankroyale.botapi.events.BulletHitBulletEvent;
+import dev.robocode.tankroyale.botapi.events.BulletHitWallEvent;
 import dev.robocode.tankroyale.botapi.events.HitWallEvent;
 import dev.robocode.tankroyale.botapi.events.SkippedTurnEvent;
 import dev.robocode.tankroyale.botapi.events.TeamMessageEvent;
@@ -116,6 +118,52 @@ class HandlerTurnTest {
         queue.runAs(new HitWallEvent(TURN - 2), 99, () -> assertTrue(peer.takeTurnInHandler()));
 
         assertSame(fired, peer.resolveOwnBullet(bullet(), null));
+    }
+
+    @Test
+    @DisplayName("EVT-036 negative: a bullet whose event is dropped has still ended, with its victim")
+    void testEVT036_UnitNegative_ABulletEndsWithoutItsEvent() throws ReflectiveOperationException {
+        var other = new BulletState(42, 9, 3, 125, 345, 30, null);
+
+        var hit = bulletAfterDropped(new BulletHitBotEvent(TURN - 1, 9, bullet(), 16, 4));
+        assertFalse(hit.isActive());
+        assertNotNull(hit.getVictim());
+        assertFalse(bulletAfterDropped(new BulletHitWallEvent(TURN - 1, bullet())).isActive());
+        assertFalse(bulletAfterDropped(new BulletHitBulletEvent(TURN - 1, bullet(), other)).isActive());
+        assertFalse(bulletAfterDropped(new BulletHitBulletEvent(TURN - 1, other, bullet())).isActive());
+        assertEquals(List.of(), robot.handlerCalls());
+    }
+
+    private robocode.Bullet bulletAfterDropped(BotEvent outcome) throws ReflectiveOperationException {
+        setUp(); // a new robot, whose gun is ready
+        set("thread", Thread.currentThread());
+        var fired = peer.setFire(3);
+        queueEvents(new BulletFiredEvent(TURN - 1, bullet()), outcome);
+        queue.runAs(new HitWallEvent(TURN - 2), 99, () -> assertTrue(peer.takeTurnInHandler()));
+        assertEquals(List.of(), waitingTurns());
+        return fired;
+    }
+
+    @Test
+    @DisplayName("EVT-036 negative: a bullet whose held hit is dropped has still ended, with its victim")
+    void testEVT036_UnitNegative_ABulletEndsWithoutItsHeldHit() throws ReflectiveOperationException {
+        set("thread", Thread.currentThread());
+        queue.runAs(new HitWallEvent(TURN - 2), 99, () -> {
+            var fired = peer.fire(3); // the hit comes before fire() has returned the bullet
+            assertTrue(fired.isActive());
+            peer.takeTurnInHandler();
+            assertFalse(fired.isActive());
+            assertNotNull(fired.getVictim());
+        });
+    }
+
+    @Test
+    @DisplayName("EVT-036 negative: a report of a bullet the bridge does not know does not reach the robot's code as an error")
+    void testEVT036_UnitNegative_AnUnknownBulletStopsNothing() throws ReflectiveOperationException {
+        set("thread", Thread.currentThread());
+        queueEvents(new BulletFiredEvent(TURN - 1, bullet()));
+
+        queue.runAs(new HitWallEvent(TURN - 2), 99, () -> assertTrue(peer.takeTurnInHandler()));
     }
 
     @Test

@@ -289,6 +289,7 @@ final class BotApiTickHook {
 
     /** Takes a turn for the handler that is running, without handing over events before the turn. */
     static final class HandlerTurns {
+        private final DispatchContext context;
         private final Object internals;
         private final List<BotEvent> events;
         private final Field thread;
@@ -296,12 +297,18 @@ final class BotApiTickHook {
 
         @SuppressWarnings("unchecked")
         HandlerTurns(BaseBot bot) throws ReflectiveOperationException {
+            context = dispatchContext(bot);
             internals = internals(bot);
             Object queue = eventQueue(bot);
             events = (List<BotEvent>) accessible(queue.getClass().getDeclaredField("events")).get(queue);
             thread = accessible(internals.getClass().getDeclaredField("thread"));
             execute = internals.getClass().getDeclaredMethod("execute", int.class);
             execute.setAccessible(true);
+        }
+
+        /** Whether one of the robot's handlers is running. */
+        boolean isHandlerRunning() {
+            return context.currentPriority() != Integer.MIN_VALUE;
         }
 
         /** Whether this is the robot's thread. The Bot API's {@code go()} ends a call on another one before it sends a turn. */
@@ -323,15 +330,21 @@ final class BotApiTickHook {
         }
 
         /**
-         * Drops the events that are two turns old in the next turn, except the critical ones and the team messages,
-         * whose age {@link HeldTeamMessages} looks after, and ends the given turn.
+         * Drops the events that are two turns old in the turn after the given one, except the critical ones and the team
+         * messages, whose age {@link HeldTeamMessages} looks after. Returns what it has dropped.
          */
+        List<BotEvent> dropOldEvents(int turn) {
+            var dropped = new ArrayList<BotEvent>();
+            synchronized (events) {
+                events.removeIf(event -> event.getTurnNumber() < turn && !event.isCritical()
+                        && !(event instanceof TeamMessageEvent) && dropped.add(event));
+            }
+            return dropped;
+        }
+
+        /** Ends the given turn and hands over the events of the next one. */
         void take(int turn) {
             try {
-                synchronized (events) {
-                    events.removeIf(event -> event.getTurnNumber() < turn && !event.isCritical()
-                            && !(event instanceof TeamMessageEvent));
-                }
                 execute.invoke(internals, turn);
             } catch (InvocationTargetException failure) {
                 if (failure.getCause() instanceof Error) throw (Error) failure.getCause();

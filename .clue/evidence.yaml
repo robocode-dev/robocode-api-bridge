@@ -566,7 +566,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HandlerTurnTest.java",
-          "sha256": "45d5996ab729fe5ee68742969979f25f59a9cf424d0e212be7abc5b0fb8d9604"
+          "sha256": "f3f8436fcb3ec9b384aa7ce9e647db8b2f3d6cc37508930f35e554ab5078c19a"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
@@ -2465,7 +2465,28 @@
         {
           "id": "EVT-036",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HandlerTurnTest.java",
+          "subject": "HandlerTurnTest.testEVT036_UnitNegative_ABulletEndsWithoutItsEvent",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-036",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HandlerTurnTest.java",
+          "subject": "HandlerTurnTest.testEVT036_UnitNegative_ABulletEndsWithoutItsHeldHit",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-036",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HandlerTurnTest.java",
           "subject": "HandlerTurnTest.testEVT036_UnitNegative_AFiredBulletStaysKnown",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-036",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HandlerTurnTest.java",
+          "subject": "HandlerTurnTest.testEVT036_UnitNegative_AnUnknownBulletStopsNothing",
           "type": "Unit",
           "direction": "negative"
         },
