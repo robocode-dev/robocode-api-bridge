@@ -352,4 +352,22 @@ Feature: Event dispatch and timing parity
     Then on both engines no handler begins in the turn in which the one before asked for a turn
     And on both engines the oldest scan the robot gets is one turn old
     # Proven by TurnTimingConformanceTest with the bridge-owned HandlerTurnProbe against sample.SittingDuck.
+
+  @EVT-039
+  Scenario: A robot that is scanned or run into is seen from where the robot was in the turn of the event
+    Test-type: Unit
+    Given a robot that scans or runs into another robot, and then moves and turns
+    When it reads the event, in the handler or from the event lists
+    Then the bearing and the distance of a scanned robot are seen from the robot's place and heading after the turn of the scan
+    And the bearing of a robot it ran into is seen from its place and heading after the turn of the collision
+    And a robot that handles the event in a later turn reads the same values
+
+  @EVT-040
+  Scenario: A scan that is handled late says the same on both engines
+    Test-type: Integration
+    Given a robot that drives in a circle near an enemy that stands still, and fires with fire() in a handler that comes before its scans
+    When the same battle runs on classic Robocode and on Tank Royale through the bridge
+    Then on both engines every scan puts the enemy where it stands, seen from where the robot was in the turn of the scan
+    And on both engines some of those scans are handled a turn late
+    # Proven by LateScanConformanceTest with the bridge-owned LateScanProbe against sample.SittingDuck.
 ```

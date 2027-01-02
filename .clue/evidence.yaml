@@ -217,6 +217,10 @@
           "sha256": "88e9df185d378748d5ac9729638e67faca483bd0d8c70cc8e1e8090276b26521"
         },
         {
+          "path": "compat-test/conformance-robots/conformance/probes/LateScanProbe.java",
+          "sha256": "c3865b42a7ff615989f76d93f4ee2222d4dd1cef291f03830f7fb4dac5b68b04"
+        },
+        {
           "path": "compat-test/conformance-robots/conformance/probes/LateStatusProbe.java",
           "sha256": "6dc4906c4a2b671627d04eaf2fcce22cc36c343ab9d0cde785ce865e51a6afd5"
         },
@@ -393,6 +397,10 @@
           "sha256": "8f4ae26b35ce9b9e740caf25d32eab32351bb1355803a5e0409318c2e2913db2"
         },
         {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/LateScanConformanceTest.java",
+          "sha256": "baf4a57f68397a462712d3cc00ac720bd3a420110ee33f3ce07dc83ef0d8e34b"
+        },
+        {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/LateStatusConformanceTest.java",
           "sha256": "7baf12347428983ba56287332e665126204a26ed71ca8166088803122bf470ef"
         },
@@ -546,7 +554,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EnergyFloorTest.java",
-          "sha256": "e6443f146c8fcf30769bc80da03a55cbefca34e88350a64d58cf26c134fe826b"
+          "sha256": "01df84828ce41dc13c1430daa3acbfa80b2c34c12ec2c21a12b9a6111c537749"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventClassMapperTest.java",
@@ -566,7 +574,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/EventTimeMappingTest.java",
-          "sha256": "15cb8fdbd8ab00b8f8dd774d576b19335f2efe9813c154667cef5eff0f4d6311"
+          "sha256": "1e04a775c8feda923dbf14cc050b9662ec3e6d377817faa799ddf1907745a0aa"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/FiredBulletTest.java",
@@ -658,7 +666,11 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ScannedRobotEventMapperTest.java",
-          "sha256": "20109191c2e77449ed60aaf542f613edabad193da98b13593696f0138a225d80"
+          "sha256": "9fc5fd40c0830f6e5e975ebd67a814a6903208ce707272a517b0d9ca079f891e"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/SeenFromTest.java",
+          "sha256": "462c10e68ea23675e451f2ed38a74a35b2e0558c628665cb15fa66e14cc4ed9c"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ServerVersionWarningTest.java",
@@ -1239,6 +1251,20 @@
           "id": "EVT-029",
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/LastTurnConformanceTest.java",
           "subject": "LastTurnConformanceTest.testEVT029_IntegrationPositive_TheDeathComesAfterTheHit",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-040",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/LateScanConformanceTest.java",
+          "subject": "LateScanConformanceTest.testEVT040_IntegrationNegative_ALateScanIsNotSeenFromTheNewPlace",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-040",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/LateScanConformanceTest.java",
+          "subject": "LateScanConformanceTest.testEVT040_IntegrationPositive_AScanOnTimeSaysWhereTheEnemyIs",
           "type": "Integration",
           "direction": "positive"
         },
@@ -3374,6 +3400,27 @@
           "id": "API-007",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/ScannedRobotEventMapperTest.java",
           "subject": "ScannedRobotEventMapperTest.testAPI007_UnitPositive_AliasesAnUnmappedTargetWithClassicNameShape",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-039",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/SeenFromTest.java",
+          "subject": "SeenFromTest.testEVT039_UnitNegative_LaterMovesDoNotChangeALateEvent",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-039",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/SeenFromTest.java",
+          "subject": "SeenFromTest.testEVT039_UnitPositive_AnEventOfThisTurnIsSeenFromHere",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "EVT-039",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/SeenFromTest.java",
+          "subject": "SeenFromTest.testEVT039_UnitPositive_TheBearingIsTheShortWayRound",
           "type": "Unit",
           "direction": "positive"
         },

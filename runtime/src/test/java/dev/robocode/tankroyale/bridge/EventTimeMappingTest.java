@@ -35,7 +35,7 @@ class EventTimeMappingTest {
         IBot bot = recordingBot.asBot();
         RobotStatus status = IBotToRobotStatusMapper.map(bot);
         ScannedRobotEvent scan = ScannedRobotEventMapper.map(
-                new ScannedBotEvent(tankRoyaleTurn, 2, 27, 51, 103, 207, 5, 39), bot);
+                new ScannedBotEvent(tankRoyaleTurn, 2, 27, 51, 103, 207, 5, 39), bot, new ArrivedStates(bot));
         List<MessageEvent> messages = MessageEventMapper.map(
                 new TeamMessageEvent(tankRoyaleTurn, "status", 27), bot);
 

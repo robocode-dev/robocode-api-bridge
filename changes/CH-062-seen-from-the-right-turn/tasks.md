@@ -8,7 +8,7 @@ links: [CH-062]
 
 # Tasks
 
-- [ ] Compare late scans on both engines (EVT-040)
-- [ ] See scans and rams from the turn of the event (EVT-039)
-- [ ] Update the criteria, the design, the register and the changelog
-- [ ] Run both test suites, and describe the scores (AN-757)
+- [x] Compare late scans on both engines (EVT-040)
+- [x] See scans and rams from the turn of the event (EVT-039)
+- [x] Update the criteria, the design, the register and the changelog
+- [x] Run both test suites, and describe the scores (AN-757)

@@ -1025,7 +1025,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         if (shouldSuppressScannedEvent(scannedBotEvent)) {
             return;
         }
-        var scannedRobotEvent = ScannedRobotEventMapper.map(scannedBotEvent, bot);
+        var scannedRobotEvent = ScannedRobotEventMapper.map(scannedBotEvent, bot, arrivedStates);
         if (SCAN_TELEMETRY_ENABLED
                 && (SCAN_TELEMETRY_ROBOT_CLASS.isEmpty()
                 || SCAN_TELEMETRY_ROBOT_CLASS.equals(robot.getClass().getName()))
@@ -1182,14 +1182,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         dispatchHeldTeamMessagesBefore(botEvent);
         log("-> onHitRobot");
 
-        var hitBotEvent = (HitBotEvent) botEvent;
-
-        double bearing = toRobocodeBearingRad(bot.bearingTo(hitBotEvent.getX(), hitBotEvent.getY()));
-        var robocodeEvent = new robocode.HitRobotEvent(
-                TankRoyaleBotNameResolver.getNameOrAlias(bot, hitBotEvent.getVictimId()), bearing,
-                IBotToRobotStatusMapper.toRobocodeEnergy(hitBotEvent.getEnergy()), hitBotEvent.isRammed()
-        );
-        robocodeEvent.setTime(IBotToRobotStatusMapper.toRobocodeTime(hitBotEvent.getTurnNumber()));
+        var robocodeEvent = HitRobotEventMapper.map((HitBotEvent) botEvent, bot, arrivedStates);
         dispatchRobotCallback(() -> basicEvents.onHitRobot(robocodeEvent));
     }
 

@@ -95,7 +95,7 @@ class EnergyFloorTest {
                 .returning("getEnergy", energy).returning("getSpeed", -6.0).returning("getTurnNumber", 13);
         return List.of(new BotPeer(new StubRobot(), bot.asBot()).getVelocity(),
                 IBotToRobotStatusMapper.map(bot.asBot()).getVelocity(),
-                ScannedRobotEventMapper.map(new ScannedBotEvent(13, 1, 9, energy, 150, 360, 5, -6), bot.asBot()).getVelocity());
+                ScannedRobotEventMapper.map(new ScannedBotEvent(13, 1, 9, energy, 150, 360, 5, -6), bot.asBot(), new ArrivedStates(bot.asBot())).getVelocity());
     }
 
     private static List<Double> energiesTold(double energy) {
@@ -107,8 +107,8 @@ class EnergyFloorTest {
         var hit = new BulletHitBotEvent(13, 9, bullet, 6.0, energy);
         var ram = new HitBotEvent(13, 9, energy, 150, 360, true);
 
-        told.add(ScannedRobotEventMapper.map(new ScannedBotEvent(13, 1, 9, energy, 150, 360, 5, 39), bot.asBot()).getEnergy());
-        told.add(HitRobotEventMapper.map(ram, bot.asBot()).getEnergy());
+        told.add(ScannedRobotEventMapper.map(new ScannedBotEvent(13, 1, 9, energy, 150, 360, 5, 39), bot.asBot(), new ArrivedStates(bot.asBot())).getEnergy());
+        told.add(HitRobotEventMapper.map(ram, bot.asBot(), new ArrivedStates(bot.asBot())).getEnergy());
         told.add(BulletHitEventMapper.map(hit, bot.asBot()).getEnergy());
         peer.dispatchHitRobotEvent(ram);
         peer.setFire(1.5);
