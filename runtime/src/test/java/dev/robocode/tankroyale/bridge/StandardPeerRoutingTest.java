@@ -36,7 +36,7 @@ class StandardPeerRoutingTest {
     void testROUTE023_UnitPositive_RoutesRadarTurnInDegrees() {
         peer.turnRadar(toRadians(120));
 
-        assertEquals(120.0, bot.onlyCall("turnRadarRight").doubleArg(0), EPSILON);
+        assertEquals(120.0, bot.onlyCall("setTurnRadarRight").doubleArg(0), EPSILON);
     }
 
     @Test

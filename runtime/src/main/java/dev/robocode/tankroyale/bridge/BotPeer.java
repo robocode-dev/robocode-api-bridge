@@ -28,6 +28,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.DoubleSupplier;
+import java.util.function.IntToDoubleFunction;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -51,6 +53,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         private int handlers;
     }
     private static final int MESSAGE_EVENT_PRIORITY = 75;
+    /** The Bot API calls a turn done when less than this is left of it, in radians. Classic does not. */
+    private static final double TURN_ROUNDING = toRadians(1e-5);
 
     private static final String SKIPPED_TURN_TELEMETRY_PROPERTY =
             "robocode.bridge.skippedTurnTelemetry";
@@ -157,9 +161,10 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     private volatile Supplier<? extends Collection<? extends BotEvent>> queuedEvents;
     /**
      * The Bot API's dispatch priority context, so that a message the bridge delivers itself runs as
-     * one the queue dispatched; see {@link BotApiTickHook}.
+     * one the queue dispatched, and so does a bullet hit it has held back; see {@link BotApiTickHook}.
      */
     private volatile BotApiTickHook.DispatchContext dispatchContext;
+    private BotApiTickHook.HandlerTurns handlerTurns;
     /** Queues the robot's custom events at their own priorities, or null when the Bot API must do it at one. */
     private OwnEvents ownEvents;
 
@@ -219,6 +224,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         if (bot instanceof BaseBot) {
             ownEvents = BotApiTickHook.ownEvents((BaseBot) bot, this::dispatchOwnEvent);
             threadStopper = BotApiTickHook.threadStopper((BaseBot) bot);
+            handlerTurns = BotApiTickHook.handlerTurns((BaseBot) bot);
             var access = BotApiTickHook.subscribe((BaseBot) bot, this::recordArrived);
             if (access != null) {
                 queuedEvents = access.queuedEvents;
@@ -747,6 +753,47 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         }
         if (batch != null) batch.turnSent();
         endBlockingCall();
+    }
+
+    /**
+     * Takes a turn for a handler as Classic does: first the turn, then the events. The Bot API's {@code go()} begins with
+     * the events that wait, so one of them could interrupt the handler before it has taken its turn. Classic also drops
+     * the events that are two turns old by then. The Bot API's report of a bullet the robot has fired is no event in
+     * Classic, so it is not dropped but taken in at once: without it the bridge does not know whose bullet hits later.
+     * Returns false, without doing anything, when no handler is running and on another thread than the robot's.
+     * Package access lets unit tests drive it.
+     */
+    boolean takeTurnInHandler() {
+        var turns = handlerTurns;
+        int turn = currentTurnOr(-1);
+        if (turns == null || turn < 0 || !turns.isHandlerRunning() || !turns.isRobotsThread()) return false;
+        for (var fired : turns.takeFiredBullets()) {
+            try {
+                registerFiredBullet(fired.getBullet());
+            } catch (BotException unknown) {
+                unknown.printStackTrace(); // as the Bot API does when it hands over the report
+            }
+        }
+        List<BotEvent> dropped = new ArrayList<>(turns.dropOldEvents(turn));
+        synchronized (deferredBulletHitLock) {
+            deferredBulletHitEvents.removeIf(hit -> hit.getTurnNumber() < turn && dropped.add(hit));
+        }
+        dropped.forEach(this::endBullet);
+        turns.take(turn);
+        return true;
+    }
+
+    /** Ends the robot's bullet of an event the robot does not get. Classic updates a bullet apart from its event. */
+    private void endBullet(BotEvent event) {
+        if (event instanceof BulletHitBotEvent) {
+            var hit = (BulletHitBotEvent) event;
+            resolveOwnBullet(hit.getBullet(), TankRoyaleBotNameResolver.getNameOrAlias(bot, hit.getVictimId()));
+        } else if (event instanceof BulletHitWallEvent) {
+            resolveOwnBullet(((BulletHitWallEvent) event).getBullet(), null);
+        } else if (event instanceof BulletHitBulletEvent) {
+            resolveOwnBullet(((BulletHitBulletEvent) event).getBullet(), null);
+            resolveOwnBullet(((BulletHitBulletEvent) event).getHitBullet(), null);
+        }
     }
 
     private int currentTurnOr(int noTurn) {
@@ -1531,12 +1578,33 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         if (standStillIfDisabled()) {
             return;
         }
-        // As the Bot API's forward(), which also waits for the velocity to be 0. The server no longer changes the
-        // velocity of a robot without energy, so that wait would last until the round ends.
+        // The Bot API's forward() also waits for the speed to be 0, which is a turn more when it starts from standstill.
         bot.setForward(distance);
         do {
             bot.go();
-        } while (bot.isRunning() && (bot.getDistanceRemaining() != 0 || getVelocity() != 0));
+        } while (bot.isRunning() && bot.getDistanceRemaining() != 0);
+    }
+
+    /**
+     * Waits for a turn, as Classic's blocking calls do. Classic counts down what is left of a turn in radians. When the
+     * rounding leaves a little, it takes one turn more, in which the robot is as good as still.
+     */
+    private void waitForTurn(double radians, IntToDoubleFunction rate, DoubleSupplier remaining) {
+        double classicRest = Math.abs(radians);
+        int turn = currentTurnOr(0);
+        do {
+            bot.go();
+            for (; turn < currentTurnOr(0); turn++) {
+                double step = rate.applyAsDouble(turn);
+                classicRest = classicRest < step ? 0 : classicRest - step;
+            }
+        } while (bot.isRunning() && (remaining.getAsDouble() != 0 || classicRest > 0 && classicRest < TURN_ROUNDING));
+    }
+
+    /** How far the body can turn in the turn that follows the given one, in radians and worked out as Classic does. */
+    private double bodyTurnRate(int turn) {
+        return Math.min(toRadians(bot.getMaxTurnRate()),
+                (.4 + .6 * (1 - (Math.abs(arrivedStates.speed(turn)) / Rules.MAX_VELOCITY))) * Rules.MAX_TURN_RATE_RADIANS);
     }
 
     @Override
@@ -1545,7 +1613,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         if (standStillIfDisabled()) {
             return;
         }
-        bot.turnRight(toDegrees(radians));
+        bot.setTurnRight(toDegrees(radians));
+        waitForTurn(radians, this::bodyTurnRate, bot::getTurnRemaining);
     }
 
     @Override
@@ -1554,7 +1623,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         if (standStillIfDisabled()) {
             return;
         }
-        bot.turnGunRight(toDegrees(radians));
+        bot.setTurnGunRight(toDegrees(radians));
+        waitForTurn(radians, turn -> Rules.GUN_TURN_RATE_RADIANS, bot::getGunTurnRemaining);
     }
 
     @Override
@@ -1566,7 +1636,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         if (hitWallHandlerActive) {
             hitWallHandlerBlocked = true;
         }
-        bot.turnRadarRight(toDegrees(radians));
+        bot.setTurnRadarRight(toDegrees(radians));
+        waitForTurn(radians, turn -> Rules.RADAR_TURN_RATE_RADIANS, bot::getRadarTurnRemaining);
     }
 
     @Override
@@ -2124,6 +2195,10 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     @Override
     public void turnAndMove(double distance, double radians) {
         log("turnAndMove()");
+        if (distance == 0) {
+            turnBody(radians);
+            return;
+        }
         JuniorRobotImpl.turnAndMove(bot, distance, toDegrees(radians));
     }
 
@@ -2332,7 +2407,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
 
         @Override
         public void go() {
-            sendTurn(super::go);
+            sendTurn(() -> {
+                if (!takeTurnInHandler()) super.go();
+            });
         }
 
         @Override

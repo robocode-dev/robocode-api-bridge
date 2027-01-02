@@ -8,8 +8,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The robot's place and direction in its latest turns. The bearings of a hit belong to the turn of the hit, while the
- * bot's getters give the turn the robot is in, and a robot can handle an event a turn or more late.
+ * The robot's place, direction and speed in its latest turns. The bearings of a hit belong to the turn of the hit, while
+ * the bot's getters give the turn the robot is in, and a robot can handle an event a turn or more late.
  */
 final class ArrivedStates {
 
@@ -42,6 +42,11 @@ final class ArrivedStates {
     double y(int turn) {
         var state = states.get(turn);
         return state == null ? bot.getY() : state.getY();
+    }
+
+    double speed(int turn) {
+        var state = states.get(turn);
+        return state == null ? bot.getSpeed() : state.getSpeed();
     }
 
     /** The robot's direction at the end of the turn, in Tank Royale's degrees. */

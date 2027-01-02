@@ -11,7 +11,7 @@ reversal-cost: low
 
 # CAP-008 — acceptance criteria
 
-Proven by unit tests driving the peer against a recording fake, with no engine present, except `ROUTE-017`, `ROUTE-019` and `ROUTE-022`, which run a robot on both engines. Each test carries its criterion, proof type, and direction in its own name.
+Proven by unit tests driving the peer against a recording fake, with no engine present, except `ROUTE-017`, `ROUTE-019`, `ROUTE-022` and `ROUTE-026`, which run a robot on both engines. Each test carries its criterion, proof type, and direction in its own name.
 
 ```gherkin
 Feature: Bot API call-routing fidelity
@@ -220,4 +220,21 @@ Feature: Bot API call-routing fidelity
     Given one Bot API state
     When a robot reads it through the peer and through the status it is handed
     Then both report the same value for every field, including sign
+
+  @ROUTE-026
+  Scenario: A blocking call takes as many turns on both engines
+    Test-type: Integration
+    Given a robot that moves, and turns its body, gun and radar, with one blocking call at a time from standstill
+    When it runs on Classic and on Tank Royale through the bridge
+    Then each call takes the same number of turns on both, for short and long moves and for turns up to a full circle
+    # Proven by TurnTimingConformanceTest with the bridge-owned TurnCountProbe. The median of the rounds counts,
+    # because a robot that is late for a turn can count too many or too few.
+
+  @ROUTE-027
+  Scenario: A blocking turn takes the extra turn that Classic's rounding costs
+    Test-type: Unit
+    Given a robot that makes a blocking turn
+    When Classic's count in radians leaves a remainder after the last whole turn
+    Then the call takes one turn more, in either direction
+    And a turn that comes out even takes no turn more
 ```

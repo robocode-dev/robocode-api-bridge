@@ -45,19 +45,19 @@ class BasicPeerRoutingTest {
 
         bot.clear();
         peer.turnBody(toRadians(90));
-        assertEquals(90.0, bot.onlyCall("turnRight").doubleArg(0), EPSILON,
+        assertEquals(90.0, bot.onlyCall("setTurnRight").doubleArg(0), EPSILON,
                 "the peer takes radians and the Bot API takes degrees");
 
         bot.clear();
         peer.turnGun(toRadians(45));
-        assertEquals(45.0, bot.onlyCall("turnGunRight").doubleArg(0), EPSILON);
+        assertEquals(45.0, bot.onlyCall("setTurnGunRight").doubleArg(0), EPSILON);
     }
 
     @Test
     @DisplayName("ROUTE-001 positive: a negative turn keeps its sign rather than reversing")
     void testROUTE001_UnitPositive_PreservesTurnDirection() {
         peer.turnBody(toRadians(-90));
-        assertEquals(-90.0, bot.onlyCall("turnRight").doubleArg(0), EPSILON);
+        assertEquals(-90.0, bot.onlyCall("setTurnRight").doubleArg(0), EPSILON);
 
         bot.clear();
         peer.move(-100);
@@ -70,12 +70,12 @@ class BasicPeerRoutingTest {
     void testROUTE001_UnitNegative_DoesNotCrossMovementAndTurnChannels() {
         peer.turnBody(toRadians(30));
         assertTrue(!bot.called("setForward"), "turning the body must not move it: " + bot.names());
-        assertTrue(!bot.called("turnGunRight"), "turning the body must not turn the gun");
+        assertTrue(!bot.called("setTurnGunRight"), "turning the body must not turn the gun");
 
         bot.clear();
         peer.turnGun(toRadians(30));
-        assertTrue(!bot.called("turnRight"), "turning the gun must not turn the body");
-        assertTrue(!bot.called("turnRadarRight"), "turning the gun must not turn the radar");
+        assertTrue(!bot.called("setTurnRight"), "turning the gun must not turn the body");
+        assertTrue(!bot.called("setTurnRadarRight"), "turning the gun must not turn the radar");
     }
 
     @Test
@@ -92,7 +92,7 @@ class BasicPeerRoutingTest {
         peer.setFire(1.0);
 
         assertTrue(!bot.called("forward") && !bot.called("setForward"), bot.names());
-        assertTrue(!bot.called("turnRight") && !bot.called("setTurnRight"), bot.names());
+        assertTrue(!bot.called("setTurnRight"), bot.names());
     }
 
     @Test
@@ -168,20 +168,63 @@ class BasicPeerRoutingTest {
     }
 
     @Test
-    @DisplayName("ROUTE-001 positive: a blocking move ends when the distance is covered and the robot stands still")
-    void testROUTE001_UnitPositive_BlockingMoveEndsWhenTheRobotStandsStill() {
+    @DisplayName("ROUTE-001 positive: a blocking move ends when the distance is covered, whatever the speed")
+    void testROUTE001_UnitPositive_BlockingMoveEndsWhenTheDistanceIsCovered() {
         bot.returning("isRunning", true).returning("getSpeed", 8.0).returning("getDistanceRemaining", 12.0);
         int[] turns = {0};
         bot.onCall("go", () -> {
             turns[0]++;
             if (turns[0] == 2) bot.returning("getDistanceRemaining", 0.0);
-            if (turns[0] == 4) bot.returning("getSpeed", 0.0);
         });
 
         peer.move(100);
 
-        assertEquals(4, turns[0]);
+        assertEquals(2, turns[0]);
         assertEquals(100.0, bot.onlyCall("setForward").doubleArg(0), EPSILON);
+    }
+
+    @Test
+    @DisplayName("ROUTE-027 positive: a turn that Classic's rounding leaves a little of takes one turn more")
+    void testROUTE027_UnitPositive_TheRestOfClassicsRoundingTakesATurn() {
+        assertEquals(19, turnsOfGunTurn(360), "18 turns of 20 degrees leave a little in radians");
+        assertEquals(19, turnsOfGunTurn(-360));
+        assertEquals(19, turnsOfBodyTurn(180), "18 turns of 10 degrees too");
+        assertEquals(19, turnsOf(180, 10, "getTurnRemaining", () -> peer.turnAndMove(0, toRadians(180))), "a JuniorRobot's too");
+        assertEquals(2, turnsOfGunTurn(20.000001), "the Bot API calls so little done, and Classic does not");
+    }
+
+    @Test
+    @DisplayName("ROUTE-027 negative: a turn that comes out even takes no turn more")
+    void testROUTE027_UnitNegative_AnEvenTurnTakesNoTurnMore() {
+        assertEquals(1, turnsOfGunTurn(20));
+        assertEquals(9, turnsOfGunTurn(180));
+        assertEquals(5, turnsOfGunTurn(90), "the last turn is shorter");
+        assertEquals(9, turnsOfBodyTurn(90));
+    }
+
+    private int turnsOfGunTurn(double degrees) {
+        return turnsOf(degrees, 20, "getGunTurnRemaining", () -> peer.turnGun(toRadians(degrees)));
+    }
+
+    private int turnsOfBodyTurn(double degrees) {
+        return turnsOf(degrees, 10, "getTurnRemaining", () -> peer.turnBody(toRadians(degrees)));
+    }
+
+    /** The Bot API calls a turn done when less than this is left of it. */
+    private static double left(double degrees) {
+        return degrees < .00001 ? 0 : degrees;
+    }
+
+    /** Plays the server, which turns the robot by the given degrees in each turn. */
+    private int turnsOf(double degrees, double rate, String remaining, Runnable call) {
+        int[] turns = {0};
+        bot.returning("isRunning", true).returning("getTurnNumber", 1).returning("getMaxTurnRate", 10.0)
+                .returning(remaining, degrees);
+        bot.onCall("go", () -> bot.returning("getTurnNumber", ++turns[0] + 1)
+                .returning(remaining, left(Math.abs(degrees) - turns[0] * rate)));
+        call.run();
+        bot.onCall("go", null);
+        return turns[0];
     }
 
     @Test
@@ -360,6 +403,6 @@ class BasicPeerRoutingTest {
 
         // The failure this catches is passing radians into a degrees parameter: the robot
         // would turn about six degrees instead of a full circle, every time, forever.
-        assertEquals(360.0, bot.onlyCall("turnRight").doubleArg(0), EPSILON);
+        assertEquals(360.0, bot.onlyCall("setTurnRight").doubleArg(0), EPSILON);
     }
 }

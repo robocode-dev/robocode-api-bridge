@@ -5,12 +5,8 @@ import robocode.Rules;
 
 final class JuniorRobotImpl {
 
+    /** Moves in a curve. The distance must not be 0. */
     public static void turnAndMove(IBot bot, double distance, double degrees) {
-        if (distance == 0) {
-            bot.turnRight(degrees);
-            return;
-        }
-
         // Save current max. velocity and max. turn rate, so they can be restored
         final double savedMaxVelocity = bot.getMaxSpeed();
         final double savedMaxTurnRate = bot.getMaxTurnRate();

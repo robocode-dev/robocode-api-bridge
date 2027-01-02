@@ -2116,6 +2116,23 @@ events:
     - {id: CH-059, kind: numeric, state: retired, prefix: CH, component: "59"}
     - {id: CH-059-tasks, kind: opaque, state: retired}
     - {id: CH-059-open-questions, kind: opaque, state: retired}
+    - {id: CH-060, kind: numeric, state: reserved, prefix: CH, component: "60"}
+    - {id: EVT-036, kind: numeric, state: reserved, prefix: EVT, component: "36"}
+    - {id: EVT-037, kind: numeric, state: reserved, prefix: EVT, component: "37"}
+    - {id: EVT-038, kind: numeric, state: reserved, prefix: EVT, component: "38"}
+    - {id: ROUTE-027, kind: numeric, state: reserved, prefix: ROUTE, component: "27"}
+    - {id: AN-755, kind: numeric, state: reserved, prefix: AN, component: "755"}
+    - {id: CH-060-tasks, kind: opaque, state: live}
+    - {id: CH-060-open-questions, kind: opaque, state: live}
+    - {id: CH-060, kind: numeric, state: live, prefix: CH, component: "60"}
+    - {id: AN-755, kind: numeric, state: live, prefix: AN, component: "755"}
+    - {id: EVT-036, kind: numeric, state: live, prefix: EVT, component: "36"}
+    - {id: EVT-038, kind: numeric, state: live, prefix: EVT, component: "38"}
+    - {id: ROUTE-026, kind: numeric, state: live, prefix: ROUTE, component: "26"}
+    - {id: ROUTE-027, kind: numeric, state: live, prefix: ROUTE, component: "27"}
+    - {id: CH-060, kind: numeric, state: retired, prefix: CH, component: "60"}
+    - {id: CH-060-tasks, kind: opaque, state: retired}
+    - {id: CH-060-open-questions, kind: opaque, state: retired}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}

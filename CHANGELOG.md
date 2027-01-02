@@ -8,6 +8,10 @@
 - `HitByBulletEvent.getBearing()` now gives the direction the bullet came from, measured from the robot's heading before the turn, as in Classic. It gave the direction to the place where the bullet was, so a robot that turns by this number to get out of the way turned wrongly.
 - `HitWallEvent.getBearing()` now points at the wall the robot hit. At the top and bottom walls the number had no meaning, and near a corner it could point at the wrong wall.
 - After `fireBullet()`, a robot is now told of that bullet's hit when it happens. Before, a robot that went on with calls such as `ahead()` and `turnRight()` was told only when it fired again or called `execute()`, often many turns later.
+- A blocking `ahead()` or `back()` no longer takes one turn more than in Classic when the robot starts from standstill, and some large blocking turns, such as `turnGunRight(360)`, no longer take one turn less.
+- `scan()` in a scan handler, and any blocking call after `setInterruptible(true)`, now takes its turn before a newer event can interrupt the handler, as in Classic. Before, an event that was already waiting could interrupt it at once.
+- A robot whose handlers make blocking calls no longer gets events that are two turns old. Classic drops them.
+- A bullet event now also carries the `Bullet` the robot got when it fired when a handler such as `onCustomEvent` takes several turns right after the shot. Before, it could carry another object, and the robot's own `Bullet` stayed active.
 
 ### Known limitations
 

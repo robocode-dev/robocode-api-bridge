@@ -332,4 +332,24 @@ Feature: Event dispatch and timing parity
     Then the robot is told at once, with the Bullet that fireBullet() returned
     And a hit in the turn of the shot is told before the robot's next turn, whichever blocking call sends it
     And a handler that waits for a turn is not told of it while fireBullet() has not returned, or when the handler's event has a higher priority
+
+  @EVT-036
+  Scenario: An event that is two turns old is dropped when a handler has taken a turn
+    Test-type: Unit
+    Given a robot whose handler takes a turn while other events wait
+    When the turn has passed
+    Then an event that is two turns old by then does not reach the robot, nor does such a hit by one of its bullets that the bridge has held back
+    And a newer event stays, and so do a critical event and a team message of any age
+    And a bullet the robot has fired is still the robot's own Bullet when it hits
+    And a bullet whose event the bridge drops is then no longer active, and knows its victim if it hit a robot
+    And outside a handler, or on another thread than the robot's, the bridge drops nothing and leaves the call to the Bot API
+
+  @EVT-038
+  Scenario: A handler gets its turn before another scan interrupts it, on both engines
+    Test-type: Integration
+    Given a robot that scans in nearly every turn, and whose scan handlers take several turns, call scan(), or take a turn after setInterruptible(true)
+    When the same battle runs on classic Robocode and on Tank Royale through the bridge
+    Then on both engines no handler begins in the turn in which the one before asked for a turn
+    And on both engines the oldest scan the robot gets is one turn old
+    # Proven by TurnTimingConformanceTest with the bridge-owned HandlerTurnProbe against sample.SittingDuck.
 ```

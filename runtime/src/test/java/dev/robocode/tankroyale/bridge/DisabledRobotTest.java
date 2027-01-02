@@ -72,8 +72,7 @@ class DisabledRobotTest {
         peer.turnRadar(Math.PI);
 
         List<String> calls = bot.calls().stream().map(Object::toString).collect(Collectors.toList());
-        assertTrue(calls.stream().noneMatch(call -> call.startsWith("setForward[1") || call.startsWith("turnRight")
-                || call.startsWith("turnGunRight") || call.startsWith("turnRadarRight")), calls.toString());
+        assertTrue(calls.stream().noneMatch(call -> call.startsWith("setForward[1") || call.matches("setTurn\\w*Right\\[-?[1-9].*")), calls.toString());
         assertEquals(4, calls.stream().filter("go[]"::equals).count(), "each call spends one turn: " + calls);
         assertTrue(calls.indexOf("setForward[0.0]") < calls.indexOf("go[]"), calls.toString());
     }
@@ -138,9 +137,8 @@ class DisabledRobotTest {
 
         List<String> calls = bot.calls().stream().map(Object::toString).collect(Collectors.toList());
         assertTrue(calls.contains("setForward[100.0]"), calls.toString());
-        assertTrue(calls.contains("turnRight[90.0]"), calls.toString());
-        assertEquals(1, calls.stream().filter("go[]"::equals).count(),
-                "the move sends its turns itself, the Bot API's blocking turn sends its own: " + calls);
+        assertTrue(calls.contains("setTurnRight[90.0]"), calls.toString());
+        assertEquals(2, calls.stream().filter("go[]"::equals).count(), "each call sends a turn: " + calls);
     }
 
     @Test

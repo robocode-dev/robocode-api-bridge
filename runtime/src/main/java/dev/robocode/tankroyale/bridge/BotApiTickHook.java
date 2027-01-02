@@ -2,9 +2,12 @@ package dev.robocode.tankroyale.bridge;
 
 import dev.robocode.tankroyale.botapi.BaseBot;
 import dev.robocode.tankroyale.botapi.events.BotEvent;
+import dev.robocode.tankroyale.botapi.events.BulletFiredEvent;
+import dev.robocode.tankroyale.botapi.events.TeamMessageEvent;
 import dev.robocode.tankroyale.botapi.events.TickEvent;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,12 +36,14 @@ import java.util.function.Supplier;
  *     and an interruptible handler is interrupted as the queue would interrupt it.</li>
  *     <li>{@code BaseBotInternals.stopThread()}, to stop the robot's thread before its handlers for the end of a round
  *     and a battle. The Bot API calls it itself right after them.</li>
+ *     <li>{@code BaseBotInternals.execute(int)} and {@code thread}, to take a turn in a handler without handing over
+ *     waiting events first.</li>
  *     <li>The queue's {@code addEvent(BotEvent)} and its {@code botEventHandlers.eventHandlerMap}, to queue and handle
  *     events of a class the Bot API does not know.</li>
  * </ul>
  *
  * <p>The tests {@code HeldTeamMessagesTest.botApiStillOffersTheTickHook},
- * {@code botApiQueueCanBeReadWithoutAgingIt} and {@code botApiDispatchContextCanBeRaised}, {@code OwnEventsTest} and {@code RoundEndThreadTest} fail
+ * {@code botApiQueueCanBeReadWithoutAgingIt} and {@code botApiDispatchContextCanBeRaised}, {@code OwnEventsTest}, {@code HandlerTurnTest} and {@code RoundEndThreadTest} fail
  * when a Bot API upgrade changes any of these, and should they still fail at run time, the bridge
  * warns once and runs as before, without the protection.
  */
@@ -50,6 +55,7 @@ final class BotApiTickHook {
     private static volatile boolean warned;
     private static volatile boolean warnedOfOwnEvents;
     private static volatile boolean warnedOfStop;
+    private static volatile boolean warnedOfHandlerTurns;
 
     private BotApiTickHook() {
     }
@@ -92,7 +98,7 @@ final class BotApiTickHook {
             if (!warned) {
                 warned = true;
                 System.err.println("Robocode API bridge: team messages to a robot that falls several turns behind"
-                        + " may be lost and a robot in a team may count a dead teammate late, because the"
+                        + " may be lost, and a robot in a team may count a dead teammate late, because the"
                         + " bridge cannot reach this Tank Royale Bot API's tick notice"
                         + " or event queue: " + failure);
             }
@@ -153,6 +159,20 @@ final class BotApiTickHook {
                         + " still runs, because the bridge cannot stop this Tank Royale Bot API's bot thread: " + failure);
             }
             return () -> { };
+        }
+    }
+
+    /** Returns the way to take a turn for a running handler, or null, after one warning, when the Bot API does not allow it. */
+    static HandlerTurns handlerTurns(BaseBot bot) {
+        try {
+            return new HandlerTurns(bot);
+        } catch (ReflectiveOperationException | RuntimeException failure) {
+            if (!warnedOfHandlerTurns) {
+                warnedOfHandlerTurns = true;
+                System.err.println("Robocode API bridge: an event can interrupt a handler before its turn, and a robot can get"
+                        + " events that are two turns old, because the bridge cannot reach this Tank Royale Bot API's turns: " + failure);
+            }
+            return null;
         }
     }
 
@@ -262,6 +282,75 @@ final class BotApiTickHook {
                     topEvent.set(queue, oldTopEvent);
                 }
             } catch (ReflectiveOperationException failure) {
+                throw new IllegalStateException(failure);
+            }
+        }
+    }
+
+    /** Takes a turn for the handler that is running, without handing over events before the turn. */
+    static final class HandlerTurns {
+        private final DispatchContext context;
+        private final Object internals;
+        private final List<BotEvent> events;
+        private final Field thread;
+        private final Method execute;
+
+        @SuppressWarnings("unchecked")
+        HandlerTurns(BaseBot bot) throws ReflectiveOperationException {
+            context = dispatchContext(bot);
+            internals = internals(bot);
+            Object queue = eventQueue(bot);
+            events = (List<BotEvent>) accessible(queue.getClass().getDeclaredField("events")).get(queue);
+            thread = accessible(internals.getClass().getDeclaredField("thread"));
+            execute = internals.getClass().getDeclaredMethod("execute", int.class);
+            execute.setAccessible(true);
+        }
+
+        /** Whether one of the robot's handlers is running. */
+        boolean isHandlerRunning() {
+            return context.currentPriority() != Integer.MIN_VALUE;
+        }
+
+        /** Whether this is the robot's thread. The Bot API's {@code go()} ends a call on another one before it sends a turn. */
+        boolean isRobotsThread() {
+            try {
+                return thread.get(internals) == Thread.currentThread();
+            } catch (IllegalAccessException failure) {
+                throw new IllegalStateException(failure);
+            }
+        }
+
+        /** Takes the reports of the bullets the robot has fired out of the queue. */
+        List<BulletFiredEvent> takeFiredBullets() {
+            var fired = new ArrayList<BulletFiredEvent>();
+            synchronized (events) {
+                events.removeIf(event -> event instanceof BulletFiredEvent && fired.add((BulletFiredEvent) event));
+            }
+            return fired;
+        }
+
+        /**
+         * Drops the events that are two turns old in the turn after the given one, except the critical ones and the team
+         * messages, whose age {@link HeldTeamMessages} looks after. Returns what it has dropped.
+         */
+        List<BotEvent> dropOldEvents(int turn) {
+            var dropped = new ArrayList<BotEvent>();
+            synchronized (events) {
+                events.removeIf(event -> event.getTurnNumber() < turn && !event.isCritical()
+                        && !(event instanceof TeamMessageEvent) && dropped.add(event));
+            }
+            return dropped;
+        }
+
+        /** Ends the given turn and hands over the events of the next one. */
+        void take(int turn) {
+            try {
+                execute.invoke(internals, turn);
+            } catch (InvocationTargetException failure) {
+                if (failure.getCause() instanceof Error) throw (Error) failure.getCause();
+                if (failure.getCause() instanceof RuntimeException) throw (RuntimeException) failure.getCause();
+                throw new IllegalStateException(failure.getCause());
+            } catch (IllegalAccessException failure) {
                 throw new IllegalStateException(failure);
             }
         }
