@@ -47,12 +47,13 @@ The differences are in percent of Classic's score.
 | `nexus.Prototype` | -17, -22 | -18, -19 | | -25, -26 |
 
 - The radar's shape is HVilela's whole gap. The late scans are not part of it, and with the circle the score may be a little further off than before.
-- ButtHead does not come closer with the square. `AN-756` measured -23% to +87% for it with the build of the first column, so the two battles here are at the low end, and two to four battles say little about it. Its score with the square is still higher than anything seen with that build, so its gap has another cause that the circle partly hides.
+- ButtHead does not come closer with the square. `AN-756` measured -23% to +87% for it with the build of the first column, so the two battles here are at the low end, and two to four battles say little about it. Its gap remains with the square, where two of six battles were higher than any seen with that build. It therefore has another cause, which the circle may partly hide.
 - Prototype shows no sure change.
 
 ## What remains
 
 - The radar's circle. Tank Royale's documentation describes the circle as a choice, also for bullets and for robots that meet, so the bridge can only tell users about it.
+- The bearing of a collision can still differ by a turn's rotation. Classic works it out while the robots of a turn are moved one by one, and the bridge from the places and headings at the end of the turn.
 - ButtHead's and Prototype's difference.
 
 ## Disposition

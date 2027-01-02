@@ -33,7 +33,6 @@ import java.util.function.IntToDoubleFunction;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-import static dev.robocode.tankroyale.bridge.AngleConverter.toRobocodeBearingRad;
 import static dev.robocode.tankroyale.bridge.AngleConverter.toRobocodeHeadingRad;
 import static dev.robocode.tankroyale.bridge.ResultsMapper.map;
 import static java.lang.Math.toDegrees;
