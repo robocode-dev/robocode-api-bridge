@@ -3795,6 +3795,11 @@ claims:
       state: reserved
       prefix: AN
       component: "756"
+    - id: AN-757
+      kind: numeric
+      state: reserved
+      prefix: AN
+      component: "757"
     - id: API-001
       kind: numeric
       state: reserved
@@ -5651,11 +5656,11 @@ high-water:
       state: reserved
       prefix: DES
       component: "10"
-    - id: EVT-038
+    - id: EVT-039
       kind: numeric
       state: reserved
       prefix: EVT
-      component: "38"
+      component: "39"
     - id: FIO-006
       kind: numeric
       state: reserved
