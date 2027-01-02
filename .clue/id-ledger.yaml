@@ -2133,6 +2133,13 @@ events:
     - {id: CH-060, kind: numeric, state: retired, prefix: CH, component: "60"}
     - {id: CH-060-tasks, kind: opaque, state: retired}
     - {id: CH-060-open-questions, kind: opaque, state: retired}
+    - {id: CH-061, kind: numeric, state: reserved, prefix: CH, component: "61"}
+    - {id: AN-756, kind: numeric, state: reserved, prefix: AN, component: "756"}
+    - {id: ROUTE-028, kind: numeric, state: reserved, prefix: ROUTE, component: "28"}
+    - {id: ROUTE-029, kind: numeric, state: reserved, prefix: ROUTE, component: "29"}
+    - {id: CH-061-tasks, kind: opaque, state: live}
+    - {id: CH-061-open-questions, kind: opaque, state: live}
+    - {id: CH-061, kind: numeric, state: live, prefix: CH, component: "61"}
 high-water:
     - {id: ADR-002, kind: numeric, state: reserved, prefix: ADR, component: "2"}
     - {id: AN-014, kind: numeric, state: reserved, prefix: AN, component: "14"}
