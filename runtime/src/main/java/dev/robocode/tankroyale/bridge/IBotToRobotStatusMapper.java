@@ -63,7 +63,8 @@ final class IBotToRobotStatusMapper {
             turnBefore = startHeat;
             startHeat = Math.max(0, startHeat - coolingRate); // in steps, which round as the engines' do
         }
-        return Math.abs(heat - startHeat) < 1E-6 ? turnBefore : heat;
+        // Once the gun has been ready, the heat is the server's to the last bit: a rest from rounding still costs a turn
+        return turnBefore > 0 && Math.abs(heat - startHeat) < 1E-6 ? turnBefore : heat;
     }
 
     public static robocode.RobotStatus map(IBot bot, long time) {

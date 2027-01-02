@@ -253,6 +253,6 @@ Feature: Bot API call-routing fidelity
     Given a server that has cooled the gun once before the robot's first turn
     When the robot reads its gun heat, from its peer or its status, or asks for a shot
     Then it reads the heat of Classic, and the shot is refused while that heat is above 0
-    And the heat after a shot is the server's
+    And the heat after a shot is the server's, down to the little that rounding leaves
     And nothing changes on a server that shows the heat of 3 in the first turn
 ```

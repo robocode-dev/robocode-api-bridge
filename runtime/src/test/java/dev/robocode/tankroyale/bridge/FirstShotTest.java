@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Acceptance evidence for ROUTE-029: the gun is as hot as in Classic until it is ready for the first time in a round. */
 class FirstShotTest {
@@ -56,6 +57,19 @@ class FirstShotTest {
             atTurn(turn, heat);
             assertEquals(heat, peer.getGunHeat(), EPSILON, "turn " + turn);
         }
+    }
+
+    @Test
+    @DisplayName("ROUTE-029 negative: the little heat that rounding leaves after a shot still counts")
+    void testROUTE029_UnitNegative_TheRestOfRoundingIsKept() {
+        double rest = 1.2;
+        for (int cooled = 0; cooled < 12; cooled++) rest -= COOLING_RATE;
+        assertTrue(rest > 0 && rest < 1e-9, "1.2 less 12 times 0.1 is not 0 in binary numbers: " + rest);
+        atTurn(43, rest);
+
+        assertEquals(rest, peer.getGunHeat());
+        assertNull(peer.setFire(1));
+        assertFalse(bot.called("setFire"));
     }
 
     @Test

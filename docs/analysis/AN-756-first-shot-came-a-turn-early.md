@@ -38,19 +38,21 @@ With the change the heats agree in every turn. Three of the four starts then fol
 
 ## Scores
 
-The differences are in percent of Classic's score, in six battles of each build unless fewer are given. Three of the six with the change ran with a trial that corrected the heat in the same way.
+The differences are in percent of Classic's score.
 
 | Robot | Before | With Classic's first shot |
 |---|---|---|
-| `slugzilla.ButtHead` | +49 to +158, mean +92 | -3 to +87, mean +34 |
-| `logiblocs.Fire` | -65 to -37, mean -48 | -43 to +10, mean -17 |
-| `nexus.Prototype` | -26 to -16, mean -20 | -40 to -7, mean -26 |
-| `sample.TrackFire`, three battles | -22 to -6, mean -14 | -11 to -5, mean -7 |
-| `dvogon.GangBang`, three battles | -23 to +11, mean -10 | -15 to +7, mean -2 |
-| `sample.Fire`, three battles | -47 to -24, mean -34 | -34 to -23, mean -30 |
-| `hvilela.HVilela`, three battles | +43 to +68, mean +57 | +52 to +61, mean +55 |
+| `slugzilla.ButtHead` | +49 to +158, mean +94, nine battles | -23 to +87, mean +31, six battles |
+| `logiblocs.Fire` | -65 to -3, mean -43, nine battles | -28 to +10, mean -9, six battles |
+| `nexus.Prototype` | -28 to -11, mean -20, nine battles | -31 to -9, mean -23, six battles |
+| `sample.Fire` | -47 to -24, mean -35, six battles | -43 to -23, mean -33, six battles |
+| `hvilela.HVilela` | +43 to +68, mean +57, six battles | +50 to +61, mean +55, six battles |
+| `sample.TrackFire` | -22 to -6, mean -14, six battles | -16 to -8, mean -11, three battles |
+| `dvogon.GangBang` | -23 to +11, mean -9, six battles | -20 to +4, mean -12, three battles |
 
-ButtHead and `logiblocs.Fire` came closer. The means of the others differ by less than their battles do, so nothing follows for them. `uccc.Scrapple` varied from -91% to +141% and shows nothing.
+ButtHead and `logiblocs.Fire` came closer. The means of the others differ by less than their battles do, so nothing follows for them. `uccc.Scrapple` varied from -91% to +141% and shows nothing. Some of the battles with the change ran with a trial that corrected the heat in another way with the same result.
+
+A first version of the change took the tiny heat that rounding can leave after a shot for 0, so the gun seemed ready one turn early after a shot of power 1. The test of the turns between shots found it. Its battles are not counted here.
 
 ## Where ButtHead parts next
 

@@ -574,7 +574,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/FirstShotTest.java",
-          "sha256": "d4030906fba5006e3127f4387b63300c27600b6089ff06d5d19d9775b31ef6bc"
+          "sha256": "807ee3f4c5950a320c1d54f0a52d2cf53291fbab3edb98711e06930738423b3e"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HandlerTurnTest.java",
@@ -2499,6 +2499,13 @@
           "id": "ROUTE-029",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/FirstShotTest.java",
           "subject": "FirstShotTest.testROUTE029_UnitNegative_TheHeatAfterAShotIsTheServers",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-029",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/FirstShotTest.java",
+          "subject": "FirstShotTest.testROUTE029_UnitNegative_TheRestOfRoundingIsKept",
           "type": "Unit",
           "direction": "negative"
         },
