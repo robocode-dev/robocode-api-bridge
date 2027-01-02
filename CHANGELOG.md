@@ -12,6 +12,7 @@
 - `scan()` in a scan handler, and any blocking call after `setInterruptible(true)`, now takes its turn before a newer event can interrupt the handler, as in Classic. Before, an event that was already waiting could interrupt it at once.
 - A robot whose handlers make blocking calls no longer gets events that are two turns old. Classic drops them.
 - A bullet event now also carries the `Bullet` the robot got when it fired when a handler such as `onCustomEvent` takes several turns right after the shot. Before, it could carry another object, and the robot's own `Bullet` stayed active.
+- The gun now has the heat of 3 in a round's first turn, as in Classic. It had already cooled once, so a robot could fire its first shot of every round one turn too early.
 
 ### Known limitations
 

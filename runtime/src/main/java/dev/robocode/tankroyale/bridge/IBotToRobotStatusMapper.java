@@ -1,5 +1,6 @@
 package dev.robocode.tankroyale.bridge;
 
+import dev.robocode.tankroyale.botapi.BotException;
 import dev.robocode.tankroyale.botapi.IBot;
 import robocode.RobotStatus;
 
@@ -7,6 +8,9 @@ import static dev.robocode.tankroyale.bridge.AngleConverter.toRobocodeHeadingRad
 import static java.lang.Math.toRadians;
 
 final class IBotToRobotStatusMapper {
+
+    /** The heat of every gun at the start of a round, in both engines. */
+    private static final double START_GUN_HEAT = 3;
 
     interface OthersResolver {
         int getClassicOthers();
@@ -35,6 +39,32 @@ final class IBotToRobotStatusMapper {
      */
     static double toRobocodeVelocity(double tankRoyaleSpeed, double tankRoyaleEnergy) {
         return tankRoyaleEnergy >= 0 && toRobocodeEnergy(tankRoyaleEnergy) == 0 ? 0 : tankRoyaleSpeed;
+    }
+
+    /**
+     * Classic shows a robot the heat of 3 in a round's first turn, and cools the gun after it. Tank Royale has cooled the
+     * gun once by then, so its gun is ready a turn earlier (ROUTE-029). While the heat is the one the round started with,
+     * less one cooling for every turn, the robot therefore gets the heat of the turn before. That changes nothing after a
+     * shot, or on a server that starts a round as Classic does.
+     */
+    static double toRobocodeGunHeat(IBot bot) {
+        double heat = bot.getGunHeat();
+        int turn;
+        double coolingRate;
+        try {
+            turn = bot.getTurnNumber();
+            coolingRate = bot.getGunCoolingRate();
+        } catch (BotException noCurrentTickOrGame) {
+            return heat;
+        }
+        double turnBefore = START_GUN_HEAT;
+        double startHeat = START_GUN_HEAT;
+        for (int cooled = 0; cooled < turn && turnBefore > 0; cooled++) {
+            turnBefore = startHeat;
+            startHeat = Math.max(0, startHeat - coolingRate); // in steps, which round as the engines' do
+        }
+        // Once the gun has been ready, the heat is the server's to the last bit: a rest from rounding still costs a turn
+        return turnBefore > 0 && Math.abs(heat - startHeat) < 1E-6 ? turnBefore : heat;
     }
 
     public static robocode.RobotStatus map(IBot bot, long time) {
@@ -67,7 +97,7 @@ final class IBotToRobotStatusMapper {
                 -toRadians(bot.getRadarTurnRemaining()),
                 -toRadians(bot.getGunTurnRemaining()),
                 bot.getDistanceRemaining(),
-                bot.getGunHeat(),
+                toRobocodeGunHeat(bot),
                 others,
                 0, // numSentries, not supported
                 bot.getRoundNumber() - 1,

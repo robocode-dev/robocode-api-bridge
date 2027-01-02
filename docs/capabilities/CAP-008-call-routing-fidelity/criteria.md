@@ -11,7 +11,7 @@ reversal-cost: low
 
 # CAP-008 — acceptance criteria
 
-Proven by unit tests driving the peer against a recording fake, with no engine present, except `ROUTE-017`, `ROUTE-019`, `ROUTE-022` and `ROUTE-026`, which run a robot on both engines. Each test carries its criterion, proof type, and direction in its own name.
+Proven by unit tests driving the peer against a recording fake, with no engine present, except `ROUTE-017`, `ROUTE-019`, `ROUTE-022`, `ROUTE-026` and `ROUTE-028`, which run a robot on both engines. Each test carries its criterion, proof type, and direction in its own name.
 
 ```gherkin
 Feature: Bot API call-routing fidelity
@@ -237,4 +237,22 @@ Feature: Bot API call-routing fidelity
     When Classic's count in radians leaves a remainder after the last whole turn
     Then the call takes one turn more, in either direction
     And a turn that comes out even takes no turn more
+
+  @ROUTE-028
+  Scenario: The first shot of a round comes in the same turn on both engines
+    Test-type: Integration
+    Given a robot that fires as soon as its gun is ready, or asks for a shot in every turn
+    When a round starts on Classic and on Tank Royale through the bridge
+    Then on both engines it reads a gun heat of 3 in the first turn, which falls by the cooling rate in every turn
+    And its first shot comes when that heat is 0, and no earlier
+    # Proven by FirstShotConformanceTest with the bridge-owned FirstShotProbe (AN-756).
+
+  @ROUTE-029
+  Scenario: The gun is as hot as in Classic until it is ready for the first time in a round
+    Test-type: Unit
+    Given a server that has cooled the gun once before the robot's first turn
+    When the robot reads its gun heat, from its peer or its status, or asks for a shot
+    Then it reads the heat of Classic, and the shot is refused while that heat is above 0
+    And the heat after a shot is the server's, down to the little that rounding leaves
+    And nothing changes on a server that shows the heat of 3 in the first turn
 ```

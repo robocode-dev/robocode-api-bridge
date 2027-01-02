@@ -40,7 +40,7 @@ The order is open entries first, then deliberate, then closed.
 ### `confirmed-score-gap-without-located-cause` — Score gaps confirmed by repeated pairs without a located cause
 
 - Status: open
-- Analyses: AN-021, AN-031, AN-036, AN-102, AN-105, AN-110, AN-111, AN-114, AN-115, AN-116, AN-118, AN-119, AN-121, AN-122, AN-124, AN-125, AN-126, AN-127, AN-136, AN-138, AN-139, AN-147, AN-148, AN-149, AN-150, AN-151, AN-152, AN-154, AN-157, AN-158, AN-159, AN-161, AN-163, AN-164, AN-165, AN-166, AN-167, AN-169, AN-174, AN-175, AN-176, AN-178, AN-179, AN-180, AN-181, AN-253, AN-254, AN-255, AN-256, AN-257, AN-258, AN-259, AN-260, AN-261, AN-262, AN-263, AN-268, AN-270, AN-271, AN-276, AN-277, AN-278, AN-279, AN-280, AN-281, AN-286, AN-287, AN-288, AN-289, AN-290, AN-291, AN-292, AN-293, AN-295, AN-296, AN-297, AN-300, AN-301, AN-302, AN-304, AN-305, AN-378, AN-381, AN-382, AN-383, AN-386, AN-387, AN-390, AN-391, AN-393, AN-394, AN-395, AN-396, AN-397, AN-400, AN-401, AN-402, AN-403, AN-404, AN-405, AN-408, AN-410, AN-411, AN-412, AN-413, AN-415, AN-417, AN-418, AN-419, AN-420, AN-421, AN-422, AN-423, AN-424, AN-426, AN-429, AN-431, AN-432, AN-434, AN-436, AN-437, AN-438, AN-439, AN-440, AN-441, AN-443, AN-444, AN-445, AN-446, AN-447, AN-448, AN-449, AN-450, AN-451, AN-452, AN-453, AN-456, AN-458, AN-459, AN-461, AN-462, AN-463, AN-470, AN-473, AN-476, AN-477, AN-491, AN-493, AN-494, AN-495, AN-497, AN-498, AN-499, AN-500, AN-501, AN-502, AN-503, AN-505, AN-506, AN-507, AN-508, AN-509, AN-510, AN-511, AN-513, AN-514, AN-515, AN-517, AN-518, AN-519, AN-520, AN-521, AN-522, AN-523, AN-524, AN-525, AN-526, AN-527, AN-529, AN-530, AN-531, AN-532, AN-533, AN-535, AN-536, AN-538, AN-539, AN-540, AN-543, AN-544, AN-546, AN-547, AN-548, AN-549, AN-550, AN-551, AN-553, AN-554, AN-555, AN-556, AN-557, AN-558, AN-559, AN-560, AN-561, AN-562, AN-563, AN-564, AN-565, AN-566, AN-569, AN-570, AN-571, AN-572, AN-574, AN-576, AN-577, AN-578, AN-579, AN-580, AN-581, AN-582, AN-583, AN-584, AN-587, AN-588, AN-589, AN-590, AN-592, AN-593, AN-595, AN-596, AN-597, AN-598, AN-599, AN-600, AN-601, AN-602, AN-603, AN-604, AN-605, AN-606, AN-607, AN-608, AN-609, AN-610, AN-611, AN-612, AN-614, AN-615, AN-616, AN-617, AN-618, AN-619, AN-620, AN-622, AN-623, AN-625, AN-626, AN-627, AN-628, AN-629, AN-630, AN-631, AN-632, AN-633, AN-634, AN-635, AN-636, AN-638, AN-639, AN-641, AN-643, AN-644, AN-645, AN-647, AN-648, AN-649, AN-650, AN-651, AN-652, AN-653, AN-654, AN-655, AN-656, AN-662, AN-663, AN-664, AN-665, AN-667, AN-671, AN-672, AN-673, AN-674, AN-675, AN-676, AN-677, AN-678, AN-679, AN-680, AN-681, AN-682, AN-683, AN-684, AN-687, AN-688, AN-689, AN-690, AN-691, AN-692, AN-695, AN-754, AN-755
+- Analyses: AN-021, AN-031, AN-036, AN-102, AN-105, AN-110, AN-111, AN-114, AN-115, AN-116, AN-118, AN-119, AN-121, AN-122, AN-124, AN-125, AN-126, AN-127, AN-136, AN-138, AN-139, AN-147, AN-148, AN-149, AN-150, AN-151, AN-152, AN-154, AN-157, AN-158, AN-159, AN-161, AN-163, AN-164, AN-165, AN-166, AN-167, AN-169, AN-174, AN-175, AN-176, AN-178, AN-179, AN-180, AN-181, AN-253, AN-254, AN-255, AN-256, AN-257, AN-258, AN-259, AN-260, AN-261, AN-262, AN-263, AN-268, AN-270, AN-271, AN-276, AN-277, AN-278, AN-279, AN-280, AN-281, AN-286, AN-287, AN-288, AN-289, AN-290, AN-291, AN-292, AN-293, AN-295, AN-296, AN-297, AN-300, AN-301, AN-302, AN-304, AN-305, AN-378, AN-381, AN-382, AN-383, AN-386, AN-387, AN-390, AN-391, AN-393, AN-394, AN-395, AN-396, AN-397, AN-400, AN-401, AN-402, AN-403, AN-404, AN-405, AN-408, AN-410, AN-411, AN-412, AN-413, AN-415, AN-417, AN-418, AN-419, AN-420, AN-421, AN-422, AN-423, AN-424, AN-426, AN-429, AN-431, AN-432, AN-434, AN-436, AN-437, AN-438, AN-439, AN-440, AN-441, AN-443, AN-444, AN-445, AN-446, AN-447, AN-448, AN-449, AN-450, AN-451, AN-452, AN-453, AN-456, AN-458, AN-459, AN-461, AN-462, AN-463, AN-470, AN-473, AN-476, AN-477, AN-491, AN-493, AN-494, AN-495, AN-497, AN-498, AN-499, AN-500, AN-501, AN-502, AN-503, AN-505, AN-506, AN-507, AN-508, AN-509, AN-510, AN-511, AN-513, AN-514, AN-515, AN-517, AN-518, AN-519, AN-520, AN-521, AN-522, AN-523, AN-524, AN-525, AN-526, AN-527, AN-529, AN-530, AN-531, AN-532, AN-533, AN-535, AN-536, AN-538, AN-539, AN-540, AN-543, AN-544, AN-546, AN-547, AN-548, AN-549, AN-550, AN-551, AN-553, AN-554, AN-555, AN-556, AN-557, AN-558, AN-559, AN-560, AN-561, AN-562, AN-563, AN-564, AN-565, AN-566, AN-569, AN-570, AN-571, AN-572, AN-574, AN-576, AN-577, AN-578, AN-579, AN-580, AN-581, AN-582, AN-583, AN-584, AN-587, AN-588, AN-589, AN-590, AN-592, AN-593, AN-595, AN-596, AN-597, AN-598, AN-599, AN-600, AN-601, AN-602, AN-603, AN-604, AN-605, AN-606, AN-607, AN-608, AN-609, AN-610, AN-611, AN-612, AN-614, AN-615, AN-616, AN-617, AN-618, AN-619, AN-620, AN-622, AN-623, AN-625, AN-626, AN-627, AN-628, AN-629, AN-630, AN-631, AN-632, AN-633, AN-634, AN-635, AN-636, AN-638, AN-639, AN-641, AN-643, AN-644, AN-645, AN-647, AN-648, AN-649, AN-650, AN-651, AN-652, AN-653, AN-654, AN-655, AN-656, AN-662, AN-663, AN-664, AN-665, AN-667, AN-671, AN-672, AN-673, AN-674, AN-675, AN-676, AN-677, AN-678, AN-679, AN-680, AN-681, AN-682, AN-683, AN-684, AN-687, AN-688, AN-689, AN-690, AN-691, AN-692, AN-695, AN-754, AN-755, AN-756
 - Registry causes: undiagnosed unresolved cases, `unresolved-confirmed-team-score-gap`
 - Reproduction: not established
 - Users see: "not every robot behaves or scores exactly the same"
@@ -397,6 +397,15 @@ The order is open entries first, then deliberate, then closed.
 - Users see: "not every robot behaves or scores exactly the same"
 - Lesson: A remainder too small to see still decides what a robot does when it compares with 0.
 
+### `radar-hits-a-circle` — The radar of Tank Royale misses a robot's corners, which Classic's radar hits
+
+- Status: open
+- Analyses: AN-756
+- Registry causes: none
+- Reproduction: deterministic
+- Users see: "not every robot behaves or scores exactly the same"
+- Lesson: A robot is a square on Classic and a circle on Tank Royale, and a radar that stops beside an enemy finds the corners.
+
 ### `wall-damage-for-simple-robots` — Tank Royale takes energy at walls from every robot, where Classic spares those that are not advanced
 
 - Status: open
@@ -409,7 +418,7 @@ The order is open entries first, then deliberate, then closed.
 ### `opponent-identity-hidden` — Tank Royale hides opponents' real names
 
 - Status: deliberate
-- Analyses: AN-045, AN-708
+- Analyses: AN-045, AN-708, AN-756
 - Registry causes: `tank-royale-opponent-name-privacy`, `tank-royale-opponent-names-not-exposed`, `classic-shaped-anonymous-opponent-alias`
 - Reproduction: deterministic
 - Decision: PDR-006, IDR-009
@@ -833,6 +842,14 @@ The order is open entries first, then deliberate, then closed.
 - Registry causes: none
 - Closed by: CH-060, `BasicPeerRoutingTest.testROUTE027_UnitPositive_TheRestOfClassicsRoundingTakesATurn`, `TurnTimingConformanceTest.testROUTE026_IntegrationPositive_BlockingCallsTakeAsManyTurns`
 - Lesson: Classic counts the rest of a turn in radians, and its rounding error is something robots can measure.
+
+### `first-shot-a-turn-early` — The first shot of a round could come one turn earlier than on Classic
+
+- Status: closed
+- Analyses: AN-756
+- Registry causes: none
+- Closed by: CH-061, `FirstShotConformanceTest.testROUTE028_IntegrationPositive_TheFirstShotComesWhenTheGunHasCooled`, `FirstShotTest.testROUTE029_UnitPositive_TheHeatIsClassics`
+- Lesson: A test of the turns from one shot to the next says nothing about the first one.
 
 ### `bullet-bearing-from-bullet-place` — The bearing of a bullet that hit the robot was the direction to the place where the bullet was
 
