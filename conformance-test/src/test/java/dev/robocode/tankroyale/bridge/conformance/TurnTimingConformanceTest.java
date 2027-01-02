@@ -5,8 +5,10 @@ import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.BiConsumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -28,31 +30,58 @@ class TurnTimingConformanceTest extends ConformanceTestBase {
     @Test
     @DisplayName("ROUTE-026 positive: every blocking call takes as many turns on both engines")
     void testROUTE026_IntegrationPositive_BlockingCallsTakeAsManyTurns() {
+        Map<Engine, Map<String, Integer>> turns = turnsOfTheCalls();
+        assertEquals(turns.get(Engine.CLASSIC), turns.get(Engine.BRIDGE));
+    }
+
+    @Test
+    @DisplayName("ROUTE-026 negative: a move and a turn that fit in one turn take no second one, on either engine")
+    void testROUTE026_IntegrationNegative_AShortCallTakesOneTurn() {
+        turnsOfTheCalls().forEach((engine, calls) -> {
+            for (String call : List.of("ahead 1.0", "back 1.0", "body 10.0", "gun 10.0", "radar 45.0")) {
+                assertEquals(1, calls.get(call), call + " on " + engine);
+            }
+        });
+    }
+
+    /** A robot that misses a turn takes one more, so the fewest turns of the rounds count. */
+    private Map<Engine, Map<String, Integer>> turnsOfTheCalls() {
         Map<Engine, Map<String, Integer>> turns = new EnumMap<>(Engine.class);
         assertOnBothEnginesPlaced("conformance.probes.TurnCountProbe", source("TurnCountProbe"), "sample.SittingDuck",
                 "400,300,0;60,60,0", (outcome, engine) -> {
             String console = String.join("\n", outcome.consoles());
             assertTrue(console.contains("TurnCount done;"), "the probe did not finish on " + engine + ": " + outcome.summary());
-            // A robot that misses a turn takes one more, so the fewest turns of the rounds count.
-            Map<String, Integer> fewest = turns.computeIfAbsent(engine, key -> new TreeMap<>());
+            Map<String, Integer> fewest = new TreeMap<>();
             for (Matcher call = CALL.matcher(console); call.find(); ) {
                 fewest.merge(call.group(1), Integer.parseInt(call.group(2)), Math::min);
             }
+            turns.put(engine, fewest);
         });
-        assertEquals(turns.get(Engine.CLASSIC), turns.get(Engine.BRIDGE));
+        return turns;
     }
 
     @Test
-    @DisplayName("EVT-038 negative: no handler takes its turn for nothing, and no scan is two turns old, on either engine")
-    void testEVT038_IntegrationNegative_NoTurnIsLostAndNoScanIsTwoTurnsOld() {
+    @DisplayName("EVT-038 positive: a handler that asks for a turn gets it before the next one begins, on both engines")
+    void testEVT038_IntegrationPositive_AHandlerGetsItsTurn() {
+        assertOfTheHandlers((report, engine) ->
+                assertEquals("0", report.group(2), "handlers that began in the turn the one before gave up on " + engine));
+    }
+
+    @Test
+    @DisplayName("EVT-038 negative: no scan the robot gets is two turns old, on either engine")
+    void testEVT038_IntegrationNegative_NoScanIsTwoTurnsOld() {
+        assertOfTheHandlers((report, engine) ->
+                assertEquals("1", report.group(3), "the age of the oldest scan on " + engine));
+    }
+
+    private void assertOfTheHandlers(BiConsumer<Matcher, Engine> assertion) {
         assertOnBothEnginesPlaced("conformance.probes.HandlerTurnProbe", source("HandlerTurnProbe"), "sample.SittingDuck",
                 "400,300,0;600,300,0", (outcome, engine) -> {
             Matcher report = HANDLERS.matcher(String.join("\n", outcome.consoles()));
             assertTrue(report.find(), "no report on " + engine + ": " + outcome.summary());
             do {
                 assertTrue(Integer.parseInt(report.group(1)) > 50, "too few scans on " + engine + ": " + report.group());
-                assertEquals("0", report.group(2), "handlers that began in the turn the one before gave up on " + engine);
-                assertEquals("1", report.group(3), "the age of the oldest scan on " + engine);
+                assertion.accept(report, engine);
             } while (report.find());
         });
     }
