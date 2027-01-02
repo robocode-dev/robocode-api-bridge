@@ -189,6 +189,8 @@ class BasicPeerRoutingTest {
         assertEquals(19, turnsOfGunTurn(360), "18 turns of 20 degrees leave a little in radians");
         assertEquals(19, turnsOfGunTurn(-360));
         assertEquals(19, turnsOfBodyTurn(180), "18 turns of 10 degrees too");
+        assertEquals(19, turnsOf(180, 10, "getTurnRemaining", () -> peer.turnAndMove(0, toRadians(180))), "a JuniorRobot's too");
+        assertEquals(2, turnsOfGunTurn(20.000001), "the Bot API calls so little done, and Classic does not");
     }
 
     @Test
@@ -208,13 +210,18 @@ class BasicPeerRoutingTest {
         return turnsOf(degrees, 10, "getTurnRemaining", () -> peer.turnBody(toRadians(degrees)));
     }
 
+    /** The Bot API calls a turn done when less than this is left of it. */
+    private static double left(double degrees) {
+        return degrees < .00001 ? 0 : degrees;
+    }
+
     /** Plays the server, which turns the robot by the given degrees in each turn. */
     private int turnsOf(double degrees, double rate, String remaining, Runnable call) {
         int[] turns = {0};
         bot.returning("isRunning", true).returning("getTurnNumber", 1).returning("getMaxTurnRate", 10.0)
                 .returning(remaining, degrees);
         bot.onCall("go", () -> bot.returning("getTurnNumber", ++turns[0] + 1)
-                .returning(remaining, Math.max(0, Math.abs(degrees) - turns[0] * rate)));
+                .returning(remaining, left(Math.abs(degrees) - turns[0] * rate)));
         call.run();
         bot.onCall("go", null);
         return turns[0];

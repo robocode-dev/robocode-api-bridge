@@ -227,8 +227,8 @@ Feature: Bot API call-routing fidelity
     Given a robot that moves, and turns its body, gun and radar, with one blocking call at a time from standstill
     When it runs on Classic and on Tank Royale through the bridge
     Then each call takes the same number of turns on both, for short and long moves and for turns up to a full circle
-    # Proven by TurnTimingConformanceTest with the bridge-owned TurnCountProbe. The fewest turns of the rounds count,
-    # because a robot that misses a turn takes one more.
+    # Proven by TurnTimingConformanceTest with the bridge-owned TurnCountProbe. The median of the rounds counts,
+    # because a robot that is late for a turn can count too many or too few.
 
   @ROUTE-027
   Scenario: A blocking turn takes the extra turn that Classic's rounding costs

@@ -340,7 +340,8 @@ Feature: Event dispatch and timing parity
     When the turn has passed
     Then an event that is two turns old by then does not reach the robot, nor does such a hit by one of its bullets that the bridge has held back
     And a newer event stays, and so do a critical event and a team message of any age
-    And outside a handler, or on another thread than the robot's, the Bot API takes the turn itself
+    And a bullet the robot has fired is still the robot's own Bullet when it hits
+    And outside a handler, or on another thread than the robot's, nothing is dropped and the Bot API takes the turn itself
 
   @EVT-038
   Scenario: A handler gets its turn before another scan interrupts it, on both engines

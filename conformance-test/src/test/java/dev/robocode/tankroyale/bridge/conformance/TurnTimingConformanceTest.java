@@ -4,6 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -44,18 +45,26 @@ class TurnTimingConformanceTest extends ConformanceTestBase {
         });
     }
 
-    /** A robot that misses a turn takes one more, so the fewest turns of the rounds count. */
+    /**
+     * The median of the rounds. A robot that is late for a turn can count a turn too many, or, when it is held up after
+     * it has read the time, one or more too few.
+     */
     private Map<Engine, Map<String, Integer>> turnsOfTheCalls() {
         Map<Engine, Map<String, Integer>> turns = new EnumMap<>(Engine.class);
         assertOnBothEnginesPlaced("conformance.probes.TurnCountProbe", source("TurnCountProbe"), "sample.SittingDuck",
                 "400,300,0;60,60,0", (outcome, engine) -> {
             String console = String.join("\n", outcome.consoles());
             assertTrue(console.contains("TurnCount done;"), "the probe did not finish on " + engine + ": " + outcome.summary());
-            Map<String, Integer> fewest = new TreeMap<>();
+            Map<String, List<Integer>> rounds = new TreeMap<>();
             for (Matcher call = CALL.matcher(console); call.find(); ) {
-                fewest.merge(call.group(1), Integer.parseInt(call.group(2)), Math::min);
+                rounds.computeIfAbsent(call.group(1), name -> new ArrayList<>()).add(Integer.parseInt(call.group(2)));
             }
-            turns.put(engine, fewest);
+            Map<String, Integer> medians = new TreeMap<>();
+            rounds.forEach((name, counts) -> {
+                counts.sort(null);
+                medians.put(name, counts.get(counts.size() / 2));
+            });
+            turns.put(engine, medians);
         });
         return turns;
     }

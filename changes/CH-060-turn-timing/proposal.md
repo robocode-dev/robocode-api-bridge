@@ -22,6 +22,8 @@ links: [G-001, CAP-001, CAP-008, AN-754, AN-755]
 - Blocking calls take as many turns as on Classic (ROUTE-026 on both engines, ROUTE-027 in unit tests).
 - A blocking call in a handler first takes its turn, and only then can an event interrupt the handler (EVT-038).
 - An event that waits while handlers take turns is dropped when it is two turns old, unless it is critical (EVT-036, EVT-038). That also holds for a bullet hit the bridge has held back.
+- The bridge takes in the Bot API's reports of the robot's fired bullets before a handler's turn, so that they are not dropped with the old events (EVT-036).
+- The decision to route events through the Bot API's queue (`IDR-001`) gets a second named exception: the turns handlers take. Accepting this change approves it.
 - The register and the changelog name the differences as corrected, and `AN-755` has the scores.
 
 The change is plan-less: it follows from `AN-754`.

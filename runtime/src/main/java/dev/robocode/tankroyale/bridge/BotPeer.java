@@ -53,8 +53,8 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         private int handlers;
     }
     private static final int MESSAGE_EVENT_PRIORITY = 75;
-    /** More than Classic's rounding can leave of a turn, in radians. */
-    private static final double TURN_ROUNDING = 1e-9;
+    /** The Bot API calls a turn done when less than this is left of it, in radians. Classic does not. */
+    private static final double TURN_ROUNDING = toRadians(1e-5);
 
     private static final String SKIPPED_TURN_TELEMETRY_PROPERTY =
             "robocode.bridge.skippedTurnTelemetry";
@@ -224,11 +224,11 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         if (bot instanceof BaseBot) {
             ownEvents = BotApiTickHook.ownEvents((BaseBot) bot, this::dispatchOwnEvent);
             threadStopper = BotApiTickHook.threadStopper((BaseBot) bot);
+            handlerTurns = BotApiTickHook.handlerTurns((BaseBot) bot);
             var access = BotApiTickHook.subscribe((BaseBot) bot, this::recordArrived);
             if (access != null) {
                 queuedEvents = access.queuedEvents;
                 dispatchContext = access.dispatchContext;
-                handlerTurns = access.handlerTurns;
                 teamMessagesHeld = robot instanceof ITeamEvents;
             }
         }
@@ -758,17 +758,23 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     /**
      * Takes a turn for a handler as Classic does: first the turn, then the events. The Bot API's {@code go()} begins with
      * the events that wait, so one of them could interrupt the handler before it has taken its turn. Classic also drops
-     * the events that are two turns old by then. Returns false when no handler is running.
+     * the events that are two turns old by then. The Bot API's report of a bullet the robot has fired is no event in
+     * Classic, so it is not dropped but taken in at once: without it the bridge does not know whose bullet hits later.
+     * Returns false, without doing anything, when no handler is running and on another thread than the robot's.
      * Package access lets unit tests drive it.
      */
     boolean takeTurnInHandler() {
         var turns = handlerTurns;
         int turn = currentTurnOr(-1);
-        if (turns == null || turn < 0 || dispatchContext.currentPriority() == Integer.MIN_VALUE) return false;
+        var context = dispatchContext;
+        if (turns == null || context == null || turn < 0 || context.currentPriority() == Integer.MIN_VALUE
+                || !turns.isRobotsThread()) return false;
         synchronized (deferredBulletHitLock) {
             deferredBulletHitEvents.removeIf(event -> event.getTurnNumber() < turn);
         }
-        return turns.take(turn);
+        turns.takeFiredBullets().forEach(event -> registerFiredBullet(event.getBullet()));
+        turns.take(turn);
+        return true;
     }
 
     private int currentTurnOr(int noTurn) {
@@ -2170,6 +2176,10 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     @Override
     public void turnAndMove(double distance, double radians) {
         log("turnAndMove()");
+        if (distance == 0) {
+            turnBody(radians);
+            return;
+        }
         JuniorRobotImpl.turnAndMove(bot, distance, toDegrees(radians));
     }
 

@@ -2,6 +2,7 @@ package dev.robocode.tankroyale.bridge;
 
 import dev.robocode.tankroyale.botapi.BaseBot;
 import dev.robocode.tankroyale.botapi.events.BotEvent;
+import dev.robocode.tankroyale.botapi.events.BulletFiredEvent;
 import dev.robocode.tankroyale.botapi.events.TeamMessageEvent;
 import dev.robocode.tankroyale.botapi.events.TickEvent;
 
@@ -42,7 +43,7 @@ import java.util.function.Supplier;
  * </ul>
  *
  * <p>The tests {@code HeldTeamMessagesTest.botApiStillOffersTheTickHook},
- * {@code botApiQueueCanBeReadWithoutAgingIt} and {@code botApiDispatchContextCanBeRaised}, {@code OwnEventsTest} and {@code RoundEndThreadTest} fail
+ * {@code botApiQueueCanBeReadWithoutAgingIt} and {@code botApiDispatchContextCanBeRaised}, {@code OwnEventsTest}, {@code HandlerTurnTest} and {@code RoundEndThreadTest} fail
  * when a Bot API upgrade changes any of these, and should they still fail at run time, the bridge
  * warns once and runs as before, without the protection.
  */
@@ -54,6 +55,7 @@ final class BotApiTickHook {
     private static volatile boolean warned;
     private static volatile boolean warnedOfOwnEvents;
     private static volatile boolean warnedOfStop;
+    private static volatile boolean warnedOfHandlerTurns;
 
     private BotApiTickHook() {
     }
@@ -62,12 +64,10 @@ final class BotApiTickHook {
     static final class Access {
         final Supplier<List<BotEvent>> queuedEvents;
         final DispatchContext dispatchContext;
-        final HandlerTurns handlerTurns;
 
-        Access(Supplier<List<BotEvent>> queuedEvents, DispatchContext dispatchContext, HandlerTurns handlerTurns) {
+        Access(Supplier<List<BotEvent>> queuedEvents, DispatchContext dispatchContext) {
             this.queuedEvents = queuedEvents;
             this.dispatchContext = dispatchContext;
-            this.handlerTurns = handlerTurns;
         }
     }
 
@@ -89,18 +89,16 @@ final class BotApiTickHook {
         try {
             Supplier<List<BotEvent>> queueReader = queueReader(bot);
             DispatchContext dispatchContext = dispatchContext(bot);
-            HandlerTurns handlerTurns = new HandlerTurns(bot);
             Object handler = onNextTurnHandler(bot);
             Method subscribe = handler.getClass().getDeclaredMethod("subscribe", Consumer.class, int.class);
             subscribe.setAccessible(true);
             subscribe.invoke(handler, onTickArrived, PRIORITY);
-            return new Access(queueReader, dispatchContext, handlerTurns);
+            return new Access(queueReader, dispatchContext);
         } catch (ReflectiveOperationException | RuntimeException failure) {
             if (!warned) {
                 warned = true;
                 System.err.println("Robocode API bridge: team messages to a robot that falls several turns behind"
-                        + " may be lost, a robot in a team may count a dead teammate late, and a scan can interrupt a"
-                        + " handler before its turn, because the"
+                        + " may be lost, and a robot in a team may count a dead teammate late, because the"
                         + " bridge cannot reach this Tank Royale Bot API's tick notice"
                         + " or event queue: " + failure);
             }
@@ -161,6 +159,20 @@ final class BotApiTickHook {
                         + " still runs, because the bridge cannot stop this Tank Royale Bot API's bot thread: " + failure);
             }
             return () -> { };
+        }
+    }
+
+    /** Returns the way to take a turn for a running handler, or null, after one warning, when the Bot API does not allow it. */
+    static HandlerTurns handlerTurns(BaseBot bot) {
+        try {
+            return new HandlerTurns(bot);
+        } catch (ReflectiveOperationException | RuntimeException failure) {
+            if (!warnedOfHandlerTurns) {
+                warnedOfHandlerTurns = true;
+                System.err.println("Robocode API bridge: an event can interrupt a handler before its turn, and a robot can get"
+                        + " events that are two turns old, because the bridge cannot reach this Tank Royale Bot API's turns: " + failure);
+            }
+            return null;
         }
     }
 
@@ -292,20 +304,35 @@ final class BotApiTickHook {
             execute.setAccessible(true);
         }
 
+        /** Whether this is the robot's thread. The Bot API's {@code go()} ends a call on another one before it sends a turn. */
+        boolean isRobotsThread() {
+            try {
+                return thread.get(internals) == Thread.currentThread();
+            } catch (IllegalAccessException failure) {
+                throw new IllegalStateException(failure);
+            }
+        }
+
+        /** Takes the reports of the bullets the robot has fired out of the queue. */
+        List<BulletFiredEvent> takeFiredBullets() {
+            var fired = new ArrayList<BulletFiredEvent>();
+            synchronized (events) {
+                events.removeIf(event -> event instanceof BulletFiredEvent && fired.add((BulletFiredEvent) event));
+            }
+            return fired;
+        }
+
         /**
          * Drops the events that are two turns old in the next turn, except the critical ones and the team messages,
-         * whose age {@link HeldTeamMessages} looks after, and ends the given turn. Returns false without doing anything
-         * on another thread than the robot's, because the Bot API's {@code go()} ends such a call before it sends a turn.
+         * whose age {@link HeldTeamMessages} looks after, and ends the given turn.
          */
-        boolean take(int turn) {
+        void take(int turn) {
             try {
-                if (thread.get(internals) != Thread.currentThread()) return false;
                 synchronized (events) {
                     events.removeIf(event -> event.getTurnNumber() < turn && !event.isCritical()
                             && !(event instanceof TeamMessageEvent));
                 }
                 execute.invoke(internals, turn);
-                return true;
             } catch (InvocationTargetException failure) {
                 if (failure.getCause() instanceof Error) throw (Error) failure.getCause();
                 if (failure.getCause() instanceof RuntimeException) throw (RuntimeException) failure.getCause();

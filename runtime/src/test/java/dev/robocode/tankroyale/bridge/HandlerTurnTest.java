@@ -5,6 +5,7 @@ import dev.robocode.tankroyale.botapi.BotInfo;
 import dev.robocode.tankroyale.botapi.BotState;
 import dev.robocode.tankroyale.botapi.BulletState;
 import dev.robocode.tankroyale.botapi.events.BotEvent;
+import dev.robocode.tankroyale.botapi.events.BulletFiredEvent;
 import dev.robocode.tankroyale.botapi.events.BulletHitBotEvent;
 import dev.robocode.tankroyale.botapi.events.HitWallEvent;
 import dev.robocode.tankroyale.botapi.events.SkippedTurnEvent;
@@ -19,6 +20,8 @@ import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Acceptance evidence for EVT-036: what waits while a handler takes a turn, with the Bot API's own event queue. */
@@ -100,6 +103,32 @@ class HandlerTurnTest {
         assertFalse(peer.takeTurnInHandler());
 
         assertEquals(List.of(TURN - 1), waitingTurns());
+    }
+
+    @Test
+    @DisplayName("EVT-036 negative: a bullet the robot has fired is still known to it, however long its handler takes")
+    void testEVT036_UnitNegative_AFiredBulletStaysKnown() throws ReflectiveOperationException {
+        set("thread", Thread.currentThread());
+        var fired = peer.setFire(3);
+        assertNotNull(fired);
+        queueEvents(new BulletFiredEvent(TURN - 1, bullet()));
+
+        queue.runAs(new HitWallEvent(TURN - 2), 99, () -> assertTrue(peer.takeTurnInHandler()));
+
+        assertSame(fired, peer.resolveOwnBullet(bullet(), null));
+    }
+
+    @Test
+    @DisplayName("EVT-036 negative: a call on another thread than the robot's does not drop a bullet hit the bridge has held back")
+    void testEVT036_UnitNegative_AnotherThreadDropsNoHeldHit() {
+        queue.runAs(new HitWallEvent(TURN - 2), 99, () -> {
+            peer.fire(3); // the hit comes before fire() has returned the bullet
+            assertFalse(peer.takeTurnInHandler());
+        });
+
+        peer.sendTurn(() -> { });
+
+        assertEquals(1, robot.handlerCalls().size(), "the hit must reach the robot: " + robot.handlerCalls());
     }
 
     private static BulletState bullet() {

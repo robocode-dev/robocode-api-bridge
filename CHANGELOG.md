@@ -11,6 +11,7 @@
 - A blocking `ahead()` or `back()` no longer takes one turn more than in Classic when the robot starts from standstill, and some large blocking turns, such as `turnGunRight(360)`, no longer take one turn less.
 - `scan()` in a scan handler, and any blocking call after `setInterruptible(true)`, now takes its turn before a newer event can interrupt the handler, as in Classic. Before, an event that was already waiting could interrupt it at once.
 - A robot whose handlers make blocking calls no longer gets events that are two turns old. Classic drops them.
+- A bullet event now also carries the `Bullet` the robot got when it fired when a handler such as `onCustomEvent` takes several turns right after the shot. Before, it could carry another object, and the robot's own `Bullet` stayed active.
 
 ### Known limitations
 

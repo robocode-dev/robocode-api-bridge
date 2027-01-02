@@ -478,7 +478,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/TurnTimingConformanceTest.java",
-          "sha256": "0e64ca65e3b7227292714cddf7a61c1404aa3b635ee9a07097095ccfbeb97388"
+          "sha256": "73d19bac5d6d8b5f4bfe94fda03053f7dc5ca5bf74d7397f90732b3faa0aa92a"
         },
         {
           "path": "runtime/build.gradle.kts",
@@ -494,7 +494,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BasicPeerRoutingTest.java",
-          "sha256": "48d2f7e6aead5ecbd74b6e15d60af0b208076fc4c4e0d8d80debf53dbb2f0cce"
+          "sha256": "5e7e80ede506122620f6acaf499a80cd672559fedec04c1bbbd8933e4fa06bab"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/BotPeerDroidSelectionTest.java",
@@ -566,7 +566,7 @@
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HandlerTurnTest.java",
-          "sha256": "d5ba1f4a25838b629fa7d89574f0c3b294b3b9ac5e78c10a24c33d37836f4780"
+          "sha256": "45d5996ab729fe5ee68742969979f25f59a9cf424d0e212be7abc5b0fb8d9604"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HeldTeamMessagesTest.java",
@@ -2461,6 +2461,20 @@
           "subject": "FiredBulletTest.testEVT018_UnitPositive_HitDuringFireIsDeliveredAtTheNextExecution",
           "type": "Unit",
           "direction": "positive"
+        },
+        {
+          "id": "EVT-036",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HandlerTurnTest.java",
+          "subject": "HandlerTurnTest.testEVT036_UnitNegative_AFiredBulletStaysKnown",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "EVT-036",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HandlerTurnTest.java",
+          "subject": "HandlerTurnTest.testEVT036_UnitNegative_AnotherThreadDropsNoHeldHit",
+          "type": "Unit",
+          "direction": "negative"
         },
         {
           "id": "EVT-036",
