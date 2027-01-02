@@ -9,15 +9,17 @@ import static dev.robocode.tankroyale.bridge.AngleConverter.toRobocodeHeadingRad
 
 final class ScannedRobotEventMapper {
 
-    public static ScannedRobotEvent map(ScannedBotEvent scannedBotEvent, IBot bot) {
+    public static ScannedRobotEvent map(ScannedBotEvent scannedBotEvent, IBot bot, ArrivedStates states) {
         if (scannedBotEvent == null) return null;
 
         var name = TankRoyaleBotNameResolver.getNameOrAlias(bot, scannedBotEvent.getScannedBotId());
         var energy = IBotToRobotStatusMapper.toRobocodeEnergy(scannedBotEvent.getEnergy());
         var x = scannedBotEvent.getX();
         var y = scannedBotEvent.getY();
-        var bearing = toRobocodeBearingRad(bot.bearingTo(x, y));
-        var distance = bot.distanceTo(x, y);
+        // From where the robot was when it scanned: it can handle the scan a turn or more late.
+        var turn = scannedBotEvent.getTurnNumber();
+        var bearing = toRobocodeBearingRad(states.bearingTo(turn, x, y));
+        var distance = states.distanceTo(turn, x, y);
         var velocity = IBotToRobotStatusMapper.toRobocodeVelocity(scannedBotEvent.getSpeed(), scannedBotEvent.getEnergy());
         var heading = toRobocodeHeadingRad(scannedBotEvent.getDirection());
 

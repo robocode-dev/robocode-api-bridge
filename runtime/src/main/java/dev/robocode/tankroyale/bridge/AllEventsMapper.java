@@ -54,9 +54,9 @@ final class AllEventsMapper {
             } else if (botEvent instanceof HitWallEvent) {
                 event = HitWallEventMapper.map((HitWallEvent) botEvent, bot, states);
             } else if (botEvent instanceof HitBotEvent) {
-                event = HitRobotEventMapper.map((HitBotEvent) botEvent, bot);
+                event = HitRobotEventMapper.map((HitBotEvent) botEvent, bot, states);
             } else if (botEvent instanceof ScannedBotEvent) {
-                event = ScannedRobotEventMapper.map((ScannedBotEvent) botEvent, bot);
+                event = ScannedRobotEventMapper.map((ScannedBotEvent) botEvent, bot, states);
             } else if (botEvent instanceof BotDeathEvent) {
                 event = RobotDeathEventMapper.map((BotDeathEvent) botEvent, bot);
             }

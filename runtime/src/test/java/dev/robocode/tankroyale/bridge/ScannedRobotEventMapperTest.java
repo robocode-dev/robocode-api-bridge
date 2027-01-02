@@ -52,6 +52,6 @@ class ScannedRobotEventMapperTest {
 
     private static ScannedRobotEvent map(RecordingBot bot, int botId) {
         var event = new ScannedBotEvent(12, 0, botId, 50, 100, 200, 1, 3);
-        return ScannedRobotEventMapper.map(event, bot.asBot());
+        return ScannedRobotEventMapper.map(event, bot.asBot(), new ArrivedStates(bot.asBot()));
     }
 }

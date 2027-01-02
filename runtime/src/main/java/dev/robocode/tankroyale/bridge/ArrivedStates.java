@@ -7,9 +7,11 @@ import dev.robocode.tankroyale.botapi.events.TickEvent;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import static robocode.util.Utils.normalRelativeAngleDegrees;
+
 /**
- * The robot's place, direction and speed in its latest turns. The bearings of a hit belong to the turn of the hit, while
- * the bot's getters give the turn the robot is in, and a robot can handle an event a turn or more late.
+ * The robot's place, direction and speed in its latest turns. The bearings and distances in an event belong to the turn
+ * of the event, while the bot's getters give the turn the robot is in, and a robot can handle an event a turn or more late.
  */
 final class ArrivedStates {
 
@@ -53,6 +55,17 @@ final class ArrivedStates {
     double direction(int turn) {
         var state = states.get(turn);
         return state == null ? bot.getDirection() : state.getDirection();
+    }
+
+    /** The bearing of a place from where the robot was at the end of the turn, in Tank Royale's degrees. */
+    double bearingTo(int turn, double toX, double toY) {
+        double directionTo = Math.toDegrees(Math.atan2(toY - y(turn), toX - x(turn)));
+        return normalRelativeAngleDegrees(directionTo - direction(turn));
+    }
+
+    /** The distance to a place from where the robot was at the end of the turn. */
+    double distanceTo(int turn, double toX, double toY) {
+        return Math.hypot(toX - x(turn), toY - y(turn));
     }
 
     /** The robot's direction before it turned in the turn, in Tank Royale's degrees. */

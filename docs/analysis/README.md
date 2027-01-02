@@ -753,4 +753,5 @@ An incident where the corpus was green but later evidence contradicted it carrie
 - [AN-754 — Seven faults in the bridge and two rules of Tank Royale made robots with large score gaps act differently from Classic](AN-754-causes-of-large-score-gaps.md) · `active` — Eleven robots from the LiteRumble collection whose scores differ most were compared turn by turn.
 - [AN-755 — With Classic's turn timing in blocking calls and handlers, GangBang scores as on Classic](AN-755-scores-with-classics-turn-timing.md) · `active` — `AN-754` found four differences in timing between the bridge and Classic.
 - [AN-756 — Every robot could fire its first shot of a round one turn earlier than on Classic, and Eraser's gap comes from its own name](AN-756-first-shot-came-a-turn-early.md) · `active` — `AN-755` left three robots that score much higher than on Classic without an explanation.
+- [AN-757 — HVilela scores more because Tank Royale's radar hits a circle, and its late scans were seen from the wrong turn](AN-757-late-scan-and-the-radars-shape.md) · `active` — `AN-756` left `hvilela.HVilela` without an explanation.
 <!-- clue:index:end -->

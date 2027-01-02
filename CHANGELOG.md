@@ -13,6 +13,7 @@
 - A robot whose handlers make blocking calls no longer gets events that are two turns old. Classic drops them.
 - A bullet event now also carries the `Bullet` the robot got when it fired when a handler such as `onCustomEvent` takes several turns right after the shot. Before, it could carry another object, and the robot's own `Bullet` stayed active.
 - The gun now has the heat of 3 in a round's first turn, as in Classic. It had already cooled once, so a robot could fire its first shot of every round one turn too early.
+- A scan or a collision with another robot that the robot handles late now has the bearing and distance of the turn it happened in. They were worked out from where the robot had moved to since, which happened after every shot of a robot that calls `fire()` in a handler that comes before its scans.
 
 ### Known limitations
 
