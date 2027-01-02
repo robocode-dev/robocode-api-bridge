@@ -358,7 +358,7 @@
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/FirstShotConformanceTest.java",
-          "sha256": "26fd0d9eaf0e0291100fe6cc769b359eff3a8ebbab74785d23c451054bcc1cc2"
+          "sha256": "5cb9570eb0a8a5991dc0208de443bd52bab08d5495cdc7c2e236b06d8f53861b"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/GunCoolingConformanceTest.java",

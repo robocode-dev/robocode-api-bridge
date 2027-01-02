@@ -12,7 +12,9 @@ reversal-cost: low
 
 ## Where the physics actually lives
 
-Not here. The Tank Royale server simulates the battle, and it implements Robocode's rules directly. The bridge does not compute acceleration, turn rates, or gun heat, and it must not: a second implementation of the rules would be a second thing that can be wrong, and the two would drift.
+Not here. The Tank Royale server simulates the battle, and it implements Robocode's rules directly. The bridge does not simulate the robot's movement, turning or gun, and it must not: a second implementation of the rules would be a second thing that can be wrong, and the two would drift.
+
+The bridge works out a value itself only where the server's rule is known to differ from Classic's, or where the server has not answered yet. Each case corrects one named difference and is described in [the CAP-008 design](../CAP-008-call-routing-fidelity/design.md): the gun heat until the gun is ready for the first time in a round, the energy and heat after a shot the server has not fired yet, the body's coming turn that an independent radar loses, and the turn that Classic's rounding adds to some blocking turns. A new case needs a difference measured on both engines and a criterion of its own.
 
 What the bridge does is narrower and easier to get wrong than it looks. It receives the server's view of the robot's state each turn, converts it into the values the classic API exposes, and passes the robot's control calls back down. Physics parity is therefore mostly a claim about **conversion and control routing**, not about simulation.
 

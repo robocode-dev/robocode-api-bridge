@@ -32,6 +32,7 @@ class FirstShotConformanceTest extends ConformanceTestBase {
                         heat.group() + " on " + engine);
             }
             assertTrue(reports >= READY, "too few reports on " + engine);
+            assertTrue(console.contains("FirstShot heat 0=3.0;"), "no report of the first turn on " + engine);
             for (String way : List.of("waited", "asked")) {
                 assertTrue(console.contains("FirstShot " + way + "=" + READY + ";"), way + " on " + engine);
             }
