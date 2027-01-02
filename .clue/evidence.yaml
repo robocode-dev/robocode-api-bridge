@@ -185,6 +185,10 @@
           "sha256": "e49f5df2dfe8c32c8dea5ec75274c4cee3b762d65e0bb6e9862a6d9c38fd5458"
         },
         {
+          "path": "compat-test/conformance-robots/conformance/probes/FirstShotProbe.java",
+          "sha256": "8058fa4fc1a97a6a07a521a4390907681ebc8252c36bdcafe230aaf0a4a6595a"
+        },
+        {
           "path": "compat-test/conformance-robots/conformance/probes/GunCoolingProbe.java",
           "sha256": "c0fbdcbb9bc28299d64da79d0bb820a314561cb067154210c53e0dcc19c2fb8f"
         },
@@ -351,6 +355,10 @@
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/FileStreamLimitConformanceTest.java",
           "sha256": "837ccd1c6ee0800576b407be72c27ada41587fee400aa8ba0c46b50026cf7f2a"
+        },
+        {
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/FirstShotConformanceTest.java",
+          "sha256": "26fd0d9eaf0e0291100fe6cc769b359eff3a8ebbab74785d23c451054bcc1cc2"
         },
         {
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/GunCoolingConformanceTest.java",
@@ -563,6 +571,10 @@
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/FiredBulletTest.java",
           "sha256": "a0ba0e74741f0085cf8c15eb08abf7991a430df5cd16cfb7e1a471516110af6a"
+        },
+        {
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/FirstShotTest.java",
+          "sha256": "d4030906fba5006e3127f4387b63300c27600b6089ff06d5d19d9775b31ef6bc"
         },
         {
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/HandlerTurnTest.java",
@@ -1115,6 +1127,20 @@
           "id": "FIO-005",
           "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/FileStreamLimitConformanceTest.java",
           "subject": "FileStreamLimitConformanceTest.testFIO005_IntegrationPositive_SixthStreamIsRefused",
+          "type": "Integration",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-028",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/FirstShotConformanceTest.java",
+          "subject": "FirstShotConformanceTest.testROUTE028_IntegrationNegative_NoShotComesEarlier",
+          "type": "Integration",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-028",
+          "path": "conformance-test/src/test/java/dev/robocode/tankroyale/bridge/conformance/FirstShotConformanceTest.java",
+          "subject": "FirstShotConformanceTest.testROUTE028_IntegrationPositive_TheFirstShotComesWhenTheGunHasCooled",
           "type": "Integration",
           "direction": "positive"
         },
@@ -2459,6 +2485,34 @@
           "id": "EVT-018",
           "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/FiredBulletTest.java",
           "subject": "FiredBulletTest.testEVT018_UnitPositive_HitDuringFireIsDeliveredAtTheNextExecution",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-029",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/FirstShotTest.java",
+          "subject": "FirstShotTest.testROUTE029_UnitNegative_AServerThatStartsAsClassicIsNotDelayed",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-029",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/FirstShotTest.java",
+          "subject": "FirstShotTest.testROUTE029_UnitNegative_TheHeatAfterAShotIsTheServers",
+          "type": "Unit",
+          "direction": "negative"
+        },
+        {
+          "id": "ROUTE-029",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/FirstShotTest.java",
+          "subject": "FirstShotTest.testROUTE029_UnitPositive_TheHeatIsClassics",
+          "type": "Unit",
+          "direction": "positive"
+        },
+        {
+          "id": "ROUTE-029",
+          "path": "runtime/src/test/java/dev/robocode/tankroyale/bridge/FirstShotTest.java",
+          "subject": "FirstShotTest.testROUTE029_UnitPositive_TheShotOfThatTurnIsRefused",
           "type": "Unit",
           "direction": "positive"
         },

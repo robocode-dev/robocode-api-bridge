@@ -456,7 +456,7 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
     public double getGunHeat() {
         log("getGunHeat()");
         double waitingShot = waitingShot();
-        return waitingShot > 0 ? Rules.getGunHeat(waitingShot) : bot.getGunHeat();
+        return waitingShot > 0 ? Rules.getGunHeat(waitingShot) : IBotToRobotStatusMapper.toRobocodeGunHeat(bot);
     }
 
     /**
@@ -1670,6 +1670,9 @@ public final class BotPeer implements ITeamRobotPeer, IJuniorRobotPeer {
         }
         if (waitingShot() > 0) {
             return null; // the gun is hot from that shot, which this one would replace in the Bot API
+        }
+        if (IBotToRobotStatusMapper.toRobocodeGunHeat(bot) > 0) {
+            return null; // the Bot API's gun is ready a turn before Classic's at the start of a round
         }
         // As Classic, a robot with less energy than the shot costs fires with the energy it has left
         double firepower = Math.min(Math.min(Math.max(power, Rules.MIN_BULLET_POWER), Rules.MAX_BULLET_POWER), bot.getEnergy());
