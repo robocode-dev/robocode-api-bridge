@@ -27,7 +27,7 @@ The measurements ran on 2027-01-02 on the maintainer's Windows 11 machine with C
 
 ## Scores
 
-The differences are in percent of Classic's score, two battles in each column unless more are given.
+The differences are in percent of Classic's score, two battles in each column unless more are given. The battles ran before the review of the change, which then repaired what happens to a robot's own bullets while a handler takes several turns, and a `JuniorRobot`'s turn on the spot. They were not repeated after that.
 
 | Robot | Before | With Classic's timing |
 |---|---|---|
@@ -58,7 +58,7 @@ GangBang, TrackFire and killer now score about as on Classic. Eraser, ButtHead, 
 
 - HVilela, Eraser and ButtHead still score much higher than on Classic without an explanation.
 - A robot that turns with a queued call, such as `setTurnGunRight(360)`, and waits until nothing is left, finds the turn done one turn earlier than on Classic. No robot is known to act differently from it.
-- What a robot gets after it has missed turns was not examined.
+- What a robot gets after it has missed turns was not examined. By reading the code, its `Bullet` stays active for the rest of the round when the Bot API drops the event that ends the bullet. Classic ends the `Bullet` in the turn of the hit, whether or not the robot gets the event.
 
 ## Disposition
 

@@ -341,7 +341,7 @@ Feature: Event dispatch and timing parity
     Then an event that is two turns old by then does not reach the robot, nor does such a hit by one of its bullets that the bridge has held back
     And a newer event stays, and so do a critical event and a team message of any age
     And a bullet the robot has fired is still the robot's own Bullet when it hits
-    And a bullet whose event is dropped is no longer active, and knows its victim if it hit a robot
+    And a bullet whose event the bridge drops is then no longer active, and knows its victim if it hit a robot
     And outside a handler, or on another thread than the robot's, the bridge drops nothing and leaves the call to the Bot API
 
   @EVT-038
